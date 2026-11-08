@@ -1,0 +1,215 @@
+"use client"
+
+import { useMemo, useState } from "react"
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { SiteHeader } from "@/components/site/shell/site-header"
+import { buildConfirmationHref } from "@/lib/booking/confirmation"
+import { buildDateRail, getManilaNow } from "@/lib/booking/dates"
+import { summarizeSelection, type GridState } from "@/lib/booking/availability-grid"
+import {
+  CLOSE_HOUR,
+  OPEN_HOUR,
+  SAMPLE_COURTS,
+  countOpenCells,
+  getSampleCellState,
+  getSamplePrice,
+} from "@/lib/booking/sample-availability"
+import { SAMPLE_VENUES } from "@/lib/venues/sample-venues"
+
+import { AvailabilityGrid } from "./availability-grid"
+import { DateRail } from "./date-rail"
+import { MobileBooking } from "./mobile-booking"
+import { SelectionBar } from "./selection-bar"
+import { VenueHero, VenueHeroPhone, type Fact } from "./venue-hero"
+
+type VenuePageProps = {
+  slug: string
+  /** Server time in ms, so server and client render the same "today". */
+  nowMs: number
+  initialSelected?: string[]
+}
+
+const SECTION_LINKS = [
+  { label: "Availability", href: "#availability" },
+  { label: "Open Play", href: "#open-play" },
+  { label: "About", href: "#about" },
+  { label: "Location & hours", href: "#location" },
+]
+
+function parseCourtCount(badge: string): string | null {
+  const m = /(\d+)\s+(?:[A-Za-z-]+\s+)?[A-Za-z]*courts?/i.exec(badge)
+  return m?.[1] ?? null
+}
+
+function peso(n: number): string {
+  return `₱${n.toLocaleString("en-PH")}`
+}
+
+function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
+  const venue = SAMPLE_VENUES.find((v) => v.id === slug) ?? SAMPLE_VENUES[0]!
+  const now = useMemo(() => new Date(nowMs), [nowMs])
+  const days = useMemo(() => buildDateRail(now), [now])
+  const nowHour = getManilaNow(now).hour
+  const openCounts = useMemo(() => days.map((d) => countOpenCells(d.index, nowHour)), [days, nowHour])
+
+  const [state, setState] = useState<GridState>({ day: 0, selected: initialSelected, showPast: false })
+  const [tab, setTab] = useState("book")
+
+  const day = days[state.day] ?? days[0]!
+  const getCellState = (court: number, hour: number) => getSampleCellState(state.day, court, hour, nowHour)
+  const priceLabel = (hour: number) => {
+    const p = getSamplePrice(hour)
+    return p === null ? "Book" : peso(p)
+  }
+
+  const prices = Array.from({ length: CLOSE_HOUR - OPEN_HOUR + 1 }, (_, i) => getSamplePrice(OPEN_HOUR + i)).filter(
+    (p): p is number => p !== null,
+  )
+  const fromPrice = prices.length > 0 ? Math.min(...prices) : null
+
+  const facts: Fact[] = []
+  const courtCount = parseCourtCount(venue.courtBadge)
+  if (courtCount) facts.push({ k: "Courts", v: courtCount })
+  const setting = venue.courtBadge.split("·")[0]?.trim()
+  if (setting) facts.push({ k: "Setting", v: setting })
+  facts.push({ k: "Rating", v: `${venue.rating.toFixed(1)} · ${venue.reviewCount} reviews` })
+  if (fromPrice !== null) facts.push({ k: "From", v: `${peso(fromPrice)}/hr` })
+
+  const tags = [setting, courtCount ? `${courtCount} courts` : null, venue.amenities[0]].filter((t): t is string => Boolean(t))
+
+  const { count, detail } = summarizeSelection(
+    state.selected,
+    SAMPLE_COURTS.map((c) => c.name),
+  )
+  const hours = state.selected.map((k) => Number(k.split("|")[1]))
+  const hourPrices = hours.map((h) => getSamplePrice(h))
+  const total = count > 0 && hourPrices.every((p): p is number => p !== null) ? peso(hourPrices.reduce((a, b) => a + b, 0)) : undefined
+  const titleBase = `${count} slot${count === 1 ? "" : "s"}`
+  const href = buildConfirmationHref({ slug, date: day.iso, slots: state.selected })
+
+  const pickDay = (d: number) => setState({ day: d, selected: [], showPast: false })
+  const clear = () => setState((s) => ({ ...s, selected: [] }))
+
+  return (
+    <div className="bg-background text-foreground font-sans">
+      <div className="hidden md:block">
+        <SiteHeader variant="compact" />
+      </div>
+
+      <VenueHero facts={facts} venue={venue} />
+      <VenueHeroPhone fromPrice={fromPrice} tags={tags} venue={venue} />
+
+      {/* Desktop */}
+      <nav aria-label="On this page" className="bg-background border-border sticky top-0 z-10 mt-7 hidden border-b md:block">
+        <div className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-8">
+          {SECTION_LINKS.map((l, i) => (
+            <a
+              className={cn(
+                "border-b-[3px] px-3.5 py-4 text-[15px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
+                i === 0 ? "border-primary text-primary font-bold" : "text-muted-foreground border-transparent font-semibold",
+              )}
+              href={l.href}
+              key={l.label}
+            >
+              {l.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <div className="hidden md:block">
+        <section className="mx-auto flex max-w-[1280px] scroll-mt-16 flex-col gap-[18px] px-8 pt-9" id="availability">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-heading text-[34px] font-extrabold tracking-[-1px]">Pick your court and time</h2>
+              <span className="text-muted-foreground text-sm">Select one or more slots, across any courts.</span>
+            </div>
+            <ul className="text-foreground/80 flex flex-wrap gap-3.5 text-[13px]">
+              {[
+                ["Available", "border-input bg-card"],
+                ["Selected", "border-primary bg-primary"],
+                ["Booked", "border-border bg-line-soft"],
+                ["Open Play", "border-coral bg-coral-soft"],
+              ].map(([label, sw]) => (
+                <li className="flex items-center gap-1.5" key={label}>
+                  <span aria-hidden="true" className={cn("size-3.5 rounded border", sw)} />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <DateRail days={days} onPick={pickDay} openCounts={openCounts} value={state.day} />
+          <AvailabilityGrid
+            closeHour={CLOSE_HOUR}
+            courts={SAMPLE_COURTS}
+            dayLabel={day.longLabel}
+            getCellState={getCellState}
+            nowHour={nowHour}
+            onChange={setState}
+            openHour={OPEN_HOUR}
+            priceLabel={priceLabel}
+            state={state}
+          />
+          <span className="text-muted-foreground text-[13px]">Prices may differ for peak hours. All times in Philippine time.</span>
+        </section>
+        {/* TODO(Task 11): fill #open-play, #about and #location sections here. */}
+        <section className="mx-auto max-w-[1280px] scroll-mt-16 px-8 pt-14" id="open-play" />
+        <section className="mx-auto max-w-[1280px] scroll-mt-16 px-8 pt-14" id="about" />
+        <section className="mx-auto min-h-36 max-w-[1280px] scroll-mt-16 px-8 pt-14 pb-36" id="location" />
+      </div>
+
+      {/* Phone */}
+      <Tabs className="gap-0 md:hidden" onValueChange={setTab} value={tab}>
+        <TabsList
+          className="bg-card border-border sticky top-0 z-10 grid h-auto w-full grid-cols-3 gap-0 rounded-none border-b px-2 py-0"
+          variant="line"
+        >
+          {["book", "open-play", "about"].map((v) => (
+            <TabsTrigger
+              className="text-muted-foreground data-active:text-primary min-h-[52px] rounded-none text-[15px] font-semibold data-active:font-bold group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-[3px] after:bg-primary"
+              key={v}
+              value={v}
+            >
+              {v === "book" ? "Book" : v === "open-play" ? "Open Play" : "About"}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent className="flex flex-col gap-4 pt-4 pb-36 text-base" value="book">
+          <DateRail days={days} onPick={pickDay} openCounts={openCounts} value={state.day} variant="phone" />
+          <MobileBooking
+            closeHour={CLOSE_HOUR}
+            courts={SAMPLE_COURTS}
+            getCellState={getCellState}
+            nowHour={nowHour}
+            onChange={setState}
+            onOpenOpenPlay={() => setTab("open-play")}
+            openHour={OPEN_HOUR}
+            state={state}
+          />
+        </TabsContent>
+        {/* TODO(Task 11): replace these placeholders with the Open Play list and About content. */}
+        <TabsContent className="text-muted-foreground px-4 py-10 text-center text-sm" value="open-play">
+          Coming in the next step
+        </TabsContent>
+        <TabsContent className="text-muted-foreground px-4 py-10 text-center text-sm" value="about">
+          Coming in the next step
+        </TabsContent>
+      </Tabs>
+
+      <SelectionBar
+        count={count}
+        detail={detail}
+        href={href}
+        onClear={clear}
+        phoneVisible={tab === "book"}
+        title={`${titleBase} selected · ${day.longLabel}`}
+        total={total}
+      />
+    </div>
+  )
+}
+
+export { VenuePage }
