@@ -16,7 +16,8 @@ type MapViewProps = {
   venues: SampleVenue[]
   /** Active filters, each removable. */
   pills?: MapPill[]
-  onGridView: () => void
+  /** Link back to the grid with the current filters and no `view`. */
+  gridHref: string
 }
 
 /** "The Baseline Club" -> "Baseline". */
@@ -28,7 +29,7 @@ function peso(amount: number): string {
   return `₱${amount.toLocaleString("en-PH")}`
 }
 
-function MapView({ venues, pills = [], onGridView }: MapViewProps) {
+function MapView({ venues, pills = [], gridHref }: MapViewProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
   // Fall back to the first result when nothing is active or the active venue was filtered out.
   const selectedId = venues.some((v) => v.id === activeId) ? activeId : (venues[0]?.id ?? null)
@@ -58,13 +59,13 @@ function MapView({ venues, pills = [], onGridView }: MapViewProps) {
             <span className="text-muted-foreground flex min-h-11 items-center text-sm">No filters applied</span>
           )}
         </div>
-        <button
-          className="border-input hover:bg-muted ml-auto min-h-11 rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
-          onClick={onGridView}
-          type="button"
+        <Link
+          className="border-input hover:bg-muted ml-auto flex items-center min-h-11 rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+          href={gridHref}
+          scroll={false}
         >
           Grid view
-        </button>
+        </Link>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-wrap">
@@ -86,7 +87,8 @@ function MapView({ venues, pills = [], onGridView }: MapViewProps) {
               <Link
                 className={cn(
                   "flex items-center gap-4 rounded-[22px] p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  selected ? "border-primary bg-blue-soft border-2" : "border-border bg-background hover:bg-muted border",
+                  "border-2",
+                  selected ? "border-primary bg-blue-soft" : "border-border bg-background hover:bg-muted",
                 )}
                 href={`/venues/${venue.id}`}
                 key={venue.id}

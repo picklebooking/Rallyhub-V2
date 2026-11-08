@@ -28,7 +28,7 @@ function ChipToggle({ label, on, onClick }: { label: string; on: boolean; onClic
       aria-pressed={on}
       className={cn(
         "min-h-11 rounded-full border px-3.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        on ? "bg-ink-band text-ink-foreground border-ink-band" : "bg-background text-foreground border-input hover:bg-muted",
+        on ? "bg-ink text-ink-foreground border-ink" : "bg-background text-foreground border-input hover:bg-muted",
       )}
       onClick={onClick}
       type="button"

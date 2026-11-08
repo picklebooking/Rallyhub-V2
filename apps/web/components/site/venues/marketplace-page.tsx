@@ -55,7 +55,7 @@ function AreaChips({ area, onChange }: { area: string | null; onChange: (area: s
       aria-pressed={area === value}
       className={cn(
         "min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5",
-        area === value ? "bg-ink-band text-ink-foreground border-ink-band" : "bg-background text-foreground border-input hover:bg-muted",
+        area === value ? "bg-ink text-ink-foreground border-ink" : "bg-background text-foreground border-input hover:bg-muted",
       )}
       key={label}
       onClick={() => onChange(value)}
@@ -126,7 +126,8 @@ function MarketplacePage() {
       ...filters.types.map((t) => ({ label: t, onRemove: () => navigate({ ...filters, types: toggle(filters.types, t) }) })),
       ...filters.amenities.map((a) => ({ label: a, onRemove: () => navigate({ ...filters, amenities: toggle(filters.amenities, a) }) })),
     ]
-    return <MapView onGridView={() => navigate(filters, 1, "list")} pills={pills} venues={results} />
+    const gridQuery = serializeVenueFilters(filters).toString()
+    return <MapView gridHref={gridQuery ? `${pathname}?${gridQuery}` : pathname} pills={pills} venues={results} />
   }
 
   return (
@@ -189,7 +190,7 @@ function MarketplacePage() {
               aria-controls="mobile-filters"
               aria-expanded={filtersOpen}
               aria-label="Filters"
-              className={cn("size-[52px] rounded-full md:hidden", filtersOpen && "bg-primary text-primary-foreground hover:bg-primary/90 border-transparent")}
+              className={cn("size-[52px] rounded-full md:hidden", filtersOpen && "bg-primary text-primary-foreground hover:bg-primary/90 aria-expanded:bg-primary aria-expanded:text-primary-foreground aria-expanded:hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/90 border-transparent")}
               onClick={() => setFiltersOpen((open) => !open)}
               size="icon"
               type="button"
@@ -283,7 +284,7 @@ function MarketplacePage() {
                       aria-current={n === currentPage ? "page" : undefined}
                       className={cn(
                         "flex h-11 min-w-11 items-center justify-center rounded-xl border font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                        n === currentPage ? "bg-ink-band text-ink-foreground border-ink-band font-bold" : "border-border hover:bg-muted",
+                        n === currentPage ? "bg-ink text-ink-foreground border-ink font-bold" : "border-border hover:bg-muted",
                       )}
                       key={n}
                       onClick={() => navigate(filters, n)}
