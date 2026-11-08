@@ -3,7 +3,10 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 
 import { Features } from "./features"
 import { Hero } from "./hero"
+import { HowItWorks } from "./how-it-works"
+import { OpenPlayTonight } from "./open-play-tonight"
 import { Ticker } from "./ticker"
+import { VenuesRail } from "./venues-rail"
 
 function HomePage() {
   return (
@@ -19,7 +22,10 @@ function HomePage() {
         <Hero />
         <Ticker />
         <Features />
-        {/* Tasks 4 and 5 insert the remaining sections here, before the footer. */}
+        <OpenPlayTonight />
+        <VenuesRail />
+        <HowItWorks />
+        {/* Task 5 inserts the remaining sections here, before the footer. */}
       </main>
       <SiteFooter />
     </>
