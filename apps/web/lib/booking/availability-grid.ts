@@ -57,12 +57,7 @@ export function buildRows(args: BuildRowsArgs): GridRow[] {
 }
 
 export function hiddenPastCount(args: BuildRowsArgs): number {
-  if (!args.isToday || args.showPast) return 0
-  let count = 0
-  for (let hour = args.openHour; hour <= args.closeHour; hour++) {
-    if (hour < args.nowHour) count++
-  }
-  return count
+  return args.showPast ? 0 : pastCount(args)
 }
 
 /** Past rows for today, regardless of showPast. */
@@ -91,7 +86,8 @@ export function summarizeSelection(
   courtNames: string[]
 ): { count: number; detail: string } {
   const byCourt = new Map<number, number[]>()
-  for (const key of selected) {
+  let count = 0
+  for (const key of new Set(selected)) {
     const [c, h] = key.split("|").map(Number)
     if (
       c === undefined ||
@@ -101,6 +97,7 @@ export function summarizeSelection(
     )
       continue
     byCourt.set(c, [...(byCourt.get(c) ?? []), h])
+    count++
   }
   const detail = [...byCourt.keys()]
     .sort((a, b) => a - b)
@@ -109,5 +106,5 @@ export function summarizeSelection(
       return `${courtNames[c] ?? `Court ${c + 1}`} · ${hours.map(formatHour).join(", ")}`
     })
     .join("  ·  ")
-  return { count: selected.length, detail }
+  return { count, detail }
 }

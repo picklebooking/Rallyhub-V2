@@ -3,6 +3,7 @@ import test from "node:test"
 
 import {
   buildRows,
+  formatHour,
   hiddenPastCount,
   pastCount,
   pickDay,
@@ -65,6 +66,15 @@ test("today at 2 AM hides nothing", () => {
   const args = { ...base, isToday: true, nowHour: 2, showPast: false }
   assert.equal(buildRows(args).length, 18)
   assert.equal(hiddenPastCount(args), 0)
+  assert.ok(buildRows(args).every((r) => !r.isPast))
+})
+
+test("formatHour renders 12-hour labels at the edges", () => {
+  assert.equal(formatHour(0), "12 AM")
+  assert.equal(formatHour(6), "6 AM")
+  assert.equal(formatHour(12), "12 PM")
+  assert.equal(formatHour(23), "11 PM")
+  assert.equal(formatHour(24), "12 AM")
 })
 
 test("toggleSlot adds then removes a key", () => {
@@ -92,6 +102,14 @@ test("summarizeSelection groups by court and sorts hours", () => {
   assert.deepEqual(summarizeSelection(["1|20", "1|19", "3|7"], names), {
     count: 3,
     detail: "Court 2 · 7 PM, 8 PM  ·  Court 4 · 7 AM",
+  })
+})
+
+test("summarizeSelection ignores malformed and duplicate keys", () => {
+  const names = ["Court 1", "Court 2"]
+  assert.deepEqual(summarizeSelection(["1|19", "1|19", "x|7", "1", ""], names), {
+    count: 1,
+    detail: "Court 2 · 7 PM",
   })
 })
 

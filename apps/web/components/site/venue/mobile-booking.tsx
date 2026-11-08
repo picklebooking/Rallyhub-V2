@@ -71,7 +71,7 @@ function MobileBooking({
   const args = { openHour, closeHour, isToday, nowHour, showPast: state.showPast }
   const rows = buildRows(args)
   const pastTotal = pastCount(args)
-  const hasPast = isToday && pastTotal > 0
+  const hasPast = pastTotal > 0
   const stateOf = (c: number, h: number, past: boolean): CellState => (past ? "past" : getCellState(c, h))
 
   return (
