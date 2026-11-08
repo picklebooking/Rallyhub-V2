@@ -86,9 +86,9 @@ function MapView({ venues, pills = [], gridHref }: MapViewProps) {
             return (
               <Link
                 className={cn(
-                  "flex items-center gap-4 rounded-[22px] p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  "border-2",
-                  selected ? "border-primary bg-blue-soft" : "border-border bg-background hover:bg-muted",
+                  "flex items-center gap-4 rounded-[22px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  // Board: 2px primary border when selected, 1px otherwise (padding offsets the width so nothing shifts).
+                  selected ? "border-primary bg-blue-soft border-2 p-3" : "border-border bg-background hover:bg-muted border p-[13px]",
                 )}
                 href={`/venues/${venue.id}`}
                 key={venue.id}

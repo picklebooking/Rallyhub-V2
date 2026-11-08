@@ -14,7 +14,7 @@ const PHONE_COPY = [
 
 function Features() {
   return (
-    <section className="flex flex-col gap-4 pt-10 pb-8 md:mx-auto md:max-w-[1280px] md:gap-10 md:px-8 md:pt-24">
+    <section className="flex flex-col gap-4 pt-10 md:mx-auto md:pb-8 md:max-w-[1280px] md:gap-10 md:px-8 md:pt-24">
       <div className="flex flex-wrap items-end justify-between gap-4 px-4 md:px-0">
         <h2 className="font-heading max-w-[640px] text-[32px] leading-[1.05] font-extrabold tracking-[-1px] md:text-[52px] md:leading-none md:tracking-[-1.5px]">
           One app for every part of the game.

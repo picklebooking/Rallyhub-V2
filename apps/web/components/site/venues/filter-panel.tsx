@@ -41,7 +41,7 @@ function ChipToggle({ label, on, onClick }: { label: string; on: boolean; onClic
 function CheckRow({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
     <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[15px]">
-      <Checkbox className="bg-background border-input data-[state=checked]:border-primary data-[state=checked]:bg-primary" checked={on} onCheckedChange={onClick} />
+      <Checkbox className="bg-background border-faint-foreground size-[18px] rounded-[4px] data-[state=checked]:border-primary data-[state=checked]:bg-primary" checked={on} onCheckedChange={onClick} />
       {label}
     </label>
   )

@@ -11,7 +11,7 @@ function VenueGridCard({ venue }: { venue: SampleVenue }) {
       href={`/venues/${venue.id}`}
     >
       <div className="relative">
-        <CourtArt className="h-[190px] rounded-[22px] md:h-[210px]" tone={venue.tone} />
+        <CourtArt className="h-[190px] rounded-[22px] md:h-[210px]" tone={venue.tone} variant="grid" />
         <span className="bg-background text-foreground absolute top-3 left-3 rounded-full px-2.5 py-1.5 text-xs font-bold">
           {venue.todaysSlots.length} open today
         </span>

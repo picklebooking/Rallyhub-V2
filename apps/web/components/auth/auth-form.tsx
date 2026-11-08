@@ -116,7 +116,8 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
         { id: "password", label: "Password", type: "password" },
       ]
 
-  const fieldHeight = "h-[54px] min-[860px]:h-[52px]"
+  // Board heights (input content-box + 2px border): phone 56, desktop sign-in 54, sign-up 52.
+  const fieldHeight = isSignUp ? "h-14 min-[860px]:h-[52px]" : "h-14 min-[860px]:h-[54px]"
   const fieldPlaceholders: Record<string, string> = {
     name: "Juan Dela Cruz",
     email: "you@example.com",

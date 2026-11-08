@@ -1,4 +1,5 @@
-import { RiCheckLine } from "@remixicon/react"
+import { RiCheckLine, RiCloseLine } from "@remixicon/react"
+import Link from "next/link"
 
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
 
@@ -31,10 +32,26 @@ function formatRange(start: number, end: number): string {
   return sSuffix === eSuffix ? `${s.slice(0, -3)} – ${e}` : `${s} – ${e}`
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="site-theme text-foreground min-h-svh font-sans">
-      <SiteHeader variant="compact" />
+      {title ? (
+        // Phone board: close button and a centred title instead of the site header.
+        <header className="bg-background border-border flex h-[60px] items-center justify-between border-b px-3 md:hidden">
+          <Link
+            aria-label="Close"
+            className="focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3"
+            href="/"
+          >
+            <RiCloseLine aria-hidden="true" className="size-6" />
+          </Link>
+          <span className="text-[15px] font-bold">{title}</span>
+          <span aria-hidden="true" className="size-11" />
+        </header>
+      ) : null}
+      <div className={title ? "hidden md:block" : undefined}>
+        <SiteHeader variant="compact" />
+      </div>
       <div className="bg-muted min-h-[calc(100svh-73px)]">{children}</div>
     </div>
   )
@@ -86,7 +103,7 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name} ${venue.address}`)}`
 
   return (
-    <Shell>
+    <Shell title="Booking confirmed">
       <main className="mx-auto flex max-w-[1072px] flex-col gap-5 px-4 pt-7 pb-10 md:gap-7 md:pt-12 md:pb-20">
         <div className="flex flex-col items-center gap-2.5 text-center md:gap-3">
           <span className="bg-ball border-ball-foreground flex size-16 items-center justify-center rounded-full border-[3px] md:size-[72px]">
@@ -154,9 +171,7 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
           </section>
 
           <section className="bg-card text-card-foreground flex w-full min-w-0 flex-1 flex-col gap-3.5 rounded-3xl p-5 md:rounded-[28px] md:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-heading text-[21px] font-extrabold md:text-2xl">Payment</h2>
-            </div>
+            <h2 className="font-heading text-[21px] font-extrabold md:text-2xl">Payment</h2>
             {lines.map(({ b, hours, price }) => (
               <div className="flex justify-between gap-3 text-[15px]" key={`${b.court}-${b.startHour}`}>
                 <span className="text-muted-foreground">

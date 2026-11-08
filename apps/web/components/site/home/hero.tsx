@@ -59,7 +59,7 @@ function CheckBadge({ className }: { className?: string }) {
 function PhoneMockup() {
   return (
     <div className="bg-ink-band relative h-[600px] w-[300px] rounded-[48px] p-2.5 shadow-2xl">
-      <div className="bg-background text-foreground flex size-full flex-col gap-3 overflow-hidden rounded-[38px] px-4 pt-11 pb-4">
+      <div className="bg-surface-soft dark:bg-background text-foreground flex size-full flex-col gap-3 overflow-hidden rounded-[38px] px-4 pt-11 pb-4">
         <div className="flex items-center justify-between">
           <span className="font-heading text-[22px] font-extrabold">Tonight</span>
           <span className="bg-card rounded-full px-2.5 py-1.5 text-xs font-semibold">IT Park ▾</span>
@@ -156,7 +156,7 @@ function Hero() {
                 <SearchIcon />
                 <Input
                   aria-label="Search venues or areas"
-                  className="text-ink-band h-auto flex-1 border-0 bg-transparent px-0 py-0 text-base font-medium shadow-none focus-visible:ring-0 dark:bg-transparent"
+                  className="text-ink-band h-auto flex-1 border-0 bg-transparent px-0 py-0 text-base font-medium md:text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
                   name="q"
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search venues or areas"

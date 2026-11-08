@@ -42,7 +42,7 @@ function SiteFooter() {
           <div className="flex flex-col gap-2.5" key={col.title}>
             <strong>{col.title}</strong>
             {col.links.map((l) => (
-              <Link className="text-muted-foreground hover:text-foreground inline-flex min-h-6 items-center outline-none transition-colors focus-visible:underline" href={l.href} key={l.label}>
+              <Link className="text-muted-foreground hover:text-foreground outline-none transition-colors focus-visible:underline" href={l.href} key={l.label}>
                 {l.label}
               </Link>
             ))}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { cn } from "@workspace/ui/lib/utils"
@@ -61,6 +61,32 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
   const [state, setState] = useState<GridState>({ day: 0, selected: initialSelected, showPast: false })
   const [tab, setTab] = useState("book")
   const [section, setSection] = useState("availability")
+
+  // Keep the section nav in step with manual scrolling, not just clicks.
+  useEffect(() => {
+    const ids = ["availability", "open-play", "about"]
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      let current = ids[0]!
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 120) current = id
+      }
+      if (atBottom) current = "about"
+      // About and Location sit side by side, so a click on Location wins over "about".
+      setSection((prev) => (prev === "location" && current === "about" ? prev : current))
+    }
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
   const details = getVenueDetails(venue)
 
   const day = days[state.day] ?? days[0]!
@@ -97,6 +123,11 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
 
   const onPickDay = (d: number) => setState((s) => pickDay(s, d))
   const clear = () => setState((s) => ({ ...s, selected: [] }))
+
+  // Phone board: "Only need one spot?" nudge points at today's session with the fewest spots left.
+  const nudgeSession = SAMPLE_OPEN_PLAY_SESSIONS.filter((s) => s.day === "TODAY" && s.spotsLeft > 0).sort(
+    (a, b) => a.spotsLeft - b.spotsLeft,
+  )[0]
 
   return (
     <div className="bg-surface-soft text-foreground min-h-svh font-sans md:bg-background">
@@ -203,6 +234,21 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
             openHour={OPEN_HOUR}
             state={state}
           />
+          {state.day === 0 && nudgeSession ? (
+            <button
+              className="bg-coral-soft focus-visible:ring-ring/50 mx-4 flex items-center justify-between gap-3 rounded-[20px] p-4 text-left outline-none focus-visible:ring-3"
+              onClick={() => setTab("open-play")}
+              type="button"
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[15px] font-bold">Only need one spot?</span>
+                <span className="text-muted-foreground text-[13px]">
+                  Open Play here at {nudgeSession.time} · {nudgeSession.spotsLeft} left
+                </span>
+              </span>
+              <span className="bg-coral text-coral-foreground rounded-full px-3.5 py-2.5 text-[13px] font-bold">Join</span>
+            </button>
+          ) : null}
         </TabsContent>
         <TabsContent value="open-play">
           <VenueOpenPlayPhone sessions={SAMPLE_OPEN_PLAY_SESSIONS} />

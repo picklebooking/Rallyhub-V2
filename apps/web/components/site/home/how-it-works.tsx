@@ -18,7 +18,7 @@ function HowItWorks() {
             <span className="flex size-12 flex-none items-center justify-center rounded-full bg-ink font-heading text-xl font-extrabold text-ink-foreground md:size-[72px] md:text-[30px]">
               {s.n}
             </span>
-            <span className="flex flex-col gap-1 md:items-center">
+            <span className="flex flex-col gap-1 md:items-center md:gap-3.5">
               <span className="font-heading text-xl font-extrabold md:text-2xl">
                 {s.title}
               </span>

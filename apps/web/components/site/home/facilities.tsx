@@ -51,7 +51,7 @@ function Facilities() {
         </div>
         <div
           aria-hidden="true"
-          className="bg-card text-card-foreground hidden min-w-0 flex-[1_1_420px] flex-col gap-3 rounded-3xl p-5 shadow-2xl md:flex"
+          className="bg-card text-card-foreground hidden min-w-0 flex-[1_1_460px] flex-col gap-3 rounded-3xl p-5 shadow-2xl md:flex"
         >
           <div className="flex items-center justify-between">
             <span className="font-heading text-lg font-extrabold">{o.dashTitle}</span>

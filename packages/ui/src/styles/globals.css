@@ -230,6 +230,16 @@
   --court-4: #5B3FA0;
   --court-5: #0F766E;
   --font-heading: var(--font-display);
+  /* The boards never set line-height on running text, so it renders at the
+     font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
+     per-size defaults; explicit leading-* utilities still win. */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+  line-height: normal;
   background: var(--background);
   color: var(--foreground);
 }
@@ -284,6 +294,16 @@
   --court-3: #C2502A;
   --court-4: #5B3FA0;
   --court-5: #0F766E;
+}
+
+/* Site routes: paint the canvas (overscroll, short pages) with the site
+   background instead of the dashboard's #F4F5F2. Same values as .site-theme. */
+body:has(.site-theme) {
+  background: #FFFFFF;
+}
+
+.dark body:has(.site-theme) {
+  background: #0D1124;
 }
 
 @layer base {
