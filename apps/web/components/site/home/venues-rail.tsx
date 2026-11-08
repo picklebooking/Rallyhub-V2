@@ -9,7 +9,7 @@ function VenuesRail() {
       <div className="flex items-end justify-between gap-4 px-4 md:flex-wrap md:px-0">
         <h2 className="font-heading text-[30px] leading-none font-extrabold tracking-[-1px] md:text-[52px] md:tracking-[-1.5px]">Venues players love</h2>
         <Link className="text-primary md:text-foreground py-2 text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:py-3 md:text-[15px]" href="/venues">
-          <span className="md:hidden">All →</span>
+          <span className="md:hidden">All&nbsp;→</span>
           <span className="hidden md:inline">Browse all venues →</span>
         </Link>
       </div>
@@ -24,7 +24,7 @@ function VenuesRail() {
               <CourtArt className="h-[180px] rounded-[22px] md:h-60 md:rounded-[28px]" tone={v.tone} />
               {v.todaysSlots.length > 0 && (
                 <span className="bg-card text-card-foreground absolute top-3 left-3 rounded-full px-2.5 py-1.5 text-xs font-bold md:top-4 md:left-4 md:px-3 md:py-2 md:text-[13px]">
-                  {v.todaysSlots.length} slots open today
+                  {v.todaysSlots.length} <span className="max-md:hidden">slots </span>open today
                 </span>
               )}
               <span aria-hidden="true" className="bg-ball border-ball-foreground absolute right-7 bottom-5 hidden size-[26px] rounded-full border-2 md:block" />

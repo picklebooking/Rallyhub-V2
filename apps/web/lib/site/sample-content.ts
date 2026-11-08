@@ -42,6 +42,11 @@ export const SAMPLE_CONTENT = {
     { time: "7:30 PM", level: "Advanced", venue: "Mactan Dink Pavilion", area: "Lapu-Lapu", fill: "88%", spots: "1 spot left" },
     { time: "8:00 PM", level: "All levels", venue: "Ayala Courtyard", area: "Cebu Business Park", fill: "25%", spots: "6 of 8 spots left" },
   ],
+  steps: [
+    { n: "1", title: "Find", body: "Search by area and time. Every opening you see is live from the venue.", phoneBody: "Search by area and time. Every opening is live from the venue." },
+    { n: "2", title: "Book or join", body: "Reserve the whole court or claim a spot in Open Play.", phoneBody: "Reserve the whole court or claim a spot in Open Play." },
+    { n: "3", title: "Play", body: "Instant confirmation and a reminder before you play.", phoneBody: "Instant confirmation and a reminder before you play." },
+  ],
   testimonial: {
     quote: "Real-time availability and instant online booking increased our court occupancy and cut no-shows dramatically.",
     author: "Apex Racquet Center",

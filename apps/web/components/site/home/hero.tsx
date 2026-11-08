@@ -183,7 +183,14 @@ function Hero() {
                       <path d={q.icon} />
                     </svg>
                   </span>
-                  {q.label}
+                  {q.label === "Open tonight" ? (
+                    <>
+                      <span className="md:hidden">Tonight</span>
+                      <span className="hidden md:inline">Open tonight</span>
+                    </>
+                  ) : (
+                    q.label
+                  )}
                 </Link>
               ))}
             </div>

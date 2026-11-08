@@ -29,7 +29,7 @@ function Features() {
             </span>
             <span className="font-heading text-[22px] font-extrabold md:text-[26px] md:tracking-[-0.5px]">{f.title}</span>
             <span className="text-muted-foreground text-sm leading-relaxed md:text-[15px] md:leading-[1.6]">{f.body}</span>
-            <span className="text-primary mt-auto flex items-center justify-between text-sm font-bold md:text-ink md:text-[15px] md:text-foreground">
+            <span className="text-primary mt-auto flex items-center justify-between text-sm font-bold md:text-[15px] md:text-foreground">
               <span>
                 {f.cta}
                 <span className="md:hidden"> →</span>

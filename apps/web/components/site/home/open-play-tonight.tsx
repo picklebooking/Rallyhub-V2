@@ -25,9 +25,9 @@ function OpenPlayTonight() {
           </PillLink>
         </div>
         <div className="flex flex-col gap-3.5 md:grid md:grid-cols-[repeat(auto-fit,minmax(260px,1fr))] md:gap-4">
-          {SAMPLE_CONTENT.sessions.map((s) => (
+          {SAMPLE_CONTENT.sessions.map((s, i) => (
             <div
-              className="bg-card flex flex-col gap-2.5 rounded-[18px] p-3.5 md:border-border md:gap-3.5 md:rounded-3xl md:border md:p-[22px]"
+              className={`bg-card flex flex-col gap-2.5 rounded-[18px] p-3.5 md:border-border md:gap-3.5 md:rounded-3xl md:border md:p-[22px] ${i >= 3 ? "max-md:hidden" : ""}`}
               key={`${s.time}-${s.venue}`}
             >
               <div className="flex items-center justify-between">
@@ -35,7 +35,10 @@ function OpenPlayTonight() {
                 <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${LEVEL_STYLES[s.level] ?? LEVEL_STYLES["All levels"]}`}>{s.level}</span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-muted-foreground text-sm md:text-foreground md:text-base md:font-bold">{s.venue}</span>
+                <span className="text-muted-foreground text-sm md:text-foreground md:text-base md:font-bold">
+                  {s.venue}
+                  <span className="md:hidden"> · {s.area}</span>
+                </span>
                 <span className="text-muted-foreground hidden text-sm md:block">{s.area}</span>
               </div>
               <div className="bg-border h-1.5 overflow-hidden rounded-full md:h-2">
