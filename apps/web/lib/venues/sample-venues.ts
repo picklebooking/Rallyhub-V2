@@ -11,6 +11,8 @@ export type SampleVenue = {
   reviewCount: number
   pricePerHour: number
   courtBadge: string
+  /** Court types derived from courtBadge (Indoor, Covered, Outdoor). */
+  courtTypes: string[]
   amenities: string[]
   todaysSlots: string[]
   image: string
@@ -27,6 +29,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 380,
     pricePerHour: 800,
     courtBadge: "Indoor AC · 10 courts",
+    courtTypes: ["Indoor"],
     amenities: ["High-power AC", "Pro shop on-site", "Locker & hot shower"],
     todaysSlots: ["5:00 PM", "6:30 PM", "8:00 PM"],
     image: "https://images.unsplash.com/photo-1778180883807-19962eda4d99?w=1200&q=80&auto=format&fit=crop",
@@ -41,6 +44,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 210,
     pricePerHour: 450,
     courtBadge: "Covered · 8 hardcourts",
+    courtTypes: ["Covered"],
     amenities: ["Food park lounge", "500 lux lighting", "Free surface parking"],
     todaysSlots: ["6:00 PM", "7:30 PM", "9:00 PM"],
     image: "https://images.unsplash.com/photo-1617144520113-88ae706a86eb?w=1200&q=80&auto=format&fit=crop",
@@ -55,6 +59,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 460,
     pricePerHour: 750,
     courtBadge: "Indoor buffered · 12 courts",
+    courtTypes: ["Indoor"],
     amenities: ["Replay AI cameras", "Ball machine rental", "Certified coaching"],
     todaysSlots: ["4:30 PM", "7:00 PM", "9:30 PM"],
     image: "https://images.unsplash.com/photo-1761927055615-f59ae714385b?w=1200&q=80&auto=format&fit=crop",
@@ -69,6 +74,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 140,
     pricePerHour: 400,
     courtBadge: "Weather-proof shaded · 6 courts",
+    courtTypes: ["Covered"],
     amenities: ["HVLS ceiling fans", "Secure parking", "Beginner clinics"],
     todaysSlots: ["7:00 AM", "8:30 AM", "5:00 PM"],
     image: "https://images.unsplash.com/photo-1515017804404-92b19fdfe6ac?w=1200&q=80&auto=format&fit=crop",
@@ -83,6 +89,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 185,
     pricePerHour: 850,
     courtBadge: "Boutique indoor · 5 premium courts",
+    courtTypes: ["Indoor"],
     amenities: ["Espresso bar", "Sauna & showers", "Demo paddle center"],
     todaysSlots: ["7:00 PM", "8:30 PM", "10:00 PM"],
     image: "https://images.unsplash.com/photo-1678734491865-d4dc8a5f5399?w=1200&q=80&auto=format&fit=crop",
@@ -97,6 +104,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     reviewCount: 95,
     pricePerHour: 500,
     courtBadge: "Lighted hardcourts · 8 outdoor courts",
+    courtTypes: ["Outdoor"],
     amenities: ["Outdoor tournament spec", "Clubhouse café", "Ladder leagues"],
     todaysSlots: ["8:00 PM", "9:00 PM", "10:00 PM"],
     image: "https://images.unsplash.com/photo-1520733772731-e33af4616207?w=1200&q=80&auto=format&fit=crop",

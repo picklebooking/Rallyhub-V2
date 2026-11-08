@@ -1,5 +1,11 @@
-import { VenuesPage } from "@/components/venues/venues-page"
+import { Suspense } from "react"
+
+import { MarketplacePage } from "@/components/site/venues/marketplace-page"
 
 export default function Page() {
-  return <VenuesPage />
+  return (
+    <Suspense>
+      <MarketplacePage />
+    </Suspense>
+  )
 }
