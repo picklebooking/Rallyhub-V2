@@ -21,6 +21,12 @@ const NAV_LINKS = [
   { label: "For facilities", href: "/sign-up" },
 ]
 
+const COMPACT_LINKS = [
+  { label: "Courts", href: "/venues", active: true },
+  { label: "Open Play", href: "/open-play", active: false },
+  { label: "For facilities", href: "/sign-up", active: false },
+]
+
 type SiteHeaderProps = {
   variant?: "default" | "compact"
   announcement?: { text: string; shortText?: string; href: string }
@@ -30,6 +36,45 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
   const { data: session, isPending } = authClient.useSession()
   const [open, setOpen] = useState(false)
   const user = session?.user
+
+  if (variant === "compact") {
+    return (
+      <div className="site-theme bg-background text-foreground border-border border-b font-sans">
+        <header className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8">
+          <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
+            <RallyHubLogo />
+          </Link>
+          <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
+            {COMPACT_LINKS.map((link) => (
+              <Link
+                aria-current={link.active ? "page" : undefined}
+                className={cn(
+                  "hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                  link.active && "text-primary",
+                )}
+                href={link.href}
+                key={link.label}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex min-w-11 items-center justify-end">
+            {isPending ? null : user ? (
+              <AccountMenu email={user.email} imageUrl={user.image} name={user.name} />
+            ) : (
+              <Link
+                className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+                href="/sign-in"
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
+        </header>
+      </div>
+    )
+  }
 
   return (
     <div className="site-theme bg-background text-foreground font-sans">
@@ -45,7 +90,7 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
         className={cn(
           "bg-background sticky top-0 z-30 border-b border-border md:static md:border-b-0",
           "mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8",
-          variant === "compact" ? "h-16" : "h-16 md:h-[76px]",
+          "h-16 md:h-[76px]",
         )}
       >
         <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
