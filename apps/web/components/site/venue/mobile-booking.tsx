@@ -107,7 +107,7 @@ function MobileBooking({
                   type="button"
                 >
                   <span className="text-sm font-bold">{c.name}</span>
-                  <span className={cn("text-[11px] font-semibold", on ? "text-hero-muted" : "text-success")}>{open} open</span>
+                  <span className={cn("text-[11px] font-semibold", on ? "text-ink-foreground/70" : "text-success")}>{open} open</span>
                 </button>
               )
             })}
