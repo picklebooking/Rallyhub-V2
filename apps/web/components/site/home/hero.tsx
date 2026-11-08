@@ -65,7 +65,7 @@ function PhoneMockup() {
           <span className="bg-card rounded-full px-2.5 py-1.5 text-xs font-semibold">IT Park ▾</span>
         </div>
         <div className="flex gap-1.5">
-          <span className="bg-ink-band text-ink-foreground rounded-full px-3 py-[7px] text-xs font-bold">Courts</span>
+          <span className="bg-ink text-ink-foreground rounded-full px-3 py-[7px] text-xs font-bold">Courts</span>
           <span className="bg-card rounded-full px-3 py-[7px] text-xs font-semibold">Open Play</span>
         </div>
         {SAMPLE_CONTENT.phoneSlots.map((s) => (
@@ -89,7 +89,7 @@ function PhoneMockup() {
             </div>
           </div>
         ))}
-        <div className="bg-ink-band text-ink-foreground mt-auto flex flex-col gap-2.5 rounded-[18px] p-3.5">
+        <div className="bg-ink-band text-hero-foreground mt-auto flex flex-col gap-2.5 rounded-[18px] p-3.5">
           <span className="text-ball text-[11px] font-bold tracking-[1px]">OPEN PLAY · 7:00 PM</span>
           <span className="text-[15px] font-bold">Intermediate doubles</span>
           <div className="flex items-center justify-between">
@@ -148,7 +148,7 @@ function Hero() {
               <span className="hidden md:inline">Book courts at the best venues in the metro, see what&apos;s open in real time, and jump into Open Play when you&apos;re short a fourth.</span>
             </p>
             <form
-              className="flex flex-col gap-2 md:max-w-[560px] md:flex-row md:rounded-full md:bg-hero-foreground md:p-2 md:shadow-xl"
+              className="flex flex-col gap-2 md:max-w-[576px] md:flex-row md:rounded-full md:bg-hero-foreground md:p-2 md:shadow-xl"
               onSubmit={onSubmit}
               role="search"
             >

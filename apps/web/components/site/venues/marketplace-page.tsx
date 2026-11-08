@@ -318,7 +318,7 @@ function MarketplacePage() {
 
       <div className="pointer-events-none sticky bottom-5 z-20 flex justify-center pb-5 md:hidden">
         <button
-          className="bg-ink-band text-ink-foreground pointer-events-auto flex min-h-11 items-center gap-2 rounded-full px-[22px] py-3.5 text-[15px] font-bold shadow-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="bg-ink text-ink-foreground pointer-events-auto flex min-h-11 items-center gap-2 rounded-full px-[22px] py-3.5 text-[15px] font-bold shadow-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           onClick={() => navigate(filters, 1, "map")}
           type="button"
         >

@@ -74,12 +74,12 @@ function AvailabilityGrid({
     <div className="border-border overflow-hidden rounded-[20px] border">
       <div className="max-h-[620px] overflow-auto">
         <div className="min-w-[860px]">
-          <div className={cn(cols, "bg-ink-band text-ink-foreground sticky top-0 z-[2]")}>
+          <div className={cn(cols, "bg-ink-band text-hero-foreground sticky top-0 z-[2]")}>
             <span className="bg-ink-band sticky left-0 px-3 py-3.5 text-[13px] font-bold whitespace-nowrap">{dayLabel}</span>
             {courts.map((c) => (
               <span className="flex flex-col items-center gap-0.5 px-1.5 py-2.5" key={c.name}>
                 <span className="text-sm font-bold">{c.name}</span>
-                <span className="text-ink-foreground/70 text-[11px]">{c.sub}</span>
+                <span className="text-hero-foreground/70 text-[11px]">{c.sub}</span>
               </span>
             ))}
           </div>

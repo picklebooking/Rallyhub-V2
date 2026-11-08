@@ -15,7 +15,7 @@ function HowItWorks() {
             className="flex items-start gap-3.5 md:flex-col md:items-center md:gap-3.5 md:px-4 md:py-2"
             key={s.n}
           >
-            <span className="flex size-12 flex-none items-center justify-center rounded-full bg-ink-band font-heading text-xl font-extrabold text-ink-foreground md:size-[72px] md:text-[30px]">
+            <span className="flex size-12 flex-none items-center justify-center rounded-full bg-ink font-heading text-xl font-extrabold text-ink-foreground md:size-[72px] md:text-[30px]">
               {s.n}
             </span>
             <span className="flex flex-col gap-1 md:items-center">

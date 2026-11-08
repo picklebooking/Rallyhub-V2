@@ -78,7 +78,7 @@ function VenueHero({ venue, facts }: { venue: SampleVenue; facts: Fact[] }) {
       <div className="grid h-[390px] grid-cols-[2fr_1fr_1fr] grid-rows-2 gap-2.5">
         <CourtArt className="row-span-2 rounded-3xl" tone={venue.tone} />
         <div aria-hidden="true" className="bg-court-2 rounded-3xl" />
-        <div aria-hidden="true" className="bg-muted-foreground rounded-3xl" />
+        <div aria-hidden="true" className="bg-muted-foreground dark:bg-disabled-foreground rounded-3xl" />
         <div aria-hidden="true" className="bg-court-4 rounded-3xl" />
         <div aria-hidden="true" className="bg-court-3 rounded-3xl" />
       </div>

@@ -42,7 +42,7 @@ function OpenPlayTonight() {
                 <span className="text-muted-foreground hidden text-sm md:block">{s.area}</span>
               </div>
               <div className="bg-border h-1.5 overflow-hidden rounded-full md:h-2">
-                <div className="bg-primary md:bg-ink-band h-full rounded-full" style={{ width: s.fill }} />
+                <div className="bg-primary md:bg-ink h-full rounded-full" style={{ width: s.fill }} />
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-bold md:text-sm md:font-semibold">{s.spots}</span>

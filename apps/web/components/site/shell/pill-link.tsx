@@ -8,9 +8,9 @@ type PillSize = "md" | "lg"
 
 const TONES: Record<PillTone, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  ink: "bg-ink-band text-ink-foreground hover:bg-ink-band/90",
+  ink: "bg-ink text-ink-foreground hover:bg-ink/90",
   coral: "bg-coral text-coral-foreground hover:bg-coral/90",
-  outline: "border-2 border-ink-band bg-transparent text-foreground hover:bg-muted",
+  outline: "border-2 border-ink bg-transparent text-foreground hover:bg-muted",
   white: "bg-hero-foreground text-ink-band hover:bg-hero-foreground/90",
   "ghost-on-hero": "border-2 border-hero-foreground/40 bg-transparent text-hero-foreground hover:bg-hero-foreground/10",
 }

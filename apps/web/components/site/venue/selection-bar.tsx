@@ -36,20 +36,20 @@ function SelectionBar({
       {count > 0 ? (
         <div className="sticky bottom-4 z-20 -mt-24 hidden justify-center px-4 pb-4 md:flex">
           <div
-            className="bg-ink-band text-ink-foreground flex w-full max-w-[980px] flex-wrap items-center gap-4 rounded-3xl py-3.5 pr-3.5 pl-6 shadow-[0_20px_48px] shadow-ink/35"
+            className="bg-ink-band text-hero-foreground flex w-full max-w-[980px] flex-wrap items-center gap-4 rounded-3xl py-3.5 pr-3.5 pl-6 shadow-[0_20px_48px] shadow-ink-band/35"
           >
             <span className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
               <span className="text-base font-bold">{title}</span>
-              <span className="text-ink-foreground/70 truncate text-[13px]">{detail}</span>
+              <span className="text-hero-foreground/70 truncate text-[13px]">{detail}</span>
             </span>
             {total ? (
               <span className="flex flex-col items-end">
-                <span className="text-ink-foreground/70 text-xs">Total</span>
+                <span className="text-hero-foreground/70 text-xs">Total</span>
                 <span className="font-heading text-[22px] font-extrabold">{total}</span>
               </span>
             ) : null}
             <button
-              className="border-ink-foreground/25 hover:bg-ink-foreground/10 min-h-12 rounded-full border px-4 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="border-hero-foreground/25 hover:bg-hero-foreground/10 min-h-12 rounded-full border px-4 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               onClick={onClear}
               type="button"
             >

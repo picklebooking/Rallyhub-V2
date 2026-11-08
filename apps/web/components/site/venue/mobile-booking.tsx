@@ -50,7 +50,7 @@ function pillBtn(on: boolean): string {
   return cn(
     "min-h-11 rounded-full px-3 text-[13px]",
     FOCUS,
-    on ? "bg-ink-band text-ink-foreground font-bold" : "border-input bg-card text-foreground border font-semibold",
+    on ? "bg-ink text-ink-foreground font-bold" : "border-input bg-card text-foreground border font-semibold",
   )
 }
 
@@ -100,7 +100,7 @@ function MobileBooking({
                   className={cn(
                     "flex min-h-14 min-w-24 shrink-0 flex-col items-start justify-center gap-0.5 rounded-[14px] px-3.5",
                     FOCUS,
-                    on ? "bg-ink-band text-ink-foreground" : "border-border bg-card text-foreground border",
+                    on ? "bg-ink text-ink-foreground" : "border-border bg-card text-foreground border",
                   )}
                   key={c.name}
                   onClick={() => setCourt(i)}
