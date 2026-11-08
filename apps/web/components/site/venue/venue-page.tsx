@@ -17,13 +17,16 @@ import {
   getSampleCellState,
   getSamplePrice,
 } from "@/lib/booking/sample-availability"
+import { SAMPLE_OPEN_PLAY_SESSIONS, getVenueDetails } from "@/lib/venues/sample-venue-details"
 import { SAMPLE_VENUES } from "@/lib/venues/sample-venues"
 
 import { AvailabilityGrid } from "./availability-grid"
 import { DateRail } from "./date-rail"
 import { MobileBooking } from "./mobile-booking"
 import { SelectionBar } from "./selection-bar"
+import { VenueAbout, VenueAboutPhone, VenueLocation } from "./venue-about"
 import { VenueHero, VenueHeroPhone, type Fact } from "./venue-hero"
+import { VenueOpenPlay, VenueOpenPlayPhone } from "./venue-open-play"
 
 type VenuePageProps = {
   slug: string
@@ -57,6 +60,8 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
 
   const [state, setState] = useState<GridState>({ day: 0, selected: initialSelected, showPast: false })
   const [tab, setTab] = useState("book")
+  const [section, setSection] = useState("availability")
+  const details = getVenueDetails(venue)
 
   const day = days[state.day] ?? days[0]!
   const getCellState = (court: number, hour: number) => getSampleCellState(state.day, court, hour, nowHour)
@@ -105,14 +110,16 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
       {/* Desktop */}
       <nav aria-label="On this page" className="bg-background border-border sticky top-0 z-10 mt-7 hidden border-b md:block">
         <div className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-8">
-          {SECTION_LINKS.map((l, i) => (
+          {SECTION_LINKS.map((l) => (
             <a
+              aria-current={section === l.href.slice(1) ? "location" : undefined}
               className={cn(
                 "border-b-[3px] px-3.5 py-4 text-[15px] outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
-                i === 0 ? "border-primary text-primary font-bold" : "text-muted-foreground border-transparent font-semibold",
+                section === l.href.slice(1) ? "border-primary text-primary font-bold" : "text-muted-foreground border-transparent font-semibold",
               )}
               href={l.href}
               key={l.label}
+              onClick={() => setSection(l.href.slice(1))}
             >
               {l.label}
             </a>
@@ -155,10 +162,17 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
           />
           <span className="text-muted-foreground text-[13px]">Prices may differ for peak hours. All times in Philippine time.</span>
         </section>
-        {/* TODO(Task 11): fill #open-play, #about and #location sections here. */}
-        <section className="mx-auto max-w-[1280px] scroll-mt-16 px-8 pt-14" id="open-play" />
-        <section className="mx-auto max-w-[1280px] scroll-mt-16 px-8 pt-14" id="about" />
-        <section className="mx-auto min-h-36 max-w-[1280px] scroll-mt-16 px-8 pt-14 pb-36" id="location" />
+        <section className="mx-auto flex max-w-[1280px] scroll-mt-16 flex-col gap-4 px-8 pt-14" id="open-play">
+          <VenueOpenPlay sessions={SAMPLE_OPEN_PLAY_SESSIONS} />
+        </section>
+        <section className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-6 px-8 pt-14 pb-36">
+          <div className="min-w-0 flex-[3_1_520px] scroll-mt-16" id="about">
+            <VenueAbout details={details} />
+          </div>
+          <div className="min-w-0 flex-[2_1_360px] scroll-mt-16" id="location">
+            <VenueLocation details={details} />
+          </div>
+        </section>
       </div>
 
       {/* Phone */}
@@ -190,12 +204,11 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
             state={state}
           />
         </TabsContent>
-        {/* TODO(Task 11): replace these placeholders with the Open Play list and About content. */}
-        <TabsContent className="text-muted-foreground px-4 py-10 text-center text-sm" value="open-play">
-          Coming in the next step
+        <TabsContent value="open-play">
+          <VenueOpenPlayPhone sessions={SAMPLE_OPEN_PLAY_SESSIONS} />
         </TabsContent>
-        <TabsContent className="text-muted-foreground px-4 py-10 text-center text-sm" value="about">
-          Coming in the next step
+        <TabsContent value="about">
+          <VenueAboutPhone details={details} />
         </TabsContent>
       </Tabs>
 
