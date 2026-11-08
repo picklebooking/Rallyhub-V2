@@ -65,6 +65,16 @@ export function hiddenPastCount(args: BuildRowsArgs): number {
   return count
 }
 
+/** Past rows for today, regardless of showPast. */
+export function pastCount(args: BuildRowsArgs): number {
+  if (!args.isToday) return 0
+  let count = 0
+  for (let hour = args.openHour; hour <= args.closeHour; hour++) {
+    if (hour < args.nowHour) count++
+  }
+  return count
+}
+
 export function toggleSlot(state: GridState, key: string): GridState {
   const selected = state.selected.includes(key)
     ? state.selected.filter((k) => k !== key)

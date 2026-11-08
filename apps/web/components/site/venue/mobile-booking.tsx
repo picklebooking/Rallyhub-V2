@@ -7,6 +7,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import {
   buildRows,
+  pastCount,
   formatHour,
   slotKey,
   toggleSlot,
@@ -69,7 +70,7 @@ function MobileBooking({
   const isToday = state.day === 0
   const args = { openHour, closeHour, isToday, nowHour, showPast: state.showPast }
   const rows = buildRows(args)
-  const pastTotal = isToday ? Math.max(0, Math.min(nowHour, closeHour + 1) - openHour) : 0
+  const pastTotal = pastCount(args)
   const hasPast = isToday && pastTotal > 0
   const stateOf = (c: number, h: number, past: boolean): CellState => (past ? "past" : getCellState(c, h))
 

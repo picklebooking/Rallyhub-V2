@@ -7,7 +7,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   buildRows,
   formatHour,
-  hiddenPastCount,
+  pastCount,
   slotKey,
   toggleSlot,
   type CellState,
@@ -66,9 +66,8 @@ function AvailabilityGrid({
   const isToday = state.day === 0
   const args = { openHour, closeHour, isToday, nowHour, showPast: state.showPast }
   const rows = buildRows(args)
-  const hiddenPast = hiddenPastCount(args)
-  const hasPast = isToday && (hiddenPast > 0 || state.showPast)
-  const pastTotal = isToday ? Math.max(0, Math.min(nowHour, closeHour + 1) - openHour) : 0
+  const pastTotal = pastCount(args)
+  const hasPast = pastTotal > 0
   const cols = "grid grid-cols-[112px_repeat(6,minmax(0,1fr))]"
 
   return (

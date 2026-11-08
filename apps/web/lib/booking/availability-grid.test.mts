@@ -4,6 +4,7 @@ import test from "node:test"
 import {
   buildRows,
   hiddenPastCount,
+  pastCount,
   pickDay,
   summarizeSelection,
   toggleSlot,
@@ -92,4 +93,14 @@ test("summarizeSelection groups by court and sorts hours", () => {
     count: 3,
     detail: "Court 2 · 7 PM, 8 PM  ·  Court 4 · 7 AM",
   })
+})
+
+test("pastCount counts past rows regardless of showPast", () => {
+  const at = (nowHour: number, isToday = true, showPast = false) =>
+    pastCount({ ...base, isToday, nowHour, showPast })
+  assert.equal(at(17), 11)
+  assert.equal(at(17, true, true), 11)
+  assert.equal(at(23), 17)
+  assert.equal(at(2), 0)
+  assert.equal(at(17, false), 0)
 })

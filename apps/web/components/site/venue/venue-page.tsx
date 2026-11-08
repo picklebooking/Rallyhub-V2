@@ -8,7 +8,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { SiteHeader } from "@/components/site/shell/site-header"
 import { buildConfirmationHref } from "@/lib/booking/confirmation"
 import { buildDateRail, getManilaNow } from "@/lib/booking/dates"
-import { summarizeSelection, type GridState } from "@/lib/booking/availability-grid"
+import { pickDay, summarizeSelection, type GridState } from "@/lib/booking/availability-grid"
 import {
   CLOSE_HOUR,
   OPEN_HOUR,
@@ -90,11 +90,11 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
   const titleBase = `${count} slot${count === 1 ? "" : "s"}`
   const href = buildConfirmationHref({ slug, date: day.iso, slots: state.selected })
 
-  const pickDay = (d: number) => setState({ day: d, selected: [], showPast: false })
+  const onPickDay = (d: number) => setState((s) => pickDay(s, d))
   const clear = () => setState((s) => ({ ...s, selected: [] }))
 
   return (
-    <div className="bg-background text-foreground font-sans">
+    <div className="bg-surface-soft text-foreground min-h-svh font-sans md:bg-background">
       <div className="hidden md:block">
         <SiteHeader variant="compact" />
       </div>
@@ -141,7 +141,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
               ))}
             </ul>
           </div>
-          <DateRail days={days} onPick={pickDay} openCounts={openCounts} value={state.day} />
+          <DateRail days={days} onPick={onPickDay} openCounts={openCounts} value={state.day} />
           <AvailabilityGrid
             closeHour={CLOSE_HOUR}
             courts={SAMPLE_COURTS}
@@ -178,7 +178,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
           ))}
         </TabsList>
         <TabsContent className="flex flex-col gap-4 pt-4 pb-36 text-base" value="book">
-          <DateRail days={days} onPick={pickDay} openCounts={openCounts} value={state.day} variant="phone" />
+          <DateRail days={days} onPick={onPickDay} openCounts={openCounts} value={state.day} variant="phone" />
           <MobileBooking
             closeHour={CLOSE_HOUR}
             courts={SAMPLE_COURTS}
@@ -206,6 +206,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
         onClear={clear}
         phoneVisible={tab === "book"}
         title={`${titleBase} selected · ${day.longLabel}`}
+        phoneTitle={`${titleBase} · ${day.longLabel}`}
         total={total}
       />
     </div>

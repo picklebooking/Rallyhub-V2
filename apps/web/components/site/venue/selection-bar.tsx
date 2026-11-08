@@ -3,6 +3,8 @@ import { PillLink } from "@/components/site/shell/pill-link"
 type SelectionBarProps = {
   count: number
   title: string
+  /** Phone title; defaults to title. */
+  phoneTitle?: string
   detail: string
   /** Formatted total, e.g. "₱1,600". Omit when any price is unknown. */
   total?: string
@@ -17,6 +19,7 @@ type SelectionBarProps = {
 function SelectionBar({
   count,
   title,
+  phoneTitle,
   detail,
   total,
   onClear,
@@ -27,10 +30,12 @@ function SelectionBar({
 }: SelectionBarProps) {
   return (
     <>
+      <p aria-live="polite" className="sr-only" role="status">
+        {count > 0 ? `${title}. ${detail}` : "No slots selected"}
+      </p>
       {count > 0 ? (
         <div className="sticky bottom-4 z-20 -mt-24 hidden justify-center px-4 pb-4 md:flex">
           <div
-            aria-live="polite"
             className="bg-ink-band text-ink-foreground flex w-full max-w-[980px] flex-wrap items-center gap-4 rounded-3xl py-3.5 pr-3.5 pl-6 shadow-[0_20px_48px] shadow-ink/35"
           >
             <span className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
@@ -60,7 +65,7 @@ function SelectionBar({
         <div className="bg-card border-border sticky bottom-0 z-20 -mt-[120px] flex flex-col gap-2.5 border-t px-4 pt-3 pb-5 shadow-[0_-10px_30px] shadow-ink/10 md:hidden">
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 flex-col">
-              <span className="text-[15px] font-bold">{count > 0 ? title : phoneEmptyTitle}</span>
+              <span className="text-[15px] font-bold">{count > 0 ? (phoneTitle ?? title) : phoneEmptyTitle}</span>
               <span className="text-muted-foreground truncate text-xs">{count > 0 ? detail : phoneEmptyDetail}</span>
             </span>
             {count > 0 && total ? <span className="font-heading text-xl font-extrabold whitespace-nowrap">{total}</span> : null}
