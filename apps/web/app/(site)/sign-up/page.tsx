@@ -1,3 +1,10 @@
-import { AuthPage } from "@/components/auth/auth-page"
+import { SignUpPage } from "@/components/site/auth/sign-up-page"
 
-export default function Page() { return <AuthPage mode="sign-up" /> }
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  return <SignUpPage initialRole={role === "venue" ? "venue" : "player"} />
+}

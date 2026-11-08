@@ -1,13 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import {
-  RiEyeLine,
-  RiEyeOffLine,
-  RiLockPasswordLine,
-  RiMailLine,
-  RiUserLine,
-} from "@remixicon/react"
+import { RiEyeLine, RiEyeOffLine } from "@remixicon/react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useForm } from "react-hook-form"
 import { useRouter } from "next/navigation"
@@ -22,6 +16,8 @@ import { signInSchema, signUpSchema } from "@/lib/validations/auth"
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up"
+  /** Sign-up submit label; the role picker switches it. */
+  submitLabel?: string
 }
 
 type AuthFormValues = {
@@ -29,12 +25,6 @@ type AuthFormValues = {
   name: string
   password: string
 }
-
-const FIELD_ICONS = {
-  name: RiUserLine,
-  email: RiMailLine,
-  password: RiLockPasswordLine,
-} as const
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
@@ -59,7 +49,7 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
-function AuthForm({ mode }: AuthFormProps) {
+function AuthForm({ mode, submitLabel }: AuthFormProps) {
   const router = useRouter()
   const [googleIsPending, setGoogleIsPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -117,7 +107,7 @@ function AuthForm({ mode }: AuthFormProps) {
 
   const fields = isSignUp
     ? [
-        { id: "name", label: "Name", type: "text" },
+        { id: "name", label: "Full name", type: "text" },
         { id: "email", label: "Email", type: "email" },
         { id: "password", label: "Password", type: "password" },
       ]
@@ -126,45 +116,64 @@ function AuthForm({ mode }: AuthFormProps) {
         { id: "password", label: "Password", type: "password" },
       ]
 
+  const fieldHeight = "h-[54px] min-[860px]:h-[52px]"
+  const fieldPlaceholders: Record<string, string> = {
+    name: "Juan Dela Cruz",
+    email: "you@example.com",
+    password: isSignUp ? "At least 8 characters" : "",
+  }
+
   return (
-    <div className="border-border bg-card rounded-2xl border p-6 shadow-sm sm:p-7">
-      <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
-        <Button
-          className="hover:border-border h-11 w-full gap-2.5 rounded-full font-semibold transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
-          disabled={form.formState.isSubmitting || googleIsPending}
-          onClick={handleGoogleSignIn}
-          type="button"
-          variant="outline"
-        >
-          <GoogleIcon className="size-4" />
-          {googleIsPending ? "Connecting to Google…" : "Continue with Google"}
-        </Button>
-        <div className="flex items-center gap-3" aria-hidden="true">
-          <div className="bg-border h-px flex-1" />
-          <span className="text-muted-foreground text-xs font-medium">or</span>
-          <div className="bg-border h-px flex-1" />
-        </div>
+    <form
+      className={`flex flex-col gap-[18px] ${isSignUp ? "min-[860px]:gap-[22px]" : "min-[860px]:gap-6"}`}
+      onSubmit={form.handleSubmit(onSubmit)}
+      noValidate
+    >
+      <Button
+        className="h-[54px] w-full gap-2.5 rounded-2xl border-input bg-background text-[15px] font-semibold text-foreground hover:bg-muted min-[860px]:h-[52px] min-[860px]:rounded-[14px]"
+        disabled={form.formState.isSubmitting || googleIsPending}
+        onClick={handleGoogleSignIn}
+        type="button"
+        variant="outline"
+      >
+        <GoogleIcon className="size-[18px]" />
+        {googleIsPending
+          ? "Connecting to Google…"
+          : isSignUp
+            ? "Sign up with Google"
+            : "Continue with Google"}
+      </Button>
+      <div
+        className="text-faint-foreground flex items-center gap-3 text-[13px]"
+        aria-hidden="true"
+      >
+        <span className="bg-border h-px flex-1" />
+        {isSignUp ? "or" : "or with email"}
+        <span className="bg-border h-px flex-1" />
+      </div>
+      <div className={`flex flex-col gap-3.5 ${isSignUp ? "" : "min-[860px]:gap-4"}`}>
         {fields.map((field) => {
           const fieldName = field.id as keyof AuthFormValues
           const error = form.formState.errors[fieldName]?.message
-          const Icon = FIELD_ICONS[fieldName]
           const isPassword = field.id === "password"
           const inputType = isPassword && showPassword ? "text" : field.type
 
           return (
-            <div className="space-y-2" key={field.id}>
-              <Label htmlFor={field.id}>{field.label}</Label>
+            <div className="flex flex-col gap-2" key={field.id}>
+              <Label className="text-sm font-semibold" htmlFor={field.id}>
+                {field.label}
+              </Label>
               <div className="relative">
-                <Icon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
                 <Input
                   id={field.id}
                   type={inputType}
+                  placeholder={fieldPlaceholders[field.id]}
                   autoComplete={
                     field.id === "password" ? "current-password" : field.id
                   }
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${field.id}-error` : undefined}
-                  className={isPassword ? "h-11 pr-10 pl-10" : "h-11 pl-10"}
+                  className={`${fieldHeight} border-input bg-background rounded-2xl px-4 text-base font-medium min-[860px]:rounded-[14px] min-[860px]:text-[15px] ${isPassword ? "pr-12" : ""}`}
                   {...form.register(fieldName)}
                 />
                 {isPassword ? (
@@ -172,7 +181,7 @@ function AuthForm({ mode }: AuthFormProps) {
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3.5 -translate-y-1/2 transition-colors"
+                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none transition-colors focus-visible:ring-3"
                   >
                     {showPassword ? (
                       <RiEyeOffLine className="size-4" />
@@ -199,33 +208,37 @@ function AuthForm({ mode }: AuthFormProps) {
             </div>
           )
         })}
-        <AnimatePresence>
-          {serverError ? (
-            <motion.p
-              initial={{ opacity: 0, y: -4, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: "auto" }}
-              exit={{ opacity: 0, y: -4, height: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="text-destructive text-sm"
-              role="alert"
-            >
-              {serverError}
-            </motion.p>
-          ) : null}
-        </AnimatePresence>
-        <Button
-          className="h-11 w-full rounded-full bg-primary font-bold text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0"
-          disabled={form.formState.isSubmitting}
-          type="submit"
-        >
-          {form.formState.isSubmitting
-            ? "Please wait…"
-            : isSignUp
-              ? "Create account"
-              : "Sign in"}
-        </Button>
-      </form>
-    </div>
+      </div>
+      <AnimatePresence>
+        {serverError ? (
+          <motion.p
+            initial={{ opacity: 0, y: -4, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: "auto" }}
+            exit={{ opacity: 0, y: -4, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="text-destructive text-sm"
+            role="alert"
+          >
+            {serverError}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
+      <Button
+        className={`h-14 w-full rounded-full text-base font-bold min-[860px]:h-[54px] ${
+          isSignUp
+            ? "bg-coral text-coral-foreground hover:bg-coral/90"
+            : "bg-primary text-primary-foreground hover:bg-primary/90"
+        }`}
+        disabled={form.formState.isSubmitting}
+        type="submit"
+      >
+        {form.formState.isSubmitting
+          ? "Please wait…"
+          : isSignUp
+            ? (submitLabel ?? "Create account")
+            : "Sign in"}
+      </Button>
+    </form>
   )
 }
 

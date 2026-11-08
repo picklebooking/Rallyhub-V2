@@ -1,3 +1,5 @@
-import { AuthPage } from "@/components/auth/auth-page"
+import { SignInPage } from "@/components/site/auth/sign-in-page"
 
-export default function Page() { return <AuthPage mode="sign-in" /> }
+export default function Page() {
+  return <SignInPage />
+}
