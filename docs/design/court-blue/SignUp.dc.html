@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6FB}
+a{text-decoration:none;color:inherit}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+input:focus{outline:2px solid #2346E8;outline-offset:1px}
+</style>
+</helmet>
+<div style="background: #F5F6FB; color: #121833; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 1000px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 64px; box-sizing: border-box">
+  <svg width="260" height="260" viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; left: -70px; bottom: 80px"><circle cx="100" cy="100" r="92" fill="#D7F205" stroke="#141600" stroke-width="4"></circle><circle cx="70" cy="62" r="9" fill="#141600"></circle><circle cx="112" cy="50" r="9" fill="#141600"></circle><circle cx="140" cy="92" r="9" fill="#141600"></circle><circle cx="96" cy="98" r="9" fill="#141600"></circle><circle cx="56" cy="108" r="8" fill="#141600"></circle><circle cx="120" cy="140" r="8" fill="#141600"></circle></svg>
+  <div aria-hidden="true" style="position: absolute; right: -120px; top: 120px; width: 360px; height: 360px; border-radius: 50%; background: #FF7A4D"></div>
+
+  <a href="Main.dc.html" class="h" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; position: relative">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#D7F205" stroke="#141600" stroke-width="2"></circle><circle cx="10" cy="10" r="2" fill="#141600"></circle><circle cx="18" cy="9" r="2" fill="#141600"></circle><circle cx="21" cy="17" r="2" fill="#141600"></circle><circle cx="13" cy="18" r="2" fill="#141600"></circle></svg>RallyHub
+  </a>
+
+  <main style="position: relative; margin-top: 40px; width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 32px; padding: 40px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(18,24,51,0.12); display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px; text-align: center">
+      <h1 class="h" style="margin: 0; font-weight: 800; font-size: 38px; letter-spacing: -1px">Join RallyHub</h1>
+      <p style="margin: 0; font-size: 16px; color: #525A75">Free to join. Book your first court in a minute.</p>
+    </div>
+
+    <fieldset style="border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">I'm here to</legend>
+      <sc-for list="{{roles}}" as="r" hint-placeholder-count="2">
+        <button type="button" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="{{r.style}}">
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: {{r.iconBg}}; color: {{r.iconFg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+          <span style="font-weight: 700; font-size: 15px">{{r.title}}</span>
+          <span style="font-size: 13px; color: #525A75; font-weight: 500">{{r.sub}}</span>
+        </button>
+      </sc-for>
+    </fieldset>
+
+    <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; border: 1px solid #D5DAE8; background: #FFFFFF; font: 600 15px 'Plus Jakarta Sans', sans-serif; color: #121833; cursor: pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#121833" stroke-width="2"></circle><path d="M12 12h6" stroke="#121833" stroke-width="2"></path></svg>Sign up with Google
+    </button>
+    <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6A7290"><span style="flex: 1; height: 1px; background: #E3E6F0"></span>or<span style="flex: 1; height: 1px; background: #E3E6F0"></span></div>
+
+    <form style="display: flex; flex-direction: column; gap: 14px">
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">Full name<input type="text" placeholder="Juan Dela Cruz" style="min-height: 50px; border-radius: 14px; border: 1px solid #D5DAE8; padding: 0 16px; font: 500 15px 'Plus Jakarta Sans', sans-serif; color: #121833"></label>
+      <sc-if value="{{isVenue}}" hint-placeholder-val="{{ false }}">
+        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">Venue name<input type="text" placeholder="e.g. The Baseline Club" style="min-height: 50px; border-radius: 14px; border: 1px solid #D5DAE8; padding: 0 16px; font: 500 15px 'Plus Jakarta Sans', sans-serif; color: #121833"></label>
+      </sc-if>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">Email<input type="email" placeholder="you@example.com" style="min-height: 50px; border-radius: 14px; border: 1px solid #D5DAE8; padding: 0 16px; font: 500 15px 'Plus Jakarta Sans', sans-serif; color: #121833"></label>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600">Password<input type="password" placeholder="At least 8 characters" style="min-height: 50px; border-radius: 14px; border: 1px solid #D5DAE8; padding: 0 16px; font: 500 15px 'Plus Jakarta Sans', sans-serif; color: #121833">
+        <span style="display: flex; gap: 4px"><span style="flex: 1; height: 4px; border-radius: 4px; background: #2346E8"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #2346E8"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #E3E6F0"></span><span style="flex: 1; height: 4px; border-radius: 4px; background: #E3E6F0"></span></span>
+      </label>
+      <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #525A75; line-height: 1.5; padding: 6px 0"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2346E8; margin-top: 2px">I agree to the <a href="#" style="color: #2346E8; font-weight: 600">Terms</a> and <a href="#" style="color: #2346E8; font-weight: 600">Privacy Policy</a></label>
+      <button type="button" style="min-height: 54px; border-radius: 999px; border: 0; background: #FF7A4D; color: #1E0A02; font: 700 16px 'Plus Jakarta Sans', sans-serif; cursor: pointer">{{cta}}</button>
+    </form>
+    <p style="margin: 0; font-size: 15px; color: #525A75; text-align: center">Already have an account? <a href="SignIn.dc.html" style="color: #2346E8; font-weight: 700">Sign in</a></p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { role: 'player' }; }
+  renderVals() {
+    const role = this.state.role;
+    const mk = (id, title, sub, icon) => {
+      const on = role === id;
+      return {
+        title, sub, icon,
+        pressed: on ? 'true' : 'false',
+        iconBg: on ? '#2346E8' : '#EEF2FF',
+        iconFg: on ? '#FFFFFF' : '#2346E8',
+        pick: () => this.setState({ role: id }),
+        style: 'display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:16px;border-radius:18px;cursor:pointer;font-family:Plus Jakarta Sans,sans-serif;color:#121833;background:' + (on ? '#EEF2FF' : '#FFFFFF') + ';border:2px solid ' + (on ? '#2346E8' : '#E3E6F0')
+      };
+    };
+    return {
+      roles: [
+        mk('player', 'Play', 'Book courts and join Open Play', 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5'),
+        mk('venue', 'List a venue', 'Manage courts and bookings', 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6')
+      ],
+      isVenue: role === 'venue',
+      cta: role === 'venue' ? 'Create venue account' : 'Create account'
+    };
+  }
+}
+</script>
+</body>
+</html>

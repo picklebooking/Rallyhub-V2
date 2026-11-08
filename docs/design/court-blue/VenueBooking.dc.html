@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Venue and court booking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+.mosaic{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:190px 190px;gap:10px}
+.mosaic > :first-child{grid-row:span 2}
+.cell:hover:not(:disabled){filter:brightness(0.96)}
+@media (max-width:760px){.wrap{padding:0 16px}.hide-sm{display:none !important}.mosaic{grid-template-columns:1fr;grid-template-rows:240px}.mosaic > :not(:first-child){display:none}.mosaic > :first-child{grid-row:auto}}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #121833; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh">
+
+  <header style="border-bottom: 1px solid #E3E6F0">
+    <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px">
+      <a href="Main.dc.html" class="h" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px">
+        <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#D7F205" stroke="#141600" stroke-width="2"></circle><circle cx="10" cy="10" r="2" fill="#141600"></circle><circle cx="18" cy="9" r="2" fill="#141600"></circle><circle cx="21" cy="17" r="2" fill="#141600"></circle><circle cx="13" cy="18" r="2" fill="#141600"></circle></svg>RallyHub
+      </a>
+      <nav class="hide-sm" style="display: flex; gap: 6px; font-size: 15px; font-weight: 600"><a href="Marketplace.dc.html" style="padding: 12px 14px; color: #2346E8">Courts</a><a href="#" style="padding: 12px 14px">Open Play</a><a href="#" style="padding: 12px 14px">For facilities</a></nav>
+      <a href="SignIn.dc.html" aria-label="Account" style="width: 44px; height: 44px; border-radius: 50%; background: #2346E8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px">JP</a>
+    </div>
+  </header>
+
+  <!-- HERO: title first, then mosaic -->
+  <section class="wrap" style="padding-top: 28px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+        <a href="Marketplace.dc.html" style="font-size: 14px; font-weight: 600; color: #525A75">‹ All courts in IT Park</a>
+        <h1 class="h" style="margin: 0; font-weight: 800; font-size: 56px; letter-spacing: -2px; line-height: 0.95">The Baseline Club</h1>
+        <span style="font-size: 15px; color: #525A75">IT Park, Lahug, Cebu City · <span style="color: #1F9D63; font-weight: 700">Open now</span> until [CLOSE]</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" aria-label="Save venue" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #D5DAE8; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #121833; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+        <button type="button" aria-label="Share" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #D5DAE8; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #121833; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></svg></button>
+        <a href="#availability" style="display: flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #2346E8; color: #FFFFFF; font-weight: 700; font-size: 15px">Check availability</a>
+      </div>
+    </div>
+
+    <div class="mosaic">
+      <div style="border-radius: 24px; background: #2D5DA8; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+        <div style="width: 40%; height: 80%; border: 4px solid rgba(255,255,255,0.9); box-sizing: border-box; position: relative; transform: perspective(560px) rotateX(42deg)"><div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 4px solid rgba(255,255,255,0.9)"></div><div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 3px solid rgba(255,255,255,0.7)"></div><div style="position: absolute; left: 0; right: 0; top: 67%; border-top: 3px solid rgba(255,255,255,0.7)"></div></div>
+        <span style="position: absolute; left: 16px; top: 16px; background: #D7F205; color: #141600; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px">Instant confirmation</span>
+      </div>
+      <div style="border-radius: 24px; background: #1F6B4E"></div>
+      <div style="border-radius: 24px; background: #3A4260"></div>
+      <div style="border-radius: 24px; background: #5B3FA0"></div>
+      <div style="border-radius: 24px; background: #C2502A; position: relative"><button type="button" style="position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #FFFFFF; font: 700 13px 'Plus Jakarta Sans', sans-serif; color: #121833; cursor: pointer">Show all photos</button></div>
+    </div>
+
+    <!-- Fact strip -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border: 1px solid #E3E6F0; border-radius: 20px; overflow: hidden">
+      <sc-for list="{{facts}}" as="f" hint-placeholder-count="4">
+        <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid #E3E6F0"><span style="font-size: 12px; font-weight: 700; color: #525A75">{{f.k}}</span><span class="h" style="font-weight: 800; font-size: 20px">{{f.v}}</span></div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Section nav -->
+  <nav aria-label="On this page" style="position: sticky; top: 0; z-index: 4; background: #FFFFFF; border-bottom: 1px solid #E3E6F0; margin-top: 28px">
+    <div class="wrap" style="display: flex; gap: 4px; overflow-x: auto">
+      <a href="#availability" style="padding: 16px 14px; font-weight: 700; font-size: 15px; color: #2346E8; border-bottom: 3px solid #2346E8">Availability</a>
+      <a href="#openplay" style="padding: 16px 14px; font-weight: 600; font-size: 15px; color: #525A75">Open Play</a>
+      <a href="#about" style="padding: 16px 14px; font-weight: 600; font-size: 15px; color: #525A75">About</a>
+      <a href="#location" style="padding: 16px 14px; font-weight: 600; font-size: 15px; color: #525A75">Location &amp; hours</a>
+    </div>
+  </nav>
+
+  <!-- AVAILABILITY: full width -->
+  <section id="availability" class="wrap" style="padding-top: 36px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px"><h2 class="h" style="margin: 0; font-weight: 800; font-size: 34px; letter-spacing: -1px">Pick your court and time</h2><span style="font-size: 14px; color: #525A75">Select one or more slots, across any courts.</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #3A4260">
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 6px"><span style="{{l.sw}}"></span>{{l.label}}</span></sc-for>
+      </div>
+    </div>
+
+    <!-- Date rail -->
+    <div style="display: flex; gap: 8px; align-items: stretch">
+      <div style="flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="10"><button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="{{d.style}}"><span style="font-size: 12px; font-weight: 700">{{d.dow}}</span><span class="h" style="font-size: 22px; font-weight: 800">{{d.num}}</span><span style="{{d.availStyle}}">{{d.avail}}</span></button></sc-for>
+      </div>
+      <button type="button" style="flex: 0 0 auto; min-width: 88px; border-radius: 16px; border: 1px dashed #B8C0DA; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 700 12px 'Plus Jakarta Sans', sans-serif; color: #2346E8; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>More dates</button>
+    </div>
+
+    <!-- Grid: whole day in one scroll box -->
+    <div style="border: 1px solid #E3E6F0; border-radius: 20px; overflow: hidden">
+      <div style="max-height: 620px; overflow: auto">
+        <div style="min-width: 860px">
+          <div style="display: grid; grid-template-columns: 112px repeat(6, minmax(0, 1fr)); position: sticky; top: 0; z-index: 2; background: #121833; color: #FFFFFF">
+            <span style="padding: 14px 16px; font-size: 13px; font-weight: 700; position: sticky; left: 0; background: #121833">{{dayShort}}</span>
+            <sc-for list="{{courtHeads}}" as="c" hint-placeholder-count="6"><span style="padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{c.name}}</span><span style="font-size: 11px; color: #C9CEE0">{{c.sub}}</span></span></sc-for>
+          </div>
+          <sc-if value="{{hasPast}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{togglePast}}" style="width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid #EEF0F5; background: #F5F6FB; font: 600 13px 'Plus Jakarta Sans', sans-serif; color: #525A75; cursor: pointer">{{pastLabel}}</button>
+          </sc-if>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+            <div style="{{r.rowStyle}}">
+              <span style="{{r.timeStyle}}"><span style="font-size: 13px; font-weight: 700">{{r.time}}</span><span style="{{r.tagStyle}}">{{r.tag}}</span></span>
+              <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
+                <span style="padding: 4px"><button type="button" class="cell" onClick="{{c.pick}}" disabled="{{c.disabled}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.label}}</button></span>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <span style="font-size: 13px; color: #525A75">Prices may differ for peak hours. All times in Philippine time.</span>
+  </section>
+
+  <!-- OPEN PLAY -->
+  <section id="openplay" class="wrap" style="padding-top: 56px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px"><h2 class="h" style="margin: 0; font-weight: 800; font-size: 30px; letter-spacing: -0.8px">Open Play at this venue</h2><span style="font-size: 14px; color: #525A75">Need just one spot? Join a session.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px">
+      <sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+        <div style="background: #FFF1EC; border-radius: 22px; padding: 18px; display: flex; gap: 14px; align-items: center">
+          <span style="flex: 0 0 64px; height: 64px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 11px; font-weight: 700; color: #A33C12">{{s.day}}</span><span class="h" style="font-weight: 800; font-size: 20px">{{s.time}}</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="font-weight: 700; font-size: 15px">{{s.level}}</span><span style="font-size: 13px; color: #525A75">{{s.court}} · {{s.spots}}</span></span>
+          <a href="#" style="background: #FF7A4D; color: #1E0A02; font-weight: 700; font-size: 14px; padding: 12px 16px; border-radius: 999px">Join</a>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ABOUT + LOCATION -->
+  <section class="wrap" style="padding-top: 56px; padding-bottom: 140px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div id="about" style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h2 class="h" style="margin: 0; font-weight: 800; font-size: 30px; letter-spacing: -0.8px">About the venue</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.7; color: #3A4260; max-width: 680px">Ten air-conditioned indoor courts with cushioned surfaces and LED lighting, plus a players' lounge. Paddle rental and balls are available at the front desk.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h3 class="h" style="margin: 0; font-weight: 800; font-size: 20px">What's here</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px">
+          <sc-for list="{{amen}}" as="a" hint-placeholder-count="6">
+            <span style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid #E3E6F0; font-size: 15px; font-weight: 600"><span style="width: 36px; height: 36px; border-radius: 10px; background: #EEF2FF; color: #2346E8; display: flex; align-items: center; justify-content: center; flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>{{a.label}}</span>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h3 class="h" style="margin: 0; font-weight: 800; font-size: 20px">Good to know</h3>
+        <sc-for list="{{rules}}" as="r" hint-placeholder-count="3"><span style="display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: #3A4260"><span style="color: #2346E8; font-weight: 800">•</span>{{r}}</span></sc-for>
+      </div>
+    </div>
+
+    <aside id="location" style="flex: 2 1 360px; min-width: 0; border: 1px solid #E3E6F0; border-radius: 24px; overflow: hidden">
+      <div style="height: 260px; background: #E6ECF5; position: relative; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; left: -10%; top: 46%; width: 130%; height: 14px; background: #FFFFFF; transform: rotate(-12deg)"></div>
+        <div aria-hidden="true" style="position: absolute; left: 40%; top: -10%; width: 12px; height: 130%; background: #FFFFFF; transform: rotate(20deg)"></div>
+        <div aria-hidden="true" style="position: absolute; left: 8%; top: 12%; width: 110px; height: 70px; border-radius: 16px; background: #D3E7D6"></div>
+        <span aria-hidden="true" style="position: absolute; left: 50%; top: 40%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50% 50% 50% 0; background: #FF7A4D; border: 3px solid #FFFFFF; transform: rotate(-45deg); box-shadow: 0 4px 10px rgba(0,0,0,0.25)"></span>
+        <div style="position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(18,24,51,0.15)"><button type="button" aria-label="Zoom in" style="width: 40px; height: 40px; border: 0; background: #FFFFFF; font-size: 18px; color: #121833">+</button><button type="button" aria-label="Zoom out" style="width: 40px; height: 40px; border: 0; border-top: 1px solid #E3E6F0; background: #FFFFFF; font-size: 18px; color: #121833">−</button></div>
+      </div>
+      <div style="padding: 20px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 15px; line-height: 1.5">[STREET ADDRESS], IT Park, Lahug, Cebu City</span>
+          <a href="#" style="display: flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 999px; background: #121833; color: #FFFFFF; font-weight: 700; font-size: 15px">Get directions</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E3E6F0; padding-top: 16px">
+          <span class="h" style="font-weight: 800; font-size: 17px">Opening hours</span>
+          <sc-for list="{{hoursList}}" as="hr" hint-placeholder-count="2"><span style="{{hr.style}}"><span>{{hr.d}}</span><span>[OPEN] – [CLOSE]</span></span></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #E3E6F0; padding-top: 16px; font-size: 15px">
+          <span class="h" style="font-weight: 800; font-size: 17px; margin-bottom: 4px">Contact</span>
+          <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2346E8" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>[PHONE]</a>
+          <a href="#" style="min-height: 40px; display: flex; align-items: center; gap: 10px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2346E8" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle></svg>Instagram ↗</a>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Sticky selection bar -->
+  <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+    <div style="position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: center; padding: 0 16px; margin-top: -96px; padding-bottom: 16px">
+      <div style="width: 100%; max-width: 980px; background: #121833; color: #FFFFFF; border-radius: 24px; padding: 14px 14px 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; box-shadow: 0 20px 48px rgba(18,24,51,0.35)">
+        <span style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0"><span style="font-weight: 700; font-size: 16px">{{selTitle}}</span><span style="font-size: 13px; color: #C9CEE0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{selDetail}}</span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 12px; color: #C9CEE0">Total</span><span class="h" style="font-weight: 800; font-size: 22px">₱[TOTAL]</span></span>
+        <button type="button" onClick="{{clear}}" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #3A4260; background: transparent; color: #FFFFFF; font: 600 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Clear</button>
+        <a href="Booked.dc.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #FF7A4D; color: #1E0A02; font-weight: 700; font-size: 15px">Continue to checkout</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { day: 0, sel: ['1|19', '1|20'], showPast: false }; }
+  renderVals() {
+    const st = this.state;
+    const NOW = 17;
+    const dows = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const fmt = (h) => { const n = Number(h) % 24; const s = n === 0 ? 12 : n > 12 ? n - 12 : n; return s + (n >= 12 ? ' PM' : ' AM'); };
+    const courtNames = ['Court 1', 'Court 2', 'Court 3', 'Court 4', 'Court 5', 'Court 6'];
+    const courtSubs = ['Indoor AC', 'Indoor AC', 'Indoor AC', 'Indoor AC', 'Show court', 'Indoor'];
+    const all = [];
+    for (let h = 6; h <= 23; h++) all.push(h);
+    const isToday = st.day === 0;
+    const past = isToday ? all.filter((h) => h < NOW) : [];
+    const visible = isToday && !st.showPast ? all.filter((h) => h >= NOW) : all;
+    const seed = st.day * 7 + 3;
+    const status = (c, h) => {
+      if (isToday && h < NOW) return 'past';
+      if (c === 2 && (h === 18 || h === 19)) return 'openplay';
+      if (c === 5 && h === 12) return 'closed';
+      if (c === 1 && (h === 19 || h === 20)) return 'free';
+      const v = (c * 13 + h * 7 + seed) % 10;
+      return h >= 17 ? (v < 6 ? 'booked' : 'free') : (v < 3 ? 'booked' : 'free');
+    };
+    const base = 'width:100%;min-height:48px;border-radius:12px;font:700 12px Plus Jakarta Sans,sans-serif;';
+    const rows = visible.map((h) => {
+      const isNow = isToday && h === NOW;
+      const isPast = isToday && h < NOW;
+      const tag = isNow ? 'Now' : h === 6 ? 'Morning' : h === 12 ? 'Afternoon' : h === 17 && !isToday ? 'Evening' : '';
+      return {
+        time: fmt(h) + ' – ' + fmt(h + 1),
+        tag,
+        tagStyle: 'font-size:11px;font-weight:700;' + (isNow ? 'color:#FFFFFF;background:#FF7A4D;padding:2px 8px;border-radius:999px;align-self:flex-start' : 'color:#2346E8'),
+        rowStyle: 'display:grid;grid-template-columns:112px repeat(6,minmax(0,1fr));border-bottom:1px solid #EEF0F5;' + (isNow ? 'box-shadow:inset 0 2px 0 #FF7A4D' : '') + (h === 12 || h === 17 ? ';border-top:2px solid #E3E6F0' : ''),
+        timeStyle: 'padding:8px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px;position:sticky;left:0;z-index:1;border-right:1px solid #EEF0F5;background:' + (isPast ? '#F5F6FB' : '#FFFFFF') + ';color:' + (isPast ? '#8A91A8' : '#121833'),
+        cells: courtNames.map((cn, c) => {
+          const k = c + '|' + h; const s = status(c, h); const on = st.sel.indexOf(k) >= 0;
+          const pick = () => { const sel = st.sel.slice(); const i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); this.setState({ sel }); };
+          if (s === 'past') return { label: '', disabled: true, pressed: 'false', aria: cn + ' ' + fmt(h) + ' past', pick, style: base + 'background:#F5F6FB;border:0;cursor:default' };
+          if (s === 'booked') return { label: 'Booked', disabled: true, pressed: 'false', aria: cn + ' ' + fmt(h) + ' booked', pick, style: base + 'background:#EEF0F5;color:#8A91A8;border:0;cursor:not-allowed' };
+          if (s === 'closed') return { label: 'Closed', disabled: true, pressed: 'false', aria: cn + ' ' + fmt(h) + ' closed', pick, style: base + 'background:#FFFFFF;color:#B4231F;border:1px dashed #F0B4B2;cursor:not-allowed' };
+          if (s === 'openplay') return { label: 'Open Play', disabled: false, pressed: 'false', aria: cn + ' ' + fmt(h) + ' open play', pick: () => {}, style: base + 'background:#FFF1EC;color:#A33C12;border:1px solid #FFB8A0;cursor:pointer' };
+          if (on) return { label: '✓ Selected', disabled: false, pressed: 'true', aria: cn + ' ' + fmt(h) + ' selected', pick, style: base + 'background:#2346E8;color:#FFFFFF;border:0;cursor:pointer;box-shadow:0 6px 14px rgba(35,70,232,0.35)' };
+          return { label: '₱[PRICE]', disabled: false, pressed: 'false', aria: cn + ' ' + fmt(h) + ' available', pick, style: base + 'background:#FFFFFF;color:#121833;border:1px solid #D5DAE8;cursor:pointer' };
+        })
+      };
+    });
+    const sel = st.sel.slice().sort();
+    const byC = {};
+    sel.forEach((k) => { const p = k.split('|'); (byC[p[0]] = byC[p[0]] || []).push(Number(p[1])); });
+    const detail = Object.keys(byC).map((c) => courtNames[Number(c)] + ' · ' + byC[c].sort((a, b) => a - b).map(fmt).join(', ')).join('  ·  ');
+    const sw = (bg, bd) => 'width:14px;height:14px;border-radius:4px;background:' + bg + ';border:1px solid ' + bd;
+    const dateStr = (i) => (i === 0 ? 'Today' : dows[i]) + ', Nov ' + (7 + i);
+    const ic = { park: 'M5 21V4h8a5 5 0 0 1 0 10H5', ac: 'M12 2v20M4 6l16 12M20 6L4 18', shower: 'M4 20V9a5 5 0 0 1 10 0M14 9h6M16 13v1M19 13v1M17 16v1', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4', paddle: 'M14 4a6 6 0 0 1 0 12l-6 6-2-2 6-6A6 6 0 0 1 14 4z', cup: 'M5 8h12v6a6 6 0 0 1-12 0zM17 10h2a2 2 0 0 1 0 4h-2' };
+    return {
+      facts: [{ k: 'Courts', v: '6 indoor' }, { k: 'Surface', v: 'Cushioned' }, { k: 'Today', v: '[OPEN] – [CLOSE]' }, { k: 'From', v: '₱[PRICE]/hr' }],
+      days: dows.map((d, i) => { const on = st.day === i; const left = 4 + ((i * 7 + 3) % 9); return { dow: i === 0 ? 'Today' : d, num: String(7 + i), avail: left + ' open', pressed: on ? 'true' : 'false', pick: () => this.setState({ day: i, sel: [], showPast: false }),
+        availStyle: 'font-size:11px;font-weight:700;color:' + (on ? '#D3DBFF' : left < 7 ? '#A33C12' : '#1F9D63'),
+        style: 'flex:0 0 76px;min-height:84px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:Plus Jakarta Sans,sans-serif;' + (on ? 'background:#2346E8;color:#FFFFFF;border:0' : 'background:#FFFFFF;color:#121833;border:1px solid #E3E6F0') }; }),
+      dayShort: dateStr(st.day),
+      courtHeads: courtNames.map((n, i) => ({ name: n, sub: courtSubs[i] })),
+      hasPast: past.length > 0,
+      pastLabel: st.showPast ? 'Hide earlier times' : 'Show ' + past.length + ' earlier hours (already passed)',
+      togglePast: () => this.setState({ showPast: !st.showPast }),
+      rows,
+      legend: [{ label: 'Available', sw: sw('#FFFFFF', '#B8C0DA') }, { label: 'Selected', sw: sw('#2346E8', '#2346E8') }, { label: 'Booked', sw: sw('#EEF0F5', '#D5DAE8') }, { label: 'Open Play', sw: sw('#FFF1EC', '#FF7A4D') }],
+      sessions: [
+        { day: 'TODAY', time: '6 PM', level: 'Beginner', court: 'Court 3', spots: '4 spots left' },
+        { day: 'TODAY', time: '7 PM', level: 'Intermediate', court: 'Court 3', spots: '2 spots left' },
+        { day: 'SUN', time: '9 AM', level: 'All levels', court: 'Court 5', spots: '6 spots left' }
+      ],
+      amen: [{ label: 'Air-conditioned', icon: ic.ac }, { label: 'Free parking', icon: ic.park }, { label: 'Showers', icon: ic.shower }, { label: 'Lockers', icon: ic.lock }, { label: 'Paddle rental', icon: ic.paddle }, { label: 'Drinks counter', icon: ic.cup }],
+      rules: ['Non-marking court shoes only.', 'Arrive 10 minutes early to check in at the front desk.', 'Cancellation policy: [POLICY]'],
+      hoursList: [{ d: 'Sun – Thu', style: 'display:flex;justify-content:space-between;font-size:14px;color:#525A75' }, { d: 'Fri – Sat · today', style: 'display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#121833' }],
+      hasSel: sel.length > 0,
+      selTitle: sel.length + ' slot' + (sel.length === 1 ? '' : 's') + ' selected · ' + dateStr(st.day),
+      selDetail: detail,
+      clear: () => this.setState({ sel: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>

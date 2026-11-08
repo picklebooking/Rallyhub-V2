@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RallyHub lander</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+@media (max-width:760px){.wrap{padding:0 16px}.hide-sm{display:none !important}.hero-h{font-size:46px !important}.sec-h{font-size:34px !important}.pad-sm{padding:32px 20px !important}}
+</style>
+</helmet>
+<div style="background: {{t.bg}}; color: {{t.ink}}; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh">
+
+  <!-- ANNOUNCEMENT -->
+  <a href="#" style="display: block; background: {{t.accent}}; color: {{t.accentInk}}; text-align: center; font-size: 14px; font-weight: 600; padding: 10px 16px">New: Open Play join links. Share one link and your court fills itself →</a>
+
+  <!-- NAV -->
+  <header class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px">
+    <a href="Main.dc.html" class="h" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -0.5px">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#D7F205" stroke="#141600" stroke-width="2"></circle><circle cx="10" cy="10" r="2" fill="#141600"></circle><circle cx="18" cy="9" r="2" fill="#141600"></circle><circle cx="21" cy="17" r="2" fill="#141600"></circle><circle cx="13" cy="18" r="2" fill="#141600"></circle><circle cx="16" cy="24" r="1.6" fill="#141600"></circle><circle cx="7" cy="17" r="1.6" fill="#141600"></circle></svg>
+      RallyHub
+    </a>
+    <nav class="hide-sm" style="display: flex; gap: 6px; font-size: 15px; font-weight: 600">
+      <a href="Marketplace.dc.html" style="padding: 12px 14px; border-radius: 999px">Courts</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 999px">Open Play</a>
+      <a href="Marketplace.dc.html" style="padding: 12px 14px; border-radius: 999px">Venues</a>
+      <a href="SignUp.dc.html" style="padding: 12px 14px; border-radius: 999px">For facilities</a>
+    </nav>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <a href="SignIn.dc.html" class="hide-sm" style="font-size: 15px; font-weight: 600; padding: 12px 16px">Sign in</a>
+      <a href="Marketplace.dc.html" style="background: {{t.primary}}; color: {{t.primaryInk}}; font-size: 15px; font-weight: 700; padding: 12px 20px; border-radius: 999px">Book a court</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="wrap">
+    <div class="pad-sm" style="background: {{t.hero}}; color: {{t.heroInk}}; border-radius: 36px; padding: 64px; position: relative; overflow: hidden">
+      <svg width="520" height="520" viewBox="0 0 520 520" aria-hidden="true" style="position: absolute; right: -140px; bottom: -180px; opacity: 0.12"><circle cx="260" cy="260" r="250" fill="none" stroke="{{t.heroInk}}" stroke-width="3"></circle><circle cx="260" cy="260" r="170" fill="none" stroke="{{t.heroInk}}" stroke-width="3"></circle><line x1="10" y1="260" x2="510" y2="260" stroke="{{t.heroInk}}" stroke-width="3"></line></svg>
+
+      <sc-if value="{{isSplit}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center; position: relative">
+          <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: {{t.chip}}; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.accent}}"></span>Cebu's pickleball hub</span>
+            <h1 class="h hero-h" style="margin: 0; font-weight: 800; font-size: 76px; line-height: 0.98; letter-spacing: -2px">Your next <span style="background: {{t.accent}}; color: {{t.accentInk}}; padding: 0 14px; border-radius: 18px; display: inline-block; transform: rotate(-2deg)">rally</span> starts here.</h1>
+            <p style="margin: 0; font-size: 19px; line-height: 1.6; color: {{t.heroMuted}}; max-width: 500px">Book courts at the best venues in the metro, see what's open in real time, and jump into Open Play when you're short a fourth.</p>
+            <form style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 8px; max-width: 560px; box-shadow: 0 12px 32px rgba(0,0,0,0.18)">
+              <label style="flex: 1; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #5B6470; min-width: 0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+                <input type="text" placeholder="Search venues or areas" aria-label="Search venues or areas" style="border: 0; outline: 0; font: 500 16px 'Plus Jakarta Sans', sans-serif; color: #141A22; width: 100%; background: transparent">
+              </label>
+              <button type="button" style="background: {{t.accent}}; color: {{t.accentInk}}; border: 0; border-radius: 999px; font: 700 15px 'Plus Jakarta Sans', sans-serif; padding: 0 24px; min-height: 52px; cursor: pointer">Find courts</button>
+            </form>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 560px">
+              <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+                <a href="Marketplace.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; background: {{t.chip}}; border-radius: 20px; padding: 16px 8px; font-size: 13px; font-weight: 600; text-align: center">
+                  <span style="width: 40px; height: 40px; border-radius: 12px; background: {{t.accent}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{q.icon}}"></path></svg></span>
+                  {{q.label}}
+                </a>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- Phone + floating cards -->
+          <div style="flex: 1 1 380px; min-width: 0; display: flex; justify-content: center; position: relative; padding: 24px 0">
+            <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; top: -10px; right: 6%"><circle cx="100" cy="100" r="92" fill="#D7F205" stroke="#141600" stroke-width="4"></circle><circle cx="70" cy="62" r="9" fill="#141600" opacity="0.85"></circle><circle cx="112" cy="50" r="9" fill="#141600" opacity="0.85"></circle><circle cx="140" cy="92" r="9" fill="#141600" opacity="0.85"></circle><circle cx="96" cy="98" r="9" fill="#141600" opacity="0.85"></circle><circle cx="56" cy="108" r="8" fill="#141600" opacity="0.85"></circle><circle cx="120" cy="140" r="8" fill="#141600" opacity="0.85"></circle><circle cx="80" cy="148" r="7" fill="#141600" opacity="0.85"></circle></svg>
+            <div style="width: 300px; height: 600px; border-radius: 48px; background: #0B0D10; padding: 10px; box-sizing: border-box; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,0.35)">
+              <div style="width: 100%; height: 100%; border-radius: 38px; background: #F6F7F4; color: #141A22; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 44px 16px 16px; box-sizing: border-box">
+                <div style="display: flex; justify-content: space-between; align-items: center"><span class="h" style="font-weight: 800; font-size: 22px">Tonight</span><span style="font-size: 12px; font-weight: 600; background: #FFFFFF; border-radius: 999px; padding: 6px 10px">IT Park ▾</span></div>
+                <div style="display: flex; gap: 6px"><span style="font-size: 12px; font-weight: 700; background: #141A22; color: #FFFFFF; border-radius: 999px; padding: 7px 12px">Courts</span><span style="font-size: 12px; font-weight: 600; background: #FFFFFF; border-radius: 999px; padding: 7px 12px">Open Play</span></div>
+                <sc-for list="{{phoneSlots}}" as="s" hint-placeholder-count="3">
+                  <div style="background: #FFFFFF; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; justify-content: space-between"><span style="font-weight: 700; font-size: 14px">{{s.venue}}</span><span style="font-size: 12px; color: #5B6470">{{s.court}}</span></div>
+                    <div style="display: flex; gap: 6px"><sc-for list="{{s.times}}" as="tm" hint-placeholder-count="3"><span style="{{tm.style}}">{{tm.label}}</span></sc-for></div>
+                  </div>
+                </sc-for>
+                <div style="background: #141A22; color: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+                  <span style="font-size: 11px; font-weight: 700; color: #D7F205; letter-spacing: 1px">OPEN PLAY · 7:00 PM</span>
+                  <span style="font-weight: 700; font-size: 15px">Intermediate doubles</span>
+                  <div style="display: flex; justify-content: space-between; align-items: center">
+                    <span style="display: flex"><sc-for list="{{avatars}}" as="a" hint-placeholder-count="4"><span style="{{a.style}}">{{a.i}}</span></sc-for></span>
+                    <span style="background: #D7F205; color: #141600; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 7px 12px">Join · 2 left</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="position: absolute; left: 0; top: 38%; background: #FFFFFF; color: #141A22; border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; box-shadow: 0 16px 32px rgba(0,0,0,0.2)">
+              <span style="width: 36px; height: 36px; border-radius: 50%; background: #1F9D63; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+              <span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 14px">Court 2 booked</span><span style="font-size: 12px; color: #5B6470">Baseline Club · 7 PM</span></span>
+            </div>
+            <div style="position: absolute; right: 0; bottom: 14%; background: #FFFFFF; color: #141A22; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 16px 32px rgba(0,0,0,0.2)">
+              <span style="font-size: 12px; color: #5B6470">Open Play · 7:30 PM</span>
+              <span class="h" style="font-weight: 800; font-size: 20px">2 spots left</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isCentered}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; position: relative; padding: 24px 0 8px">
+          <span style="display: inline-flex; align-items: center; gap: 8px; background: {{t.chip}}; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.accent}}"></span>Cebu's pickleball hub</span>
+          <h1 class="h hero-h" style="margin: 0; font-weight: 800; font-size: 88px; line-height: 0.96; letter-spacing: -2.5px; max-width: 900px">Your next <span style="background: {{t.accent}}; color: {{t.accentInk}}; padding: 0 16px; border-radius: 22px; display: inline-block; transform: rotate(-2deg)">rally</span> starts here.</h1>
+          <p style="margin: 0; font-size: 19px; line-height: 1.6; color: {{t.heroMuted}}; max-width: 560px">Book courts and join Open Play, all in one place.</p>
+          <form style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 8px; width: 100%; max-width: 640px; box-shadow: 0 12px 32px rgba(0,0,0,0.25)">
+            <label style="flex: 1; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #5B6470; min-width: 0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+              <input type="text" placeholder="Search venues or areas" aria-label="Search venues or areas" style="border: 0; outline: 0; font: 500 16px 'Plus Jakarta Sans', sans-serif; color: #141A22; width: 100%; background: transparent">
+            </label>
+            <button type="button" style="background: {{t.accent}}; color: {{t.accentInk}}; border: 0; border-radius: 999px; font: 700 15px 'Plus Jakarta Sans', sans-serif; padding: 0 24px; min-height: 52px; cursor: pointer">Find courts</button>
+          </form>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
+            <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+              <a href="Marketplace.dc.html" style="display: flex; align-items: center; gap: 10px; background: {{t.chip}}; border-radius: 999px; padding: 8px 16px 8px 8px; font-size: 14px; font-weight: 600">
+                <span style="width: 32px; height: 32px; border-radius: 50%; background: {{t.accent}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{q.icon}}"></path></svg></span>
+                {{q.label}}
+              </a>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: 100%; margin-top: 24px; text-align: left">
+            <sc-for list="{{tonight}}" as="o" hint-placeholder-count="3">
+              <div style="background: #FFFFFF; color: #141A22; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transform: {{o.tilt}}; box-shadow: 0 16px 40px rgba(0,0,0,0.2)">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #5B6470">{{o.tag}}</span>
+                <span class="h" style="font-weight: 800; font-size: 22px">{{o.title}}</span>
+                <span style="font-size: 14px; color: #5B6470">{{o.where}}</span>
+                <span style="align-self: flex-start; background: #D7F205; color: #141600; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 14px">{{o.cta}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div style="margin-top: 40px; border-top: 1px solid {{t.line}}; border-bottom: 1px solid {{t.line}}; overflow: hidden; white-space: nowrap; padding: 18px 0">
+    <span class="h" style="font-weight: 700; font-size: 22px; padding-left: 32px; display: inline-flex; gap: 28px; align-items: center">
+      <sc-for list="{{ticker}}" as="tk" hint-placeholder-count="8"><span style="display: inline-flex; gap: 28px; align-items: center"><span>{{tk}}</span><span style="width: 14px; height: 14px; border-radius: 50%; background: {{t.accent}}; border: 2px solid {{t.ink}}; display: inline-block"></span></span></sc-for>
+    </span>
+  </div>
+
+  <!-- EVERYTHING YOU NEED -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 52px; letter-spacing: -1.5px; line-height: 1; max-width: 640px">One app for every part of the game.</h2>
+      <p style="margin: 0; font-size: 17px; color: {{t.muted}}; max-width: 380px; line-height: 1.6">From finding a court to filling your last spot, RallyHub handles it so you can just play.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px">
+      <sc-for list="{{features}}" as="f" hint-placeholder-count="4">
+        <a href="#" style="background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 300px">
+          <span style="width: 52px; height: 52px; border-radius: 16px; background: {{t.accent}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.icon}}"></path></svg></span>
+          <span class="h" style="font-weight: 800; font-size: 26px; letter-spacing: -0.5px">{{f.title}}</span>
+          <span style="font-size: 15px; line-height: 1.6; color: {{t.muted}}">{{f.body}}</span>
+          <span style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px">{{f.cta}}<span style="width: 40px; height: 40px; border-radius: 50%; background: {{t.primary}}; color: {{t.primaryInk}}; display: flex; align-items: center; justify-content: center">→</span></span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- OPEN PLAY TONIGHT -->
+  <section class="wrap" style="padding-top: 64px; padding-bottom: 32px">
+    <div class="pad-sm" style="background: {{t.soft}}; border-radius: 36px; padding: 56px; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; font-weight: 700; color: {{t.muted}}">SHORT A FOURTH?</span>
+          <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 48px; letter-spacing: -1.5px; line-height: 1">Open Play happening tonight</h2>
+        </div>
+        <a href="#" style="font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 999px; border: 2px solid {{t.ink}}">See all sessions</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+        <sc-for list="{{sessions}}" as="s" hint-placeholder-count="4">
+          <div style="background: {{t.card}}; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px; border: 1px solid {{t.line}}">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span class="h" style="font-weight: 800; font-size: 28px">{{s.time}}</span><span style="{{s.levelStyle}}">{{s.level}}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px">{{s.venue}}</span><span style="font-size: 14px; color: {{t.muted}}">{{s.area}}</span></div>
+            <div style="height: 8px; border-radius: 999px; background: {{t.line}}; overflow: hidden"><div style="height: 100%; width: {{s.fill}}; background: {{t.primary}}; border-radius: 999px"></div></div>
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <span style="font-size: 14px; font-weight: 600">{{s.spots}}</span>
+              <a href="#" style="background: {{t.accent}}; color: {{t.accentInk}}; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 999px">Join</a>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENUES -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 52px; letter-spacing: -1.5px; line-height: 1">Venues players love</h2>
+      <a href="Marketplace.dc.html" style="font-weight: 700; font-size: 15px; padding: 12px 0">Browse all venues →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+      <sc-for list="{{venues}}" as="v" hint-placeholder-count="3">
+        <a href="VenueBooking.dc.html" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="height: 240px; border-radius: 28px; background: {{v.court}}; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+            <div style="width: 58%; height: 76%; border: 4px solid rgba(255,255,255,0.9); box-sizing: border-box; position: relative; transform: perspective(500px) rotateX(38deg)">
+              <div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 4px solid rgba(255,255,255,0.9)"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 34%; border-top: 3px solid rgba(255,255,255,0.7)"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 66%; border-top: 3px solid rgba(255,255,255,0.7)"></div>
+              <div style="position: absolute; left: 50%; top: 0; height: 34%; border-left: 3px solid rgba(255,255,255,0.7)"></div>
+              <div style="position: absolute; left: 50%; bottom: 0; height: 34%; border-left: 3px solid rgba(255,255,255,0.7)"></div>
+            </div>
+            <span style="position: absolute; top: 16px; left: 16px; background: #FFFFFF; color: #141A22; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 999px">{{v.open}}</span>
+            <span style="position: absolute; bottom: 20px; right: 28px; width: 26px; height: 26px; border-radius: 50%; background: #D7F205; border: 2px solid #141600"></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 0 4px">
+            <span style="display: flex; flex-direction: column; gap: 4px"><span class="h" style="font-weight: 800; font-size: 22px">{{v.name}}</span><span style="font-size: 14px; color: {{t.muted}}">{{v.meta}}</span></span>
+            <span style="font-size: 14px; font-weight: 700; white-space: nowrap">from ₱[PRICE]/hr</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 40px; align-items: center; text-align: center">
+    <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 52px; letter-spacing: -1.5px; line-height: 1">Court to game in three taps</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; width: 100%">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 16px">
+          <span class="h" style="width: 72px; height: 72px; border-radius: 50%; background: {{t.primary}}; color: {{t.primaryInk}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px">{{s.n}}</span>
+          <span class="h" style="font-weight: 800; font-size: 24px">{{s.title}}</span>
+          <span style="font-size: 15px; line-height: 1.6; color: {{t.muted}}; max-width: 300px">{{s.body}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- FACILITIES -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 32px">
+    <div class="pad-sm" style="background: {{t.hero}}; color: {{t.heroInk}}; border-radius: 36px; padding: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+      <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <span style="align-self: flex-start; background: {{t.chip}}; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600">For venue owners</span>
+        <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 52px; letter-spacing: -1.5px; line-height: 1">Run a venue? Let players find you.</h2>
+        <sc-for list="{{owner}}" as="o" hint-placeholder-count="4">
+          <span style="display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5"><span style="flex: 0 0 26px; height: 26px; border-radius: 50%; background: {{t.accent}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="color: {{t.heroMuted}}"><strong style="color: {{t.heroInk}}">{{o.b}}</strong> {{o.r}}</span></span>
+        </sc-for>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px">
+          <a href="SignUp.dc.html" style="background: {{t.accent}}; color: {{t.accentInk}}; font-weight: 700; font-size: 15px; padding: 14px 22px; border-radius: 999px">List your venue</a>
+          <a href="#" style="border: 2px solid {{t.heroInk}}; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 999px">Talk to us</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; color: #141A22; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 48px rgba(0,0,0,0.25)">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span class="h" style="font-weight: 800; font-size: 18px">Today · Baseline Club</span><span style="font-size: 12px; font-weight: 700; background: #E9F8EF; color: #136B42; border-radius: 999px; padding: 6px 10px">Live</span></div>
+        <div style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); gap: 6px; font-size: 11px; font-weight: 700; color: #5B6470"><span></span><span>5P</span><span>6P</span><span>7P</span><span>8P</span><span>9P</span></div>
+        <sc-for list="{{dash}}" as="d" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center">
+            <span style="font-size: 12px; font-weight: 700">{{d.court}}</span>
+            <sc-for list="{{d.cells}}" as="c" hint-placeholder-count="5"><span style="{{c}}"></span></sc-for>
+          </div>
+        </sc-for>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #5B6470; padding-top: 4px">
+          <span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2346E8"></span>Booking</span>
+          <span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 3px; background: #D7F205; border: 1px solid #9AAD00"></span>Open Play</span>
+          <span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 3px; background: #EEF0F3"></span>Free</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 32px">
+    <figure style="margin: 0 auto; max-width: 900px; text-align: center; display: flex; flex-direction: column; gap: 24px; align-items: center">
+      <blockquote class="h" style="margin: 0; font-weight: 700; font-size: 36px; line-height: 1.25; letter-spacing: -0.5px">"Real-time availability and instant online booking increased our court occupancy and cut no-shows dramatically."</blockquote>
+      <figcaption style="display: flex; align-items: center; gap: 12px; font-size: 15px"><span style="width: 44px; height: 44px; border-radius: 50%; background: {{t.accent}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center; font-weight: 800">AR</span><span style="text-align: left"><strong>Apex Racquet Center</strong><br><span style="color: {{t.muted}}">Banilad, Cebu</span></span></figcaption>
+    </figure>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 64px">
+    <div class="pad-sm" style="background: {{t.accent}}; color: {{t.accentInk}}; border-radius: 36px; padding: 72px 56px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; position: relative; overflow: hidden">
+      <h2 class="h sec-h" style="margin: 0; font-weight: 800; font-size: 64px; letter-spacing: -2px; line-height: 1; max-width: 820px">More rallies. Less group-chat chaos.</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+        <a href="Marketplace.dc.html" style="background: {{t.accentInk}}; color: {{t.accent}}; font-weight: 700; font-size: 16px; padding: 16px 26px; border-radius: 999px">Book a court</a>
+        <a href="#" style="border: 2px solid {{t.accentInk}}; font-weight: 700; font-size: 16px; padding: 14px 26px; border-radius: 999px">Find Open Play</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid {{t.line}}">
+    <div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px; padding-top: 56px; padding-bottom: 40px; font-size: 14px">
+      <div style="display: flex; flex-direction: column; gap: 12px"><span class="h" style="font-weight: 800; font-size: 22px">RallyHub</span><span style="color: {{t.muted}}; line-height: 1.6">Pickleball courts and Open Play across Cebu.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><strong>Play</strong><a href="Marketplace.dc.html" style="color: {{t.muted}}">Book a court</a><a href="#" style="color: {{t.muted}}">Open Play</a><a href="#" style="color: {{t.muted}}">Venues</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><strong>Venues</strong><a href="#" style="color: {{t.muted}}">List your venue</a><a href="#" style="color: {{t.muted}}">Venue dashboard</a><a href="#" style="color: {{t.muted}}">Contact</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><strong>Legal</strong><a href="#" style="color: {{t.muted}}">Terms</a><a href="#" style="color: {{t.muted}}">Privacy</a></div>
+    </div>
+    <div class="wrap" style="padding-bottom: 32px; font-size: 13px; color: {{t.muted}}">© 2026 RallyHub · Cebu, Philippines</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["courtGreen","midnight","courtBlue"],"default":"courtBlue"},"hero":{"editor":"enum","options":["split","centered"],"default":"split"},"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const themes = {
+      courtGreen: { bg: '#FFFFFF', ink: '#0B2A20', muted: '#4E6158', line: '#E1E8E3', card: '#FFFFFF', soft: '#EEF5EF', hero: '#0E3B2C', heroInk: '#FFFFFF', heroMuted: '#C2D8CD', chip: 'rgba(255,255,255,0.12)', primary: '#0E3B2C', primaryInk: '#FFFFFF', accent: '#D7F205', accentInk: '#141600' },
+      midnight: { bg: '#0D0F12', ink: '#F2F4EF', muted: '#A3ABB4', line: '#252A31', card: '#15181C', soft: '#15181C', hero: '#1A1E24', heroInk: '#F2F4EF', heroMuted: '#B3BAC3', chip: 'rgba(255,255,255,0.08)', primary: '#D7F205', primaryInk: '#141600', accent: '#D7F205', accentInk: '#141600' },
+      courtBlue: { bg: '#FFFFFF', ink: '#121833', muted: '#525A75', line: '#E3E6F0', card: '#FFFFFF', soft: '#FFF1EC', hero: '#2346E8', heroInk: '#FFFFFF', heroMuted: '#D3DBFF', chip: 'rgba(255,255,255,0.16)', primary: '#121833', primaryInk: '#FFFFFF', accent: '#FF7A4D', accentInk: '#1E0A02' }
+    };
+    const key = this.props.theme ?? 'courtBlue';
+    const t = themes[key] || themes.courtGreen;
+    const hero = this.props.hero ?? 'split';
+    const slot = (label, on) => ({ label, style: on ? 'font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#D7F205;color:#141600' : 'font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:#EEF0F3;color:#8A919C;text-decoration:line-through' });
+    const av = (i, bg, first) => ({ i, style: 'width:28px;height:28px;border-radius:50%;background:' + bg + ';color:#141A22;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #141A22;' + (first ? '' : 'margin-left:-8px') });
+    const lvl = (bg, fg) => 'font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:' + bg + ';color:' + fg;
+    const cell = (k) => 'height:26px;border-radius:6px;background:' + (k === 'b' ? '#2346E8' : k === 'o' ? '#D7F205' : '#EEF0F3');
+    const row = (p) => p.split('').map(cell);
+    const courts = { courtGreen: ['#1F6B4E', '#2D5DA8', '#B5532E'], midnight: ['#1F6B4E', '#2D5DA8', '#6B3FA0'], courtBlue: ['#2D5DA8', '#1F6B4E', '#C2502A'] }[key] || ['#1F6B4E', '#2D5DA8', '#B5532E'];
+    return {
+      t,
+      isSplit: hero === 'split',
+      isCentered: hero === 'centered',
+      quick: [
+        { label: 'Book a court', icon: 'M4 5h16v14H4zM4 12h16M12 5v14' },
+        { label: 'Open Play', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5' },
+        { label: 'Venues', icon: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' },
+        { label: 'Open tonight', icon: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' }
+      ],
+      phoneSlots: [
+        { venue: 'Baseline Club', court: 'Court 2', times: [slot('6 PM', false), slot('7 PM', true), slot('8 PM', true)] },
+        { venue: 'Apex Racquet', court: 'Court 1', times: [slot('6 PM', true), slot('7 PM', false), slot('9 PM', true)] }
+      ],
+      avatars: [av('JM', '#FFB86B', true), av('KC', '#9FC2FF', false), av('RL', '#F5A3C7', false), av('+', '#FFFFFF', false)],
+      tonight: [
+        { tag: 'COURT · 7:00 PM', title: 'Baseline Club, Court 2', where: 'IT Park, Lahug', cta: 'Book now', tilt: 'rotate(-2deg)' },
+        { tag: 'OPEN PLAY · 7:30 PM', title: 'Intermediate doubles', where: 'Apex Racquet Center · 2 spots left', cta: 'Join game', tilt: 'rotate(1deg)' },
+        { tag: 'COURT · 8:00 PM', title: 'Mactan Dink Pavilion', where: 'Lapu-Lapu · Court 4', cta: 'Book now', tilt: 'rotate(-1deg)' }
+      ],
+      ticker: ['Open Play tonight in IT Park', 'Live court availability', 'Instant confirmation', 'New venue: Mactan Dink Pavilion', 'Indoor AC courts in Banilad', 'Open Play tonight in IT Park'],
+      features: [
+        { title: 'Book a court', body: 'Live availability from every partner venue. Pick a slot and it’s yours, confirmed instantly.', cta: 'Find a slot', icon: 'M4 5h16v14H4zM4 12h16M12 5v14' },
+        { title: 'Join Open Play', body: 'Solo or short a player? Claim a spot in a session matched to your skill level.', cta: 'Browse sessions', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5' },
+        { title: 'Instant confirmation', body: 'No waiting on a Messenger reply. Your slot is locked in the moment you book, with reminders before you play.', cta: 'How booking works', icon: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+        { title: 'Discover venues', body: 'Indoor AC, shaded or outdoor. Compare venues across Cebu, Mandaue and Mactan.', cta: 'Explore venues', icon: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' }
+      ],
+      sessions: [
+        { time: '6:00 PM', level: 'Beginner', levelStyle: lvl('#E6F6EC', '#136B42'), venue: 'The Baseline Club', area: 'IT Park, Lahug', fill: '50%', spots: '4 of 8 spots left' },
+        { time: '7:00 PM', level: 'Intermediate', levelStyle: lvl('#E7EEFF', '#1F3FBF'), venue: 'Apex Racquet Center', area: 'Banilad', fill: '75%', spots: '2 of 8 spots left' },
+        { time: '7:30 PM', level: 'Advanced', levelStyle: lvl('#FFEDE5', '#A33C12'), venue: 'Mactan Dink Pavilion', area: 'Lapu-Lapu', fill: '88%', spots: '1 spot left' },
+        { time: '8:00 PM', level: 'All levels', levelStyle: lvl('#F1F2F4', '#3B414B'), venue: 'Ayala Courtyard', area: 'Cebu Business Park', fill: '25%', spots: '6 of 8 spots left' }
+      ],
+      venues: [
+        { name: 'The Baseline Club', meta: 'IT Park, Lahug · Indoor AC · 10 courts', open: '6 slots open today', court: courts[0] },
+        { name: 'Apex Racquet Center', meta: 'Banilad · Indoor · 12 courts', open: '4 slots open today', court: courts[1] },
+        { name: 'Mactan Dink Pavilion', meta: 'Lapu-Lapu · Shaded · 6 courts', open: '3 slots open today', court: courts[2] }
+      ],
+      steps: [
+        { n: '1', title: 'Find', body: 'Search by area and time. Every opening you see is live from the venue.' },
+        { n: '2', title: 'Book or join', body: 'Reserve the whole court or claim a spot in Open Play.' },
+        { n: '3', title: 'Play', body: 'Instant confirmation and a reminder before you play.' }
+      ],
+      owner: [
+        { b: 'Courts always in sync.', r: 'Online and walk-in bookings on one live calendar.' },
+        { b: 'Fewer no-shows.', r: 'Players pay upfront and get reminders before their slot.' },
+        { b: 'Fill quiet hours.', r: 'Turn empty courts into Open Play sessions players can join.' },
+        { b: 'One dashboard.', r: 'Owners and staff manage courts, pricing and sessions in one place.' }
+      ],
+      dash: [
+        { court: 'Court 1', cells: row('bbofb') },
+        { court: 'Court 2', cells: row('fbboo') },
+        { court: 'Court 3', cells: row('oobfb') },
+        { court: 'Court 4', cells: row('bfbbf') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
