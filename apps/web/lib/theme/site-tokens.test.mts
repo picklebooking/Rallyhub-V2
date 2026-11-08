@@ -105,7 +105,7 @@ test("dashboard theme is unchanged", () => {
 })
 
 const RAW_COLOUR =
-  /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(bg|text|border|from|to|via|ring|fill|stroke)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)\b/
+  /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(bg|text|border|from|to|via|ring|fill|stroke)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?(?![\w-])/
 
 function walk(dir: string): string[] {
   try {
@@ -134,4 +134,13 @@ test("site components use tokens, not raw colours", () => {
       })
   }
   assert.deepEqual(offences, [])
+})
+
+test("raw colour guard matches palette classes but not theme tokens", () => {
+  for (const cls of ["bg-blue-600", "text-white", "border-slate-200/50"]) {
+    assert.match(cls, RAW_COLOUR, `should match ${cls}`)
+  }
+  for (const cls of ["bg-blue-soft", "text-blue-soft-foreground", "bg-court-1"]) {
+    assert.doesNotMatch(cls, RAW_COLOUR, `should not match ${cls}`)
+  }
 })
