@@ -47,6 +47,26 @@ export const SAMPLE_CONTENT = {
     { n: "2", title: "Book or join", body: "Reserve the whole court or claim a spot in Open Play.", phoneBody: "Reserve the whole court or claim a spot in Open Play." },
     { n: "3", title: "Play", body: "Instant confirmation and a reminder before you play.", phoneBody: "Instant confirmation and a reminder before you play." },
   ],
+  owner: {
+    // "Players pay upfront" dropped from the board: payments are not built (PRODUCT.md).
+    bullets: [
+      { b: "Courts always in sync.", r: "Online and walk-in bookings on one live calendar." },
+      { b: "Fewer no-shows.", r: "Players get reminders before their slot." },
+      { b: "Fill quiet hours.", r: "Turn empty courts into Open Play sessions players can join." },
+      { b: "One dashboard.", r: "Owners and staff manage courts, pricing and sessions in one place." },
+    ],
+    // Phone copy; board says "online payments", dropped (not built).
+    phoneBody: "Live calendar, reminders, fewer no-shows and Open Play to fill quiet hours.",
+    dashTitle: "Today · Baseline Club",
+    dashHours: ["5P", "6P", "7P", "8P", "9P"],
+    // b = booking, o = open play, f = free
+    dash: [
+      { court: "Court 1", cells: "bbofb" },
+      { court: "Court 2", cells: "fbboo" },
+      { court: "Court 3", cells: "oobfb" },
+      { court: "Court 4", cells: "bfbbf" },
+    ],
+  },
   testimonial: {
     quote: "Real-time availability and instant online booking increased our court occupancy and cut no-shows dramatically.",
     author: "Apex Racquet Center",
