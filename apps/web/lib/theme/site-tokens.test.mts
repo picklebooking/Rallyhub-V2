@@ -125,7 +125,8 @@ function walk(dir: string): string[] {
 
 test("site components use tokens, not raw colours", () => {
   const offences: string[] = []
-  for (const file of walk(path.join(webRoot, "components/site"))) {
+  const roots = ["components/site", "components/open-play"]
+  for (const file of roots.flatMap((r) => walk(path.join(webRoot, r)))) {
     readFileSync(file, "utf8")
       .split("\n")
       .forEach((line, i) => {

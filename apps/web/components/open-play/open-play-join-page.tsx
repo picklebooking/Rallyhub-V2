@@ -6,8 +6,8 @@ import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/al
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { AuthHeader } from "@/components/auth/auth-header"
-import { LandingFooter } from "@/components/home/landing-footer"
+import { SiteFooter } from "@/components/site/shell/site-footer"
+import { SiteHeader } from "@/components/site/shell/site-header"
 import { OpenPlayBookerControls } from "@/components/open-play/open-play-booker-controls"
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
 import { useOpenPlayByToken } from "@/hooks/open-play/use-open-play-by-token"
@@ -21,8 +21,8 @@ function OpenPlayJoinPage() {
 
   return (
     <>
-      <AuthHeader />
-      <main className="bg-background text-foreground min-h-svh pt-16">
+      <SiteHeader />
+      <main className="bg-background text-foreground min-h-[60svh]">
         <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
           <div className="space-y-2">
             <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
@@ -79,7 +79,7 @@ function OpenPlayJoinPage() {
           )}
         </div>
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </>
   )
 }

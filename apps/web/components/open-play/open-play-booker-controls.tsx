@@ -63,7 +63,7 @@ function OpenPlayBookerControls({ bookingId, isPublic }: OpenPlayBookerControlsP
           <DialogTrigger asChild>
             <Button variant="destructive">Cancel booking</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="site-theme font-sans">
             <DialogHeader>
               <DialogTitle>Cancel this booking?</DialogTitle>
               <DialogDescription>
