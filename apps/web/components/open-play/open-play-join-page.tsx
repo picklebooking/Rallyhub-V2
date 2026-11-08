@@ -22,7 +22,7 @@ function OpenPlayJoinPage() {
   return (
     <>
       <SiteHeader />
-      <main className="bg-background text-foreground min-h-[60svh]">
+      <main className="bg-background text-foreground">
         <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
           <div className="space-y-2">
             <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">

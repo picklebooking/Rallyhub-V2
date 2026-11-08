@@ -4,6 +4,14 @@ import { SAMPLE_CONTENT } from "@/lib/site/sample-content"
 
 const FEATURE_HREFS = ["/venues", "/open-play", "#how-it-works", "/venues"]
 
+// Phone board (MobileLander) uses shorter copy than desktop.
+const PHONE_COPY = [
+  { body: "Live availability from every partner venue, confirmed instantly.", cta: "Find a slot" },
+  { body: "Claim a spot in a session that matches your level.", cta: "Browse sessions" },
+  { body: "Your slot is locked in the moment you book.", cta: "How it works" },
+  { body: "Indoor AC, shaded or outdoor, across Cebu.", cta: "Explore" },
+]
+
 function Features() {
   return (
     <section className="flex flex-col gap-4 pt-10 pb-8 md:mx-auto md:max-w-[1280px] md:gap-10 md:px-8 md:pt-24">
@@ -28,13 +36,16 @@ function Features() {
               </svg>
             </span>
             <span className="font-heading text-[22px] font-extrabold md:text-[26px] md:tracking-[-0.5px]">{f.title}</span>
-            <span className="text-muted-foreground text-sm leading-relaxed md:text-[15px] md:leading-[1.6]">{f.body}</span>
+            <span className="text-muted-foreground text-sm leading-relaxed md:text-[15px] md:leading-[1.6]">
+              <span className="md:hidden">{PHONE_COPY[i]?.body ?? f.body}</span>
+              <span className="hidden md:inline">{f.body}</span>
+            </span>
             <span className="text-primary mt-auto flex items-center justify-between text-sm font-bold md:text-[15px] md:text-foreground">
               <span>
-                {f.cta}
-                <span className="md:hidden"> →</span>
+                <span className="md:hidden">{PHONE_COPY[i]?.cta ?? f.cta} →</span>
+                <span className="hidden md:inline">{f.cta}</span>
               </span>
-              <span aria-hidden="true" className="bg-ink-band text-ink-foreground hidden size-10 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5 md:flex">
+              <span aria-hidden="true" className="bg-ink text-ink-foreground hidden size-10 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5 md:flex">
                 →
               </span>
             </span>

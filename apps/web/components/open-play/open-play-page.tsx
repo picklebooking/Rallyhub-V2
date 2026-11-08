@@ -42,7 +42,7 @@ function OpenPlayPage() {
   return (
     <>
       <SiteHeader />
-      <main className="bg-background text-foreground min-h-[60svh]">
+      <main className="bg-background text-foreground">
         <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
           <OpenPlayIntro />
           <OpenPlayFilters
