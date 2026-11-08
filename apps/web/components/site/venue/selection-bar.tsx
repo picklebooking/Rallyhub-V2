@@ -10,11 +10,15 @@ type SelectionBarProps = {
   total?: string
   onClear: () => void
   href: string
+  /** When false the CTA is a disabled "opens soon" button (no reserve flow yet). */
+  previewEnabled?: boolean
   /** Phone only: show the bar (with a disabled CTA when nothing is selected). */
   phoneVisible?: boolean
   phoneEmptyTitle?: string
   phoneEmptyDetail?: string
 }
+
+const SOON = "Online booking opens soon"
 
 function SelectionBar({
   count,
@@ -24,6 +28,7 @@ function SelectionBar({
   total,
   onClear,
   href,
+  previewEnabled = false,
   phoneVisible = false,
   phoneEmptyTitle = "No slots selected",
   phoneEmptyDetail = "Tap an available time to start",
@@ -55,9 +60,19 @@ function SelectionBar({
             >
               Clear
             </button>
-            <PillLink className="min-h-12" href={href} tone="coral">
-              Continue to checkout
-            </PillLink>
+            {previewEnabled ? (
+              <PillLink className="min-h-12" href={href} tone="coral">
+                Continue to checkout
+              </PillLink>
+            ) : (
+              <button
+                className="bg-hero-foreground/15 text-hero-foreground/70 min-h-12 cursor-not-allowed rounded-full px-5 text-sm font-bold"
+                disabled
+                type="button"
+              >
+                {SOON}
+              </button>
+            )}
           </div>
         </div>
       ) : null}
@@ -70,10 +85,18 @@ function SelectionBar({
             </span>
             {count > 0 && total ? <span className="font-heading text-xl font-extrabold whitespace-nowrap">{total}</span> : null}
           </div>
-          {count > 0 ? (
+          {count > 0 && previewEnabled ? (
             <PillLink href={href} size="lg" tone="coral">
               Continue to checkout
             </PillLink>
+          ) : count > 0 ? (
+            <button
+              className="bg-border text-faint-foreground min-h-[54px] cursor-not-allowed rounded-full text-base font-bold"
+              disabled
+              type="button"
+            >
+              {SOON}
+            </button>
           ) : (
             <span
               aria-disabled="true"

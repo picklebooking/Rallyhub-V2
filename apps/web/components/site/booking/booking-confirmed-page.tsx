@@ -3,12 +3,13 @@ import Link from "next/link"
 
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
 
-import { AddToCalendarButton } from "@/components/site/booking/add-to-calendar-button"
 import { PillLink } from "@/components/site/shell/pill-link"
 import { SiteHeader } from "@/components/site/shell/site-header"
 import { formatHour } from "@/lib/booking/availability-grid"
+import { isBookingPreviewEnabled } from "@/lib/booking/preview"
 import { groupBlocks, type BookingConfirmation } from "@/lib/booking/confirmation"
 import { getSamplePrice, SAMPLE_COURTS } from "@/lib/booking/sample-availability"
+import { mapsSearchUrl } from "@/lib/venues/maps"
 import { SAMPLE_VENUES } from "@/lib/venues/sample-venues"
 
 const peso = (n: number) => `₱${n.toLocaleString("en-PH")}`
@@ -58,6 +59,24 @@ function Shell({ children, title }: { children: React.ReactNode; title?: string 
 }
 
 function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
+  if (!isBookingPreviewEnabled()) {
+    return (
+      <Shell>
+        <main className="mx-auto max-w-[1072px] px-4 py-16">
+          <Empty className="bg-card border">
+            <EmptyHeader>
+              <EmptyTitle className="font-heading text-2xl font-extrabold">Online booking isn&apos;t open yet</EmptyTitle>
+              <EmptyDescription>No court has been reserved.</EmptyDescription>
+            </EmptyHeader>
+            <PillLink href="/venues" tone="primary">
+              Browse venues
+            </PillLink>
+          </Empty>
+        </main>
+      </Shell>
+    )
+  }
+
   const venue = result.ok ? SAMPLE_VENUES.find((v) => v.id === result.slug) : undefined
   if (!result.ok || !venue) {
     return (
@@ -81,30 +100,26 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
   const multi = blocks.length > 1
   const dateLabel = formatDate(result.date)
   const courtName = (i: number) => SAMPLE_COURTS[i]?.name ?? `Court ${i + 1}`
-  const events = blocks.map((b) => ({
-    title: `${venue.name} - ${courtName(b.court)}`,
-    location: venue.address,
-    date: result.date,
-    startHour: b.startHour,
-    endHour: b.endHour,
-  }))
 
   const lines = blocks.map((b) => {
     const hours = b.endHour - b.startHour
     let price: number | null = 0
     for (let h = b.startHour; h < b.endHour; h++) {
-      const p = getSamplePrice(h)
+      const p = getSamplePrice(h, venue.pricePerHour)
       price = p === null || price === null ? null : price + p
     }
     return { b, hours, price }
   })
   const showAmounts = lines.every((l) => l.price !== null)
   const total = lines.reduce((sum, l) => sum + (l.price ?? 0), 0)
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name} ${venue.address}`)}`
+  const mapsHref = mapsSearchUrl(venue.name, venue.address)
 
   return (
     <Shell title="Booking confirmed">
       <main className="mx-auto flex max-w-[1072px] flex-col gap-5 px-4 pt-7 pb-10 md:gap-7 md:pt-12 md:pb-20">
+        <p className="bg-coral-soft text-foreground rounded-2xl px-4 py-3 text-center text-sm font-bold" role="status">
+          Preview — no court has been reserved
+        </p>
         <div className="flex flex-col items-center gap-2.5 text-center md:gap-3">
           <span className="bg-ball border-ball-foreground flex size-16 items-center justify-center rounded-full border-[3px] md:size-[72px]">
             <RiCheckLine aria-hidden="true" className="text-ball-foreground size-[30px] md:size-[34px]" />
@@ -157,7 +172,6 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
               <span className="bg-muted -mr-3 size-6 rounded-full md:-mr-3.5 md:size-7" />
             </div>
             <div className="grid grid-cols-2 gap-2 px-[22px] pt-4 pb-[22px] md:flex md:flex-wrap md:gap-2.5 md:px-7 md:pt-5 md:pb-7">
-              <AddToCalendarButton events={events} fileName={`rallyhub-${venue.id}-${result.date}`} />
               <a
                 className="border-hero-foreground hover:bg-hero-foreground/10 inline-flex min-h-12 items-center justify-center rounded-full border-2 px-4 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-11"
                 href={mapsHref}
