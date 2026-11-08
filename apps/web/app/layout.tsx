@@ -1,4 +1,9 @@
-import { Geist_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google"
+import {
+  Bricolage_Grotesque,
+  Geist_Mono,
+  Outfit,
+  Plus_Jakarta_Sans,
+} from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 
 import "@workspace/ui/globals.css"
@@ -9,6 +14,12 @@ const outfitHeading = Outfit({
   subsets: ["latin"],
   variable: "--font-heading",
   weight: ["400", "500", "600", "700", "800", "900"],
+})
+
+const bricolageDisplay = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["500", "700", "800"],
 })
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -35,7 +46,8 @@ export default function RootLayout({
         fontMono.variable,
         "font-sans",
         plusJakartaSans.variable,
-        outfitHeading.variable
+        outfitHeading.variable,
+        bricolageDisplay.variable
       )}
     >
       <body className="min-h-svh overflow-x-hidden">
