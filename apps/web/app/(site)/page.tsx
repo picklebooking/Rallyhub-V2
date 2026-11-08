@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-import { HomePage } from "@/components/home/home-page"
+import { HomePage } from "@/components/site/home/home-page"
 import { getCurrentDashboardUser } from "@/lib/auth/current-dashboard-user"
 
 export default async function Page() {
