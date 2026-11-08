@@ -169,7 +169,11 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
                   type={inputType}
                   placeholder={fieldPlaceholders[field.id]}
                   autoComplete={
-                    field.id === "password" ? "current-password" : field.id
+                    field.id === "password"
+                      ? isSignUp
+                        ? "new-password"
+                        : "current-password"
+                      : field.id
                   }
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${field.id}-error` : undefined}
@@ -224,7 +228,7 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
         ) : null}
       </AnimatePresence>
       <Button
-        className={`h-14 w-full rounded-full text-base font-bold min-[860px]:h-[54px] ${
+        className={`h-14 w-full rounded-full border-transparent text-base font-bold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
           isSignUp
             ? "bg-coral text-coral-foreground hover:bg-coral/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90"

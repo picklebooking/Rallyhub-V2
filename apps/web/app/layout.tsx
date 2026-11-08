@@ -19,7 +19,7 @@ const outfitHeading = Outfit({
 const bricolageDisplay = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["500", "700", "800"],
+  axes: ["opsz"],
 })
 
 const plusJakartaSans = Plus_Jakarta_Sans({
