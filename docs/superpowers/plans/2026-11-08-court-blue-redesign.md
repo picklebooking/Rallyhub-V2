@@ -167,6 +167,8 @@ Token values (light = copied from the boards; dark = new, proposed here):
 **Files:**
 - Create: `apps/web/components/site/shell/logo.tsx`, `pill-link.tsx`, `court-art.tsx`, `site-header.tsx`, `site-footer.tsx`
 - Modify: `apps/web/components/home/home-page.tsx`: swap in `SiteHeader` and `SiteFooter` so the shell is visible before Task 3.
+- Create: `apps/web/lib/venues/sample-venues.ts`: copy the `VENUES` array from `components/venues/venue-directory.tsx` (leave the original in place; Task 7 deletes it) and export `SAMPLE_VENUES` and `type SampleVenue`. Add a `tone: 1|2|3|4|5` field (for `CourtArt`) assigned in array order. Add no new prices or stats. Add a top comment saying this is placeholder data.
+- Create: `apps/web/lib/site/sample-content.ts`: `SAMPLE_CONTENT` with the lander's sample lists copied verbatim from `Main.dc.html`'s script: `phoneSlots`, `tonight`, `ticker`, `features`, `sessions` and the testimonial. Store data only, no style strings. Add a top comment saying this is placeholder data.
 
 **Interfaces:**
 - Consumes: Task 1 tokens.
@@ -176,6 +178,7 @@ Token values (light = copied from the boards; dark = new, proposed here):
   - `CourtArt({ tone: 1 | 2 | 3 | 4 | 5, variant?: "tilted" | "flat", className? })`: the drawn court tile (white lines, centre line plus two kitchen lines; `tilted` uses the `perspective(…) rotateX(…)` from the venue cards).
   - `SiteHeader({ variant?: "default" | "compact" })`: desktop nav per `Main.dc.html` lines 25–41 (logo; Courts, Open Play, Venues, For facilities; Sign in; Book a court). Under `md`, it shows the logo plus a menu button opening `@workspace/ui` `Sheet` with the same links (per `MobileLander.dc.html`). The links point to `/venues`, `/open-play`, `/venues`, `/sign-up`, `/sign-in` and `/venues`. Signed-in users see `AccountMenu` instead of Sign in.
   - `SiteFooter()`: the dark footer from `Main.dc.html` lines 286–295 on `bg-ink-band`.
+  - `SAMPLE_VENUES: SampleVenue[]`, `type SampleVenue` (existing fields + `tone`), `SAMPLE_CONTENT`. Used by Tasks 3–5, 7, 8, 10 and 12.
 
 - [ ] **Step 1: Implement the five components** to the line ranges above, plus the announcement bar from `Main.dc.html` line 22 as an optional `announcement` prop on `SiteHeader` (string + href).
 - [ ] **Step 2: Verify** with `npm run test -w web && npm run typecheck -w web && npm run lint -w web`. The no-hex guard now scans real files and must pass. Compare the header and footer at 1440 and 390 against `Main.dc.html` and `MobileLander.dc.html` side by side.
@@ -209,10 +212,8 @@ Token values (light = copied from the boards; dark = new, proposed here):
 
 **Files:**
 - Create: `apps/web/components/site/home/open-play-tonight.tsx`, `venues-rail.tsx`, `how-it-works.tsx`
-- Create: `apps/web/lib/venues/sample-venues.ts`: move the `VENUES` array from `components/venues/venue-directory.tsx` here unchanged, and export `SAMPLE_VENUES` and `type SampleVenue`. Add a `tone: 1|2|3|4|5` field (for `CourtArt`) assigned in array order. Add no new prices or stats.
-
 **Interfaces:**
-- Produces: `SAMPLE_VENUES: SampleVenue[]`, `type SampleVenue` (existing fields + `tone`). Used by Tasks 7, 8, 10 and 12.
+- Consumes: `SAMPLE_VENUES`, `type SampleVenue` and `SAMPLE_CONTENT` from Task 2.
 
 - [ ] **Step 1: Open Play tonight** (`Main.dc.html` lines 166–191): the `sessions` cards with the level chip, fill bar and spots line, using the board's level colours mapped to `success-soft`, `blue-soft` and `coral-soft`. "See all sessions" and "Join" link to `/open-play`.
 - [ ] **Step 2: Venues** (lines 192–220): 3 cards from `SAMPLE_VENUES` with tilted `CourtArt`; the phone version is a rail. Show price only if the sample data has one. Cards link to `/venues/<slug>`; "Browse all venues →" links to `/venues`.
