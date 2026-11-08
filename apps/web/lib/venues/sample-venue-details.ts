@@ -53,12 +53,14 @@ const DETAILS_BY_VENUE_ID: Record<string, VenueDetails> = {
       "Pro shop stringing / grip",
       "AED & first aid station",
     ],
+    // Sample rule; replace with the operator's real policy.
     rules: [
       "100% instant refund: cancel up to 4 hours before your court booking start time.",
       "Non-marking athletic court shoes required at all times.",
       "Outdoor running shoes with dirt tread are prohibited on cushioned courts.",
     ],
     address: "Jose Maria Del Mar St., IT Park, Cebu City",
+    hours: [{ days: "Daily", hours: "6:00 AM – 12:00 AM" }],
     gettingThere: "8-minute walk north from Ayala Center Cebu along Cardinal Rosales Ave. Club entrance is on the ground level.",
   },
 }

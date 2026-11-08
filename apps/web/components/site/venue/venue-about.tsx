@@ -11,6 +11,8 @@ const ICONS = {
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
   paddle: "M14 4a6 6 0 0 1 0 12l-6 6-2-2 6-6A6 6 0 0 1 14 4z",
   cup: "M5 8h12v6a6 6 0 0 1-12 0zM17 10h2a2 2 0 0 1 0 4h-2",
+  water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
+  wifi: "M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01",
   check: "M5 12.5l4.5 4.5L19 7.5",
 } as const
 
@@ -22,6 +24,8 @@ function iconFor(label: string): string {
   if (l.includes("locker")) return ICONS.lock
   if (l.includes("paddle") || l.includes("pro shop")) return ICONS.paddle
   if (/coffee|drink|matcha|food|lounge/.test(l)) return ICONS.cup
+  if (/water|hydrat/.test(l)) return ICONS.water
+  if (/wifi|wi-fi/.test(l)) return ICONS.wifi
   return ICONS.check
 }
 
