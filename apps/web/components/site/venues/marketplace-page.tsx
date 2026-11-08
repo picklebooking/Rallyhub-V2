@@ -1,12 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RiArrowLeftSLine, RiMapLine, RiSearchLine, RiSoundModuleLine } from "@remixicon/react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from "@workspace/ui/components/drawer"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -80,8 +79,15 @@ function MarketplacePage() {
   const view = searchParams.get("view") === "map" ? "map" : "list"
   const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1)
   const [draftQuery, setDraftQuery] = useState(filters.query)
+  const [syncedQuery, setSyncedQuery] = useState(filters.query)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  // Keep the search box in step when the URL changes outside this form (back/forward, clear).
+  if (syncedQuery !== filters.query) {
+    setSyncedQuery(filters.query)
+    setDraftQuery(filters.query)
+  }
 
-  const results = useMemo(() => filterVenues(SAMPLE_VENUES, filters), [searchParams]) // eslint-disable-line react-hooks/exhaustive-deps
+  const results = filterVenues(SAMPLE_VENUES, filters)
   const pageCount = Math.ceil(results.length / PAGE_SIZE)
   const currentPage = Math.min(page, Math.max(1, pageCount))
   const visible = results.length > PAGE_SIZE ? results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE) : results
@@ -168,45 +174,53 @@ function MarketplacePage() {
               Open Play
             </Link>
             <span className="max-md:hidden"><AccountSlot /></span>
-            <Drawer>
-              <DrawerTrigger asChild>
-                <Button aria-label="Filters" className="size-[52px] rounded-full md:hidden" size="icon" variant="outline">
-                  <RiSoundModuleLine className="size-5" />
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent className="site-theme font-sans">
-                <div className="flex max-h-[75vh] flex-col gap-5 overflow-y-auto px-2 pt-2 pb-2">
-                  <div className="flex items-center justify-between">
-                    <DrawerTitle className="font-heading text-[22px] font-extrabold">Filters</DrawerTitle>
-                    <DrawerClose asChild>
-                      <button className="text-primary min-h-11 px-3 text-sm font-bold outline-none focus-visible:underline" type="button">Done</button>
-                    </DrawerClose>
-                  </div>
-                  <DrawerDescription className="sr-only">Filter venues by court type and amenities</DrawerDescription>
-                  <FilterPanel layout="drawer" {...panelProps} />
-                  <div className="flex gap-2">
-                    <Button className="border-input min-h-[52px] flex-1 rounded-full text-[15px] font-bold" onClick={clearAll} type="button" variant="outline">
-                      Clear all
-                    </Button>
-                    <DrawerClose asChild>
-                      <Button className="min-h-[52px] flex-[2] rounded-full text-[15px] font-bold" type="button">Show {venuesLabel}</Button>
-                    </DrawerClose>
-                  </div>
-                </div>
-              </DrawerContent>
-            </Drawer>
+            <Button
+              aria-controls="mobile-filters"
+              aria-expanded={filtersOpen}
+              aria-label="Filters"
+              className={cn("size-[52px] rounded-full md:hidden", filtersOpen && "bg-primary text-primary-foreground hover:bg-primary/90 border-transparent")}
+              onClick={() => setFiltersOpen((open) => !open)}
+              size="icon"
+              type="button"
+              variant="outline"
+            >
+              <RiSoundModuleLine className="size-5" />
+            </Button>
           </div>
         </form>
         <div className="md:hidden pb-3"><AreaChips area={filters.area} onChange={(area) => navigate({ ...filters, area })} /></div>
       </header>
 
+      {filtersOpen ? (
+        <section aria-label="Filters" className="bg-surface-soft border-border flex flex-col gap-5 border-b px-4 py-5 md:hidden" id="mobile-filters">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-[22px] font-extrabold">Filters</h2>
+            <button className="text-primary min-h-11 px-3 text-sm font-bold outline-none focus-visible:underline" onClick={() => setFiltersOpen(false)} type="button">
+              Done
+            </button>
+          </div>
+          <FilterPanel layout="drawer" {...panelProps} />
+          <div className="flex gap-2">
+            <Button className="border-input bg-background min-h-[52px] flex-1 rounded-full text-[15px] font-bold" onClick={clearAll} type="button" variant="outline">
+              Clear all
+            </Button>
+            <Button className="min-h-[52px] flex-[2] rounded-full text-[15px] font-bold" onClick={() => setFiltersOpen(false)} type="button">
+              Show {venuesLabel}
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
       <main className="mx-auto flex max-w-[1360px] flex-col gap-4 px-4 pt-4 md:px-8 md:pt-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1 max-md:hidden">
-            <h1 className="font-heading text-[40px] font-extrabold tracking-[-1px]">Courts in Cebu City</h1>
-            <span className="text-muted-foreground text-[15px]">{venuesLabel} · showing slots open today</span>
+          <div className="flex flex-col gap-1 max-md:order-2">
+            <h1 className="font-heading text-2xl font-extrabold md:text-[40px] md:tracking-[-1px]">
+              <span className="md:hidden">{venuesLabel}</span>
+              <span className="max-md:hidden">Courts in Cebu City</span>
+            </h1>
+            <span className="text-muted-foreground text-[15px] max-md:hidden">{venuesLabel} · showing slots open today</span>
           </div>
-          <nav aria-label="View" className="bg-muted grid w-full grid-cols-2 rounded-full p-1 text-sm md:flex md:w-auto md:grid-cols-none">
+          <nav aria-label="View" className="bg-muted grid w-full max-md:order-1 grid-cols-2 rounded-full p-1 text-sm md:flex md:w-auto md:grid-cols-none">
             {[
               { label: "Venues", href: null, current: view === "list" },
               { label: "Open Play", href: "/open-play", current: false },
@@ -232,7 +246,6 @@ function MarketplacePage() {
             })}
           </nav>
         </div>
-        <h1 className="font-heading text-2xl font-extrabold md:hidden">{venuesLabel}</h1>
         <div className="max-md:hidden"><AreaChips area={filters.area} onChange={(area) => navigate({ ...filters, area })} /></div>
       </main>
 
