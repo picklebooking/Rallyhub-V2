@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import { buildConfirmationHref, groupBlocks, parseBookingConfirmation } from "./confirmation.ts"
+import { SAMPLE_COURTS } from "./sample-availability.ts"
 
 test("href carries venue, date and repeated slot params", () => {
   const href = buildConfirmationHref({
@@ -77,4 +78,11 @@ test("groupBlocks merges contiguous hours per court", () => {
       { court: 2, startHour: 21, endHour: 22 },
     ]
   )
+})
+
+test("parser court limit matches the sample court list", () => {
+  const ok = (court: number) =>
+    parseBookingConfirmation(q(`venue=dink-and-chill&date=2026-11-07&slot=${court}|10`), SLUGS).ok
+  assert.equal(ok(SAMPLE_COURTS.length - 1), true)
+  assert.equal(ok(SAMPLE_COURTS.length), false)
 })

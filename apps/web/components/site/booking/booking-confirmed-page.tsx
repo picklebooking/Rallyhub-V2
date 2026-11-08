@@ -45,7 +45,7 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
   if (!result.ok || !venue) {
     return (
       <Shell>
-        <main className="mx-auto max-w-[1040px] px-4 py-16">
+        <main className="mx-auto max-w-[1072px] px-4 py-16">
           <Empty className="bg-card border">
             <EmptyHeader>
               <EmptyTitle className="font-heading text-2xl font-extrabold">We couldn&apos;t find that booking</EmptyTitle>
@@ -87,7 +87,7 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
 
   return (
     <Shell>
-      <main className="mx-auto flex max-w-[1040px] flex-col gap-5 px-4 pt-7 pb-10 md:gap-7 md:pt-12 md:pb-20">
+      <main className="mx-auto flex max-w-[1072px] flex-col gap-5 px-4 pt-7 pb-10 md:gap-7 md:pt-12 md:pb-20">
         <div className="flex flex-col items-center gap-2.5 text-center md:gap-3">
           <span className="bg-ball border-ball-foreground flex size-16 items-center justify-center rounded-full border-[3px] md:size-[72px]">
             <RiCheckLine aria-hidden="true" className="text-ball-foreground size-[30px] md:size-[34px]" />
@@ -156,9 +156,6 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
           <section className="bg-card text-card-foreground flex w-full min-w-0 flex-1 flex-col gap-3.5 rounded-3xl p-5 md:rounded-[28px] md:p-7">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-heading text-[21px] font-extrabold md:text-2xl">Payment</h2>
-              {showAmounts ? (
-                <span className="bg-success-soft text-success-soft-foreground rounded-full px-3 py-[7px] text-xs font-bold">Paid</span>
-              ) : null}
             </div>
             {lines.map(({ b, hours, price }) => (
               <div className="flex justify-between gap-3 text-[15px]" key={`${b.court}-${b.startHour}`}>
@@ -170,7 +167,7 @@ function BookingConfirmedPage({ result }: { result: BookingConfirmation }) {
             ))}
             {showAmounts ? (
               <div className="border-border flex justify-between border-t pt-3.5 text-[17px] font-extrabold md:text-lg">
-                <span>Total paid</span>
+                <span>Total</span>
                 <span>{peso(total)}</span>
               </div>
             ) : null}

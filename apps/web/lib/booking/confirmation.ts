@@ -16,6 +16,7 @@ export type BookingConfirmation =
   | { ok: true; slug: string; date: string; slots: ConfirmedSlot[] }
   | { ok: false }
 
+/** Highest 0-based court index; a test asserts it matches SAMPLE_COURTS. */
 const MAX_COURT = 5
 const MIN_HOUR = 6
 const MAX_HOUR = 23

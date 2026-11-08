@@ -8,7 +8,7 @@ type Props = { events: IcsEvent[]; fileName: string; className?: string }
 
 function AddToCalendarButton({ events, fileName, className }: Props) {
   function download() {
-    const ics = buildIcs({ events, uidSeed: `${fileName}-${events[0]?.date ?? ""}` })
+    const ics = buildIcs({ events, uidSeed: `${fileName}-${events[0]?.date ?? ""}`, now: new Date() })
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }))
     const a = document.createElement("a")
     a.href = url
