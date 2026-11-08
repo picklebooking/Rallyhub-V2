@@ -28,7 +28,7 @@ function DateRail({ days, openCounts, value, onPick, variant = "desktop" }: Date
           <button
             aria-pressed={on}
             className={cn(
-              "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+              "relative flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
               phone ? "min-h-[70px] w-[58px]" : "min-h-[84px] w-[76px]",
               on ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted",
             )}
@@ -47,7 +47,7 @@ function DateRail({ days, openCounts, value, onPick, variant = "desktop" }: Date
               <span
                 className={cn(
                   "text-[11px] font-bold",
-                  on ? "text-hero-muted" : open < 7 ? "text-coral-soft-foreground" : "text-success",
+                  on ? "text-hero-muted dark:text-primary-foreground" : open < 7 ? "text-coral-soft-foreground" : "text-success",
                 )}
               >
                 {open} open
