@@ -17,6 +17,9 @@ export type SampleVenue = {
   todaysSlots: string[]
   image: string
   tone: 1 | 2 | 3 | 4 | 5
+  /** Illustrated map pin position, percent of the map box (not real geo). */
+  mapX: number
+  mapY: number
 }
 
 export const SAMPLE_VENUES: SampleVenue[] = [
@@ -34,6 +37,8 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["5:00 PM", "6:30 PM", "8:00 PM"],
     image: "https://images.unsplash.com/photo-1778180883807-19962eda4d99?w=1200&q=80&auto=format&fit=crop",
     tone: 1,
+    mapX: 26,
+    mapY: 30,
   },
   {
     id: "dink-and-chill",
@@ -49,6 +54,8 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["6:00 PM", "7:30 PM", "9:00 PM"],
     image: "https://images.unsplash.com/photo-1617144520113-88ae706a86eb?w=1200&q=80&auto=format&fit=crop",
     tone: 2,
+    mapX: 52,
+    mapY: 20,
   },
   {
     id: "apex-racquet-center",
@@ -64,6 +71,8 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["4:30 PM", "7:00 PM", "9:30 PM"],
     image: "https://images.unsplash.com/photo-1761927055615-f59ae714385b?w=1200&q=80&auto=format&fit=crop",
     tone: 3,
+    mapX: 38,
+    mapY: 52,
   },
   {
     id: "mactan-dink-pavilion",
@@ -79,6 +88,8 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["7:00 AM", "8:30 AM", "5:00 PM"],
     image: "https://images.unsplash.com/photo-1515017804404-92b19fdfe6ac?w=1200&q=80&auto=format&fit=crop",
     tone: 4,
+    mapX: 16,
+    mapY: 62,
   },
   {
     id: "ayala-smash-hub",
@@ -94,6 +105,8 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["7:00 PM", "8:30 PM", "10:00 PM"],
     image: "https://images.unsplash.com/photo-1678734491865-d4dc8a5f5399?w=1200&q=80&auto=format&fit=crop",
     tone: 5,
+    mapX: 60,
+    mapY: 74,
   },
   {
     id: "srp-south-courts",
@@ -109,5 +122,7 @@ export const SAMPLE_VENUES: SampleVenue[] = [
     todaysSlots: ["8:00 PM", "9:00 PM", "10:00 PM"],
     image: "https://images.unsplash.com/photo-1520733772731-e33af4616207?w=1200&q=80&auto=format&fit=crop",
     tone: 1,
+    mapX: 46,
+    mapY: 38,
   },
 ]

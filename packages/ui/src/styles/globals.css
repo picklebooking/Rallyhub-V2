@@ -103,6 +103,9 @@
     --color-hero: var(--hero);
     --color-hero-foreground: var(--hero-foreground);
     --color-hero-muted: var(--hero-muted);
+    --color-map-land: var(--map-land);
+    --color-map-water: var(--map-water);
+    --color-map-park: var(--map-park);
     --color-blue-soft: var(--blue-soft);
     --color-blue-soft-foreground: var(--blue-soft-foreground);
     --color-coral: var(--coral);
@@ -197,6 +200,9 @@
   --hero: #2346E8;
   --hero-foreground: #FFFFFF;
   --hero-muted: #D3DBFF;
+  --map-land: #E6ECF5;
+  --map-water: #C9DAF0;
+  --map-park: #D3E7D6;
   --blue-soft: #EEF2FF;
   --blue-soft-foreground: #1F3FBF;
   --coral: #FF7A4D;
@@ -249,6 +255,9 @@
   --hero: #1E3BC4;
   --hero-foreground: #FFFFFF;
   --hero-muted: #D3DBFF;
+  --map-land: #1A2038;
+  --map-water: #16264A;
+  --map-park: #173326;
   --blue-soft: #1B2550;
   --blue-soft-foreground: #B7C4FF;
   --coral: #FF7A4D;

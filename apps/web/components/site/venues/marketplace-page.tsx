@@ -17,6 +17,7 @@ import { EMPTY_VENUE_FILTERS, filterVenues, parseVenueFilters, serializeVenueFil
 import { SAMPLE_VENUES } from "@/lib/venues/sample-venues"
 
 import { FilterPanel, SoloCard } from "./filter-panel"
+import { MapView, type MapPill } from "./map-view"
 import { VenueGridCard } from "./venue-grid-card"
 
 const PAGE_SIZE = 12
@@ -117,6 +118,16 @@ function MarketplacePage() {
     onToggleAmenity: (a: string) => navigate({ ...filters, amenities: toggle(filters.amenities, a) }),
   }
   const hasSidebar = TYPE_OPTIONS.length > 0 || AMENITY_OPTIONS.length > 0
+
+  if (view === "map") {
+    const pills: MapPill[] = [
+      ...(filters.query ? [{ label: `“${filters.query}”`, onRemove: () => navigate({ ...filters, query: "" }) }] : []),
+      ...(filters.area ? [{ label: filters.area, onRemove: () => navigate({ ...filters, area: null }) }] : []),
+      ...filters.types.map((t) => ({ label: t, onRemove: () => navigate({ ...filters, types: toggle(filters.types, t) }) })),
+      ...filters.amenities.map((a) => ({ label: a, onRemove: () => navigate({ ...filters, amenities: toggle(filters.amenities, a) }) })),
+    ]
+    return <MapView onGridView={() => navigate(filters, 1, "list")} pills={pills} venues={results} />
+  }
 
   return (
     <div className="site-theme bg-background text-foreground min-h-svh font-sans">
@@ -224,7 +235,7 @@ function MarketplacePage() {
             {[
               { label: "Venues", href: null, current: view === "list" },
               { label: "Open Play", href: "/open-play", current: false },
-              { label: "Map view", href: "map", current: view === "map", desktopOnly: true },
+              { label: "Map view", href: "map", current: false, desktopOnly: true },
             ].map((tab) => {
               const className = cn(
                 "flex min-h-11 items-center justify-center rounded-full px-[18px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",

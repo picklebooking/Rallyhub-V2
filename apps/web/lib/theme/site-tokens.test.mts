@@ -52,6 +52,9 @@ const TOKENS: Array<[string, string, string]> = [
   ["disabled-foreground", "#8A91A8", "#5F6788"],
   ["closed", "#B4231F", "#F28B87"],
   ["closed-border", "#F0B4B2", "#6B2A28"],
+  ["map-land", "#E6ECF5", "#1A2038"],
+  ["map-water", "#C9DAF0", "#16264A"],
+  ["map-park", "#D3E7D6", "#173326"],
   ...["#2D5DA8", "#1F6B4E", "#C2502A", "#5B3FA0", "#0F766E"].map(
     (c, i): [string, string, string] => [`court-${i + 1}`, c, c]
   ),
