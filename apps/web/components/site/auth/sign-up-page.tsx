@@ -46,13 +46,13 @@ function SignUpPage({ initialRole }: SignUpPageProps) {
           <RolePicker onChange={setRole} value={role} />
           {role === "venue" ? (
             <p className="text-muted-foreground text-[13px]" role="status">
-              You&apos;ll set up your venue from your dashboard.
+              Venue setup isn&apos;t open yet — you&apos;ll start with a player account.
             </p>
           ) : null}
         </div>
         <AuthForm
           mode="sign-up"
-          submitLabel={role === "venue" ? "Create venue account" : "Create account"}
+          submitLabel="Create account"
         />
         <p className="text-muted-foreground text-center text-[15px]">
           Already have an account?{" "}

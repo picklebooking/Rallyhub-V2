@@ -36,12 +36,10 @@ export function getSampleCellState(
   return v < 3 ? "booked" : "available"
 }
 
-/** Peso price per hour. Bands copied from the old venue-detail booking panel. */
-export function getSamplePrice(hour: number): number | null {
+/** Peso price per hour: the venue's listed rate, plus a modest evening uplift. */
+export function getSamplePrice(hour: number, basePrice: number): number | null {
   if (hour < OPEN_HOUR || hour > CLOSE_HOUR) return null
-  if (hour < 12) return 700
-  if (hour < 17) return 750
-  return 800
+  return hour >= 17 ? basePrice + 100 : basePrice
 }
 
 export function countOpenCells(day: number, nowHour: number): number {

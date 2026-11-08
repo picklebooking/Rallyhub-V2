@@ -43,7 +43,7 @@ export const SAMPLE_OPEN_PLAY_SESSIONS: VenueOpenPlaySession[] = [
 const DETAILS_BY_VENUE_ID: Record<string, VenueDetails> = {
   "the-baseline-club": {
     description:
-      "Ten indoor courts on an Acrytech tournament surface with 8mm multi-layer cushioning, 750 lux glare-free LED lighting and constant 23°C climate control, protected against Cebu humidity and rain.",
+      "Indoor courts on an Acrytech tournament surface with 8mm multi-layer cushioning, 750 lux glare-free LED lighting and constant 23°C climate control, protected against Cebu humidity and rain.",
     amenities: [
       "Hot showers & lockers",
       "Reverse-osmosis water",
@@ -55,7 +55,6 @@ const DETAILS_BY_VENUE_ID: Record<string, VenueDetails> = {
     ],
     // Sample rule; replace with the operator's real policy.
     rules: [
-      "100% instant refund: cancel up to 4 hours before your court booking start time.",
       "Non-marking athletic court shoes required at all times.",
       "Outdoor running shoes with dirt tread are prohibited on cushioned courts.",
     ],

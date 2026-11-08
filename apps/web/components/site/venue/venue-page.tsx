@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { cn } from "@workspace/ui/lib/utils"
 
 import { SiteHeader } from "@/components/site/shell/site-header"
+import { isBookingPreviewEnabled } from "@/lib/booking/preview"
 import { buildConfirmationHref } from "@/lib/booking/confirmation"
 import { buildDateRail, getManilaNow } from "@/lib/booking/dates"
 import { pickDay, summarizeSelection, type GridState } from "@/lib/booking/availability-grid"
@@ -32,7 +33,6 @@ type VenuePageProps = {
   slug: string
   /** Server time in ms, so server and client render the same "today". */
   nowMs: number
-  initialSelected?: string[]
 }
 
 const SECTION_LINKS = [
@@ -42,23 +42,18 @@ const SECTION_LINKS = [
   { label: "Location & hours", href: "#location" },
 ]
 
-function parseCourtCount(badge: string): string | null {
-  const m = /(\d+)\s+(?:[A-Za-z-]+\s+)?[A-Za-z]*courts?/i.exec(badge)
-  return m?.[1] ?? null
-}
-
 function peso(n: number): string {
   return `₱${n.toLocaleString("en-PH")}`
 }
 
-function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
+function VenuePage({ slug, nowMs }: VenuePageProps) {
   const venue = SAMPLE_VENUES.find((v) => v.id === slug) ?? SAMPLE_VENUES[0]!
   const now = useMemo(() => new Date(nowMs), [nowMs])
   const days = useMemo(() => buildDateRail(now), [now])
   const nowHour = getManilaNow(now).hour
   const openCounts = useMemo(() => days.map((d) => countOpenCells(d.index, nowHour)), [days, nowHour])
 
-  const [state, setState] = useState<GridState>({ day: 0, selected: initialSelected, showPast: false })
+  const [state, setState] = useState<GridState>({ day: 0, selected: [], showPast: false })
   const [tab, setTab] = useState("book")
   const [section, setSection] = useState("availability")
 
@@ -92,31 +87,32 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
   const day = days[state.day] ?? days[0]!
   const getCellState = (court: number, hour: number) => getSampleCellState(state.day, court, hour, nowHour)
   const priceLabel = (hour: number) => {
-    const p = getSamplePrice(hour)
+    const p = getSamplePrice(hour, venue.pricePerHour)
     return p === null ? "Book" : peso(p)
   }
 
-  const prices = Array.from({ length: CLOSE_HOUR - OPEN_HOUR + 1 }, (_, i) => getSamplePrice(OPEN_HOUR + i)).filter(
+  const prices = Array.from({ length: CLOSE_HOUR - OPEN_HOUR + 1 }, (_, i) => getSamplePrice(OPEN_HOUR + i, venue.pricePerHour)).filter(
     (p): p is number => p !== null,
   )
   const fromPrice = prices.length > 0 ? Math.min(...prices) : null
 
   const facts: Fact[] = []
-  const courtCount = parseCourtCount(venue.courtBadge)
-  if (courtCount) facts.push({ k: "Courts", v: courtCount })
+  // The grid shows SAMPLE_COURTS, so the facts strip uses the same count.
+  const courtCount = String(SAMPLE_COURTS.length)
+  facts.push({ k: "Courts", v: courtCount })
   const setting = venue.courtBadge.split("·")[0]?.trim()
   if (setting) facts.push({ k: "Setting", v: setting })
   facts.push({ k: "Rating", v: `${venue.rating.toFixed(1)} · ${venue.reviewCount} reviews` })
   if (fromPrice !== null) facts.push({ k: "From", v: `${peso(fromPrice)}/hr` })
 
-  const tags = [setting, courtCount ? `${courtCount} courts` : null, venue.amenities[0]].filter((t): t is string => Boolean(t))
+  const tags = [setting, `${courtCount} courts`, venue.amenities[0]].filter((t): t is string => Boolean(t))
 
   const { count, detail } = summarizeSelection(
     state.selected,
     SAMPLE_COURTS.map((c) => c.name),
   )
   const hours = state.selected.map((k) => Number(k.split("|")[1]))
-  const hourPrices = hours.map((h) => getSamplePrice(h))
+  const hourPrices = hours.map((h) => getSamplePrice(h, venue.pricePerHour))
   const total = count > 0 && hourPrices.every((p): p is number => p !== null) ? peso(hourPrices.reduce((a, b) => a + b, 0)) : undefined
   const titleBase = `${count} slot${count === 1 ? "" : "s"}`
   const href = buildConfirmationHref({ slug, date: day.iso, slots: state.selected })
@@ -132,7 +128,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
   return (
     <div className="bg-surface-soft text-foreground min-h-svh font-sans md:bg-background">
       <div className="hidden md:block">
-        <SiteHeader variant="compact" />
+        <SiteHeader active="courts" variant="compact" />
       </div>
 
       <VenueHero facts={facts} venue={venue} />
@@ -201,7 +197,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
             <VenueAbout details={details} />
           </div>
           <div className="min-w-0 flex-[2_1_360px] scroll-mt-16" id="location">
-            <VenueLocation details={details} />
+            <VenueLocation details={details} venueName={venue.name} />
           </div>
         </section>
       </div>
@@ -254,7 +250,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
           <VenueOpenPlayPhone sessions={SAMPLE_OPEN_PLAY_SESSIONS} />
         </TabsContent>
         <TabsContent value="about">
-          <VenueAboutPhone details={details} />
+          <VenueAboutPhone details={details} venueName={venue.name} />
         </TabsContent>
       </Tabs>
 
@@ -262,6 +258,7 @@ function VenuePage({ slug, nowMs, initialSelected = [] }: VenuePageProps) {
         count={count}
         detail={detail}
         href={href}
+        previewEnabled={isBookingPreviewEnabled()}
         onClear={clear}
         phoneVisible={tab === "book"}
         title={`${titleBase} selected · ${day.longLabel}`}

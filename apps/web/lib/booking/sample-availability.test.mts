@@ -32,11 +32,11 @@ test("six courts with names and subs", () => {
   assert.deepEqual(SAMPLE_COURTS[4], { name: "Court 5", sub: "Show court" })
 })
 
-test("prices follow the old booking panel bands", () => {
-  assert.equal(getSamplePrice(7), 700)
-  assert.equal(getSamplePrice(14), 750)
-  assert.equal(getSamplePrice(19), 800)
-  assert.equal(getSamplePrice(2), null)
+test("prices start at the venue's listed rate, with a modest evening uplift", () => {
+  assert.equal(getSamplePrice(7, 450), 450)
+  assert.equal(getSamplePrice(14, 450), 450)
+  assert.equal(getSamplePrice(19, 450), 550)
+  assert.equal(getSamplePrice(2, 450), null)
 })
 
 test("seeded cells match the board formula", () => {

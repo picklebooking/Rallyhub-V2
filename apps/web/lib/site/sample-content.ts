@@ -33,7 +33,7 @@ export const SAMPLE_CONTENT = {
   features: [
     { title: "Book a court", body: "Live availability from every partner venue. Pick a slot and it’s yours, confirmed instantly.", cta: "Find a slot", icon: "M4 5h16v14H4zM4 12h16M12 5v14" },
     { title: "Join Open Play", body: "Solo or short a player? Claim a spot in a session matched to your skill level.", cta: "Browse sessions", icon: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5" },
-    { title: "Instant confirmation", body: "No waiting on a Messenger reply. Your slot is locked in the moment you book, with reminders before you play.", cta: "How booking works", icon: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+    { title: "Instant confirmation", body: "No waiting on a Messenger reply. Your slot is locked in the moment you book.", cta: "How booking works", icon: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
     { title: "Discover venues", body: "Indoor AC, shaded or outdoor. Compare venues across Cebu, Mandaue and Mactan.", cta: "Explore venues", icon: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" },
   ],
   sessions: [
@@ -45,18 +45,18 @@ export const SAMPLE_CONTENT = {
   steps: [
     { n: "1", title: "Find", body: "Search by area and time. Every opening you see is live from the venue.", phoneBody: "Search by area and time. Every opening is live from the venue." },
     { n: "2", title: "Book or join", body: "Reserve the whole court or claim a spot in Open Play.", phoneBody: "Reserve the whole court or claim a spot in Open Play." },
-    { n: "3", title: "Play", body: "Instant confirmation and a reminder before you play.", phoneBody: "Instant confirmation and a reminder before you play." },
+    { n: "3", title: "Play", body: "Your slot is locked in the moment you book.", phoneBody: "Your slot is locked in the moment you book." },
   ],
   owner: {
     // "Players pay upfront" dropped from the board: payments are not built (PRODUCT.md).
     bullets: [
       { b: "Courts always in sync.", r: "Online and walk-in bookings on one live calendar." },
-      { b: "Fewer no-shows.", r: "Players get reminders before their slot." },
+      { b: "Fewer double-bookings.", r: "Every slot is held the moment it is booked." },
       { b: "Fill quiet hours.", r: "Turn empty courts into Open Play sessions players can join." },
       { b: "One dashboard.", r: "Owners and staff manage courts, pricing and sessions in one place." },
     ],
     // Phone copy; board says "online payments", dropped (not built).
-    phoneBody: "Live calendar, reminders, fewer no-shows and Open Play to fill quiet hours.",
+    phoneBody: "Live calendar, fewer double-bookings and Open Play to fill quiet hours.",
     dashTitle: "Today · Baseline Club",
     dashHours: ["5P", "6P", "7P", "8P", "9P"],
     // b = booking, o = open play, f = free
