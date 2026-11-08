@@ -12,7 +12,7 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 export function HomePage() {
   return (
     <>
-      <SiteHeader announcement={{ text: "New: Open Play join links. Share one link and your court fills itself →", href: "/open-play" }} />
+      <SiteHeader announcement={{ shortText: "New: Open Play join links →", text: "New: Open Play join links. Share one link and your court fills itself →", href: "/open-play" }} />
       <main className="bg-background text-foreground min-h-svh">
         <LandingHero />
         <TodaysOpenings />

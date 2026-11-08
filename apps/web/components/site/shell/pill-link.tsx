@@ -16,7 +16,7 @@ const TONES: Record<PillTone, string> = {
 }
 
 const SIZES: Record<PillSize, string> = {
-  md: "min-h-11 px-5 text-sm",
+  md: "min-h-11 px-5 py-3 text-[15px]",
   lg: "min-h-[54px] px-7 text-base",
 }
 

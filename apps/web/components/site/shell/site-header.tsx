@@ -23,7 +23,7 @@ const NAV_LINKS = [
 
 type SiteHeaderProps = {
   variant?: "default" | "compact"
-  announcement?: { text: string; href: string }
+  announcement?: { text: string; shortText?: string; href: string }
 }
 
 function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
@@ -38,7 +38,7 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
           className="bg-coral text-coral-foreground block px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
           href={announcement.href}
         >
-          {announcement.text}
+          {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
         </Link>
       ) : null}
       <header
@@ -49,7 +49,7 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
         )}
       >
         <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
-          <RallyHubLogo className="text-[21px] md:text-2xl" size={30} />
+          <RallyHubLogo />
         </Link>
 
         <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
