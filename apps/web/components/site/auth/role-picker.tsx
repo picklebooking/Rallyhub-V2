@@ -1,6 +1,6 @@
 "use client"
 
-import { Toggle } from "@workspace/ui/components/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group"
 import { cn } from "@workspace/ui/lib/utils"
 
 type AuthRole = "player" | "venue"
@@ -27,23 +27,33 @@ type RolePickerProps = {
 
 function RolePicker({ value, onChange }: RolePickerProps) {
   return (
-    <fieldset className="m-0 grid grid-cols-2 gap-2.5 border-0 p-0">
-      <legend className="mb-2 text-sm font-semibold">I&apos;m here to</legend>
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-semibold" id="role-picker-label">
+        I&apos;m here to
+      </span>
+      <ToggleGroup
+        aria-labelledby="role-picker-label"
+        className="grid w-full grid-cols-2 gap-2.5"
+        onValueChange={(next) => {
+          // Single choice: ignore the deselect click so one role is always set.
+          if (next === "player" || next === "venue") onChange(next)
+        }}
+        spacing={2.5}
+        type="single"
+        value={value}
+      >
       {ROLES.map(({ id, title, sub, icon }) => {
         const on = value === id
         return (
-          <Toggle
+          <ToggleGroupItem
             className={cn(
-              "h-auto min-h-11 flex-col items-start justify-start gap-2 rounded-[18px] border-2 p-4 text-left font-sans whitespace-normal",
+              "h-auto min-h-11 w-full flex-col items-start justify-start gap-2 rounded-[18px] border-2 p-4 text-left font-sans whitespace-normal",
               on
-                ? "border-primary bg-secondary aria-pressed:bg-secondary hover:bg-secondary"
+                ? "border-primary bg-secondary data-[state=on]:bg-secondary hover:bg-secondary"
                 : "border-border bg-background hover:bg-muted",
             )}
             key={id}
-            onPressedChange={(pressed) => {
-              if (pressed) onChange(id)
-            }}
-            pressed={on}
+            value={id}
           >
             <span
               className={cn(
@@ -57,10 +67,11 @@ function RolePicker({ value, onChange }: RolePickerProps) {
             </span>
             <span className="text-[15px] font-bold">{title}</span>
             <span className="text-muted-foreground text-[13px] font-medium">{sub}</span>
-          </Toggle>
+          </ToggleGroupItem>
         )
       })}
-    </fieldset>
+      </ToggleGroup>
+    </div>
   )
 }
 

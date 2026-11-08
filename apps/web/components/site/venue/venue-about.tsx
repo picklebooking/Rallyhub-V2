@@ -1,5 +1,6 @@
 import { RiPhoneLine } from "@remixicon/react"
 
+import { mapsSearchUrl } from "@/lib/venues/maps"
 import { PillLink } from "@/components/site/shell/pill-link"
 import type { VenueDetails } from "@/lib/venues/sample-venue-details"
 
@@ -35,10 +36,6 @@ function AmenityIcon({ label }: { label: string }) {
       <path d={iconFor(label)} />
     </svg>
   )
-}
-
-function mapsHref(address: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
 }
 
 function VenueAbout({ details }: { details: VenueDetails }) {
@@ -96,9 +93,9 @@ function MapTile({ className }: { className: string }) {
   )
 }
 
-function Directions({ address, className }: { address: string; className?: string }) {
+function Directions({ name, address, className }: { name: string; address: string; className?: string }) {
   return (
-    <PillLink className={className} href={mapsHref(address)} rel="noopener noreferrer" target="_blank" tone="ink">
+    <PillLink className={className} href={mapsSearchUrl(name, address)} rel="noopener noreferrer" target="_blank" tone="ink">
       Get directions
     </PillLink>
   )
@@ -143,7 +140,7 @@ function HoursRows({ hours }: { hours: NonNullable<VenueDetails["hours"]> }) {
 
 const LINK_FOCUS = "flex min-h-10 items-center gap-2.5 rounded-md font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
-function VenueLocation({ details }: { details: VenueDetails }) {
+function VenueLocation({ details, venueName }: { details: VenueDetails; venueName: string }) {
   return (
     <aside aria-label="Location" className="border-border min-w-0 overflow-hidden rounded-3xl border">
       <MapTile className="h-[260px]" />
@@ -151,7 +148,7 @@ function VenueLocation({ details }: { details: VenueDetails }) {
         <div className="flex flex-col gap-2.5">
           <span className="text-[15px] leading-normal">{details.address}</span>
           {details.gettingThere ? <span className="text-muted-foreground text-sm leading-normal">{details.gettingThere}</span> : null}
-          <Directions address={details.address} className="min-h-12 text-[15px]" />
+          <Directions address={details.address} name={venueName} className="min-h-12 text-[15px]" />
         </div>
         {details.hours && details.hours.length > 0 ? <HoursRows hours={details.hours} /> : null}
         <ContactRows details={details} phoneClass={LINK_FOCUS} />
@@ -160,7 +157,7 @@ function VenueLocation({ details }: { details: VenueDetails }) {
   )
 }
 
-function VenueAboutPhone({ details }: { details: VenueDetails }) {
+function VenueAboutPhone({ details, venueName }: { details: VenueDetails; venueName: string }) {
   const hasInfo = details.description || details.amenities.length > 0 || details.rules.length > 0 || details.hours?.length || details.phone || details.instagramUrl
   return (
     <div className="flex flex-col gap-3 px-4 pt-4 pb-10">
@@ -206,7 +203,7 @@ function VenueAboutPhone({ details }: { details: VenueDetails }) {
         </div>
         <a
           className="flex min-h-[52px] items-center justify-center text-[15px] font-bold outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
-          href={mapsHref(details.address)}
+          href={mapsSearchUrl(venueName, details.address)}
           rel="noopener noreferrer"
           target="_blank"
         >

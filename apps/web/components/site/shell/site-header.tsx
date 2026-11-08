@@ -22,17 +22,19 @@ const NAV_LINKS = [
 ]
 
 const COMPACT_LINKS = [
-  { label: "Courts", href: "/venues", active: true },
-  { label: "Open Play", href: "/open-play", active: false },
-  { label: "For facilities", href: "/sign-up", active: false },
-]
+  { id: "courts", label: "Courts", href: "/venues" },
+  { id: "open-play", label: "Open Play", href: "/open-play" },
+  { id: "facilities", label: "For facilities", href: "/sign-up" },
+] as const
 
 type SiteHeaderProps = {
+  /** Compact variant only: which nav item is the current page. */
+  active?: (typeof COMPACT_LINKS)[number]["id"]
   variant?: "default" | "compact"
   announcement?: { text: string; shortText?: string; href: string }
 }
 
-function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
+function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
   const { data: session, isPending } = authClient.useSession()
   const [open, setOpen] = useState(false)
   const user = session?.user
@@ -47,10 +49,10 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
           <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
             {COMPACT_LINKS.map((link) => (
               <Link
-                aria-current={link.active ? "page" : undefined}
+                aria-current={link.id === active ? "page" : undefined}
                 className={cn(
                   "hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                  link.active && "text-primary",
+                  link.id === active && "text-primary",
                 )}
                 href={link.href}
                 key={link.label}
@@ -61,7 +63,7 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
           </nav>
           <div className="flex min-w-11 items-center justify-end">
             {isPending ? null : user ? (
-              <AccountMenu email={user.email} imageUrl={user.image} name={user.name} />
+              <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
             ) : (
               <Link
                 className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -111,7 +113,7 @@ function SiteHeader({ variant = "default", announcement }: SiteHeaderProps) {
 
         <div className="flex items-center gap-2">
           {isPending ? null : user ? (
-            <AccountMenu email={user.email} imageUrl={user.image} name={user.name} />
+            <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
           ) : (
             <Link
               className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"

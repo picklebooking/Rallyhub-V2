@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
-import { RiArrowLeftSLine, RiHeartLine, RiHeartFill, RiShareLine } from "@remixicon/react"
+import { RiArrowLeftSLine, RiShareLine } from "@remixicon/react"
+
+import { toast } from "sonner"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -20,7 +21,10 @@ function ShareButton({ className }: { className?: string }) {
     const url = window.location.href
     try {
       if (navigator.share) await navigator.share({ url })
-      else await navigator.clipboard.writeText(url)
+      else {
+        await navigator.clipboard.writeText(url)
+        toast.success("Link copied")
+      }
     } catch {
       /* user dismissed the share sheet */
     }
@@ -28,23 +32,6 @@ function ShareButton({ className }: { className?: string }) {
   return (
     <button aria-label="Share" className={cn(ICON_BTN, className)} onClick={share} type="button">
       <RiShareLine aria-hidden="true" className="size-[18px]" />
-    </button>
-  )
-}
-
-/** Local-only toggle until saved venues exist. */
-function SaveButton({ className }: { className?: string }) {
-  const [saved, setSaved] = useState(false)
-  const Icon = saved ? RiHeartFill : RiHeartLine
-  return (
-    <button
-      aria-label="Save venue"
-      aria-pressed={saved}
-      className={cn(ICON_BTN, className)}
-      onClick={() => setSaved((v) => !v)}
-      type="button"
-    >
-      <Icon aria-hidden="true" className="size-[18px]" />
     </button>
   )
 }
@@ -67,7 +54,6 @@ function VenueHero({ venue, facts }: { venue: SampleVenue; facts: Fact[] }) {
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <SaveButton className="border-input bg-card text-foreground size-12 border" />
           <ShareButton className="border-input bg-card text-foreground size-12 border" />
           <PillLink className="min-h-12 px-[22px]" href="#availability" tone="primary">
             Check availability
@@ -111,7 +97,6 @@ function VenueHeroPhone({ venue, fromPrice, tags }: { venue: SampleVenue; fromPr
         </Link>
         <div className="absolute top-3.5 right-3.5 flex gap-2">
           <ShareButton className="bg-card text-foreground size-11" />
-          <SaveButton className="bg-card text-foreground size-11" />
         </div>
       </div>
       <section className="bg-card relative -mt-6 flex flex-col gap-2.5 rounded-t-3xl px-4 pt-5 pb-1">

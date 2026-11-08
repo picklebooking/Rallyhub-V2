@@ -7,6 +7,7 @@ import { RiArrowLeftSLine, RiMapLine, RiSearchLine, RiSoundModuleLine } from "@r
 
 import { Button } from "@workspace/ui/components/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty"
+import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { AccountMenu } from "@/components/auth/account-menu"
@@ -38,7 +39,7 @@ function AccountSlot() {
   const { data: session, isPending } = authClient.useSession()
   const user = session?.user
   if (isPending) return <span className="size-11" />
-  if (user) return <AccountMenu email={user.email} imageUrl={user.image} name={user.name} />
+  if (user) return <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
   return (
     <Link
       className="hover:bg-muted flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -155,9 +156,9 @@ function MarketplacePage() {
             <RiSearchLine aria-hidden="true" className="mr-2.5 size-[18px] shrink-0 md:hidden" />
             <label className="flex min-w-0 flex-1 flex-col px-4 py-0.5 text-[11px] font-bold text-muted-foreground max-md:p-0">
               <span className="max-md:sr-only">WHERE</span>
-              <input
+              <Input
                 aria-label="Search venues or areas"
-                className="text-foreground placeholder:text-foreground/70 min-w-0 bg-transparent p-0 text-sm font-semibold outline-none max-md:font-bold"
+                className="text-foreground placeholder:text-foreground/70 h-auto min-w-0 rounded-none border-0 bg-transparent p-0 text-sm font-semibold shadow-none focus-visible:border-0 focus-visible:ring-0 max-md:font-bold dark:bg-transparent"
                 onChange={(e) => setDraftQuery(e.target.value)}
                 placeholder="Cebu City"
                 type="search"

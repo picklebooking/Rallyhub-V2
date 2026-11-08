@@ -7,11 +7,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/av
 import { Button } from "@workspace/ui/components/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
 
+import { cn } from "@workspace/ui/lib/utils"
+
 import { authClient } from "@/lib/auth/auth-client"
 
-type AccountMenuProps = { email: string; imageUrl?: string | null; name: string }
+type AccountMenuProps = { contentClassName?: string; email: string; imageUrl?: string | null; name: string }
 
-function AccountMenu({ email, imageUrl, name }: AccountMenuProps) {
+function AccountMenu({ contentClassName, email, imageUrl, name }: AccountMenuProps) {
   const router = useRouter()
   const initials = name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()
 
@@ -28,7 +30,7 @@ function AccountMenu({ email, imageUrl, name }: AccountMenuProps) {
           <Avatar size="sm"><AvatarImage alt="" src={imageUrl ?? undefined} /><AvatarFallback>{initials}</AvatarFallback></Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className={cn("w-64", contentClassName)}>
         <DropdownMenuLabel><p className="truncate font-medium text-foreground">{name}</p><p className="truncate font-normal text-muted-foreground">{email}</p></DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}><RiLogoutBoxRLine />Sign out</DropdownMenuItem>
