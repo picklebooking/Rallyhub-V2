@@ -21,13 +21,8 @@ export function useCreateReservation(venueId: string) {
     mutationFn: (body: CreateReservationRequest) =>
       createReservation(venueId, body),
     retry: false,
-    onSuccess: (reservation) => {
-      client.setQueryData(
-        reservationQueryKey(reservation.reference),
-        reservation
-      )
-      void client.invalidateQueries({ queryKey: ["venue-availability"] })
-    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: ["venue-availability"] }),
   })
 }
 function useReservationMutation<T>(
@@ -38,16 +33,14 @@ function useReservationMutation<T>(
   return useMutation({
     mutationFn,
     retry: false,
-    onSuccess: (reservation) => {
-      client.setQueryData(reservationQueryKey(reference), reservation)
-      void client.invalidateQueries({
-        queryKey: reservationQueryKey(reference),
-      })
-    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: reservationQueryKey(reference) }),
   })
 }
 export function useMarkReservationPaid(reference: string) {
-  return useReservationMutation(reference, () => markReservationPaid(reference))
+  return useReservationMutation<void>(reference, () =>
+    markReservationPaid(reference)
+  )
 }
 export function useAttachProof(reference: string) {
   return useReservationMutation(reference, (body: AttachProofRequest) =>

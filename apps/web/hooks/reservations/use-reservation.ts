@@ -1,14 +1,19 @@
 "use client"
 import { useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { authClient } from "@/lib/auth/auth-client"
 import { getReservation } from "@/lib/api/reservations"
 import { pollInterval } from "@/lib/booking/reservation-polling"
-export const reservationQueryKey = (reference: string) =>
-  ["reservation", reference] as const
+export const reservationQueryKey = (reference: string, actorId?: string) =>
+  actorId
+    ? (["reservation", reference, actorId] as const)
+    : (["reservation", reference] as const)
 export function useReservation(reference: string) {
+  const { data: session } = authClient.useSession()
+  const actorId = session?.user.id
   const consecutiveErrors = useRef(new Map<string, number>())
   return useQuery({
-    queryKey: reservationQueryKey(reference),
+    queryKey: reservationQueryKey(reference, actorId),
     queryFn: async () => {
       try {
         const reservation = await getReservation(reference)
@@ -22,7 +27,7 @@ export function useReservation(reference: string) {
         throw error
       }
     },
-    enabled: !!reference,
+    enabled: !!reference && !!actorId,
     retry: false,
     refetchOnWindowFocus: true,
     refetchIntervalInBackground: false,

@@ -58,17 +58,4 @@ export function getReceiptUrl(reference: string): Promise<DownloadUrlResponse> {
     apiClient.get<DownloadUrlResponse>(`${path(reference)}/proof/receipt-url`)
   )
 }
-/** One PUT only. Never attach session credentials or automatically retry an upload. */
-export async function uploadFileToUrl(
-  uploadUrl: string,
-  file: File
-): Promise<void> {
-  const response = await fetch(uploadUrl, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": file.type },
-    credentials: "omit",
-  })
-  if (!response.ok)
-    throw new Error("Upload failed. Please try uploading the image again.")
-}
+export { uploadFileToUrl } from "./upload-file"
