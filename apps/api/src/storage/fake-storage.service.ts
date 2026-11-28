@@ -4,6 +4,7 @@ import { StorageService } from './storage.service';
 import {
   STORAGE_URL_SECONDS,
   validateStorageKey,
+  validateDownloadKey,
   validateUpload,
 } from './storage.rules';
 
@@ -40,7 +41,7 @@ export class FakeStorageService extends StorageService {
     key: string,
   ): Promise<{ url: string; expiresInSeconds: number }> {
     return Promise.resolve().then(() => {
-      validateStorageKey(key);
+      validateDownloadKey(key);
       const token = this.grant({ key, method: 'GET' });
       return {
         url: `/api/backend/v1/dev/uploads/${encodeURIComponent(key)}?token=${token}`,
@@ -81,7 +82,7 @@ export class FakeStorageService extends StorageService {
     this.grants.delete(token);
   }
   download(key: string, token: string): ObjectRecord {
-    validateStorageKey(key);
+    validateDownloadKey(key);
     this.authorize(key, token, 'GET');
     const object = this.objects.get(key);
     if (!object) throw new NotFoundException();

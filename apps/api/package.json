@@ -9,6 +9,7 @@
     "build": "npm run db:generate && nest build",
     "build:deploy": "npm run db:generate && npm run db:migrate:deploy && nest build && node scripts/bundle-esm-deps.mjs",
     "db:generate": "prisma generate",
+    "db:seed": "ts-node --transpile-only --project tsconfig.dev-tools.json src/dev-tools/seed/seed.ts",
     "dev:make-admin": "ts-node --transpile-only --project tsconfig.dev-tools.json src/dev-tools/make-admin/make-admin.ts",
     "db:migrate:deploy": "prisma migrate deploy",
     "dev": "npm run db:generate && nest start --watch",

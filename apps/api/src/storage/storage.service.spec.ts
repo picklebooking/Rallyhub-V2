@@ -91,4 +91,12 @@ describe('storage', () => {
       clock.mockRestore();
     }
   });
+  it('allows read-only demo QR placeholders, but never issues an upload URL for them', async () => {
+    const storage = new FakeStorageService();
+    const key = 'qr/venue/dev-placeholder.png';
+    expect((await storage.createDownloadUrl(key)).url).toContain('token=');
+    await expect(
+      storage.createUploadUrl(key, 'image/png', 1),
+    ).rejects.toThrow();
+  });
 });

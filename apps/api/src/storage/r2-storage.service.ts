@@ -12,6 +12,7 @@ import { StorageService } from './storage.service';
 import {
   STORAGE_URL_SECONDS,
   validateStorageKey,
+  validateDownloadKey,
   validateUpload,
 } from './storage.rules';
 
@@ -54,7 +55,7 @@ export class R2StorageService extends StorageService {
   async createDownloadUrl(
     key: string,
   ): Promise<{ url: string; expiresInSeconds: number }> {
-    validateStorageKey(key);
+    validateDownloadKey(key);
     return {
       url: await getSignedUrl(
         this.client,

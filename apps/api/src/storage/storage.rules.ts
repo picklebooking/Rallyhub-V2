@@ -27,6 +27,11 @@ export function validateStorageKey(key: string): void {
   if (!KEY_PATTERN.test(key))
     throw new BadRequestException('Invalid upload key');
 }
+/** Seed-only QR objects may be absent; reads still yield a URL for image fallback. */
+export function validateDownloadKey(key: string): void {
+  if (/^qr\/[a-zA-Z0-9_-]+\/dev-placeholder\.png$/.test(key)) return;
+  validateStorageKey(key);
+}
 export function validateUpload(contentType: string, sizeBytes: number): void {
   imageExtension(contentType);
   if (
