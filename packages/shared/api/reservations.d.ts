@@ -1,0 +1,91 @@
+export type ReservationStatus =
+  | "AWAITING_PAYMENT"
+  | "PAYMENT_SUBMITTED"
+  | "CONFIRMED"
+  | "CANCELLED"
+  | "EXPIRED"
+export type ReservationItemRequest = {
+  courtId: string
+  start: string
+  durationHours: number
+} // start = ISO instant with offset
+export type CreateReservationRequest = {
+  items: ReservationItemRequest[]
+  openPlay?: { capacity?: number; isPublic?: boolean }
+}
+export type ReservationItem = {
+  bookingId: string
+  courtId: string
+  courtName: string
+  start: string
+  end: string
+  durationHours: number
+  price: string
+}
+export type ReservationResponse = {
+  id: string
+  reference: string
+  status: ReservationStatus
+  venue: {
+    id: string
+    slug: string
+    name: string
+    phone: string | null
+    email: string | null
+  }
+  items: ReservationItem[]
+  total: string
+  holdExpiresAt: string | null
+  qrUrl: string | null
+  proof: { referenceNumber: string | null; hasReceipt: boolean }
+  rejectionReason: string | null
+  submittedAt: string | null
+  confirmedAt: string | null
+  openPlay: { bookingId: string; joinToken: string } | null
+}
+export type AttachProofRequest = {
+  referenceNumber?: string
+  receiptKey?: string
+}
+export type ProofUploadUrlRequest = {
+  contentType: "image/jpeg" | "image/png" | "image/webp"
+  sizeBytes: number
+}
+export type UploadUrlResponse = {
+  uploadUrl: string
+  key: string
+  expiresInSeconds: number
+}
+export type DownloadUrlResponse = { url: string; expiresInSeconds: number }
+export type RejectReservationRequest = { reason?: string }
+export type ReservationErrorCode =
+  | "SLOT_TAKEN"
+  | "SLOT_TAKEN_AFTER_EXPIRY"
+  | "BUSY"
+  | "VENUE_NOT_READY"
+  | "RULE_VIOLATION"
+  | "INVALID_TRANSITION"
+  | "OVERLAPPING_ITEMS"
+  | "PROOF_INVALID"
+export type ReservationErrorBody = {
+  statusCode: number
+  message: string
+  code: ReservationErrorCode
+  courtId?: string
+  start?: string
+  venue?: { name: string; phone: string | null; email: string | null } // present on SLOT_TAKEN_AFTER_EXPIRY
+}
+export type ManagedVenue = {
+  id: string
+  slug: string
+  name: string
+  tenantId: string
+}
+export type ManagedVenuesResponse = { venues: ManagedVenue[] }
+export type ListVenueReservationsQuery = { status?: ReservationStatus }
+export type ListVenueReservationsResponse = {
+  reservations: (ReservationResponse & {
+    player: { id: string; email: string; name: string | null }
+    needsProof: boolean
+  })[]
+}
