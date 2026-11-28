@@ -1,3 +1,4 @@
+import type { ManagedVenue } from '@workspace/shared';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -73,5 +74,22 @@ export class AuthorizationRepository {
       select: { id: true },
     });
     return member !== null;
+  }
+  async managedVenues(userId: string): Promise<ManagedVenue[]> {
+    const memberships = await this.prisma.db.tenantMember.findMany({
+      where: { userId, isActive: true, role: { in: ['OWNER', 'STAFF'] } },
+      select: { tenantId: true, venueId: true },
+    });
+    if (memberships.length === 0) return [];
+    return this.prisma.db.venue.findMany({
+      where: {
+        OR: memberships.map((member) => ({
+          tenantId: member.tenantId,
+          ...(member.venueId === null ? {} : { id: member.venueId }),
+        })),
+      },
+      select: { id: true, slug: true, name: true, tenantId: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
   }
 }
