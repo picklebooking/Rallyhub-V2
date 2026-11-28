@@ -1,5 +1,7 @@
+import { safeReturnTo } from "./safe-return-to.ts"
+
 type GoogleSignInOptions = {
-  callbackURL: "/dashboard"
+  callbackURL: string
   provider: "google"
 }
 
@@ -13,10 +15,10 @@ type GoogleSignIn = (
   options: GoogleSignInOptions
 ) => Promise<GoogleSignInResult>
 
-function startGoogleSignIn(signIn: GoogleSignIn) {
+function startGoogleSignIn(signIn: GoogleSignIn, returnTo?: string | null) {
   return signIn({
     provider: "google",
-    callbackURL: "/dashboard",
+    callbackURL: safeReturnTo(returnTo) ?? "/dashboard",
   })
 }
 

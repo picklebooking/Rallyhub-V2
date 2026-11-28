@@ -11,6 +11,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
 import { authClient } from "@/lib/auth/auth-client"
+import { safeReturnTo } from "@/lib/auth/safe-return-to"
 import { startGoogleSignIn } from "@/lib/auth/google-oauth"
 import { signInSchema, signUpSchema } from "@/lib/validations/auth"
 
@@ -18,6 +19,7 @@ type AuthFormProps = {
   mode: "sign-in" | "sign-up"
   /** Sign-up submit label; the role picker switches it. */
   submitLabel?: string
+  returnTo?: string | null
 }
 
 type AuthFormValues = {
@@ -49,7 +51,7 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
-function AuthForm({ mode, submitLabel }: AuthFormProps) {
+function AuthForm({ mode, submitLabel, returnTo }: AuthFormProps) {
   const router = useRouter()
   const [googleIsPending, setGoogleIsPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -61,7 +63,9 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
 
   async function onSubmit(values: AuthFormValues) {
     setServerError(null)
-    const validation = (isSignUp ? signUpSchema : signInSchema).safeParse(values)
+    const validation = (isSignUp ? signUpSchema : signInSchema).safeParse(
+      values
+    )
 
     if (!validation.success) {
       for (const issue of validation.error.issues) {
@@ -89,7 +93,7 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
       return
     }
 
-    router.replace("/dashboard")
+    router.replace(safeReturnTo(returnTo) ?? "/dashboard")
     router.refresh()
   }
 
@@ -97,7 +101,7 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
     setGoogleIsPending(true)
     setServerError(null)
 
-    const result = await startGoogleSignIn(authClient.signIn.social)
+    const result = await startGoogleSignIn(authClient.signIn.social, returnTo)
 
     if (result.error) {
       setServerError(result.error.message ?? "Unable to continue with Google.")
@@ -117,7 +121,9 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
       ]
 
   // Board heights (input content-box + 2px border): phone 56, desktop sign-in 54, sign-up 52.
-  const fieldHeight = isSignUp ? "h-14 min-[860px]:h-[52px]" : "h-14 min-[860px]:h-[54px]"
+  const fieldHeight = isSignUp
+    ? "h-14 min-[860px]:h-[52px]"
+    : "h-14 min-[860px]:h-[54px]"
   const fieldPlaceholders: Record<string, string> = {
     name: "Juan Dela Cruz",
     email: "you@example.com",
@@ -145,14 +151,16 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
             : "Continue with Google"}
       </Button>
       <div
-        className="text-faint-foreground flex items-center gap-3 text-[13px]"
+        className="flex items-center gap-3 text-[13px] text-faint-foreground"
         aria-hidden="true"
       >
-        <span className="bg-border h-px flex-1" />
+        <span className="h-px flex-1 bg-border" />
         {isSignUp ? "or" : "or with email"}
-        <span className="bg-border h-px flex-1" />
+        <span className="h-px flex-1 bg-border" />
       </div>
-      <div className={`flex flex-col gap-3.5 ${isSignUp ? "" : "min-[860px]:gap-4"}`}>
+      <div
+        className={`flex flex-col gap-3.5 ${isSignUp ? "" : "min-[860px]:gap-4"}`}
+      >
         {fields.map((field) => {
           const fieldName = field.id as keyof AuthFormValues
           const error = form.formState.errors[fieldName]?.message
@@ -178,15 +186,17 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
                   }
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? `${field.id}-error` : undefined}
-                  className={`${fieldHeight} border-input bg-background rounded-2xl px-4 text-base font-medium min-[860px]:rounded-[14px] min-[860px]:text-[15px] ${isPassword ? "pr-12" : ""}`}
+                  className={`${fieldHeight} rounded-2xl border-input bg-background px-4 text-base font-medium min-[860px]:rounded-[14px] min-[860px]:text-[15px] ${isPassword ? "pr-12" : ""}`}
                   {...form.register(fieldName)}
                 />
                 {isPassword ? (
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none transition-colors focus-visible:ring-3"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {showPassword ? (
                       <RiEyeOffLine className="size-4" />
@@ -203,7 +213,7 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
                     animate={{ opacity: 1, y: 0, height: "auto" }}
                     exit={{ opacity: 0, y: -4, height: 0 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="text-destructive text-sm"
+                    className="text-sm text-destructive"
                     id={`${field.id}-error`}
                   >
                     {error}
@@ -221,7 +231,7 @@ function AuthForm({ mode, submitLabel }: AuthFormProps) {
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -4, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="text-destructive text-sm"
+            className="text-sm text-destructive"
             role="alert"
           >
             {serverError}

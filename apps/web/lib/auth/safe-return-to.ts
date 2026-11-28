@@ -1,0 +1,30 @@
+/** Only venue paths may receive an auth return; validate decoded traversal too. */
+export function safeReturnTo(value: string | null | undefined): string | null {
+  if (typeof value !== "string" || !value) return null
+  let decoded = value
+  for (let n = 0; n < 5; n++) {
+    if (
+      !decoded.startsWith("/venues/") ||
+      decoded.includes("//") ||
+      decoded.includes("\\") ||
+      [...decoded].some(
+        (char) => char.charCodeAt(0) <= 0x20 || char.charCodeAt(0) === 0x7f
+      )
+    )
+      return null
+    const url = new URL(decoded, "https://rallyhub.invalid")
+    if (
+      url.origin !== "https://rallyhub.invalid" ||
+      !url.pathname.startsWith("/venues/")
+    )
+      return null
+    try {
+      const next = decodeURIComponent(decoded)
+      if (next === decoded) return value
+      decoded = next
+    } catch {
+      return null
+    }
+  }
+  return null
+}
