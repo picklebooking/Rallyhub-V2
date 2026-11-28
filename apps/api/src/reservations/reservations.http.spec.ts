@@ -28,6 +28,7 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
     fixtures = new HttpFixtures();
     owner = await fixtures.signUp(app);
   });
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
   async function ready() {
     const tenant = await fixtures.createTenant('ACTIVE');

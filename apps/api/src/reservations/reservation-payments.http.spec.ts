@@ -34,6 +34,7 @@ describeIfDb(
       foreignVenue = (await fixtures.createBookingReadyVenue(tenant.id)).id;
       await fixtures.addMember(foreignStaff.userId, tenant.id, 'STAFF');
     });
+    afterEach(() => fixtures.expireHolds());
     afterAll(async () => {
       if (oldSecret === undefined) delete process.env.CRON_SECRET;
       else process.env.CRON_SECRET = oldSecret;

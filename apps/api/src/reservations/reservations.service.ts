@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import type {
   ReservationErrorBody,
@@ -63,6 +65,15 @@ export class ReservationsService {
       case 'CREATED':
         return toReservationResponse(
           await this.repository.findById(outcome.reservationId),
+        );
+      case 'TOO_MANY_HOLDS':
+        throw new HttpException(
+          {
+            statusCode: 429,
+            code: 'TOO_MANY_HOLDS',
+            message: ErrorConstant.RESERVATION_MESSAGES.TOO_MANY_HOLDS,
+          } satisfies ReservationErrorBody,
+          HttpStatus.TOO_MANY_REQUESTS,
         );
       case 'RULE_VIOLATION':
         throw new BadRequestException({

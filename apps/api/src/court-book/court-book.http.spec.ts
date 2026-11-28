@@ -62,6 +62,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     const court = await fixtures.createCourt(venue.id);
     return { tenantId: tenant.id, venueId: venue.id, courtId: court.id };
   }
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
 
   it('lets exactly one of 8 concurrent overlapping requests from different users win', async () => {

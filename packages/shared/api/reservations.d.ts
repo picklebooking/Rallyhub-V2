@@ -67,6 +67,7 @@ export type ReservationErrorCode =
   | "INVALID_TRANSITION"
   | "OVERLAPPING_ITEMS"
   | "PROOF_INVALID"
+  | "TOO_MANY_HOLDS"
 export type ReservationErrorBody = {
   statusCode: number
   message: string

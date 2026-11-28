@@ -165,3 +165,118 @@ export {
   getTenantAdminThrottlerOptions,
   getTrustProxyHops,
 };
+
+export const RESERVATION_CREATE_LIMIT_PER_MINUTE = 10;
+export const RESERVATION_PROOF_UPLOAD_LIMIT_PER_MINUTE = 10;
+export const RESERVATION_PROOF_UPLOAD_LIMIT_PER_HOUR = 30;
+export const RESERVATION_PROOF_LIMIT_PER_MINUTE = 10;
+export const RESERVATION_MARK_PAID_LIMIT_PER_MINUTE = 10;
+export const RESERVATION_RECEIPT_LIMIT_PER_MINUTE = 30;
+export const VENUE_QR_UPLOAD_LIMIT_PER_MINUTE = 10;
+export const VENUE_QR_LIMIT_PER_MINUTE = 10;
+export const RESERVATION_REVIEW_LIMIT_PER_MINUTE = 60;
+export const PROOF_UPLOAD_HOURLY_TTL_MS = 3_600_000;
+export type ReservationRateOperation =
+  | 'create'
+  | 'proofUpload'
+  | 'proof'
+  | 'markPaid'
+  | 'receipt'
+  | 'qrUpload'
+  | 'qr'
+  | 'review';
+type ReservationRateDefinition = {
+  name: string;
+  prefix: string;
+  limit: number;
+  ttl?: number;
+};
+const RESERVATION_RATE_DEFINITIONS: Record<
+  ReservationRateOperation,
+  readonly ReservationRateDefinition[]
+> = {
+  create: [
+    {
+      name: 'reservation-create',
+      prefix: 'RESERVATION_CREATE',
+      limit: RESERVATION_CREATE_LIMIT_PER_MINUTE,
+    },
+  ],
+  proofUpload: [
+    {
+      name: 'reservation-proof-upload-minute',
+      prefix: 'RESERVATION_PROOF_UPLOAD',
+      limit: RESERVATION_PROOF_UPLOAD_LIMIT_PER_MINUTE,
+    },
+    {
+      name: 'reservation-proof-upload-hour',
+      prefix: 'RESERVATION_PROOF_UPLOAD_HOURLY',
+      limit: RESERVATION_PROOF_UPLOAD_LIMIT_PER_HOUR,
+      ttl: PROOF_UPLOAD_HOURLY_TTL_MS,
+    },
+  ],
+  proof: [
+    {
+      name: 'reservation-proof',
+      prefix: 'RESERVATION_PROOF',
+      limit: RESERVATION_PROOF_LIMIT_PER_MINUTE,
+    },
+  ],
+  markPaid: [
+    {
+      name: 'reservation-mark-paid',
+      prefix: 'RESERVATION_MARK_PAID',
+      limit: RESERVATION_MARK_PAID_LIMIT_PER_MINUTE,
+    },
+  ],
+  receipt: [
+    {
+      name: 'reservation-receipt',
+      prefix: 'RESERVATION_RECEIPT',
+      limit: RESERVATION_RECEIPT_LIMIT_PER_MINUTE,
+    },
+  ],
+  qrUpload: [
+    {
+      name: 'venue-qr-upload',
+      prefix: 'VENUE_QR_UPLOAD',
+      limit: VENUE_QR_UPLOAD_LIMIT_PER_MINUTE,
+    },
+  ],
+  qr: [
+    { name: 'venue-qr', prefix: 'VENUE_QR', limit: VENUE_QR_LIMIT_PER_MINUTE },
+  ],
+  review: [
+    {
+      name: 'reservation-review',
+      prefix: 'RESERVATION_REVIEW',
+      limit: RESERVATION_REVIEW_LIMIT_PER_MINUTE,
+    },
+  ],
+};
+export const RESERVATION_RATE_LIMIT_ENV_NAMES = Object.values(
+  RESERVATION_RATE_DEFINITIONS,
+).flatMap((definitions) =>
+  definitions.flatMap((def) => [
+    `${def.prefix}_RATE_LIMIT_MAX`,
+    `${def.prefix}_RATE_LIMIT_TTL_MS`,
+  ]),
+);
+
+/** Per-instance counters only; DB hold cap + 5MB files and 5min URLs are the durable guards. */
+export function getReservationThrottlerOptions(
+  operation: ReservationRateOperation,
+): ThrottlerOptions[] {
+  return RESERVATION_RATE_DEFINITIONS[operation].map((def) => {
+    const ttl = getPositiveIntegerEnv(
+      `${def.prefix}_RATE_LIMIT_TTL_MS`,
+      def.ttl ?? DEFAULT_RATE_LIMIT_TTL_MS,
+    );
+    return {
+      name: def.name,
+      limit: getPositiveIntegerEnv(`${def.prefix}_RATE_LIMIT_MAX`, def.limit),
+      ttl,
+      blockDuration: ttl,
+    };
+  });
+}

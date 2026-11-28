@@ -1,4 +1,8 @@
 import {
+  VenueQrUploadThrottlerGuard,
+  VenueQrThrottlerGuard,
+} from '../common/guards/reservation-throttler.guard';
+import {
   Body,
   Controller,
   Delete,
@@ -9,6 +13,7 @@ import {
   Patch,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import type {
@@ -97,6 +102,7 @@ export class VenuesController {
     return this.paymentSettings.put(session.user.id, id, dto);
   }
   @Post(':id/payment-qr/upload-url')
+  @UseGuards(VenueQrUploadThrottlerGuard)
   getQrUploadUrl(
     @Session() session: UserSession,
     @Param('id') id: string,
@@ -105,6 +111,7 @@ export class VenuesController {
     return this.paymentSettings.uploadUrl(session.user.id, id, dto);
   }
   @Put(':id/payment-qr')
+  @UseGuards(VenueQrThrottlerGuard)
   putPaymentQr(
     @Session() session: UserSession,
     @Param('id') id: string,

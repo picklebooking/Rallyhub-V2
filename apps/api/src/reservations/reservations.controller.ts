@@ -1,4 +1,12 @@
 import {
+  ReservationCreateThrottlerGuard,
+  ReservationProofUploadThrottlerGuard,
+  ReservationProofThrottlerGuard,
+  ReservationMarkPaidThrottlerGuard,
+  ReservationReceiptThrottlerGuard,
+  ReservationReviewThrottlerGuard,
+} from '../common/guards/reservation-throttler.guard';
+import {
   Body,
   Controller,
   Post,
@@ -6,6 +14,7 @@ import {
   Put,
   Param,
   Header,
+  UseGuards,
 } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import type { ReservationResponse } from '@workspace/shared';
@@ -31,6 +40,7 @@ export class ReservationsController {
     private readonly payments: ReservationPaymentsService,
   ) {}
   @Post()
+  @UseGuards(ReservationCreateThrottlerGuard)
   create(
     @CurrentVenue() venueId: string,
     @Body() dto: CreateReservationDto,
@@ -50,6 +60,7 @@ export class ReservationsController {
     return this.payments.get(reference, session.user.id);
   }
   @Post(':reference/mark-paid')
+  @UseGuards(ReservationMarkPaidThrottlerGuard)
   markPaid(
     @Param('reference') reference: string,
     @Session() session: UserSession,
@@ -57,6 +68,7 @@ export class ReservationsController {
     return this.payments.markPaid(reference, session.user.id);
   }
   @Put(':reference/proof')
+  @UseGuards(ReservationProofThrottlerGuard)
   proof(
     @Param('reference') reference: string,
     @Body() dto: AttachProofDto,
@@ -65,6 +77,7 @@ export class ReservationsController {
     return this.payments.attachProof(reference, session.user.id, dto);
   }
   @Post(':reference/proof/upload-url')
+  @UseGuards(ReservationProofUploadThrottlerGuard)
   uploadUrl(
     @Param('reference') reference: string,
     @Body() dto: ProofUploadUrlDto,
@@ -73,6 +86,7 @@ export class ReservationsController {
     return this.payments.uploadUrl(reference, session.user.id, dto);
   }
   @Get(':reference/proof/receipt-url')
+  @UseGuards(ReservationReceiptThrottlerGuard)
   @Header('Cache-Control', 'private, no-store')
   receiptUrl(
     @Param('reference') reference: string,
@@ -81,6 +95,7 @@ export class ReservationsController {
     return this.payments.receiptUrl(reference, session.user.id);
   }
   @Post(':reference/confirm')
+  @UseGuards(ReservationReviewThrottlerGuard)
   confirm(
     @Param('reference') reference: string,
     @Session() session: UserSession,
@@ -88,6 +103,7 @@ export class ReservationsController {
     return this.payments.resolve(reference, session.user.id, 'confirm');
   }
   @Post(':reference/reject')
+  @UseGuards(ReservationReviewThrottlerGuard)
   reject(
     @Param('reference') reference: string,
     @Body() dto: RejectReservationDto,

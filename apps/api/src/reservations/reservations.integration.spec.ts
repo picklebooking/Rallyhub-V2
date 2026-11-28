@@ -22,6 +22,7 @@ describeIfDb('Reservation concurrency (requires TEST_DATABASE_URL)', () => {
     fixtures = new HttpFixtures();
     for (let i = 0; i < 4; i++) users.push(await fixtures.signUp(app));
   });
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
   it.each([false, true])(
     'concurrent reservations, opposite court order = %s: exactly one succeeds, no partial cart or deadlock',

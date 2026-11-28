@@ -59,6 +59,8 @@ export class ErrorConstant {
     INVALID_TRANSITION: 'This reservation changed. Refresh and try again.',
     OVERLAPPING_ITEMS: 'Selected booking items overlap on the same court.',
     PROOF_INVALID: 'Add a valid receipt image or reference number.',
+    TOO_MANY_HOLDS:
+      'Finish payment on an existing reservation or wait for a hold to expire before reserving another court.',
   };
 
   public static readonly OPEN_PLAY_MESSAGES = {

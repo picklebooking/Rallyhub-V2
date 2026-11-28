@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { RESERVATION_RATE_LIMIT_ENV_NAMES } from '../config/rate-limit.config';
 import { getTrustProxyHops } from '../config/rate-limit.config';
 
 /** Refuse remote databases and accidental use of a development database. */
@@ -43,6 +44,7 @@ const CLIENT_IP_ENV = {
 export type HttpTestAppOptions = {
   /** Keep the production rate limits instead of raising them for the suite. */
   realRateLimits?: boolean;
+  realReservationLimits?: boolean;
 };
 
 export async function createHttpTestApp(
@@ -56,6 +58,11 @@ export async function createHttpTestApp(
   for (const [name, value] of Object.entries(RAISED_RATE_LIMIT_ENV)) {
     if (options.realRateLimits) delete process.env[name];
     else process.env[name] = value;
+  }
+  for (const name of RESERVATION_RATE_LIMIT_ENV_NAMES) {
+    if (options.realRateLimits || options.realReservationLimits)
+      delete process.env[name];
+    else if (name.endsWith('_MAX')) process.env[name] = '100000';
   }
   Object.assign(process.env, CLIENT_IP_ENV);
   process.env.BETTER_AUTH_SECRET =

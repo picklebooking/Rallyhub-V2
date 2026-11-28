@@ -35,6 +35,7 @@ describeIfDb(
       staff = await fixtures.signUp(app);
       player = await fixtures.signUp(app);
     });
+    afterEach(() => fixtures.expireHolds());
     afterAll(() => teardownHttpSuite(app, fixtures));
     async function ready(openPlay = true) {
       const tenant = await fixtures.createTenant('ACTIVE');

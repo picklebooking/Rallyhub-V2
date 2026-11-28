@@ -31,6 +31,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     const court = await fixtures.createCourt(venue.id);
     return { tenantId: tenant.id, venueId: venue.id, courtId: court.id };
   }
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
   const post = (
     court: Court,

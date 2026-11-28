@@ -179,6 +179,14 @@ export class HttpFixtures {
     return user.isPlatformAdmin;
   }
 
+  /** Isolate cases that reuse signed-in users without bypassing the live-hold cap. */
+  async expireHolds(): Promise<void> {
+    await this.db.reservation.updateMany({
+      where: { venueId: { in: this.venueIds }, status: 'AWAITING_PAYMENT' },
+      data: { holdExpiresAt: new Date(0) },
+    });
+  }
+
   async cleanup(): Promise<void> {
     try {
       await this.db.openPlaySeat.deleteMany({

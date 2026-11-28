@@ -12,6 +12,7 @@ import { DEFAULT_OPEN_PLAY_CAPACITY } from '../open-play/open-play.rules';
 import {
   ReservationRejected,
   RESERVATION_HOLD_MINUTES,
+  MAX_ACTIVE_HOLDS_PER_USER,
   type CreateReservationArgs,
 } from './reservation-types';
 
@@ -36,6 +37,22 @@ export async function lockAndReserveCourts(
   args: CreateReservationArgs,
 ): Promise<string> {
   const { items, now, venueId, owner, reference, openPlay, joinToken } = args;
+  // Serialize this user's hold creation across all courts/venues and API instances.
+  // User -> sorted courts -> reservation -> bookings; transitions never lock users.
+  await tx.user.update({
+    where: { id: owner.id },
+    data: { updatedAt: new Date() },
+    select: { id: true },
+  });
+  const liveHolds = await tx.reservation.count({
+    where: {
+      userId: owner.id,
+      status: 'AWAITING_PAYMENT',
+      holdExpiresAt: { gt: new Date() },
+    },
+  });
+  if (liveHolds >= MAX_ACTIVE_HOLDS_PER_USER)
+    throw new ReservationRejected({ kind: 'TOO_MANY_HOLDS' });
   await lockCourts(tx, { courtIds: items.map((i) => i.courtId), venueId, now });
   const courts = await tx.court.findMany({
     where: {
