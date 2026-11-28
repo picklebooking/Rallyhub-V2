@@ -21,6 +21,7 @@ import {
 import { dashboardNavItems } from "@/components/dashboard/dashboard-data"
 import { useDashboardUser } from "@/components/dashboard/dashboard-user-provider"
 import { AccountMenu } from "@/components/auth/account-menu"
+import { VenueAdminNavItem } from "@/components/venue-admin/venue-admin-nav-item"
 import type { SidebarModeId } from "@/components/theme/brand-theme-provider"
 
 function DashboardSidebar({ mode }: { mode: SidebarModeId }) {
@@ -91,6 +92,7 @@ function DashboardSidebar({ mode }: { mode: SidebarModeId }) {
                   </SidebarMenuItem>
                 )
               })}
+              <VenueAdminNavItem pathname={pathname} />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
