@@ -1,6 +1,25 @@
-export type CellState = "past" | "booked" | "closed" | "openplay" | "available"
+import type { SelectedCell } from "./selection"
 
-export type GridState = { day: number; selected: string[]; showPast: boolean }
+export type GridState = {
+  day: number
+  selected: SelectedCell[]
+  showPast: boolean
+}
+
+export type CellState =
+  | "held"
+  | "past"
+  | "booked"
+  | "closed"
+  | "openplay"
+  | "available"
+
+/** Demo helpers retained only for preview/gallery fixtures until their removal. */
+export type LegacyGridState = {
+  day: number
+  selected: string[]
+  showPast: boolean
+}
 
 export type RowTag = "Now" | "Morning" | "Afternoon" | "Evening" | null
 
@@ -70,14 +89,17 @@ export function pastCount(args: BuildRowsArgs): number {
   return count
 }
 
-export function toggleSlot(state: GridState, key: string): GridState {
+export function toggleSlot(
+  state: LegacyGridState,
+  key: string
+): LegacyGridState {
   const selected = state.selected.includes(key)
     ? state.selected.filter((k) => k !== key)
     : [...state.selected, key]
   return { ...state, selected }
 }
 
-export function pickDay(state: GridState, day: number): GridState {
+export function pickDay(state: LegacyGridState, day: number): LegacyGridState {
   return { ...state, day, selected: [], showPast: false }
 }
 

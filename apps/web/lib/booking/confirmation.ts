@@ -1,3 +1,4 @@
+/** Preview/gallery fixture only. Public venue browsing uses the API. Removed from checkout in Task 11. */
 export function buildConfirmationHref(args: {
   slug: string
   date: string

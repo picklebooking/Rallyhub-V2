@@ -1,13 +1,14 @@
-import { notFound } from "next/navigation"
-
 import { VenuePage } from "@/components/site/venue/venue-page"
-import { SAMPLE_VENUES } from "@/lib/venues/sample-venues"
-
-// "Today" and the current hour are computed per request.
+import { loadPublicVenue } from "@/lib/api/public-venues.server"
 export const dynamic = "force-dynamic"
-
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
-  if (!SAMPLE_VENUES.some((v) => v.id === slug)) notFound()
-  return <VenuePage nowMs={new Date().getTime()} slug={slug} />
+  const venue = await loadPublicVenue(slug)
+  return (
+    <VenuePage initialVenue={venue} nowMs={new Date().getTime()} slug={slug} />
+  )
 }

@@ -1,3 +1,4 @@
+/** Preview/gallery fixture only. Public venue browsing uses the API. Removed from checkout in Task 11. */
 /**
  * SAMPLE DATA until the availability API exists. Ported from the Court Blue
  * VenueBooking board's deterministic status() function so the grid looks

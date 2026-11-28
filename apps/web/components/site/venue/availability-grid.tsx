@@ -1,175 +1,168 @@
 "use client"
-
-import { RiCheckLine } from "@remixicon/react"
-
+import type { AvailabilitySlot, CourtAvailability } from "@workspace/shared"
 import { cn } from "@workspace/ui/lib/utils"
-
-import {
-  buildRows,
-  formatHour,
-  pastCount,
-  slotKey,
-  toggleSlot,
-  type CellState,
-  type GridState,
-} from "@/lib/booking/availability-grid"
-
-type Court = { name: string; sub: string }
+import { formatHour, type CellState } from "@/lib/booking/availability-grid"
+import { cellKey, type SelectedCell } from "@/lib/booking/selection"
+import { formatPrice } from "@/lib/booking/money"
 
 type AvailabilityGridProps = {
-  courts: Court[]
-  /** Header label for the day, e.g. "Today, Nov 7". */
+  courts: CourtAvailability[]
   dayLabel: string
-  nowHour: number
-  openHour: number
-  closeHour: number
-  state: GridState
-  getCellState: (court: number, hour: number) => CellState
-  priceLabel: (hour: number) => string
-  onChange: (next: GridState) => void
+  selected: SelectedCell[]
+  onToggle: (cell: SelectedCell) => void
+  bookingReady: boolean
 }
-
-const CELL_BASE =
-  "flex min-h-12 w-full items-center justify-center gap-1 rounded-xl text-xs font-bold outline-none transition-[filter] focus-visible:ring-3 focus-visible:ring-ring/50 enabled:hover:brightness-[0.96]"
-
 function cellClass(state: CellState, selected: boolean): string {
-  if (selected) return "bg-primary text-primary-foreground shadow-[0_6px_14px] shadow-primary/35"
+  if (selected) return "bg-primary text-primary-foreground"
   switch (state) {
     case "past":
-      return "bg-surface-soft cursor-default"
+      return "bg-surface-soft text-muted-foreground"
     case "booked":
-      return "bg-line-soft text-disabled-foreground cursor-not-allowed"
+      return "bg-line-soft text-disabled-foreground"
+    case "held":
+      return "bg-secondary text-secondary-foreground"
     case "closed":
-      return "border border-dashed border-closed-border bg-card text-closed cursor-not-allowed"
+      return "border border-dashed border-closed-border bg-card text-closed"
     case "openplay":
       return "border border-coral-border bg-coral-soft text-coral-soft-foreground"
     case "available":
       return "border border-input bg-card text-foreground"
   }
 }
-
 function stateWord(state: CellState): string {
-  return state === "openplay" ? "open play" : state
+  return state === "openplay"
+    ? "Open Play"
+    : state === "held"
+      ? "Held"
+      : state[0]!.toUpperCase() + state.slice(1)
 }
-
+function timeLabel(minute: number): string {
+  return `${formatHour(minute / 60)} – ${formatHour(minute / 60 + 1)}${minute >= 1440 ? " (+1 day)" : ""}`
+}
+function SlotButton({
+  slot,
+  courtId,
+  courtName,
+  selected,
+  onToggle,
+  bookingReady,
+}: {
+  slot: AvailabilitySlot
+  courtId: string
+  courtName: string
+  selected: SelectedCell[]
+  onToggle: (cell: SelectedCell) => void
+  bookingReady: boolean
+}) {
+  const cell = { courtId, start: slot.start }
+  const isSelected =
+    selected.some((c) => cellKey(c) === cellKey(cell)) &&
+    slot.state === "available"
+  const label = `${courtName}, ${timeLabel(slot.startMinute)}, ${isSelected ? "selected" : stateWord(slot.state)}`
+  const className = cn(
+    "flex min-h-12 w-full items-center justify-center rounded-xl text-xs font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 enabled:hover:brightness-95",
+    cellClass(slot.state, isSelected)
+  )
+  if (slot.state === "openplay")
+    return (
+      <a aria-label={label} className={className} href="#open-play">
+        Open Play
+      </a>
+    )
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={isSelected}
+      className={className}
+      disabled={!bookingReady || slot.state !== "available"}
+      onClick={() => onToggle(cell)}
+    >
+      {isSelected
+        ? "Selected"
+        : slot.state === "available"
+          ? slot.price === null
+            ? "Available"
+            : formatPrice(slot.price)
+          : stateWord(slot.state)}
+    </button>
+  )
+}
 function AvailabilityGrid({
   courts,
   dayLabel,
-  nowHour,
-  openHour,
-  closeHour,
-  state,
-  getCellState,
-  priceLabel,
-  onChange,
+  selected,
+  onToggle,
+  bookingReady,
 }: AvailabilityGridProps) {
-  const isToday = state.day === 0
-  const args = { openHour, closeHour, isToday, nowHour, showPast: state.showPast }
-  const rows = buildRows(args)
-  const pastTotal = pastCount(args)
-  const hasPast = pastTotal > 0
-  const cols = "grid grid-cols-[112px_repeat(6,minmax(0,1fr))]"
-
+  const minutes = [
+    ...new Set(courts.flatMap((c) => c.slots.map((s) => s.startMinute))),
+  ].sort((a, b) => a - b)
+  if (!courts.length || !minutes.length)
+    return (
+      <p className="py-6 text-muted-foreground">
+        No court times are available for this date.
+      </p>
+    )
+  const columns = {
+    gridTemplateColumns: `140px repeat(${courts.length}, minmax(108px, 1fr))`,
+  }
   return (
-    <div className="border-border overflow-hidden rounded-[20px] border">
+    <div className="overflow-hidden rounded-[20px] border border-border">
       <div className="max-h-[620px] overflow-auto">
-        <div className="min-w-[860px]">
-          <div className={cn(cols, "bg-ink-band text-hero-foreground sticky top-0 z-[2]")}>
-            <span className="bg-ink-band sticky left-0 px-3 py-3.5 text-[13px] font-bold whitespace-nowrap">{dayLabel}</span>
+        <div style={{ minWidth: 140 + courts.length * 108 }}>
+          <div
+            className="sticky top-0 z-10 grid bg-ink-band text-hero-foreground"
+            style={columns}
+          >
+            <span className="sticky left-0 bg-ink-band px-3 py-4 text-[13px] font-bold">
+              {dayLabel}
+            </span>
             {courts.map((c) => (
-              <span className="flex flex-col items-center gap-0.5 px-1.5 py-2.5" key={c.name}>
-                <span className="text-sm font-bold">{c.name}</span>
-                <span className="text-hero-foreground/70 text-[11px]">{c.sub}</span>
+              <span
+                className="flex items-center justify-center px-2 py-4 text-center text-sm font-bold"
+                key={c.courtId}
+              >
+                {c.name}
               </span>
             ))}
           </div>
-          {hasPast ? (
-            <button
-              className="border-line-soft bg-surface-soft text-muted-foreground min-h-11 w-full border-b text-[13px] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
-              onClick={() => onChange({ ...state, showPast: !state.showPast })}
-              type="button"
+          {minutes.map((minute) => (
+            <div
+              className="grid border-b border-line-soft last:border-b-0"
+              key={minute}
+              style={columns}
             >
-              {state.showPast ? "Hide earlier times" : `Show ${pastTotal} earlier hours (already passed)`}
-            </button>
-          ) : null}
-          {rows.map((row) => {
-            const isNow = row.tag === "Now"
-            return (
-              <div
-                className={cn(
-                  cols,
-                  "border-line-soft border-b",
-                  row.groupStart && "border-t-2 border-t-border",
-                  isNow && "shadow-[inset_0_2px_0_var(--coral)]",
-                )}
-                key={row.hour}
-              >
-                <span
-                  className={cn(
-                    "border-line-soft sticky left-0 z-[1] flex flex-col justify-center gap-0.5 border-r px-4 py-2",
-                    row.isPast ? "bg-surface-soft text-disabled-foreground" : "bg-card text-foreground",
-                  )}
-                >
-                  <span className="text-[13px] font-bold">{row.label}</span>
-                  {row.tag ? (
-                    <span
-                      className={cn(
-                        "text-[11px] font-bold",
-                        isNow ? "bg-coral text-hero-foreground self-start rounded-full px-2 py-0.5" : "text-primary",
-                      )}
-                    >
-                      {row.tag}
-                    </span>
-                  ) : null}
-                </span>
-                {courts.map((court, c) => {
-                  const cs = row.isPast ? "past" : getCellState(c, row.hour)
-                  const key = slotKey(c, row.hour)
-                  const selected = cs === "available" && state.selected.includes(key)
-                  const aria = `${court.name} ${formatHour(row.hour)} ${selected ? "selected" : stateWord(cs)}`
-                  const cls = cn(CELL_BASE, cellClass(cs, selected))
-                  return (
-                    <span className="p-1" key={court.name}>
-                      {cs === "openplay" ? (
-                        <a aria-label={aria} className={cls} href="#open-play">
-                          Open Play
-                        </a>
-                      ) : (
-                        <button
-                          aria-label={aria}
-                          aria-pressed={selected}
-                          className={cls}
-                          disabled={cs !== "available"}
-                          onClick={() => onChange(toggleSlot(state, key))}
-                          type="button"
-                        >
-                          {cs === "past"
-                            ? ""
-                            : cs === "booked"
-                              ? "Booked"
-                              : cs === "closed"
-                                ? "Closed"
-                                : selected
-                                  ? (
-                                      <>
-                                        <RiCheckLine aria-hidden="true" className="size-3.5" />
-                                        Selected
-                                      </>
-                                    )
-                                  : priceLabel(row.hour)}
-                        </button>
-                      )}
-                    </span>
-                  )
-                })}
-              </div>
-            )
-          })}
+              <span className="sticky left-0 z-[1] flex items-center border-r border-line-soft bg-card px-3 py-2 text-[13px] font-bold">
+                {timeLabel(minute)}
+              </span>
+              {courts.map((c) => {
+                const slot = c.slots.find((s) => s.startMinute === minute)
+                return (
+                  <span className="p-1" key={c.courtId}>
+                    {slot ? (
+                      <SlotButton
+                        bookingReady={bookingReady}
+                        courtId={c.courtId}
+                        courtName={c.name}
+                        onToggle={onToggle}
+                        selected={selected}
+                        slot={slot}
+                      />
+                    ) : (
+                      <span className="flex min-h-12 items-center justify-center text-xs text-muted-foreground">
+                        Closed
+                      </span>
+                    )}
+                  </span>
+                )
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </div>
   )
 }
-
-export { AvailabilityGrid, cellClass, stateWord }
-export type { AvailabilityGridProps, Court }
+export { AvailabilityGrid, SlotButton, cellClass, stateWord, timeLabel }
+export type { AvailabilityGridProps }

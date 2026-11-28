@@ -1,5 +1,18 @@
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const MONTH = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+]
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -38,6 +51,38 @@ export function buildDateRail(now: Date, count = 14): RailDay[] {
       dow,
       num: String(num),
       longLabel: `${dow}, ${MONTH[d.getUTCMonth()]} ${num}`,
+    }
+  })
+}
+
+/** Calendar dates from the venue zone, independent of the player's browser zone. */
+export function venueDate(now: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+  return `${part("year")}-${part("month")}-${part("day")}`
+}
+export function buildVenueDateRail(
+  now: Date,
+  timeZone: string,
+  count = 14
+): RailDay[] {
+  const today = venueDate(now, timeZone)
+  const start = Date.parse(`${today}T12:00:00Z`)
+  return Array.from({ length: count }, (_, index) => {
+    const d = new Date(start + index * DAY_MS)
+    const iso = d.toISOString().slice(0, 10)
+    const dow = index === 0 ? "Today" : DOW[d.getUTCDay()]!
+    return {
+      index,
+      iso,
+      dow,
+      num: String(d.getUTCDate()),
+      longLabel: `${dow}, ${MONTH[d.getUTCMonth()]} ${d.getUTCDate()}`,
     }
   })
 }

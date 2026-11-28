@@ -1,3 +1,4 @@
+/** Preview/gallery fixture only. Public venue browsing uses the API. Removed from checkout in Task 11. */
 /**
  * PLACEHOLDER DATA. Copied from components/venues/venue-directory.tsx until real
  * venue data is wired in. Prices, ratings and slots here are not real.
