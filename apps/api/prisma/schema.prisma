@@ -35,6 +35,7 @@ model User {
   courtBookings  CourtBooking[]
   courtSchedules CourtSchedule[]
   openPlaySeats  OpenPlaySeat[]
+  reservations   Reservation[]
 
   @@index([email])
 }
@@ -149,6 +150,12 @@ model Venue {
   coverImage  String? // URL to cover/hero image
   description String? @db.Text
 
+  // Manual payment settings; both a rate and QR are required to reserve.
+  hourlyRate            Decimal? @db.Decimal(10, 2)
+  eveningRate           Decimal? @db.Decimal(10, 2)
+  eveningStartsAtMinute Int      @default(1020)
+  paymentQrKey          String?
+
   // Metadata
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -157,6 +164,7 @@ model Venue {
   tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   courts          Court[]
   bookingSettings VenueBookingSettings?
+  reservations    Reservation[]
 
   @@index([tenantId])
   @@index([slug])
@@ -268,20 +276,57 @@ enum CourtStatus {
   INACTIVE // Permanently unavailable
 }
 
+enum ReservationStatus {
+  AWAITING_PAYMENT
+  PAYMENT_SUBMITTED
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+model Reservation {
+  id                   String            @id @default(uuid())
+  reference            String            @unique
+  venueId              String
+  userId               String?
+  status               ReservationStatus @default(AWAITING_PAYMENT)
+  total                Decimal           @db.Decimal(10, 2)
+  holdExpiresAt        DateTime?
+  proofReferenceNumber String?
+  proofReceiptKey      String?
+  submittedAt          DateTime?
+  confirmedAt          DateTime?
+  rejectedAt           DateTime?
+  resolvedById         String?
+  rejectionReason      String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  venue     Venue           @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  user      User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  bookings  CourtBooking[]
+  schedules CourtSchedule[]
+
+  @@index([venueId, status])
+  @@index([userId])
+  @@index([status, holdExpiresAt])
+}
+
 model CourtBooking {
-  id          String    @id @default(uuid())
-  venueId     String
-  courtId     String
-  userEmail   String
-  userId      String?
-  bookDate    DateTime
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime? @updatedAt
-  isActive    Boolean?
-  referenceId String    @unique
-  isOpenPlay  Boolean
-  totalPrice  Decimal?  @db.Decimal(10, 2)
-  isPaid      Boolean   @default(false)
+  id            String    @id @default(uuid())
+  reservationId String?
+  venueId       String
+  courtId       String
+  userEmail     String
+  userId        String?
+  bookDate      DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime? @updatedAt
+  isActive      Boolean?
+  referenceId   String    @unique
+  isOpenPlay    Boolean
+  totalPrice    Decimal?  @db.Decimal(10, 2)
+  isPaid        Boolean   @default(false)
 
   // Open Play (all null/false while isOpenPlay = false). App-enforced
   // invariant: isOpenPlay = true <=> openPlayCapacity and openPlayJoinToken
@@ -297,7 +342,9 @@ model CourtBooking {
   // Nullable and SetNull: keep the booking when its user is deleted.
   user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   openPlaySeats OpenPlaySeat[]
+  reservation   Reservation?   @relation(fields: [reservationId], references: [id], onDelete: Restrict)
 
+  @@index([reservationId])
   @@index([courtId, venueId])
   @@index([userEmail])
   @@index([userId])
@@ -326,6 +373,7 @@ model OpenPlaySeat {
 
 model CourtSchedule {
   id             String    @id @default(uuid())
+  reservationId  String?
   courtId        String
   venueId        String
   userEmail      String
@@ -340,9 +388,11 @@ model CourtSchedule {
   referenceId    String
 
   // Composite (courtId, venueId) FK: the schedule's venue must be the court's venue.
-  court Court @relation(fields: [courtId, venueId], references: [id, venueId], onDelete: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  court       Court        @relation(fields: [courtId, venueId], references: [id, venueId], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Restrict)
 
+  @@index([reservationId])
   @@index([courtId, venueId])
   @@index([userEmail])
   @@index([userId])

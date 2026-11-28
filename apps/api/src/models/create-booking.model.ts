@@ -15,6 +15,7 @@ export class CreateCourtBooking {
     public openPlayCapacity: number | null = null,
     public isOpenPlayPublic: boolean = false,
     public openPlayJoinToken: string | null = null,
+    public reservationId: string | null = null,
   ) {}
 }
 
@@ -32,6 +33,7 @@ export class CreateCourtSchedule {
     public referenceId: string,
     public createdAt?: Date,
     public updatedAt?: Date,
+    public reservationId: string | null = null,
   ) {}
 }
 
