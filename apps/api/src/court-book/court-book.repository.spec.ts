@@ -17,9 +17,9 @@ describe('blockingScheduleWhere', () => {
   const now = new Date('2026-11-29T00:00:00Z');
 
   it('legacy rows with null reservation block', () => {
-    expect(blockingScheduleWhere(now)).toMatchObject({
-      isVacant: false,
-      OR: expect.arrayContaining([{ reservationId: null }]),
+    expect(blockingScheduleWhere(now).isVacant).toBe(false);
+    expect(blockingScheduleWhere(now).OR).toContainEqual({
+      reservationId: null,
     });
   });
 
@@ -46,10 +46,10 @@ describe('blockingScheduleWhere', () => {
 
   it.each(['PAYMENT_SUBMITTED', 'CONFIRMED'] as const)(
     '%s blocks with no expiry',
-    (status) => {
+    () => {
       expect(blockingScheduleWhere(now).OR).toContainEqual({
         reservation: {
-          is: { status: { in: expect.arrayContaining([status]) } },
+          is: { status: { in: ['PAYMENT_SUBMITTED', 'CONFIRMED'] } },
         },
       });
     },

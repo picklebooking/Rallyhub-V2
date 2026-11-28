@@ -35,17 +35,17 @@ describe('computeDayAvailability', () => {
       ...args,
       now: new Date('2026-12-01T00:30:00Z'),
     });
-    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe('past');
-    expect(court!.slots.find((s) => s.startMinute === 540)?.state).toBe(
+    expect(court.slots.find((s) => s.startMinute === 480)?.state).toBe('past');
+    expect(court.slots.find((s) => s.startMinute === 540)?.state).toBe(
       'available',
     );
   });
   it('marks maintenance courts closed', () => {
     const [court] = computeDayAvailability({
       ...args,
-      courts: [{ ...args.courts[0]!, status: 'MAINTENANCE' }],
+      courts: [{ ...args.courts[0], status: 'MAINTENANCE' }],
     });
-    expect(court!.slots.every((s) => s.state === 'closed')).toBe(true);
+    expect(court.slots.every((s) => s.state === 'closed')).toBe(true);
   });
   it('marks a held reservation as held and a confirmed one as booked', () => {
     const [court] = computeDayAvailability({
@@ -65,18 +65,18 @@ describe('computeDayAvailability', () => {
         },
       ],
     });
-    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe('held');
-    expect(court!.slots.find((s) => s.startMinute === 540)?.state).toBe(
+    expect(court.slots.find((s) => s.startMinute === 480)?.state).toBe('held');
+    expect(court.slots.find((s) => s.startMinute === 540)?.state).toBe(
       'booked',
     );
-    expect(court!.slots.find((s) => s.startMinute === 600)?.state).toBe(
+    expect(court.slots.find((s) => s.startMinute === 600)?.state).toBe(
       'available',
     );
   });
   it('opening at 06:30 yields 07:00 as first slot', () => {
     expect(
-      computeDayAvailability({ ...args, rules: rulesWithWindow(390, 0) })[0]!
-        .slots[0]!.startMinute,
+      computeDayAvailability({ ...args, rules: rulesWithWindow(390, 0) })[0]
+        .slots[0].startMinute,
     ).toBe(420);
   });
   it('a HALF_HOUR venue still returns on-the-hour slots only', () => {
@@ -84,7 +84,7 @@ describe('computeDayAvailability', () => {
       ...args,
       rules: { ...rulesWithWindow(390, 0), startAlignment: 'HALF_HOUR' },
     });
-    expect(court!.slots.every((s) => s.startMinute % 60 === 0)).toBe(true);
+    expect(court.slots.every((s) => s.startMinute % 60 === 0)).toBe(true);
   });
   it('a closed weekday returns empty slots', () => {
     expect(
@@ -102,18 +102,18 @@ describe('computeDayAvailability', () => {
       ...args,
       rules: { ...args.rules, minDurationHours: 2 },
     });
-    expect(court!.slots[0]!.state).toBe('available');
-    expect(court!.slots.at(-1)!.state).toBe('closed');
+    expect(court.slots[0].state).toBe('available');
+    expect(court.slots.at(-1)!.state).toBe('closed');
   });
   it('a window crossing midnight yields startMinute above 1440 and ISO starts on the next date', () => {
     const [court] = computeDayAvailability({
       ...args,
       rules: rulesWithWindow(1080, 120),
     });
-    expect(court!.slots.map((s) => s.startMinute)).toEqual([
+    expect(court.slots.map((s) => s.startMinute)).toEqual([
       1080, 1140, 1200, 1260, 1320, 1380, 1440, 1500,
     ]);
-    expect(court!.slots.at(-1)).toMatchObject({
+    expect(court.slots.at(-1)).toMatchObject({
       start: '2026-12-02T01:00:00+08:00',
       state: 'available',
       price: '800.00',
@@ -124,11 +124,11 @@ describe('computeDayAvailability', () => {
       ...args,
       now: new Date('2026-11-30T23:30:00Z'),
     });
-    expect(court!.slots.find((s) => s.startMinute === 420)).toMatchObject({
+    expect(court.slots.find((s) => s.startMinute === 420)).toMatchObject({
       start: '2026-12-01T07:00:00+08:00',
       state: 'past',
     });
-    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe(
+    expect(court.slots.find((s) => s.startMinute === 480)?.state).toBe(
       'available',
     );
   });
@@ -145,6 +145,6 @@ describe('computeDayAvailability', () => {
         },
       ],
     });
-    expect(court!.slots[0]).toMatchObject({ state: 'openplay', price: null });
+    expect(court.slots[0]).toMatchObject({ state: 'openplay', price: null });
   });
 });
