@@ -6,6 +6,7 @@ import {
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { ReservationsModule } from './reservations/reservations.module';
 import { PublicModule } from './public/public.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -50,6 +51,7 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
       }),
       disableGlobalAuthGuard: devAuthBypassEnabled,
     }),
+    ReservationsModule,
     PublicModule,
     UsersModule,
     VenuesModule,

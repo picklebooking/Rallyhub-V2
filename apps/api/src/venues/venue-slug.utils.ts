@@ -12,6 +12,7 @@
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 const RESERVED_SLUGS = new Set([
+  'rallyhub-two', // Production Vercel host; never resolve it as a venue.
   'www',
   'app',
   'api',

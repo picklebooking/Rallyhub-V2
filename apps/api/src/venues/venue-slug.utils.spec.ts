@@ -64,6 +64,11 @@ describe('isValidSlug', () => {
     expect(isValidSlug('staging')).toBe(false);
   });
 
+  it('reserves the production Vercel host label', () => {
+    expect(isValidSlug('rallyhub-two')).toBe(false);
+    expect(getSlugValidationError('rallyhub-two')).toContain('reserved name');
+  });
+
   it('rejects an empty string', () => {
     expect(isValidSlug('')).toBe(false);
   });
