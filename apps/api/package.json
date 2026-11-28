@@ -29,6 +29,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.dev-tools.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@better-auth/prisma-adapter": "^1.7.18",
     "@nestjs/common": "^11.2.8",
     "@nestjs/core": "^11.2.8",

@@ -12,7 +12,7 @@ import {
   type CreateReservationOutcome,
 } from './reservation-types';
 
-const RESERVATION_INCLUDE = {
+export const RESERVATION_INCLUDE = {
   venue: {
     select: {
       id: true,
@@ -57,6 +57,38 @@ export class ReservationsRepository {
         return { kind: 'BUSY' };
       throw error;
     }
+  }
+
+  findByReference(reference: string): Promise<ReservationRecord | null> {
+    return this.prisma.db.reservation.findUnique({
+      where: { reference },
+      include: RESERVATION_INCLUDE,
+    });
+  }
+
+  findVenue(venueId: string): Promise<{ id: string; tenantId: string } | null> {
+    return this.prisma.db.venue.findUnique({
+      where: { id: venueId },
+      select: { id: true, tenantId: true },
+    });
+  }
+
+  list(
+    venueId: string,
+    status?: import('@workspace/shared').ReservationStatus,
+  ): Promise<
+    (ReservationRecord & {
+      user: { id: string; email: string; name: string } | null;
+    })[]
+  > {
+    return this.prisma.db.reservation.findMany({
+      where: { venueId, ...(status ? { status } : {}) },
+      include: {
+        ...RESERVATION_INCLUDE,
+        user: { select: { id: true, email: true, name: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   findById(id: string): Promise<ReservationRecord> {

@@ -1,0 +1,230 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  INTERACTIVE_TX_OPTIONS,
+  isRetryableTransactionError,
+} from '../prisma/interactive-transaction';
+import { occupiedOverlapWhere } from '../court-book/court-book.repository';
+import { bookableCourtWhere } from '../courts/court-bookability';
+import {
+  bookingRulesFromRecord,
+  evaluateBookingRules,
+  isValidTimeZone,
+  type BookingRuleViolation,
+} from '../court-book/booking-rules';
+import { lockCourts } from './reserve-in-tx';
+import { ReservationRejected } from './reservation-types';
+import {
+  RESERVATION_INCLUDE,
+  type ReservationRecord,
+} from './reservations.repository';
+
+export type ReservationMutation =
+  | { kind: 'mark-paid' }
+  | { kind: 'confirm'; actorId: string }
+  | { kind: 'reject'; actorId: string; reason?: string }
+  | { kind: 'proof'; referenceNumber?: string; receiptKey?: string };
+export type MutationOutcome =
+  | { kind: 'UPDATED'; record: ReservationRecord; oldReceiptKey: string | null }
+  | {
+      kind:
+        | 'INVALID_TRANSITION'
+        | 'SLOT_TAKEN_AFTER_EXPIRY'
+        | 'BUSY'
+        | 'NOT_BOOKABLE';
+    }
+  | { kind: 'RULE_VIOLATION'; code: BookingRuleViolation };
+class TransitionRejected extends Error {
+  constructor(readonly outcome: Exclude<MutationOutcome, { kind: 'UPDATED' }>) {
+    super(outcome.kind);
+  }
+}
+
+/** Both OR clauses must survive: SQL NULL legacy rows are never dropped. */
+export function otherReservationOverlapWhere(
+  courtId: string,
+  start: Date,
+  end: Date,
+  now: Date,
+  reservationId: string,
+): Prisma.CourtScheduleWhereInput {
+  return {
+    AND: [
+      occupiedOverlapWhere(courtId, start, end, now),
+      {
+        OR: [
+          { reservationId: null },
+          { reservationId: { not: reservationId } },
+        ],
+      },
+    ],
+  };
+}
+
+@Injectable()
+export class ReservationTransitionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async mutate(
+    id: string,
+    mutation: ReservationMutation,
+  ): Promise<MutationOutcome> {
+    try {
+      return await this.prisma.db.$transaction(async (tx) => {
+        // The immutable court set can be read before locking. Re-read state after locks.
+        const original = await tx.reservation.findUniqueOrThrow({
+          where: { id },
+          include: { schedules: { select: { courtId: true } } },
+        });
+        await lockCourts(tx, {
+          venueId: original.venueId,
+          courtIds: original.schedules.map((s) => s.courtId),
+          now: new Date(),
+        });
+        const current = await tx.reservation.findUniqueOrThrow({
+          where: { id },
+          include: RESERVATION_INCLUDE,
+        });
+        const now = new Date();
+        const allowed =
+          mutation.kind === 'mark-paid'
+            ? ['AWAITING_PAYMENT', 'EXPIRED']
+            : mutation.kind === 'confirm'
+              ? ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED', 'EXPIRED']
+              : ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED'];
+        if (!allowed.includes(current.status))
+          throw new TransitionRejected({ kind: 'INVALID_TRANSITION' });
+        if (mutation.kind === 'mark-paid' || mutation.kind === 'confirm')
+          await this.recheck(tx, current, now);
+        const data: Prisma.ReservationUpdateManyMutationInput =
+          mutation.kind === 'mark-paid'
+            ? {
+                status: 'PAYMENT_SUBMITTED',
+                submittedAt: now,
+                holdExpiresAt: null,
+              }
+            : mutation.kind === 'confirm'
+              ? {
+                  status: 'CONFIRMED',
+                  confirmedAt: now,
+                  resolvedById: mutation.actorId,
+                  holdExpiresAt: null,
+                }
+              : mutation.kind === 'reject'
+                ? {
+                    status: 'CANCELLED',
+                    rejectedAt: now,
+                    rejectionReason: mutation.reason ?? null,
+                    resolvedById: mutation.actorId,
+                    holdExpiresAt: null,
+                  }
+                : {
+                    ...(mutation.referenceNumber
+                      ? { proofReferenceNumber: mutation.referenceNumber }
+                      : {}),
+                    ...(mutation.receiptKey
+                      ? { proofReceiptKey: mutation.receiptKey }
+                      : {}),
+                  };
+        const changed = await tx.reservation.updateMany({
+          where: { id, status: current.status },
+          data,
+        });
+        if (changed.count !== 1)
+          throw new TransitionRejected({ kind: 'INVALID_TRANSITION' });
+        if (mutation.kind === 'reject') {
+          await tx.courtSchedule.updateMany({
+            where: { reservationId: id },
+            data: { isVacant: true, isActive: false },
+          });
+          await tx.courtBooking.updateMany({
+            where: { reservationId: id },
+            data: { isActive: false },
+          });
+        } else if (
+          current.status === 'EXPIRED' &&
+          (mutation.kind === 'mark-paid' || mutation.kind === 'confirm')
+        ) {
+          await tx.courtSchedule.updateMany({
+            where: { reservationId: id },
+            data: { isVacant: false, isActive: true },
+          });
+          await tx.courtBooking.updateMany({
+            where: { reservationId: id },
+            data: { isActive: true },
+          });
+        }
+        return {
+          kind: 'UPDATED',
+          record: await tx.reservation.findUniqueOrThrow({
+            where: { id },
+            include: RESERVATION_INCLUDE,
+          }),
+          oldReceiptKey: current.proofReceiptKey,
+        };
+      }, INTERACTIVE_TX_OPTIONS);
+    } catch (error: unknown) {
+      if (error instanceof TransitionRejected) return error.outcome;
+      if (error instanceof ReservationRejected) return { kind: 'NOT_BOOKABLE' };
+      if (isRetryableTransactionError(error)) return { kind: 'BUSY' };
+      throw error;
+    }
+  }
+
+  async expire(now: Date): Promise<number> {
+    const result = await this.prisma.db.reservation.updateMany({
+      where: { status: 'AWAITING_PAYMENT', holdExpiresAt: { lt: now } },
+      data: { status: 'EXPIRED' },
+    });
+    return result.count;
+  }
+
+  private async recheck(
+    tx: Prisma.TransactionClient,
+    current: ReservationRecord,
+    now: Date,
+  ): Promise<void> {
+    const courts = await tx.court.findMany({
+      where: {
+        id: { in: current.schedules.map((s) => s.courtId) },
+        ...bookableCourtWhere(),
+      },
+      select: { id: true },
+    });
+    if (
+      new Set(courts.map((c) => c.id)).size !==
+      new Set(current.schedules.map((s) => s.courtId)).size
+    )
+      throw new TransitionRejected({ kind: 'NOT_BOOKABLE' });
+    const venue = await tx.venue.findUniqueOrThrow({
+      where: { id: current.venueId },
+      include: { bookingSettings: { include: { openingHours: true } } },
+    });
+    if (!isValidTimeZone(venue.timezone))
+      throw new TransitionRejected({ kind: 'NOT_BOOKABLE' });
+    const rules = bookingRulesFromRecord(venue.bookingSettings);
+    for (const schedule of current.schedules) {
+      const code = evaluateBookingRules({
+        start: schedule.bookedDate,
+        durationHours: schedule.hoursBooked,
+        timeZone: venue.timezone,
+        now,
+        rules,
+      });
+      if (code) throw new TransitionRejected({ kind: 'RULE_VIOLATION', code });
+      if (
+        await tx.courtSchedule.count({
+          where: otherReservationOverlapWhere(
+            schedule.courtId,
+            schedule.bookedDate,
+            schedule.dateTimeVacant,
+            now,
+            current.id,
+          ),
+        })
+      )
+        throw new TransitionRejected({ kind: 'SLOT_TAKEN_AFTER_EXPIRY' });
+    }
+  }
+}

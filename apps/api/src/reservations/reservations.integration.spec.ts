@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { ReservationResponse } from '@workspace/shared';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { createBurstGate } from '../test-support/burst-gate';
@@ -72,4 +73,84 @@ describeIfDb('Reservation concurrency (requires TEST_DATABASE_URL)', () => {
       ).toBe(items.length);
     },
   );
+  async function held() {
+    const tenant = await fixtures.createTenant('ACTIVE');
+    const venue = await fixtures.createBookingReadyVenue(tenant.id);
+    const court = await fixtures.createCourt(venue.id);
+    await fixtures.addMember(users[1].userId, tenant.id, 'STAFF');
+    const body = {
+      items: [
+        {
+          courtId: court.id,
+          start: localSlot('Asia/Manila', 2, 600).toISOString(),
+          durationHours: 1,
+        },
+      ],
+    };
+    const response = await request(app.getHttpServer() as Server)
+      .post('/v1/reservations')
+      .set('Cookie', users[0].cookie)
+      .set('X-Venue-Id', venue.id)
+      .send(body)
+      .expect(201);
+    return {
+      reservation: response.body as ReservationResponse,
+      venueId: venue.id,
+      body,
+    };
+  }
+  it('mark-paid and concurrent new reservation at expiry never leave two blocking rows', async () => {
+    const { reservation: r, venueId, body } = await held();
+    await fixtures.db.reservation.update({
+      where: { id: r.id },
+      data: { holdExpiresAt: new Date() },
+    });
+    gate.arm(2);
+    let responses: request.Response[];
+    try {
+      responses = await Promise.all([
+        request(app.getHttpServer() as Server)
+          .post(`/v1/reservations/${r.reference}/mark-paid`)
+          .set('Cookie', users[0].cookie),
+        request(app.getHttpServer() as Server)
+          .post('/v1/reservations')
+          .set('Cookie', users[2].cookie)
+          .set('X-Venue-Id', venueId)
+          .send(body),
+      ]);
+    } finally {
+      gate.disarm();
+    }
+    expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(
+      await fixtures.db.courtSchedule.count({
+        where: { venueId, ...blockingScheduleWhere(new Date()) },
+      }),
+    ).toBe(1);
+  });
+  it('concurrent confirm and reject: exactly one wins via compare-and-set', async () => {
+    const { reservation: r } = await held();
+    gate.arm(2);
+    let responses: request.Response[];
+    try {
+      responses = await Promise.all(
+        ['confirm', 'reject'].map((action) =>
+          request(app.getHttpServer() as Server)
+            .post(`/v1/reservations/${r.reference}/${action}`)
+            .set('Cookie', users[1].cookie)
+            .send({}),
+        ),
+      );
+    } finally {
+      gate.disarm();
+    }
+    expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(responses.find((r) => r.status === 409)?.body).toMatchObject({
+      code: 'INVALID_TRANSITION',
+    });
+    const saved = await fixtures.db.reservation.findUniqueOrThrow({
+      where: { id: r.id },
+    });
+    expect(['CONFIRMED', 'CANCELLED']).toContain(saved.status);
+  });
 });
