@@ -96,7 +96,13 @@ export class ReservationTransitionsRepository {
         if (!allowed.includes(current.status))
           throw new TransitionRejected({ kind: 'INVALID_TRANSITION' });
         if (mutation.kind === 'mark-paid' || mutation.kind === 'confirm')
-          await this.recheck(tx, current, now);
+          await this.recheck(
+            tx,
+            current,
+            now,
+            mutation.kind === 'confirm' &&
+              current.status === 'PAYMENT_SUBMITTED',
+          );
         const data: Prisma.ReservationUpdateManyMutationInput =
           mutation.kind === 'mark-paid'
             ? {
@@ -184,6 +190,7 @@ export class ReservationTransitionsRepository {
     tx: Prisma.TransactionClient,
     current: ReservationRecord,
     now: Date,
+    paidConfirmation: boolean,
   ): Promise<void> {
     const courts = await tx.court.findMany({
       where: {
@@ -197,22 +204,29 @@ export class ReservationTransitionsRepository {
       new Set(current.schedules.map((s) => s.courtId)).size
     )
       throw new TransitionRejected({ kind: 'NOT_BOOKABLE' });
-    const venue = await tx.venue.findUniqueOrThrow({
-      where: { id: current.venueId },
-      include: { bookingSettings: { include: { openingHours: true } } },
-    });
-    if (!isValidTimeZone(venue.timezone))
+    const venue = paidConfirmation
+      ? null
+      : await tx.venue.findUniqueOrThrow({
+          where: { id: current.venueId },
+          include: { bookingSettings: { include: { openingHours: true } } },
+        });
+    if (venue && !isValidTimeZone(venue.timezone))
       throw new TransitionRejected({ kind: 'NOT_BOOKABLE' });
-    const rules = bookingRulesFromRecord(venue.bookingSettings);
+    const rules = venue ? bookingRulesFromRecord(venue.bookingSettings) : null;
     for (const schedule of current.schedules) {
-      const code = evaluateBookingRules({
-        start: schedule.bookedDate,
-        durationHours: schedule.hoursBooked,
-        timeZone: venue.timezone,
-        now,
-        rules,
-      });
-      if (code) throw new TransitionRejected({ kind: 'RULE_VIOLATION', code });
+      // Payment already submitted: later verification must not invalidate the
+      // paid booking because time passed or the venue edited its hours.
+      if (venue && rules) {
+        const code = evaluateBookingRules({
+          start: schedule.bookedDate,
+          durationHours: schedule.hoursBooked,
+          timeZone: venue.timezone,
+          now,
+          rules,
+        });
+        if (code)
+          throw new TransitionRejected({ kind: 'RULE_VIOLATION', code });
+      }
       if (
         await tx.courtSchedule.count({
           where: otherReservationOverlapWhere(

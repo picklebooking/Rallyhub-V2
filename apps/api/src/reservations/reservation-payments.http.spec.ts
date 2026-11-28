@@ -74,6 +74,53 @@ describeIfDb(
         .post(path(r, '/reject'))
         .set('Cookie', user.cookie)
         .send({ reason: 'Transfer not received' });
+
+    async function moveStartIntoPast(id: string): Promise<void> {
+      const start = new Date(Date.now() - 2 * 3_600_000);
+      await fixtures.db.courtSchedule.updateMany({
+        where: { reservationId: id },
+        data: {
+          bookedDate: start,
+          dateTimeVacant: new Date(+start + 3_600_000),
+        },
+      });
+      await fixtures.db.courtBooking.updateMany({
+        where: { reservationId: id },
+        data: { bookDate: start },
+      });
+    }
+    it('confirm of PAYMENT_SUBMITTED succeeds after the slot start has passed', async () => {
+      const { reservation: r } = await ready();
+      await paid(r).expect(201);
+      await moveStartIntoPast(r.id);
+      const response = await confirm(r).expect(201);
+      expect(response.body).toMatchObject({ status: 'CONFIRMED' });
+    });
+    it('confirm of AWAITING_PAYMENT after the slot start is a RULE_VIOLATION', async () => {
+      const { reservation: r } = await ready();
+      await moveStartIntoPast(r.id);
+      const response = await confirm(r).expect(400);
+      expect(response.body).toMatchObject({ code: 'RULE_VIOLATION' });
+      expect(
+        (
+          await fixtures.db.reservation.findUniqueOrThrow({
+            where: { id: r.id },
+          })
+        ).status,
+      ).toBe('AWAITING_PAYMENT');
+    });
+    it('confirm of PAYMENT_SUBMITTED preserves payment despite edited opening hours', async () => {
+      const { reservation: r, venueId } = await ready();
+      await paid(r).expect(201);
+      await fixtures.setBookingSettings(venueId, {
+        minDurationHours: 1,
+        maxDurationHours: 8,
+        horizonDays: 60,
+        startAlignment: 'HOUR',
+        hours: [],
+      });
+      await confirm(r).expect(201);
+    });
     it('mark-paid clears the hold', async () => {
       const { reservation: r } = await ready();
       const response = await paid(r).expect(201);
