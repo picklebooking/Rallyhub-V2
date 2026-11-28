@@ -47,7 +47,10 @@ function asyncMock() {
 
 function createTx() {
   return {
+    court: { updateMany: asyncMock() },
+    reservation: { findUniqueOrThrow: asyncMock(), updateMany: asyncMock() },
     courtBooking: {
+      findUnique: asyncMock(),
       updateMany: asyncMock(),
       update: asyncMock(),
       findFirst: asyncMock(),
@@ -71,6 +74,12 @@ describe('OpenPlayRepository', () => {
 
   beforeEach(() => {
     tx = createTx();
+    tx.court.updateMany.mockResolvedValue({ count: 1 });
+    tx.courtBooking.findUnique.mockResolvedValue({
+      courtId: 'c-1',
+      venueId: 'v-1',
+      reservationId: null,
+    });
     prismaService = {
       db: {
         courtBooking: {
@@ -109,6 +118,10 @@ describe('OpenPlayRepository', () => {
       expect(openPlayViewableWhere()).toEqual({
         ...openPlayLiveScalars(),
         court: bookableCourtWhere(),
+        OR: [
+          { reservationId: null },
+          { reservation: { is: { status: 'CONFIRMED' } } },
+        ],
       });
       expect(openPlayJoinableWhere(now)).toEqual({
         ...openPlayViewableWhere(),
@@ -224,6 +237,10 @@ describe('OpenPlayRepository', () => {
             openPlayCapacity: { not: null },
             userId: { not: null },
             court: bookableCourtWhere(),
+            OR: [
+              { reservationId: null },
+              { reservation: { is: { status: 'CONFIRMED' } } },
+            ],
           },
         }),
       );

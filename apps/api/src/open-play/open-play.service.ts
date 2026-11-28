@@ -203,6 +203,8 @@ export class OpenPlayService {
       bookerId: userId,
       now,
     });
+    if (outcome.kind === 'CONTACT_VENUE')
+      throw new ConflictException(MSG.PAYMENT_CONTACT_VENUE);
     if (outcome.kind === 'OTHER_PLAYERS') {
       throw new ConflictException(MSG.CANCEL_CUTOFF);
     }

@@ -17,6 +17,16 @@ import type {
   VenueResponse,
   VenueBookingSettingsResponse,
 } from '@workspace/shared';
+import { VenuePaymentSettingsService } from './venue-payment-settings.service';
+import {
+  PutVenuePaymentSettingsDto,
+  PutVenueQrDto,
+} from './dto/put-venue-payment-settings.dto';
+import { ProofUploadUrlDto } from '../reservations/dto/reservation-payment.dto';
+import type {
+  UploadUrlResponse,
+  VenuePaymentSettingsResponse,
+} from '@workspace/shared';
 import { CurrentTenant } from '../common/decorators/current-tenant.decorator';
 import {
   CreateVenueDto,
@@ -36,6 +46,7 @@ export class VenuesController {
   constructor(
     private readonly venuesService: VenuesService,
     private readonly bookingSettings: VenueBookingSettingsService,
+    private readonly paymentSettings: VenuePaymentSettingsService,
   ) {}
 
   /**
@@ -68,6 +79,38 @@ export class VenuesController {
   @Get(':id')
   findById(@Param('id') id: string): Promise<VenueResponse> {
     return this.venuesService.findById(id);
+  }
+
+  @Get(':id/payment-settings')
+  getPaymentSettings(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+  ): Promise<VenuePaymentSettingsResponse> {
+    return this.paymentSettings.get(session.user.id, id);
+  }
+  @Put(':id/payment-settings')
+  putPaymentSettings(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Body() dto: PutVenuePaymentSettingsDto,
+  ): Promise<VenuePaymentSettingsResponse> {
+    return this.paymentSettings.put(session.user.id, id, dto);
+  }
+  @Post(':id/payment-qr/upload-url')
+  getQrUploadUrl(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Body() dto: ProofUploadUrlDto,
+  ): Promise<UploadUrlResponse> {
+    return this.paymentSettings.uploadUrl(session.user.id, id, dto);
+  }
+  @Put(':id/payment-qr')
+  putPaymentQr(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Body() dto: PutVenueQrDto,
+  ): Promise<VenuePaymentSettingsResponse> {
+    return this.paymentSettings.putQr(session.user.id, id, dto.key);
   }
 
   @Get(':id/booking-settings')

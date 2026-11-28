@@ -1,3 +1,4 @@
+import type { ReservationStatus } from '@workspace/shared';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -69,6 +70,7 @@ export class ReservationTransitionsRepository {
   async mutate(
     id: string,
     mutation: ReservationMutation,
+    expectedStatus?: ReservationStatus,
   ): Promise<MutationOutcome> {
     try {
       return await this.prisma.db.$transaction(async (tx) => {
@@ -87,12 +89,18 @@ export class ReservationTransitionsRepository {
           include: RESERVATION_INCLUDE,
         });
         const now = new Date();
+        // A staff action must not silently change meaning while it waits on a
+        // competing confirmation/rejection; a deliberate later action can retry.
+        if (expectedStatus !== undefined && current.status !== expectedStatus)
+          throw new TransitionRejected({ kind: 'INVALID_TRANSITION' });
         const allowed =
           mutation.kind === 'mark-paid'
             ? ['AWAITING_PAYMENT', 'EXPIRED']
             : mutation.kind === 'confirm'
               ? ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED', 'EXPIRED']
-              : ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED'];
+              : mutation.kind === 'reject'
+                ? ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED', 'CONFIRMED']
+                : ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED'];
         if (!allowed.includes(current.status))
           throw new TransitionRejected({ kind: 'INVALID_TRANSITION' });
         if (mutation.kind === 'mark-paid' || mutation.kind === 'confirm')

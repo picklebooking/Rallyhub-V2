@@ -85,7 +85,7 @@ export class ReservationPaymentsService {
         : { kind: 'reject', actorId, reason };
     return this.access.view(
       requireUpdatedReservation(
-        await this.transitions.mutate(record.id, mutation),
+        await this.transitions.mutate(record.id, mutation, record.status),
         record,
       ),
     );

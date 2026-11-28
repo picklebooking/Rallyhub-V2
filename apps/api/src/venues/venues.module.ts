@@ -1,3 +1,6 @@
+import { StorageModule } from '../storage/storage.module';
+import { VenuePaymentSettingsService } from './venue-payment-settings.service';
+import { VenuePaymentSettingsRepository } from './venue-payment-settings.repository';
 import { Module } from '@nestjs/common';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { VenueBookingSettingsRepository } from './venue-booking-settings.repository';
@@ -7,9 +10,11 @@ import { VenuesRepository } from './venues.repository';
 import { VenuesService } from './venues.service';
 
 @Module({
-  imports: [AuthorizationModule],
+  imports: [AuthorizationModule, StorageModule],
   controllers: [VenuesController],
   providers: [
+    VenuePaymentSettingsService,
+    VenuePaymentSettingsRepository,
     VenuesRepository,
     VenuesService,
     VenueBookingSettingsRepository,

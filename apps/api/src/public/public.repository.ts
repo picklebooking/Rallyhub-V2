@@ -90,10 +90,6 @@ export class PublicRepository {
         venueId,
         isOpenPlayPublic: true,
         referenceId: { in: schedules.map((s) => s.referenceId) },
-        OR: [
-          { reservationId: null },
-          { reservation: { is: { status: 'CONFIRMED' } } },
-        ],
       },
       select: { courtId: true, referenceId: true },
     });

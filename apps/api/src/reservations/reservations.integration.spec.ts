@@ -153,4 +153,35 @@ describeIfDb('Reservation concurrency (requires TEST_DATABASE_URL)', () => {
     });
     expect(['CONFIRMED', 'CANCELLED']).toContain(saved.status);
   });
+  it('CONFIRMED reject racing mark-paid and confirm: only staff reject wins', async () => {
+    const { reservation: r } = await held();
+    await request(app.getHttpServer() as Server)
+      .post(`/v1/reservations/${r.reference}/confirm`)
+      .set('Cookie', users[1].cookie)
+      .expect(201);
+    gate.arm(3);
+    let responses: request.Response[];
+    try {
+      responses = await Promise.all(
+        ['reject', 'mark-paid', 'confirm'].map((action) =>
+          request(app.getHttpServer() as Server)
+            .post(`/v1/reservations/${r.reference}/${action}`)
+            .set(
+              'Cookie',
+              action === 'mark-paid' ? users[0].cookie : users[1].cookie,
+            )
+            .send({}),
+        ),
+      );
+    } finally {
+      gate.disarm();
+    }
+    expect(responses.map((r) => r.status)).toEqual([201, 409, 409]);
+    for (const r of responses.filter((r) => r.status === 409))
+      expect(r.body).toMatchObject({ code: 'INVALID_TRANSITION' });
+    expect(
+      (await fixtures.db.reservation.findUniqueOrThrow({ where: { id: r.id } }))
+        .status,
+    ).toBe('CANCELLED');
+  });
 });

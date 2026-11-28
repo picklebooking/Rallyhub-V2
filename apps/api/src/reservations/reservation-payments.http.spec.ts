@@ -325,20 +325,46 @@ describeIfDb(
       await attachReceipt(r);
       expect(await storage.headObject(firstKey)).toBeNull();
     });
-    it('confirm/reject only for venue managers and terminal states cannot transition again', async () => {
+    it('confirm/reject only for venue managers; duplicate confirmation, mark-paid and proof stay invalid', async () => {
       const { reservation: r } = await ready();
       await confirm(r, booker).expect(403);
       await reject(r, booker).expect(403);
       await confirm(r, stranger).expect(404);
       await reject(r, foreignStaff).expect(404);
       await confirm(r).expect(201);
-      await reject(r).expect(409);
+      await reject(r, booker).expect(403);
       await paid(r).expect(409);
       await agent()
         .put(path(r, '/proof'))
         .set('Cookie', booker.cookie)
         .send({ referenceNumber: '123456' })
         .expect(409);
+    });
+    it('staff can reject a CONFIRMED reservation and the slot frees; booker cannot reject it', async () => {
+      const { reservation: r, venueId, courtId } = await ready();
+      await confirm(r).expect(201);
+      await reject(r, booker).expect(403);
+      const response = await reject(r).expect(201);
+      expect(response.body).toMatchObject({
+        status: 'CANCELLED',
+        rejectionReason: 'Transfer not received',
+      });
+      const saved = await fixtures.db.reservation.findUniqueOrThrow({
+        where: { id: r.id },
+      });
+      expect(saved.rejectedAt).not.toBeNull();
+      expect(saved.resolvedById).toBe(staff.userId);
+      expect(
+        await fixtures.db.courtBooking.findFirst({
+          where: { reservationId: r.id },
+        }),
+      ).toMatchObject({ isActive: false });
+      expect(
+        await fixtures.db.courtSchedule.findFirst({
+          where: { reservationId: r.id },
+        }),
+      ).toMatchObject({ isActive: false, isVacant: true });
+      await reserve(venueId, courtId);
     });
     it('reject frees slot and deactivates bookings; a new reservation succeeds', async () => {
       const { reservation: r, venueId, courtId } = await ready();

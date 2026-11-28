@@ -26,6 +26,7 @@ describeIfDb('Production storage endpoints without R2', () => {
     cookie = user.cookie;
     const tenant = await fixtures.createTenant('ACTIVE');
     const venue = await fixtures.createBookingReadyVenue(tenant.id);
+    await fixtures.addMember(user.userId, tenant.id, 'OWNER');
     const court = await fixtures.createCourt(venue.id);
     const response = await request(app.getHttpServer() as Server)
       .post('/v1/reservations')
@@ -76,6 +77,16 @@ describeIfDb('Production storage endpoints without R2', () => {
         message: 'Uploads are not configured',
       });
     }
+  });
+  it('QR upload returns 503 until production R2 is configured', async () => {
+    const response = await request(app.getHttpServer() as Server)
+      .post(`/venues/${reservation.venue.id}/payment-qr/upload-url`)
+      .set('Cookie', cookie)
+      .send({ contentType: 'image/png', sizeBytes: 4 })
+      .expect(503);
+    expect(response.body).toMatchObject({
+      message: 'Uploads are not configured',
+    });
   });
   it('does not register the dev upload route in the production application', async () => {
     await request(app.getHttpServer() as Server)

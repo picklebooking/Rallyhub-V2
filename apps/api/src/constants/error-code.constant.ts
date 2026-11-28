@@ -81,6 +81,7 @@ export class ErrorConstant {
       'You booked this court. Cancel the booking instead of leaving it.',
     LEAVE_CUTOFF:
       'Seats can only be released up to 24 hours before the game starts.',
+    PAYMENT_CONTACT_VENUE: 'Please contact the venue to cancel a paid booking.',
     CANCEL_CUTOFF:
       'This booking cannot be cancelled within 24 hours of the start time while other players hold seats.',
     NO_LONGER_AVAILABLE:

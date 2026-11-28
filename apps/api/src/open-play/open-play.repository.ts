@@ -7,10 +7,10 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { bookableCourtWhere } from '../courts/court-bookability';
 import {
-  isFull,
-  isInsideCutoff,
-  latestLeaveableStart,
-} from './open-play.rules';
+  cancelOpenPlayInTx,
+  OpenPlayCancelRejected,
+} from './open-play-cancel.repository';
+import { isFull, latestLeaveableStart } from './open-play.rules';
 
 /**
  * The scalar half of "this Open Play game is live": flag, active, invariant
@@ -41,6 +41,10 @@ export function openPlayViewableWhere(): Prisma.CourtBookingWhereInput {
   return {
     ...openPlayLiveScalars(),
     court: bookableCourtWhere(),
+    OR: [
+      { reservationId: null },
+      { reservation: { is: { status: 'CONFIRMED' } } },
+    ],
   };
 }
 
@@ -140,6 +144,7 @@ export type LeaveSeatOutcome =
 export type CancelOutcome =
   | { kind: 'CANCELLED' }
   | { kind: 'OTHER_PLAYERS' }
+  | { kind: 'CONTACT_VENUE' }
   | { kind: 'NOT_CANCELLABLE' }
   | BusyOutcome;
 export type EnableOutcome =
@@ -409,43 +414,14 @@ export class OpenPlayRepository {
     bookerId: string;
     now: Date;
   }): Promise<CancelOutcome> {
-    const { bookingId, bookerId, now } = args;
-
-    return this.runSeatTransaction<CancelOutcome>(async (tx) => {
-      const locked = await tx.courtBooking.updateMany({
-        where: {
-          id: bookingId,
-          isOpenPlay: true,
-          isActive: true,
-          userId: bookerId,
-          bookDate: { gt: now },
-        },
-        data: { updatedAt: now },
-      });
-      if (locked.count === 0) return { kind: 'NOT_CANCELLABLE' } as const;
-
-      const booking = await tx.courtBooking.findUniqueOrThrow({
-        where: { id: bookingId },
-        select: { bookDate: true, courtId: true, referenceId: true },
-      });
-
-      if (isInsideCutoff(booking.bookDate, now)) {
-        const others = await tx.openPlaySeat.count({
-          where: { bookingId, isBooker: false },
-        });
-        if (others > 0) return { kind: 'OTHER_PLAYERS' } as const;
-      }
-
-      await tx.courtBooking.update({
-        where: { id: bookingId },
-        data: { isActive: false },
-      });
-      await tx.courtSchedule.updateMany({
-        where: { referenceId: booking.referenceId, courtId: booking.courtId },
-        data: { isActive: false, isVacant: true },
-      });
-      return { kind: 'CANCELLED' } as const;
-    });
+    try {
+      return await this.runSeatTransaction<CancelOutcome>((tx) =>
+        cancelOpenPlayInTx(tx, args),
+      );
+    } catch (error: unknown) {
+      if (error instanceof OpenPlayCancelRejected) return error.outcome;
+      throw error;
+    }
   }
 
   /**
@@ -477,11 +453,27 @@ export class OpenPlayRepository {
         });
         if (locked.count === 0) return { kind: 'NOT_ENABLEABLE' } as const;
 
-        const { userId } = await tx.courtBooking.findUniqueOrThrow({
-          where: { id: bookingId },
-          select: { userId: true },
-        });
-        if (userId === null) return { kind: 'NOT_ENABLEABLE' } as const;
+        const { userId, reservation } = await tx.courtBooking.findUniqueOrThrow(
+          {
+            where: { id: bookingId },
+            select: {
+              userId: true,
+              reservation: {
+                select: {
+                  status: true,
+                  _count: { select: { bookings: true } },
+                },
+              },
+            },
+          },
+        );
+        if (
+          userId === null ||
+          (reservation &&
+            (reservation.status !== 'CONFIRMED' ||
+              reservation._count.bookings !== 1))
+        )
+          return { kind: 'NOT_ENABLEABLE' } as const;
 
         await tx.courtBooking.update({
           where: { id: bookingId },
