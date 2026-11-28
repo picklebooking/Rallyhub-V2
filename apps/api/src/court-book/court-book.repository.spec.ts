@@ -9,8 +9,71 @@ import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
 import { bookableCourtWhere } from '../courts/court-bookability';
 import {
   CourtBookRepository,
+  blockingScheduleWhere,
   occupiedOverlapWhere,
 } from './court-book.repository';
+
+describe('blockingScheduleWhere', () => {
+  const now = new Date('2026-11-29T00:00:00Z');
+
+  it('legacy rows with null reservation block', () => {
+    expect(blockingScheduleWhere(now)).toMatchObject({
+      isVacant: false,
+      OR: expect.arrayContaining([{ reservationId: null }]),
+    });
+  });
+
+  it('AWAITING_PAYMENT with future hold blocks', () => {
+    expect(blockingScheduleWhere(now).OR).toContainEqual({
+      reservation: {
+        is: { status: 'AWAITING_PAYMENT', holdExpiresAt: { gt: now } },
+      },
+    });
+  });
+
+  it('AWAITING_PAYMENT with expired hold does not block', () => {
+    const branches = blockingScheduleWhere(now).OR;
+    expect(branches).toHaveLength(3);
+    expect(branches).not.toContainEqual({
+      reservation: { is: { status: 'AWAITING_PAYMENT' } },
+    });
+    expect(branches).toContainEqual({
+      reservation: {
+        is: { status: 'AWAITING_PAYMENT', holdExpiresAt: { gt: now } },
+      },
+    });
+  });
+
+  it.each(['PAYMENT_SUBMITTED', 'CONFIRMED'] as const)(
+    '%s blocks with no expiry',
+    (status) => {
+      expect(blockingScheduleWhere(now).OR).toContainEqual({
+        reservation: {
+          is: { status: { in: expect.arrayContaining([status]) } },
+        },
+      });
+    },
+  );
+
+  it('CANCELLED and EXPIRED do not block', () => {
+    expect(blockingScheduleWhere(now)).toEqual({
+      isVacant: false,
+      OR: [
+        { reservationId: null },
+        {
+          reservation: {
+            is: { status: { in: ['PAYMENT_SUBMITTED', 'CONFIRMED'] } },
+          },
+        },
+        {
+          reservation: {
+            is: { status: 'AWAITING_PAYMENT', holdExpiresAt: { gt: now } },
+          },
+        },
+      ],
+    });
+  });
+});
 
 describe('CourtBookRepository reserveCourt', () => {
   const now = new Date('2026-11-07T00:00:00Z');
@@ -120,13 +183,13 @@ describe('CourtBookRepository reserveCourt', () => {
       },
     });
     expect(tx.courtSchedule.count).toHaveBeenCalledWith({
-      where: occupiedOverlapWhere('court', start, end),
+      where: occupiedOverlapWhere('court', start, end, now),
     });
-    expect(occupiedOverlapWhere('court', start, end)).toEqual({
+    expect(occupiedOverlapWhere('court', start, end, now)).toEqual({
       courtId: 'court',
       bookedDate: { lt: end },
       dateTimeVacant: { gt: start },
-      isVacant: false,
+      ...blockingScheduleWhere(now),
     });
     expect(tx.courtSchedule.create).toHaveBeenCalledWith({ data: schedule });
     expect(tx.courtBooking.create).toHaveBeenCalledWith({

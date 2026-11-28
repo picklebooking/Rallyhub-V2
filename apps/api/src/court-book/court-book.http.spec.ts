@@ -40,7 +40,12 @@ describeIfDb('Court booking HTTP integrity', () => {
       });
   const occupied = (courtId: string) =>
     fixtures.db.courtSchedule.count({
-      where: occupiedOverlapWhere(courtId, slot, new Date(+slot + 3 * HOUR)),
+      where: occupiedOverlapWhere(
+        courtId,
+        slot,
+        new Date(+slot + 3 * HOUR),
+        new Date(),
+      ),
     });
   beforeAll(async () => {
     app = await createHttpTestApp((testApp) =>

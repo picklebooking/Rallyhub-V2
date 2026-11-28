@@ -58,6 +58,9 @@ describeIfDb('open play (requires TEST_DATABASE_URL)', () => {
       await db.courtSchedule.deleteMany({
         where: { courtId: { in: ids.courts } },
       });
+      await db.reservation.deleteMany({
+        where: { venueId: { in: ids.venues } },
+      });
       await db.court.deleteMany({ where: { id: { in: ids.courts } } });
       await db.tenantMember.deleteMany({
         where: { tenantId: { in: ids.tenants } },
@@ -538,7 +541,7 @@ describeIfDb('open play (requires TEST_DATABASE_URL)', () => {
 
     expect(
       (await db.courtSchedule.count({
-        where: occupiedOverlapWhere(booking.courtId, start, end),
+        where: occupiedOverlapWhere(booking.courtId, start, end, new Date()),
       })) > 0,
     ).toBe(true);
     expect(
@@ -563,7 +566,7 @@ describeIfDb('open play (requires TEST_DATABASE_URL)', () => {
     expect(schedules).toEqual([{ isActive: false, isVacant: true }]);
     expect(
       (await db.courtSchedule.count({
-        where: occupiedOverlapWhere(booking.courtId, start, end),
+        where: occupiedOverlapWhere(booking.courtId, start, end, new Date()),
       })) > 0,
     ).toBe(false);
   });
@@ -593,6 +596,7 @@ describeIfDb('open play (requires TEST_DATABASE_URL)', () => {
           courtId,
           bookedDate,
           new Date(bookedDate.getTime() + HOUR),
+          new Date(),
         ),
       })) > 0,
     ).toBe(true);
