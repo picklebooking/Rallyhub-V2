@@ -18,6 +18,7 @@ export const RESERVATION_INCLUDE = {
       id: true,
       tenantId: true,
       slug: true,
+      timezone: true,
       name: true,
       phone: true,
       email: true,

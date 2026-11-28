@@ -15,6 +15,7 @@ export function toReservationResponse(
     venue: {
       id: venue.id,
       slug: venue.slug,
+      timezone: venue.timezone,
       name: venue.name,
       phone: venue.phone,
       email: venue.email,

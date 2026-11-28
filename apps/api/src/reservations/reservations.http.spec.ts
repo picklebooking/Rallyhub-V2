@@ -46,6 +46,39 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
       .set('X-Venue-Id', venueId)
       .send(body);
   const item = (courtId: string) => ({ courtId, start, durationHours: 2 });
+  it('returns the venue timezone on create and on reads after the venue is suspended', async () => {
+    const venue = await ready();
+    const timezone = 'America/Los_Angeles';
+    await fixtures.db.venue.update({
+      where: { id: venue.venueId },
+      data: { timezone },
+    });
+    const created = await post(venue.venueId, {
+      items: [
+        {
+          courtId: venue.courts[0].id,
+          start: localSlot(timezone, 2, 600).toISOString(),
+          durationHours: 1,
+        },
+      ],
+    }).expect(201);
+    expect((created.body as ReservationResponse).venue).toMatchObject({
+      timezone,
+    });
+    await fixtures.db.venue.update({
+      where: { id: venue.venueId },
+      data: { status: 'SUSPENDED' },
+    });
+    const found = await request(app.getHttpServer() as Server)
+      .get(
+        `/v1/reservations/${(created.body as ReservationResponse).reference}`,
+      )
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    expect((found.body as ReservationResponse).venue).toMatchObject({
+      timezone,
+    });
+  });
   it('creates reservation, bookings and schedules atomically with server totals and matching references', async () => {
     const venue = await ready();
     await fixtures.db.venue.update({

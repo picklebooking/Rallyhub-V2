@@ -29,6 +29,7 @@ export type ReservationResponse = {
   venue: {
     id: string
     slug: string
+    timezone: string
     name: string
     phone: string | null
     email: string | null
