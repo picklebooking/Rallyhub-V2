@@ -1,0 +1,150 @@
+import {
+  DEFAULT_VENUE_BOOKING_SETTINGS,
+  type BookingRules,
+} from '../court-book/booking-rules';
+import { computeDayAvailability } from './availability';
+
+const args = {
+  date: { year: 2026, month: 12, day: 1 },
+  timezone: 'Asia/Manila',
+  now: new Date('2026-11-30T16:00:00Z'),
+  rules: DEFAULT_VENUE_BOOKING_SETTINGS,
+  courts: [{ id: 'court', name: 'Court 1', status: 'ACTIVE' as const }],
+  occupied: [],
+  rates: {
+    hourlyRate: '800.00',
+    eveningRate: '1000.00',
+    eveningStartsAtMinute: 1020,
+  },
+};
+function rulesWithWindow(
+  opensAtMinute: number,
+  closesAtMinute: number,
+): BookingRules {
+  return {
+    ...args.rules,
+    weeklyWindows: {
+      ...args.rules.weeklyWindows,
+      tuesday: { opensAtMinute, closesAtMinute },
+    },
+  };
+}
+describe('computeDayAvailability', () => {
+  it('marks hours before now as past', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      now: new Date('2026-12-01T00:30:00Z'),
+    });
+    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe('past');
+    expect(court!.slots.find((s) => s.startMinute === 540)?.state).toBe(
+      'available',
+    );
+  });
+  it('marks maintenance courts closed', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      courts: [{ ...args.courts[0]!, status: 'MAINTENANCE' }],
+    });
+    expect(court!.slots.every((s) => s.state === 'closed')).toBe(true);
+  });
+  it('marks a held reservation as held and a confirmed one as booked', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      occupied: [
+        {
+          courtId: 'court',
+          start: new Date('2026-12-01T00:00:00Z'),
+          end: new Date('2026-12-01T01:00:00Z'),
+          kind: 'held',
+        },
+        {
+          courtId: 'court',
+          start: new Date('2026-12-01T01:00:00Z'),
+          end: new Date('2026-12-01T02:00:00Z'),
+          kind: 'booked',
+        },
+      ],
+    });
+    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe('held');
+    expect(court!.slots.find((s) => s.startMinute === 540)?.state).toBe(
+      'booked',
+    );
+    expect(court!.slots.find((s) => s.startMinute === 600)?.state).toBe(
+      'available',
+    );
+  });
+  it('opening at 06:30 yields 07:00 as first slot', () => {
+    expect(
+      computeDayAvailability({ ...args, rules: rulesWithWindow(390, 0) })[0]!
+        .slots[0]!.startMinute,
+    ).toBe(420);
+  });
+  it('a HALF_HOUR venue still returns on-the-hour slots only', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rules: { ...rulesWithWindow(390, 0), startAlignment: 'HALF_HOUR' },
+    });
+    expect(court!.slots.every((s) => s.startMinute % 60 === 0)).toBe(true);
+  });
+  it('a closed weekday returns empty slots', () => {
+    expect(
+      computeDayAvailability({
+        ...args,
+        rules: {
+          ...args.rules,
+          weeklyWindows: { ...args.rules.weeklyWindows, tuesday: null },
+        },
+      }),
+    ).toEqual([{ courtId: 'court', name: 'Court 1', slots: [] }]);
+  });
+  it('minDurationHours 2 does not close every slot', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rules: { ...args.rules, minDurationHours: 2 },
+    });
+    expect(court!.slots[0]!.state).toBe('available');
+    expect(court!.slots.at(-1)!.state).toBe('closed');
+  });
+  it('a window crossing midnight yields startMinute above 1440 and ISO starts on the next date', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rules: rulesWithWindow(1080, 120),
+    });
+    expect(court!.slots.map((s) => s.startMinute)).toEqual([
+      1080, 1140, 1200, 1260, 1320, 1380, 1440, 1500,
+    ]);
+    expect(court!.slots.at(-1)).toMatchObject({
+      start: '2026-12-02T01:00:00+08:00',
+      state: 'available',
+      price: '800.00',
+    });
+  });
+  it('uses venue timezone not UTC (Asia/Manila date near midnight UTC)', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      now: new Date('2026-11-30T23:30:00Z'),
+    });
+    expect(court!.slots.find((s) => s.startMinute === 420)).toMatchObject({
+      start: '2026-12-01T07:00:00+08:00',
+      state: 'past',
+    });
+    expect(court!.slots.find((s) => s.startMinute === 480)?.state).toBe(
+      'available',
+    );
+  });
+  it('returns null prices without a rate and openplay for a public game', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rates: { ...args.rates, hourlyRate: null },
+      occupied: [
+        {
+          courtId: 'court',
+          start: new Date('2026-11-30T22:00:00Z'),
+          end: new Date('2026-11-30T23:00:00Z'),
+          kind: 'openplay',
+        },
+      ],
+    });
+    expect(court!.slots[0]).toMatchObject({ state: 'openplay', price: null });
+  });
+});

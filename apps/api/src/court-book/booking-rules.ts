@@ -127,7 +127,7 @@ export function toInstant(
   return new Date(candidates.length ? Math.min(...candidates) : before);
 }
 
-function shiftDate(date: LocalDate, days: number): LocalDate {
+export function shiftDate(date: LocalDate, days: number): LocalDate {
   const shifted = new Date(
     Date.UTC(date.year, date.month - 1, date.day + days),
   );
@@ -138,7 +138,7 @@ function shiftDate(date: LocalDate, days: number): LocalDate {
   };
 }
 
-function weekday(date: LocalDate): WeekdayKey {
+export function weekday(date: LocalDate): WeekdayKey {
   const sundayFirst = new Date(
     Date.UTC(date.year, date.month - 1, date.day),
   ).getUTCDay();
