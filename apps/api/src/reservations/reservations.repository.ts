@@ -111,10 +111,12 @@ export class ReservationsRepository {
     });
   }
 
-  findVenue(venueId: string): Promise<{ id: string; tenantId: string } | null> {
+  findVenue(
+    venueId: string,
+  ): Promise<{ id: string; tenantId: string; timezone: string } | null> {
     return this.prisma.db.venue.findUnique({
       where: { id: venueId },
-      select: { id: true, tenantId: true },
+      select: { id: true, tenantId: true, timezone: true },
     });
   }
 
@@ -155,19 +157,72 @@ export class ReservationsRepository {
 
   list(
     venueId: string,
-    status?: import('@workspace/shared').ReservationStatus,
+    filters: {
+      status?: import('@workspace/shared').ReservationStatus;
+      from?: Date;
+      toExclusive?: Date;
+      query?: string;
+    },
   ): Promise<
     (ReservationRecord & {
       user: { id: string; email: string; name: string } | null;
     })[]
   > {
+    const query = filters.query?.trim();
     return this.prisma.db.reservation.findMany({
-      where: { venueId, ...(status ? { status } : {}) },
+      where: {
+        venueId,
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.from || filters.toExclusive
+          ? {
+              bookings: {
+                some: {
+                  bookDate: {
+                    ...(filters.from ? { gte: filters.from } : {}),
+                    ...(filters.toExclusive ? { lt: filters.toExclusive } : {}),
+                  },
+                },
+              },
+            }
+          : {}),
+        ...(query
+          ? {
+              OR: [
+                {
+                  reference: {
+                    contains: query,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  user: {
+                    is: {
+                      name: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+                {
+                  user: {
+                    is: {
+                      email: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+                {
+                  bookings: {
+                    some: {
+                      userEmail: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
       include: {
         ...RESERVATION_INCLUDE,
         user: { select: { id: true, email: true, name: true } },
       },
-      orderBy: { createdAt: 'desc' },
     });
   }
 

@@ -95,10 +95,23 @@ export type ManagedVenue = {
   tenantId: string
 }
 export type ManagedVenuesResponse = { venues: ManagedVenue[] }
-export type ListVenueReservationsQuery = { status?: ReservationStatus }
+export type ListVenueReservationsQuery = {
+  status?: ReservationStatus
+  /** Inclusive venue-local date; matches an item's start date. */
+  from?: string
+  /** Inclusive venue-local date; matches an item's start date. */
+  to?: string
+  /** Case-insensitive contains search over reference, player name and email. */
+  q?: string
+  page?: number
+  pageSize?: number
+}
 export type ListVenueReservationsResponse = {
   reservations: (ReservationResponse & {
     player: { id: string; email: string; name: string | null }
     needsProof: boolean
   })[]
+  total: number
+  page: number
+  pageSize: number
 }
