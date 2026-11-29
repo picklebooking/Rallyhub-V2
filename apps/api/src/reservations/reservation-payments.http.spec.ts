@@ -34,7 +34,15 @@ describeIfDb(
       foreignVenue = (await fixtures.createBookingReadyVenue(tenant.id)).id;
       await fixtures.addMember(foreignStaff.userId, tenant.id, 'STAFF');
     });
-    afterEach(() => fixtures.expireHolds());
+    afterEach(async () => {
+      await fixtures.expireHolds();
+      // Keep each test isolated now that proofless PAYMENT_SUBMITTED rows
+      // intentionally consume a user's active hold allowance.
+      await fixtures.db.reservation.updateMany({
+        where: { userId: booker.userId, status: 'PAYMENT_SUBMITTED' },
+        data: { proofReferenceNumber: 'test-cleanup-proof' },
+      });
+    });
     afterAll(async () => {
       if (oldSecret === undefined) delete process.env.CRON_SECRET;
       else process.env.CRON_SECRET = oldSecret;

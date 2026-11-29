@@ -47,8 +47,17 @@ export async function lockAndReserveCourts(
   const liveHolds = await tx.reservation.count({
     where: {
       userId: owner.id,
-      status: 'AWAITING_PAYMENT',
-      holdExpiresAt: { gt: new Date() },
+      OR: [
+        {
+          status: 'AWAITING_PAYMENT',
+          holdExpiresAt: { gt: new Date() },
+        },
+        {
+          status: 'PAYMENT_SUBMITTED',
+          proofReceiptKey: null,
+          proofReferenceNumber: null,
+        },
+      ],
     },
   });
   if (liveHolds >= MAX_ACTIVE_HOLDS_PER_USER)

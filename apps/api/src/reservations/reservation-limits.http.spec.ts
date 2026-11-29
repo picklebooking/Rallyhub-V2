@@ -73,7 +73,7 @@ describeIfDb(
       await upload(a, first.reference).expect(429);
       await upload(b, second.reference).expect(201);
     });
-    it('fourth live hold is TOO_MANY_HOLDS; expired and submitted holds do not count', async () => {
+    it('proofless PAYMENT_SUBMITTED reservations count toward the hold cap', async () => {
       const { a, b, venueId, courts } = await ready(6);
       const reservations: ReservationResponse[] = [];
       for (let i = 0; i < 3; i++)
@@ -91,6 +91,14 @@ describeIfDb(
         .post(`/v1/reservations/${reservations[0].reference}/mark-paid`)
         .set('Cookie', a.cookie)
         .expect(201);
+      // mark-paid clears holdExpiresAt, but without proof this remains an active
+      // unpaid reservation and must still consume one place in the cap.
+      await create(a, venueId, courts[3]).expect(429);
+      // A submitted proof has an audit trail and no longer counts as a hold.
+      await fixtures.db.reservation.update({
+        where: { id: reservations[0].id },
+        data: { proofReferenceNumber: 'BANK-1234' },
+      });
       await create(a, venueId, courts[3]).expect(201);
       await fixtures.db.reservation.update({
         where: { id: reservations[1].id },
@@ -114,18 +122,25 @@ describeIfDb(
         }),
       ).toBe(0);
     });
-    it('concurrent requests for different courts cannot exceed three live holds for one user', async () => {
+    it('concurrent requests count proofless submitted reservations under the user lock', async () => {
       const { a, venueId, courts } = await ready(8);
-      gate.arm(courts.length);
+      const first = (await create(a, venueId, courts[0]).expect(201))
+        .body as ReservationResponse;
+      await create(a, venueId, courts[1]).expect(201);
+      await agent()
+        .post(`/v1/reservations/${first.reference}/mark-paid`)
+        .set('Cookie', a.cookie)
+        .expect(201);
+      gate.arm(courts.length - 2);
       let responses: request.Response[];
       try {
         responses = await Promise.all(
-          courts.map((courtId) => create(a, venueId, courtId)),
+          courts.slice(2).map((courtId) => create(a, venueId, courtId)),
         );
       } finally {
         gate.disarm();
       }
-      expect(responses.filter((r) => r.status === 201)).toHaveLength(3);
+      expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
       const rejected = responses.filter((r) => r.status !== 201);
       expect(rejected).toHaveLength(5);
       for (const r of rejected) {
@@ -136,8 +151,17 @@ describeIfDb(
         await fixtures.db.reservation.count({
           where: {
             userId: a.userId,
-            status: 'AWAITING_PAYMENT',
-            holdExpiresAt: { gt: new Date() },
+            OR: [
+              {
+                status: 'AWAITING_PAYMENT',
+                holdExpiresAt: { gt: new Date() },
+              },
+              {
+                status: 'PAYMENT_SUBMITTED',
+                proofReceiptKey: null,
+                proofReferenceNumber: null,
+              },
+            ],
           },
         }),
       ).toBe(3);
