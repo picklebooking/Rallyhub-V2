@@ -13,6 +13,7 @@ import { Label } from "@workspace/ui/components/label"
 import { authClient } from "@/lib/auth/auth-client"
 import { safeReturnTo } from "@/lib/auth/safe-return-to"
 import { startGoogleSignIn } from "@/lib/auth/google-oauth"
+import { verificationCallbackURL } from "@/lib/auth/email-verification"
 import { signInSchema, signUpSchema } from "@/lib/validations/auth"
 
 type AuthFormProps = {
@@ -20,6 +21,8 @@ type AuthFormProps = {
   /** Sign-up submit label; the role picker switches it. */
   submitLabel?: string
   returnTo?: string | null
+  /** Sign-up only: called with the email instead of redirecting. */
+  onSignedUp?: (email: string) => void
 }
 
 type AuthFormValues = {
@@ -51,7 +54,7 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
-function AuthForm({ mode, submitLabel, returnTo }: AuthFormProps) {
+function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
   const router = useRouter()
   const [googleIsPending, setGoogleIsPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -82,6 +85,7 @@ function AuthForm({ mode, submitLabel, returnTo }: AuthFormProps) {
           name: values.name,
           email: values.email,
           password: values.password,
+          callbackURL: verificationCallbackURL(returnTo),
         })
       : await authClient.signIn.email({
           email: values.email,
@@ -90,6 +94,13 @@ function AuthForm({ mode, submitLabel, returnTo }: AuthFormProps) {
 
     if (result.error) {
       setServerError(result.error.message ?? "Authentication failed.")
+      return
+    }
+
+    if (isSignUp && onSignedUp) {
+      // The account exists and is signed in; the page shows "check your inbox".
+      onSignedUp(values.email)
+      router.refresh()
       return
     }
 
