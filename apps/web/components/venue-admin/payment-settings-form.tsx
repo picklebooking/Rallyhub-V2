@@ -55,8 +55,10 @@ function PaymentSettingsForm({ venueId }: { venueId: string }) {
         <CardTitle>Hourly rates</CardTitle>
         <CardDescription>
           Players see these prices and pay you by QR. Both rates are in pesos.
-          Online booking stays off for this venue until an hourly rate and a QR
-          code are set.
+          {settings.data &&
+          (!settings.data.hourlyRate || !settings.data.hasQr) ? (
+            <> Online booking stays off for this venue until an hourly rate and a QR code are set.</>
+          ) : null}
         </CardDescription>
       </CardHeader>
       <CardContent>
