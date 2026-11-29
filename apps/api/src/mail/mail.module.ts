@@ -1,13 +1,21 @@
 import { Module } from '@nestjs/common';
 import { MAIL_TRANSPORT } from './mail.transport';
 import { MailService } from './mail.service';
-import { UnavailableMailTransport } from './unavailable-mail.transport';
+import {
+  createResendClient,
+  RESEND_CLIENT_FACTORY,
+  ResendMailTransport,
+} from './resend-mail.transport';
 
 @Module({
   providers: [
     MailService,
-    UnavailableMailTransport,
-    { provide: MAIL_TRANSPORT, useExisting: UnavailableMailTransport },
+    ResendMailTransport,
+    {
+      provide: RESEND_CLIENT_FACTORY,
+      useFactory: () => createResendClient,
+    },
+    { provide: MAIL_TRANSPORT, useExisting: ResendMailTransport },
   ],
   exports: [MailService],
 })

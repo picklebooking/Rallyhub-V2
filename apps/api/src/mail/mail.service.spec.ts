@@ -5,7 +5,6 @@ import type {
   MailTransportMessage,
   MailTransportResult,
 } from './mail.transport';
-import { UnavailableMailTransport } from './unavailable-mail.transport';
 import { MailService, MAIL_SEND_TIMEOUT_MS } from './mail.service';
 
 class FakeMailTransport implements MailTransport {
@@ -156,23 +155,5 @@ describe('MailService', () => {
       .mockImplementation(() => {});
     service.onModuleInit();
     expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('the default unavailable transport logs once and returns failed', async () => {
-    const error = jest
-      .spyOn(Logger.prototype, 'error')
-      .mockImplementation(() => {});
-    const unavailable = new UnavailableMailTransport();
-    await expect(
-      unavailable.send({
-        from: '"RallyHub" <no-reply@localhost>',
-        ...message,
-      }),
-    ).resolves.toEqual({ status: 'failed' });
-    await unavailable.send({
-      from: '"RallyHub" <no-reply@localhost>',
-      ...message,
-    });
-    expect(error).toHaveBeenCalledTimes(1);
   });
 });
