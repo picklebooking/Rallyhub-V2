@@ -21,6 +21,7 @@ import type { ProofUploadUrlDto } from '../reservations/dto/reservation-payment.
 import type { PutVenuePaymentSettingsDto } from './dto/put-venue-payment-settings.dto';
 import { VenuesRepository } from './venues.repository';
 import { VenuePaymentSettingsRepository } from './venue-payment-settings.repository';
+import { VenueActivationService } from './venue-activation.service';
 
 @Injectable()
 export class VenuePaymentSettingsService {
@@ -30,6 +31,7 @@ export class VenuePaymentSettingsService {
     private readonly payments: VenuePaymentSettingsRepository,
     private readonly authorization: AuthorizationService,
     private readonly storage: StorageService,
+    private readonly venueActivation: VenueActivationService,
   ) {}
   async get(
     actorId: string,
@@ -43,9 +45,9 @@ export class VenuePaymentSettingsService {
     dto: PutVenuePaymentSettingsDto,
   ): Promise<VenuePaymentSettingsResponse> {
     const venue = await this.managed(actorId, venueId);
-    return this.response(
-      await this.venues.update(venue.id, venue.tenantId, dto),
-    );
+    const updated = await this.venues.update(venue.id, venue.tenantId, dto);
+    await this.venueActivation.activateIfReady(venue.id);
+    return this.response(updated);
   }
   async uploadUrl(
     actorId: string,
@@ -76,6 +78,7 @@ export class VenuePaymentSettingsService {
     if (!object) throw new BadRequestException('QR upload is missing');
     validateUpload(object.contentType, object.sizeBytes);
     const result = await this.payments.replaceQr(venue.id, venue.tenantId, key);
+    await this.venueActivation.activateIfReady(venue.id);
     if (result.oldKey && result.oldKey !== key) {
       try {
         await this.storage.deleteObject(result.oldKey);

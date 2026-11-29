@@ -11,6 +11,7 @@ import { VenuesRepository } from '../venues/venues.repository';
 import type { Venue } from '../generated/prisma/client';
 import { CourtsRepository } from './courts.repository';
 import { CourtsService } from './courts.service';
+import { VenueActivationService } from '../venues/venue-activation.service';
 
 function createMockCourt(overrides: Partial<Court> = {}): Court {
   return {
@@ -37,6 +38,7 @@ describe('CourtsService', () => {
   let venues: jest.Mocked<VenuesRepository>;
   let authorization: jest.Mocked<AuthorizationService>;
   let repository: jest.Mocked<CourtsRepository>;
+  let venueActivation: jest.Mocked<VenueActivationService>;
 
   beforeEach(() => {
     repository = {
@@ -58,7 +60,16 @@ describe('CourtsService', () => {
       assertCanManageVenue: jest.fn(),
     } as unknown as jest.Mocked<AuthorizationService>;
     authorization.assertCanManageVenue.mockResolvedValue(undefined);
-    service = new CourtsService(repository, venues, authorization);
+    venueActivation = {
+      activateIfReady: jest.fn(),
+    } as unknown as jest.Mocked<VenueActivationService>;
+    venueActivation.activateIfReady.mockResolvedValue(undefined);
+    service = new CourtsService(
+      repository,
+      venues,
+      authorization,
+      venueActivation,
+    );
   });
 
   describe('findAllByVenue', () => {
@@ -106,6 +117,7 @@ describe('CourtsService', () => {
 
       expect(result.id).toBe('court-1');
       expect(repository.create).toHaveBeenCalledWith('venue-1', dto);
+      expect(venueActivation.activateIfReady).toHaveBeenCalledWith('venue-1');
     });
   });
 
@@ -122,6 +134,7 @@ describe('CourtsService', () => {
       expect(repository.update).toHaveBeenCalledWith('court-1', 'venue-1', {
         name: 'Updated',
       });
+      expect(venueActivation.activateIfReady).toHaveBeenCalledWith('venue-1');
     });
 
     it.each(['create', 'update', 'delete'] as const)(
