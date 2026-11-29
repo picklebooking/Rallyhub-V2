@@ -126,7 +126,10 @@ function useResolveReservation(venueId: string) {
       toast.success(
         action === "confirm" ? "Reservation confirmed" : "Reservation rejected"
       )
-      return invalidateVenueReservations(client, venueId)
+      return Promise.all([
+        invalidateVenueReservations(client, venueId),
+        client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+      ])
     },
     // The dialog shows slot conflicts inline; other errors surface as a toast.
     onError: (error) => toast.error(getApiErrorMessage(error)),
