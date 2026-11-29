@@ -39,7 +39,7 @@ function SignUpPage({ initialRole, returnTo }: SignUpPageProps) {
       </svg>
       <div
         aria-hidden="true"
-        className="absolute top-[120px] -right-[120px] size-[360px] rounded-full bg-coral"
+        className="absolute top-[120px] -right-[120px] size-[360px] rounded-full bg-ball"
       />
 
       <Link

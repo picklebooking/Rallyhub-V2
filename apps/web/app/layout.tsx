@@ -1,28 +1,11 @@
-import {
-  Bricolage_Grotesque,
-  Geist_Mono,
-  Outfit,
-  Plus_Jakarta_Sans,
-} from "next/font/google"
+import { Geist_Mono, Poppins } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 
 import "@workspace/ui/globals.css"
 import { AppProviders } from "@/components/providers/app-providers"
 import { cn } from "@workspace/ui/lib/utils"
 
-const outfitHeading = Outfit({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["400", "500", "600", "700", "800", "900"],
-})
-
-const bricolageDisplay = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
-  axes: ["opsz"],
-})
-
-const plusJakartaSans = Plus_Jakarta_Sans({
+const poppins = Poppins({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700", "800"],
@@ -41,16 +24,23 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(
-        "overflow-x-hidden antialiased",
+        "overflow-x-clip antialiased",
         fontMono.variable,
         "font-sans",
-        plusJakartaSans.variable,
-        outfitHeading.variable,
-        bricolageDisplay.variable
+        poppins.variable
       )}
     >
-      <body className="min-h-svh overflow-x-hidden">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('rallyhub-site-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="min-h-svh overflow-x-clip">
         <NextTopLoader
           color="var(--primary)"
           showSpinner={false}

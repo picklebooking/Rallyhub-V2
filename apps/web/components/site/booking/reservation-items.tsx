@@ -7,42 +7,51 @@ function ReservationItems({
   reservation: ReservationResponse
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-heading text-xl font-bold">
-          {reservation.venue.name}
-        </h2>
-        <span className="text-sm font-semibold">{reservation.reference}</span>
+    <section className="rh-fade overflow-hidden rounded-[28px] border border-border bg-card text-left">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-ink-band px-6 py-5 text-hero-foreground">
+        <div className="grid gap-1">
+          <small className="text-xs opacity-65">Booking reference</small>
+          <b className="font-heading text-xl font-bold tracking-wide">
+            {reservation.reference}
+          </b>
+        </div>
+        <div className="grid gap-1 text-right">
+          <small className="text-xs opacity-65">Total</small>
+          <b className="font-heading text-xl font-bold">
+            {formatPrice(reservation.total)}
+          </b>
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        All times in {reservation.venue.timezone}.
-      </p>
-      <ul className="divide-y divide-border">
-        {reservation.items.map((item) => (
-          <li
-            className="flex flex-wrap items-start justify-between gap-3 py-4"
-            key={item.bookingId}
-          >
-            <div className="flex min-w-0 flex-col gap-1">
-              <span className="font-semibold">{item.courtName}</span>
-              <span className="text-sm text-muted-foreground">
-                {formatReservationTime(item.start, reservation.venue.timezone)}{" "}
-                – {formatReservationTime(item.end, reservation.venue.timezone)}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {item.durationHours}{" "}
-                {item.durationHours === 1 ? "hour" : "hours"}
-              </span>
-            </div>
-            <span className="font-semibold">{formatPrice(item.price)}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex items-center justify-between border-t border-border pt-4">
-        <span className="font-semibold">Total</span>
-        <span className="font-heading text-2xl font-bold">
-          {formatPrice(reservation.total)}
-        </span>
+      <div className="grid gap-1 p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-heading text-xl font-bold">
+            {reservation.venue.name}
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            All times in {reservation.venue.timezone}.
+          </span>
+        </div>
+        <ul className="divide-y divide-dashed divide-border">
+          {reservation.items.map((item) => (
+            <li
+              className="flex flex-wrap items-start justify-between gap-3 py-4"
+              key={item.bookingId}
+            >
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="font-semibold">{item.courtName}</span>
+                <span className="text-sm text-muted-foreground">
+                  {formatReservationTime(item.start, reservation.venue.timezone)}{" "}
+                  – {formatReservationTime(item.end, reservation.venue.timezone)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {item.durationHours}{" "}
+                  {item.durationHours === 1 ? "hour" : "hours"}
+                </span>
+              </div>
+              <span className="font-semibold">{formatPrice(item.price)}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

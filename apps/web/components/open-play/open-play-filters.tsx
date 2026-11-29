@@ -15,7 +15,7 @@ type OpenPlayFiltersProps = {
 
 function OpenPlayFilters({ date, venueName, onDateChange, onClearVenue }: OpenPlayFiltersProps) {
   return (
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="flex flex-wrap items-end gap-4 border-y border-border py-4">
       <div className="space-y-1.5">
         <Label htmlFor="open-play-date">Date</Label>
         <Input
@@ -23,7 +23,7 @@ function OpenPlayFilters({ date, venueName, onDateChange, onClearVenue }: OpenPl
           type="date"
           value={date}
           onChange={(event) => onDateChange(event.target.value)}
-          className="w-44"
+          className="w-44 rounded-full"
         />
       </div>
       {date ? (

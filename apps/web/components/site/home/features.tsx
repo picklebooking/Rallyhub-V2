@@ -19,11 +19,11 @@ function Features() {
       <div className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:grid md:grid-cols-[repeat(auto-fit,minmax(270px,1fr))] md:gap-5 md:overflow-visible md:px-0 md:pb-0">
         {HOME_CONTENT.features.map((f, i) => (
           <Link
-            className="group flex min-h-[220px] w-[260px] flex-none snap-start flex-col gap-2.5 rounded-3xl border border-border bg-card p-5 transition-colors outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-[300px] md:w-auto md:gap-3.5 md:rounded-[28px] md:p-7"
+            className="group flex min-h-[220px] w-[260px] flex-none snap-start flex-col gap-2.5 rounded-3xl border border-border bg-card p-5 transition-[transform,border-color,box-shadow] duration-300 ease-out outline-none hover:-translate-y-1 hover:border-ring hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-[300px] md:w-auto md:gap-3.5 md:rounded-[28px] md:p-7"
             href={FEATURE_HREFS[i] ?? "/venues"}
             key={f.title}
           >
-            <span className="flex size-11 items-center justify-center rounded-[14px] bg-coral text-coral-foreground md:size-[52px] md:rounded-2xl">
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-ball text-ball-foreground md:size-[52px] md:rounded-2xl">
               <svg
                 aria-hidden="true"
                 className="size-[22px] md:size-6"

@@ -23,9 +23,15 @@ function BookingConfirmedPage({ reference }: { reference: string }) {
   const session = authClient.useSession()
   if (!reference) return <NotFoundPage />
   return (
-    <div className="min-h-svh bg-muted text-foreground">
-      <SiteHeader variant="compact" />
-      <main className="mx-auto flex max-w-[1072px] flex-col gap-6 px-4 py-8 md:py-12">
+    <div className="site-theme min-h-svh bg-background font-sans text-foreground">
+      <SiteHeader
+        announcement={{
+          text: "Open Play join links make it easy to invite players →",
+          shortText: "Invite players to Open Play →",
+          href: "/open-play",
+        }}
+      />
+      <main className="mx-auto flex max-w-[1072px] flex-col gap-8 px-4 py-10 md:py-14">
         {session.isPending ? (
           <p role="status">Loading your reservation…</p>
         ) : !session.data ? (
@@ -109,7 +115,7 @@ function OwnedReservation({ reference }: { reference: string }) {
         <ReservationItems reservation={reservation} />
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-6 rounded-3xl border border-border bg-card p-5 md:p-6">
+          <div className="flex min-w-0 flex-col gap-6 rounded-[28px] border border-border bg-card p-5 md:p-6">
             {view.steps.length ? (
               <PaymentSteps
                 onRefresh={() => query.refetch()}

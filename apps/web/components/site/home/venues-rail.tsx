@@ -1,49 +1,52 @@
 "use client"
 
 import Link from "next/link"
+import { RiArrowRightLine } from "@remixicon/react"
+
+import { Button } from "@workspace/ui/components/button"
 
 import { VenueGridCard } from "@/components/site/venues/venue-grid-card"
-import { Button } from "@workspace/ui/components/button"
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
 
 function VenuesRail() {
   const venues = usePublicVenues()
   return (
-    <section className="flex flex-col gap-4 pt-10 md:mx-auto md:max-w-[1280px] md:gap-8 md:px-8 md:pt-24 md:pb-8">
-      <div className="flex items-end justify-between gap-4 px-4 md:flex-wrap md:px-0">
-        <h2 className="font-heading text-[30px] leading-none font-extrabold tracking-[-1px] md:text-[52px] md:tracking-[-1.5px]">
-          Find your next court
+    <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
+        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+          Venues players come back to
         </h2>
+        <p className="max-w-[44ch] text-muted-foreground">
+          Every venue shows its real opening hours and booking rules before you
+          pay.
+        </p>
+      </div>
+      {venues.isPending ? (
+        <p role="status">Loading venues…</p>
+      ) : venues.isError ? (
+        <div role="alert">
+          <p>Couldn&apos;t load venues.</p>
+          <Button onClick={() => venues.refetch()} variant="outline">
+            Try again
+          </Button>
+        </div>
+      ) : venues.data.venues.length === 0 ? (
+        <p className="text-muted-foreground">No venues available yet.</p>
+      ) : (
+        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+          {venues.data.venues.slice(0, 6).map((venue) => (
+            <VenueGridCard key={venue.id} venue={venue} />
+          ))}
+        </div>
+      )}
+      <div className="mt-9 flex justify-center">
         <Link
-          className="py-2 text-sm font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:py-3 md:text-[15px] md:text-foreground"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-6 text-[15px] font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
           href="/venues"
         >
-          <span className="md:hidden">All&nbsp;→</span>
-          <span className="hidden md:inline">Browse all venues →</span>
+          See all courts
+          <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
-      </div>
-      <div className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:grid md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] md:gap-5 md:overflow-visible md:px-0 md:pb-0">
-        {venues.isPending ? (
-          <p role="status">Loading venues…</p>
-        ) : venues.isError ? (
-          <div role="alert">
-            <p>Couldn&apos;t load venues.</p>
-            <Button onClick={() => venues.refetch()} variant="outline">
-              Try again
-            </Button>
-          </div>
-        ) : venues.data.venues.length === 0 ? (
-          <p className="text-muted-foreground">No venues available yet.</p>
-        ) : (
-          venues.data.venues.slice(0, 3).map((venue) => (
-            <div
-              className="w-[280px] shrink-0 snap-start md:w-auto"
-              key={venue.id}
-            >
-              <VenueGridCard venue={venue} />
-            </div>
-          ))
-        )}
       </div>
     </section>
   )

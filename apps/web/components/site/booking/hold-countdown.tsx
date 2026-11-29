@@ -16,7 +16,7 @@ function HoldCountdown({ holdExpiresAt }: { holdExpiresAt: string | null }) {
   const countdown = holdCountdown(holdExpiresAt, now)
   return (
     <p
-      className="text-sm font-semibold text-muted-foreground tabular-nums"
+      className="inline-flex rounded-full bg-muted px-4 py-2 text-sm font-semibold tabular-nums"
       role="timer"
     >
       {countdown.label}

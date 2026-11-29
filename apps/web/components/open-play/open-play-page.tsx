@@ -41,9 +41,15 @@ function OpenPlayPage() {
 
   return (
     <>
-      <SiteHeader />
-      <main className="bg-background text-foreground">
-        <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
+      <SiteHeader
+        announcement={{
+          text: "Open Play join links make it easy to invite players →",
+          shortText: "Invite players to Open Play →",
+          href: "/open-play",
+        }}
+      />
+      <main className="site-theme bg-background font-sans text-foreground">
+        <div className="mx-auto max-w-[1280px] space-y-8 px-4 pt-10 pb-20 md:px-8 md:pt-14">
           <OpenPlayIntro />
           <OpenPlayFilters
             date={date}

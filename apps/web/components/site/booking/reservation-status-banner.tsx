@@ -34,12 +34,30 @@ function ReservationStatusBanner({
   view: ReturnType<typeof reservationView>
   status: ReservationResponse["status"]
 }) {
+  const confirmed = status === "CONFIRMED"
   return (
-    <section className="flex flex-col gap-3" aria-live="polite">
-      <h1 className="font-heading text-3xl font-extrabold tracking-normal md:text-4xl">
+    <section
+      aria-live="polite"
+      className={confirmed ? "flex flex-col items-center gap-3 text-center" : "flex flex-col gap-3"}
+    >
+      {confirmed ? (
+        <span className="rh-pop mb-2 grid size-24 place-items-center rounded-full bg-ball">
+          <svg
+            aria-hidden="true"
+            className="rh-draw size-[46px] fill-none stroke-ball-foreground"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="4"
+            viewBox="0 0 48 48"
+          >
+            <path d="M10 25l9 9 19-14" />
+          </svg>
+        </span>
+      ) : null}
+      <h1 className="rh-fade font-heading text-[clamp(34px,5vw,56px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
         {view.title}
       </h1>
-      <p className="max-w-prose text-muted-foreground">{view.description}</p>
+      <p className="max-w-[52ch] text-[17px] text-muted-foreground">{view.description}</p>
       {view.contact ? <VenueContact venue={view.contact} /> : null}
       {status === "PAYMENT_SUBMITTED" ? (
         <p className="text-sm text-muted-foreground">

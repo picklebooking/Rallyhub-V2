@@ -24,7 +24,7 @@ function cellClass(state: CellState, selected: boolean): string {
     case "closed":
       return "border border-dashed border-closed-border bg-card text-closed"
     case "openplay":
-      return "border border-coral-border bg-coral-soft text-coral-soft-foreground"
+      return "border border-border bg-blue-soft text-blue-soft-foreground"
     case "available":
       return "border border-input bg-card text-foreground"
   }

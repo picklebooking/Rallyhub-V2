@@ -7,57 +7,77 @@ import { formatPrice } from "@/lib/booking/money"
 function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
   return (
     <Link
-      className="group flex flex-col gap-3 rounded-[22px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:gap-2.5"
+      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition-transform duration-300 ease-out outline-none hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
       href={`/venues/${venue.slug}`}
     >
-      <div className="relative">
+      <div className="relative p-2 pb-0">
         <VenueCover
-          className="h-[190px] rounded-[22px] md:h-[210px]"
+          className="h-[190px] rounded-2xl md:h-[210px]"
           src={venue.coverImage}
           name={venue.name}
           variant="grid"
         />
-        <span className="absolute top-3 left-3 rounded-full bg-background px-2.5 py-1.5 text-xs font-bold text-foreground">
+        <span className="absolute top-5 left-5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm">
           {!venue.bookingReady
             ? "Booking unavailable"
             : `${venue.todayAvailability.openSlotCount} open today`}
         </span>
       </div>
-      <div className="flex justify-between gap-2 px-0.5 md:px-1">
-        <span className="font-heading text-[19px] leading-tight font-extrabold group-hover:underline">
-          {venue.name}
-        </span>
-        {venue.hourlyRate !== null ? (
-          <span className="text-sm font-bold whitespace-nowrap">
-            {formatPrice(venue.hourlyRate)}
-            <span className="font-medium text-muted-foreground">/hr</span>
-          </span>
-        ) : null}
-      </div>
-      <span className="-mt-1.5 px-0.5 text-[13px] text-muted-foreground md:-mt-2 md:px-1 md:text-sm">
-        {[venue.city, `${venue.courtCount} courts`].filter(Boolean).join(" · ")}
-      </span>
-      {venue.bookingReady ? (
-        <div className="flex gap-1.5 overflow-x-auto px-0.5 md:flex-wrap md:px-1">
-          {venue.todayAvailability.starts.map((start) => (
-            <span
-              className="shrink-0 rounded-[10px] bg-secondary px-3 py-2 text-[13px] font-bold text-secondary-foreground"
-              key={start}
-            >
-              {new Intl.DateTimeFormat("en-PH", {
-                timeZone: venue.timezone,
-                hour: "numeric",
-                minute: "2-digit",
-              }).format(new Date(start))}
+      <div className="flex flex-col gap-3 p-4 pt-3 md:p-5 md:pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="font-heading text-lg leading-tight font-bold group-hover:text-primary md:text-xl">
+              {venue.name}
             </span>
-          ))}
-          {venue.todayAvailability.starts.length === 0 ? (
-            <span className="text-sm text-muted-foreground">
-              No open slots today
+            <p className="mt-1 text-sm text-muted-foreground">
+              {[venue.city, `${venue.courtCount} courts`]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          {venue.hourlyRate !== null ? (
+            <span className="shrink-0 text-right text-sm font-semibold whitespace-nowrap">
+              <span className="block text-xs font-normal text-muted-foreground">
+                Starts from
+              </span>
+              {formatPrice(venue.hourlyRate)}
+              <span className="font-normal text-muted-foreground">/hr</span>
             </span>
           ) : null}
         </div>
-      ) : null}
+        {venue.bookingReady ? (
+          <div className="flex gap-1.5 overflow-x-auto md:flex-wrap">
+            {venue.todayAvailability.starts.map((start) => (
+              <span
+                className="shrink-0 rounded-full bg-blue-soft px-3 py-1.5 text-[13px] font-semibold text-blue-soft-foreground"
+                key={start}
+              >
+                {new Intl.DateTimeFormat("en-PH", {
+                  timeZone: venue.timezone,
+                  hour: "numeric",
+                  minute: "2-digit",
+                }).format(new Date(start))}
+              </span>
+            ))}
+            {venue.todayAvailability.starts.length === 0 ? (
+              <span className="text-sm text-muted-foreground">
+                No open slots today
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        <div className="mt-1 flex items-center justify-between border-t border-border pt-3">
+          <span className="text-sm text-muted-foreground">
+            {venue.bookingReady
+              ? "Choose a time that works"
+              : "Booking unavailable"}
+          </span>
+          <span className="rounded-full border border-border px-3.5 py-2 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+            {venue.bookingReady ? "Book now" : "View venue"}{" "}
+            <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </div>
     </Link>
   )
 }

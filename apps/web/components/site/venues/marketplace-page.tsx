@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { RiArrowLeftSLine, RiSearchLine } from "@remixicon/react"
+import { RiSearchLine } from "@remixicon/react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -13,13 +12,10 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { AccountMenu } from "@/components/auth/account-menu"
-import { RallyHubLogo } from "@/components/site/shell/logo"
 import { SiteFooter } from "@/components/site/shell/site-footer"
-import { authClient } from "@/lib/auth/auth-client"
+import { SiteHeader } from "@/components/site/shell/site-header"
 import {
   EMPTY_VENUE_FILTERS,
   filterVenues,
@@ -34,28 +30,7 @@ import { VenueGridCard } from "./venue-grid-card"
 
 const PAGE_SIZE = 12
 
-function AccountSlot() {
-  const { data: session, isPending } = authClient.useSession()
-  const user = session?.user
-  if (isPending) return <span className="size-11" />
-  if (user)
-    return (
-      <AccountMenu
-        contentClassName="site-theme font-sans"
-        email={user.email}
-        imageUrl={user.image}
-        name={user.name}
-      />
-    )
-  return (
-    <Link
-      className="flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-      href="/sign-in"
-    >
-      Sign in
-    </Link>
-  )
-}
+type Sort = "rec" | "lo" | "hi" | "ct"
 
 function AreaChips({
   area,
@@ -70,10 +45,10 @@ function AreaChips({
     <button
       aria-pressed={area === value}
       className={cn(
-        "min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5",
+        "shrink-0 rounded-full border px-4 py-2.5 text-sm font-medium whitespace-nowrap outline-none transition-[transform,background-color,color] duration-300 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
         area === value
-          ? "border-ink bg-ink text-ink-foreground"
-          : "border-input bg-background text-foreground hover:bg-muted"
+          ? "border-foreground bg-foreground text-background"
+          : "border-border bg-card text-foreground"
       )}
       key={label}
       onClick={() => onChange(value)}
@@ -83,7 +58,11 @@ function AreaChips({
     </button>
   )
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 max-md:px-4 max-md:pb-0.5">
+    <div
+      aria-label="Area"
+      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
+      role="group"
+    >
       {chip("All areas", null)}
       {areas.map((a) => chip(a, a))}
     </div>
@@ -112,14 +91,28 @@ function MarketplacePage() {
     setDraftQuery(filters.query)
   }
 
+  const [sort, setSort] = useState<Sort>("rec")
+  const [maxPrice, setMaxPrice] = useState<number | null>(null)
+  const rates = venues.flatMap((v) => (v.hourlyRate !== null ? [Number(v.hourlyRate)] : []))
+  const rateMin = rates.length ? Math.floor(Math.min(...rates) / 10) * 10 : 0
+  const rateMax = rates.length ? Math.ceil(Math.max(...rates) / 10) * 10 : 0
+  const priceCap = maxPrice ?? rateMax
   const results = filterVenues(venues, filters)
+    .filter((v) => v.hourlyRate === null || Number(v.hourlyRate) <= priceCap)
+    .sort((a, b) => {
+      if (sort === "lo") return Number(a.hourlyRate ?? Infinity) - Number(b.hourlyRate ?? Infinity)
+      if (sort === "hi") return Number(b.hourlyRate ?? -1) - Number(a.hourlyRate ?? -1)
+      if (sort === "ct") return b.courtCount - a.courtCount
+      return 0
+    })
   const pageCount = Math.ceil(results.length / PAGE_SIZE)
   const currentPage = Math.min(page, Math.max(1, pageCount))
   const visible =
     results.length > PAGE_SIZE
       ? results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
       : results
-  const hasFilters = filters.query !== "" || filters.area !== null
+  const hasFilters =
+    filters.query !== "" || filters.area !== null || priceCap < rateMax
   const count = results.length
   const venuesLabel = `${count} ${count === 1 ? "venue" : "venues"}`
 
@@ -132,152 +125,100 @@ function MarketplacePage() {
 
   function clearAll() {
     setDraftQuery("")
+    setMaxPrice(null)
     navigate(EMPTY_VENUE_FILTERS)
   }
 
   return (
     <div className="site-theme min-h-svh bg-background font-sans text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border bg-background md:static">
-        <form
-          className="mx-auto flex max-w-[1360px] items-center gap-2 px-4 py-3 md:h-[76px] md:gap-6 md:px-8 md:py-0"
-          onSubmit={(e) => {
-            e.preventDefault()
-            navigate({ ...filters, query: draftQuery })
-          }}
-          role="search"
-        >
-          <Link
-            aria-label="RallyHub home"
-            className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:hidden"
-            href="/"
+      <SiteHeader
+        announcement={{
+          text: "Open Play join links make it easy to invite players →",
+          shortText: "Invite players to Open Play →",
+          href: "/open-play",
+        }}
+      />
+
+      <main className="mx-auto max-w-[1280px] px-4 pb-16 md:px-8">
+        <div className="rh-fade pt-10 md:pt-14">
+          <h1 className="font-heading text-[clamp(38px,5.6vw,64px)] leading-[1.08] font-bold tracking-[-0.03em]">
+            Find your court
+          </h1>
+          <p className="mt-3 max-w-[52ch] text-[17px] text-muted-foreground">
+            Every venue on the network, with live hours and one account to book
+            them all.
+          </p>
+          <form
+            className="mt-7 flex max-w-[620px] items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-5 transition-shadow duration-300 focus-within:ring-4 focus-within:ring-ring/30"
+            onSubmit={(e) => {
+              e.preventDefault()
+              navigate({ ...filters, query: draftQuery })
+            }}
+            role="search"
           >
-            <RallyHubLogo />
-          </Link>
-          <Link
-            aria-label="Back to home"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
-            href="/"
-          >
-            <RiArrowLeftSLine className="size-6" />
-          </Link>
-          <div className="flex max-w-[720px] min-w-0 flex-1 items-center rounded-full border border-input p-1.5 max-md:min-h-[52px] max-md:px-4 max-md:py-0 max-md:shadow-md">
-            <RiSearchLine
-              aria-hidden="true"
-              className="mr-2.5 size-[18px] shrink-0 md:hidden"
+            <RiSearchLine aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+            <input
+              aria-label="Search venues or areas"
+              className="min-w-0 flex-1 bg-transparent py-3 text-base font-medium outline-none placeholder:text-muted-foreground"
+              onChange={(e) => setDraftQuery(e.target.value)}
+              placeholder="Search by venue name or area"
+              type="search"
+              value={draftQuery}
             />
-            <label className="flex min-w-0 flex-1 flex-col px-4 py-0.5 text-[11px] font-bold text-muted-foreground max-md:p-0">
-              <span className="max-md:sr-only">WHERE</span>
-              <Input
-                aria-label="Search venues or areas"
-                className="h-auto min-w-0 rounded-none border-0 bg-transparent p-0 text-sm font-semibold text-foreground shadow-none placeholder:text-foreground/70 focus-visible:border-0 focus-visible:ring-0 max-md:font-bold dark:bg-transparent"
-                onChange={(e) => setDraftQuery(e.target.value)}
-                placeholder="Search venues or cities"
-                type="search"
-                value={draftQuery}
-              />
-              <span className="text-xs font-normal text-muted-foreground md:hidden">
-                Any time
-              </span>
-            </label>
-            <span
-              aria-hidden="true"
-              className="h-8 w-px bg-border max-md:hidden"
-            />
-            <div className="flex min-w-[140px] flex-col px-4 py-0.5 text-[11px] font-bold text-muted-foreground max-md:hidden">
-              WHEN
-              <span className="text-sm font-semibold text-foreground">
-                Any time
-              </span>
-            </div>
             <button
-              aria-label="Search"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:hidden"
+              className="min-h-11 shrink-0 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
               type="submit"
             >
-              <RiSearchLine className="size-[18px]" />
+              Search
             </button>
-          </div>
-          <div className="flex items-center gap-2 md:ml-auto">
-            <Link
-              className="rounded-full px-3.5 py-3 text-sm font-semibold transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 max-md:hidden"
-              href="/open-play"
+          </form>
+        </div>
+
+        <div className="mt-[18px]">
+          <AreaChips
+            area={filters.area}
+            areas={areas}
+            onChange={(area) => navigate({ ...filters, area })}
+          />
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            <strong className="text-foreground">{venuesLabel}</strong>
+            {hasFilters ? ` of ${venues.length}` : null}
+            {" · showing slots open today"}
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            {rateMax > rateMin ? (
+              <label className="flex items-center gap-3 text-sm font-medium">
+                Max price
+                <input
+                  className="w-32 accent-primary"
+                  max={rateMax}
+                  min={rateMin}
+                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  step={10}
+                  type="range"
+                  value={priceCap}
+                />
+                <output className="min-w-12 text-right tabular-nums">₱{priceCap}</output>
+              </label>
+            ) : null}
+            <select
+              aria-label="Sort"
+              className="rounded-full border border-border bg-card px-4 py-2.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              onChange={(e) => setSort(e.target.value as Sort)}
+              value={sort}
             >
-              Open Play
-            </Link>
-            <span className="max-md:hidden">
-              <AccountSlot />
-            </span>
+              <option value="rec">Recommended</option>
+              <option value="lo">Price: low to high</option>
+              <option value="hi">Price: high to low</option>
+              <option value="ct">Most courts</option>
+            </select>
           </div>
-        </form>
-        <div className="pb-3 md:hidden">
-          <AreaChips
-            areas={areas}
-            area={filters.area}
-            onChange={(area) => navigate({ ...filters, area })}
-          />
         </div>
-      </header>
 
-      <main className="mx-auto flex max-w-[1360px] flex-col gap-4 px-4 pt-4 md:px-8 md:pt-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1 max-md:order-2">
-            <h1 className="font-heading text-2xl font-extrabold md:text-[40px] md:tracking-[-1px]">
-              <span className="md:hidden">{venuesLabel}</span>
-              <span className="max-md:hidden">Find a court</span>
-            </h1>
-            <span className="text-[15px] text-muted-foreground max-md:hidden">
-              {venuesLabel} · showing slots open today
-            </span>
-          </div>
-          <nav
-            aria-label="View"
-            className="grid w-full grid-cols-2 rounded-full bg-muted p-1 text-sm max-md:order-1 md:flex md:w-auto md:grid-cols-none"
-          >
-            {[
-              { label: "Venues", href: null, current: true },
-              { label: "Open Play", href: "/open-play", current: false },
-            ].map((tab) => {
-              const className = cn(
-                "flex min-h-11 items-center justify-center rounded-full px-[18px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                tab.current
-                  ? "bg-background font-bold text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )
-              if (tab.href === "/open-play")
-                return (
-                  <Link className={className} href="/open-play" key={tab.label}>
-                    {tab.label}
-                  </Link>
-                )
-              return (
-                <button
-                  aria-current={tab.current ? "page" : undefined}
-                  className={className}
-                  key={tab.label}
-                  onClick={() => navigate(filters)}
-                  type="button"
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-          </nav>
-        </div>
-        <div className="max-md:hidden">
-          <AreaChips
-            areas={areas}
-            area={filters.area}
-            onChange={(area) => navigate({ ...filters, area })}
-          />
-        </div>
-      </main>
-
-      <div className="mx-auto flex max-w-[1360px] flex-wrap items-start gap-8 px-4 pt-4 pb-16 md:px-8 md:pt-6">
-        <aside className="hidden max-w-[280px] flex-[1_1_240px] flex-col gap-7 md:flex">
-          <SoloCard />
-        </aside>
-
-        <section className="flex min-w-0 flex-[999_1_640px] flex-col gap-5">
+        <section className="mt-8 flex min-w-0 flex-col gap-5">
           {venuesQuery.isPending ? (
             <p role="status">Loading venues…</p>
           ) : venuesQuery.isError ? (
@@ -289,12 +230,7 @@ function MarketplacePage() {
             </div>
           ) : count > 0 ? (
             <>
-              <div className="text-sm text-muted-foreground max-md:hidden">
-                Showing{" "}
-                <strong className="text-foreground">{venuesLabel}</strong>
-                {hasFilters ? ` of ${venues.length}` : null}
-              </div>
-              <div className="grid grid-cols-1 gap-5 max-md:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                 {visible.map((venue) => (
                   <VenueGridCard key={venue.id} venue={venue} />
                 ))}
@@ -355,11 +291,11 @@ function MarketplacePage() {
               </EmptyContent>
             </Empty>
           )}
-          <div className="md:hidden">
+          <div className="mt-6 max-w-[420px]">
             <SoloCard />
           </div>
         </section>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

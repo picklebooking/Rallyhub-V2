@@ -34,7 +34,7 @@ function Facilities() {
                 className="flex items-start gap-3 text-base leading-normal"
                 key={b.b}
               >
-                <span className="flex size-[26px] flex-none items-center justify-center rounded-full bg-coral text-coral-foreground">
+                <span className="flex size-[26px] flex-none items-center justify-center rounded-full bg-ball text-ball-foreground">
                   <svg
                     aria-hidden="true"
                     fill="none"
@@ -58,7 +58,7 @@ function Facilities() {
             <PillLink
               className="max-md:min-h-[52px]"
               href="/sign-up?role=venue"
-              tone="coral"
+              tone="ball"
             >
               List your venue
             </PillLink>

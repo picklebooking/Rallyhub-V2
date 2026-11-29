@@ -48,6 +48,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: #121417;
     --foreground: #F4F5F2;
     --card: #1E2126;
@@ -108,11 +109,6 @@
     --color-map-park: var(--map-park);
     --color-blue-soft: var(--blue-soft);
     --color-blue-soft-foreground: var(--blue-soft-foreground);
-    --color-coral: var(--coral);
-    --color-coral-foreground: var(--coral-foreground);
-    --color-coral-soft: var(--coral-soft);
-    --color-coral-soft-foreground: var(--coral-soft-foreground);
-    --color-coral-border: var(--coral-border);
     --color-ball: var(--ball);
     --color-ball-foreground: var(--ball-foreground);
     --color-success: var(--success);
@@ -176,7 +172,7 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --font-sans: var(--font-sans);
-    --font-heading: var(--font-heading);
+    --font-heading: var(--font-sans);
 }
 
 .site-theme {
@@ -205,11 +201,6 @@
   --map-park: #D3E7D6;
   --blue-soft: #EEF2FF;
   --blue-soft-foreground: #1F3FBF;
-  --coral: #FF7A4D;
-  --coral-foreground: #1E0A02;
-  --coral-soft: #FFF1EC;
-  --coral-soft-foreground: #A33C12;
-  --coral-border: #FFB8A0;
   --ball: #D7F205;
   --ball-foreground: #141600;
   --success: #1F9D63;
@@ -229,7 +220,7 @@
   --court-3: #C2502A;
   --court-4: #5B3FA0;
   --court-5: #0F766E;
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-sans);
   /* The boards never set line-height on running text, so it renders at the
      font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
      per-size defaults; explicit leading-* utilities still win. */
@@ -270,11 +261,6 @@
   --map-park: #173326;
   --blue-soft: #1B2550;
   --blue-soft-foreground: #B7C4FF;
-  --coral: #FF7A4D;
-  --coral-foreground: #1E0A02;
-  --coral-soft: #3A1E14;
-  --coral-soft-foreground: #FFB8A0;
-  --coral-border: #7A3A22;
   --ball: #D7F205;
   --ball-foreground: #141600;
   --success: #3FCB8A;
@@ -308,13 +294,13 @@ body:has(.site-theme) {
 
 @layer base {
   html {
-    @apply overflow-x-hidden;
+    @apply overflow-x-clip;
     }
   * {
     @apply border-border outline-ring/50;
     }
   body {
-    @apply min-h-svh overflow-x-hidden bg-background text-foreground;
+    @apply min-h-svh overflow-x-clip bg-background text-foreground;
     font-size: calc(1rem * var(--app-density-scale, 1));
     }
   /* Radix's react-remove-scroll-bar injects padding-right on body to
@@ -327,3 +313,39 @@ body:has(.site-theme) {
     margin-right: 0 !important;
     }
 }
+
+/* Storefront motion (ported from the approved prototype) */
+@keyframes rh-rise { from { transform: translateY(105%) } }
+@keyframes rh-fade { from { opacity: 0; transform: translateY(12px) } }
+@keyframes rh-slide { to { transform: translateX(-50%) } }
+@keyframes rh-fill { from { width: 0 } to { width: 100% } }
+@keyframes rh-ball {
+  0% { transform: translate(-110px, 70px) scale(1); animation-timing-function: ease-out }
+  25% { transform: translate(-30px, 180px) scale(1.25); animation-timing-function: ease-in }
+  50% { transform: translate(110px, 500px) scale(.95); animation-timing-function: ease-out }
+  75% { transform: translate(30px, 210px) scale(1.25); animation-timing-function: ease-in }
+  100% { transform: translate(-110px, 70px) scale(1) }
+}
+.rh-rise { animation: rh-rise .9s cubic-bezier(.22, 1, .36, 1) both }
+.rh-fade { animation: rh-fade .9s cubic-bezier(.22, 1, .36, 1) both }
+.rh-slide { animation: rh-slide 40s linear infinite }
+.rh-slide-rev { animation: rh-slide 50s linear infinite reverse }
+.rh-ball { animation: rh-ball 3.6s linear infinite }
+.rh-fill { animation: rh-fill 5s linear forwards }
+@media (prefers-reduced-motion: reduce) {
+  .rh-rise, .rh-fade, .rh-slide, .rh-slide-rev, .rh-ball, .rh-fill { animation: none }
+}
+@keyframes rh-pop { 0% { transform: scale(.8) } 60% { transform: scale(1.1) } 100% { transform: scale(1) } }
+@keyframes rh-draw { to { stroke-dashoffset: 0 } }
+.rh-pop { animation: rh-pop .7s cubic-bezier(.22, 1, .36, 1) both }
+.rh-draw { stroke-dasharray: 60; stroke-dashoffset: 60; animation: rh-draw .6s .35s cubic-bezier(.22, 1, .36, 1) forwards }
+@media (prefers-reduced-motion: reduce) { .rh-pop { animation: none } .rh-draw { animation: none; stroke-dashoffset: 0 } }
+
+/* Theme switch: the circular reveal is driven from the toggle, so stop the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1 }
+::view-transition-new(root) { z-index: 2 }

@@ -18,8 +18,6 @@ type DashboardBreadcrumbResolver = (
 
 const staticSegmentLabels: Record<string, string> = {
   dashboard: "Overview",
-  "error-preview": "Error Preview",
-  "not-found-preview": "Not Found Preview",
 }
 
 const breadcrumbResolvers: DashboardBreadcrumbResolver[] = [
