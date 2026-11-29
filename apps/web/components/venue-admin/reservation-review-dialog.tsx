@@ -24,6 +24,7 @@ import {
 import { ReservationApiError } from "@/lib/api/api-error"
 import { formatPrice } from "@/lib/booking/money"
 import { formatReservationTime } from "@/lib/booking/reservation-view"
+import { STATUS_LABELS } from "@/lib/venue-admin/bookings-filters"
 import { isSlotTakenError, proofLabel } from "@/lib/venue-admin/review-view"
 
 type AdminReservation = ListVenueReservationsResponse["reservations"][number]
@@ -98,7 +99,7 @@ function ReviewBody({
         <DialogTitle className="flex items-center gap-2">
           {reservation.reference}
           <Badge variant={held ? "outline" : "secondary"}>
-            {held ? "Not marked paid" : "Payment submitted"}
+            {held ? "Not marked paid" : STATUS_LABELS[reservation.status]}
           </Badge>
         </DialogTitle>
         <DialogDescription>
