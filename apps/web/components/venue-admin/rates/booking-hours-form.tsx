@@ -42,7 +42,7 @@ function TimeSelect({
       <SelectTrigger aria-label={label} className="min-h-11 w-32">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="site-theme max-h-72 font-workspace">
+      <SelectContent className="site-theme max-h-72 font-sans">
         {TIME_OPTIONS.map((time) => (
           <SelectItem key={time} value={time}>
             {timeLabel(time)}
@@ -128,7 +128,7 @@ function Editor({
       }}
     >
       <fieldset>
-        <legend className="font-heading text-xl font-bold tracking-[-0.02em]">
+        <legend className="font-heading text-xl font-semibold tracking-[-0.02em]">
           Opening hours
         </legend>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -177,7 +177,7 @@ function Editor({
       </fieldset>
 
       <fieldset>
-        <legend className="font-heading text-xl font-bold tracking-[-0.02em]">
+        <legend className="font-heading text-xl font-semibold tracking-[-0.02em]">
           Booking rules
         </legend>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
@@ -230,7 +230,7 @@ function Editor({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
+              <SelectContent className="site-theme font-sans">
                 <SelectItem value="HOUR">On the hour</SelectItem>
                 <SelectItem value="HALF_HOUR">On the hour or half hour</SelectItem>
               </SelectContent>

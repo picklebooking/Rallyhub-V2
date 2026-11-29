@@ -79,7 +79,7 @@ function BookingsPage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <header className="space-y-2">
-        <h1 className="font-heading text-[clamp(28px,4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em]">
+        <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
           Bookings
         </h1>
         <p className="max-w-prose text-muted-foreground">
@@ -120,7 +120,7 @@ function BookingsPage() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
+              <SelectContent className="site-theme font-sans">
                 <SelectItem value="ALL">All statuses</SelectItem>
                 {(Object.keys(STATUS_LABELS) as ReservationStatus[]).map(
                   (status) => (

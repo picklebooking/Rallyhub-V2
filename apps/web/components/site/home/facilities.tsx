@@ -22,7 +22,7 @@ function Facilities() {
           <span className="self-start rounded-full bg-hero-foreground/15 px-3 py-[7px] text-[13px] font-semibold md:px-3.5 md:py-2 md:text-sm">
             For venue owners
           </span>
-          <h2 className="font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] md:text-[52px] md:leading-none md:tracking-[-1.5px]">
+          <h2 className="font-heading text-[32px] leading-[1.05] font-semibold tracking-[-1px] md:text-[52px] md:leading-none md:tracking-[-1px]">
             Run a venue? Let players find you.
           </h2>
           <p className="text-[15px] leading-[1.55] text-hero-muted md:hidden">
@@ -76,14 +76,14 @@ function Facilities() {
           className="hidden min-w-0 flex-[1_1_460px] flex-col gap-3 rounded-3xl bg-card p-5 text-card-foreground shadow-2xl md:flex"
         >
           <div className="flex items-center justify-between">
-            <span className="font-heading text-lg font-extrabold">
+            <span className="font-heading text-lg font-semibold">
               {o.dashTitle}
             </span>
-            <span className="rounded-full bg-muted px-2.5 py-1.5 text-xs font-bold text-muted-foreground">
+            <span className="rounded-full bg-muted px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
               Example
             </span>
           </div>
-          <div className="grid grid-cols-[64px_repeat(5,minmax(0,1fr))] gap-1.5 text-[11px] font-bold text-muted-foreground">
+          <div className="grid grid-cols-[64px_repeat(5,minmax(0,1fr))] gap-1.5 text-[11px] font-semibold text-muted-foreground">
             <span />
             {o.dashHours.map((h) => (
               <span key={h}>{h}</span>
@@ -94,7 +94,7 @@ function Facilities() {
               className="grid grid-cols-[64px_repeat(5,minmax(0,1fr))] items-center gap-1.5"
               key={d.court}
             >
-              <span className="text-xs font-bold">{d.court}</span>
+              <span className="text-xs font-semibold">{d.court}</span>
               {d.cells.split("").map((c, i) => (
                 <span className={`h-[26px] rounded-md ${CELL[c]}`} key={i} />
               ))}

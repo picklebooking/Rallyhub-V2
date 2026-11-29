@@ -239,7 +239,7 @@ function AuthForm({ mode, submitLabel, returnTo }: AuthFormProps) {
         ) : null}
       </AnimatePresence>
       <Button
-        className={`h-14 w-full rounded-full border-transparent text-base font-bold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
+        className={`h-14 w-full rounded-full border-transparent text-base font-semibold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
           isSignUp
             ? "bg-ball text-ball-foreground hover:bg-ball/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90"

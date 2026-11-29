@@ -20,7 +20,7 @@ function GamesSection() {
   return (
     <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
       <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
-        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
           Games with a seat for you
         </h2>
         <div className="grid gap-3">

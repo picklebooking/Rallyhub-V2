@@ -45,13 +45,13 @@ function DateRail({
             type="button"
           >
             <span
-              className={cn("font-bold", phone ? "text-[11px]" : "text-xs")}
+              className={cn("font-semibold", phone ? "text-[11px]" : "text-xs")}
             >
               {d.dow}
             </span>
             <span
               className={cn(
-                "font-extrabold",
+                "font-semibold",
                 phone ? "text-lg" : "font-heading text-[22px]"
               )}
             >
@@ -68,7 +68,7 @@ function DateRail({
             ) : (
               <span
                 className={cn(
-                  "text-[11px] font-bold",
+                  "text-[11px] font-semibold",
                   on
                     ? "text-hero-muted dark:text-primary-foreground"
                     : open < 7

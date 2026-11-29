@@ -8,7 +8,7 @@ import { formatWait, weekdayName } from "@/lib/venue-admin/dashboard-view"
 const CELL = "flex flex-col gap-1.5 px-5 py-5 md:px-6"
 const LABEL = "text-sm font-medium text-muted-foreground"
 const VALUE =
-  "font-heading text-[clamp(28px,3.4vw,36px)] leading-none font-bold tracking-[-0.03em] tabular-nums"
+  "font-heading text-[clamp(26px,2.6vw,32px)] leading-none font-semibold tracking-[-0.02em] tabular-nums"
 
 function hours(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1)

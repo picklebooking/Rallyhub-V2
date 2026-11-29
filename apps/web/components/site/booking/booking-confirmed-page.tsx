@@ -36,7 +36,7 @@ function BookingConfirmedPage({ reference }: { reference: string }) {
           <p role="status">Loading your reservation…</p>
         ) : !session.data ? (
           <section className="flex flex-col items-start gap-4">
-            <h1 className="font-heading text-3xl font-bold">
+            <h1 className="font-heading text-3xl font-semibold">
               Sign in to view your reservation
             </h1>
             <p className="text-muted-foreground">

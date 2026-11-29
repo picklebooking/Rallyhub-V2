@@ -141,7 +141,7 @@ function MarketplacePage() {
 
       <main className="mx-auto max-w-[1280px] px-4 pb-16 md:px-8">
         <div className="rh-fade pt-10 md:pt-14">
-          <h1 className="font-heading text-[clamp(38px,5.6vw,64px)] leading-[1.08] font-bold tracking-[-0.03em]">
+          <h1 className="font-heading text-[clamp(38px,5.6vw,64px)] leading-[1.08] font-semibold tracking-[-0.02em]">
             Find your court
           </h1>
           <p className="mt-3 max-w-[52ch] text-[17px] text-muted-foreground">
@@ -247,7 +247,7 @@ function MarketplacePage() {
                         className={cn(
                           "flex h-11 min-w-11 items-center justify-center rounded-xl border font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           n === currentPage
-                            ? "border-ink bg-ink font-bold text-ink-foreground"
+                            ? "border-ink bg-ink font-semibold text-ink-foreground"
                             : "border-border hover:bg-muted"
                         )}
                         key={n}
@@ -273,7 +273,7 @@ function MarketplacePage() {
           ) : (
             <Empty className="border border-dashed border-border">
               <EmptyHeader>
-                <EmptyTitle className="font-heading font-extrabold">
+                <EmptyTitle className="font-heading font-semibold">
                   No venues match
                 </EmptyTitle>
                 <EmptyDescription>
@@ -282,7 +282,7 @@ function MarketplacePage() {
               </EmptyHeader>
               <EmptyContent>
                 <Button
-                  className="min-h-11 rounded-full font-bold"
+                  className="min-h-11 rounded-full font-semibold"
                   onClick={clearAll}
                   type="button"
                 >

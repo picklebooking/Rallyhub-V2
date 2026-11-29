@@ -84,7 +84,7 @@ function RolePicker({ value, onChange }: RolePickerProps) {
                   <path d={icon} />
                 </svg>
               </span>
-              <span className="text-[15px] font-bold">{title}</span>
+              <span className="text-[15px] font-semibold">{title}</span>
               <span className="text-[13px] font-medium text-muted-foreground">
                 {sub}
               </span>

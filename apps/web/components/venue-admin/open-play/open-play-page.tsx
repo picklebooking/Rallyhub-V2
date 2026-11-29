@@ -64,7 +64,7 @@ function OpenPlayPage() {
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1.5">
-          <h1 className="font-heading text-[clamp(28px,4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em]">
+          <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
             Open Play
           </h1>
           <p className="max-w-prose text-muted-foreground">

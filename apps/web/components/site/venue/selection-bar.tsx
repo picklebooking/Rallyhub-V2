@@ -24,7 +24,7 @@ function SelectionBar({
 }: SelectionBarProps) {
   const action = (
     <Button
-      className="min-h-12 rounded-full bg-ball px-5 font-bold text-ball-foreground hover:bg-ball/90"
+      className="min-h-12 rounded-full bg-ball px-5 font-semibold text-ball-foreground hover:bg-ball/90"
       disabled={disabled}
       isLoading={isSubmitting}
       loadingText="Reserving…"
@@ -43,7 +43,7 @@ function SelectionBar({
         <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 border-t border-border bg-card px-4 pt-3 pb-5 shadow-[0_-10px_30px] shadow-ink/10 md:hidden">
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 flex-col">
-              <span className="text-[15px] font-bold">
+              <span className="text-[15px] font-semibold">
                 {count ? title : "No slots selected"}
               </span>
               <span className="truncate text-xs text-muted-foreground">
@@ -51,7 +51,7 @@ function SelectionBar({
               </span>
             </span>
             {count && total ? (
-              <span className="font-heading text-xl font-extrabold whitespace-nowrap">
+              <span className="font-heading text-xl font-semibold whitespace-nowrap">
                 {total}
               </span>
             ) : null}

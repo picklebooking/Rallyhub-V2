@@ -54,7 +54,7 @@ function SlotPreview() {
   return (
     <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
       <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
-        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
           Pick a slot. Done in two taps.
         </h2>
         <div className="grid gap-3">
@@ -92,7 +92,7 @@ function SlotPreview() {
                 <small className="text-[11px] tracking-wide opacity-70">
                   {i === 0 ? "TODAY" : DAY[dd.getDay()]}
                 </small>
-                <b className="font-heading text-xl font-bold">{dd.getDate()}</b>
+                <b className="font-heading text-xl font-semibold">{dd.getDate()}</b>
               </button>
             ))}
           </div>
@@ -142,7 +142,7 @@ function SlotPreview() {
         </div>
         <aside className="grid content-start gap-5 rounded-3xl bg-muted p-6 lg:self-start">
           <SampleTag>Sample venue</SampleTag>
-          <h3 className="font-heading text-2xl font-bold">Your booking</h3>
+          <h3 className="font-heading text-2xl font-semibold">Your booking</h3>
           <p aria-live="polite" className="min-h-[60px] text-sm text-muted-foreground" role="status">
             {picked.size === 0
               ? "No hours selected yet. Tap an open slot to start."
@@ -165,7 +165,7 @@ function SlotPreview() {
           </button>
           <div className="flex items-baseline justify-between border-t border-dashed border-border pt-4">
             <span className="text-sm tracking-wide text-muted-foreground uppercase">Total</span>
-            <b className="font-heading text-[32px] font-bold tabular-nums">₱{total}</b>
+            <b className="font-heading text-[32px] font-semibold tabular-nums">₱{total}</b>
           </div>
           <Link
             aria-disabled={picked.size === 0}

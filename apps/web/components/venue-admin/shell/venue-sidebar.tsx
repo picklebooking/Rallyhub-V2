@@ -40,7 +40,7 @@ function BrandMark() {
           <path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0" />
         </svg>
       </span>
-      <span className="font-heading text-lg font-bold tracking-[-0.02em]">
+      <span className="font-heading text-lg font-semibold tracking-[-0.02em]">
         RallyHub
       </span>
     </Link>
@@ -166,7 +166,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="flex items-center gap-3 border-t border-hero-foreground/15 px-1 pt-4">
         <AccountMenu
-          contentClassName="site-theme font-workspace"
+          contentClassName="site-theme font-sans"
           email={user.email}
           imageUrl={user.imageUrl}
           name={user.name}

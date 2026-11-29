@@ -65,7 +65,7 @@ function PaymentsQueue({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
-          className="font-heading text-xl font-bold tracking-[-0.02em]"
+          className="font-heading text-xl font-semibold tracking-[-0.02em]"
           id="queue-heading"
         >
           Payments to verify

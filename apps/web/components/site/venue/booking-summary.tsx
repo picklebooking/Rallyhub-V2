@@ -33,7 +33,7 @@ function BookingSummary({
   return (
     <div className="grid gap-5 rounded-[28px] border border-border bg-card p-6">
       <div>
-        <h2 className="font-heading text-2xl font-bold tracking-[-0.02em]">
+        <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em]">
           Your booking
         </h2>
         {fromPrice !== null ? (
@@ -58,12 +58,12 @@ function BookingSummary({
       {option}
       <div className="flex items-baseline justify-between border-t border-border pt-4">
         <span className="text-sm text-muted-foreground">Total</span>
-        <span className="font-heading text-[28px] font-bold tracking-[-0.02em]">
+        <span className="font-heading text-[28px] font-semibold tracking-[-0.02em]">
           {count > 0 && total ? total : "—"}
         </span>
       </div>
       <Button
-        className="min-h-12 w-full rounded-full bg-ball font-bold text-ball-foreground transition-colors hover:bg-ball/90"
+        className="min-h-12 w-full rounded-full bg-ball font-semibold text-ball-foreground transition-colors hover:bg-ball/90"
         disabled={disabled || count === 0}
         isLoading={isSubmitting}
         loadingText="Reserving…"

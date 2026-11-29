@@ -78,7 +78,7 @@ function CalendarPage() {
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1.5">
-          <h1 className="font-heading text-[clamp(28px,4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em]">
+          <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
             Calendar
           </h1>
           <p className="text-muted-foreground">
@@ -153,7 +153,7 @@ function CalendarPage() {
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="site-theme font-workspace">
+                  <SelectContent className="site-theme font-sans">
                     {courts.map((c) => (
                       <SelectItem key={c.courtId} value={c.courtId}>
                         {c.name}
@@ -197,7 +197,7 @@ function CalendarPage() {
                           </span>
                           <span
                             className={cn(
-                              "grid size-9 place-items-center rounded-full font-heading text-lg font-bold tabular-nums",
+                              "grid size-9 place-items-center rounded-full font-heading text-lg font-semibold tabular-nums",
                               isToday && "bg-primary text-primary-foreground"
                             )}
                           >

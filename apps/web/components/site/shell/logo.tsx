@@ -9,7 +9,7 @@ type RallyHubLogoProps = {
 
 function RallyHubLogo({ size, withWordmark = true, className }: RallyHubLogoProps) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-[21px] font-extrabold tracking-[-0.5px] md:gap-2.5 md:text-2xl", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-heading text-[21px] font-semibold tracking-[-0.5px] md:gap-2.5 md:text-2xl", className)}>
       <svg
         aria-hidden="true"
         className={size ? undefined : "size-[26px] md:size-[30px]"}

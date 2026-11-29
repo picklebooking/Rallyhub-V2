@@ -138,7 +138,7 @@ function PaymentsTable({ venueId }: { venueId: string }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
-          className="font-heading text-xl font-bold tracking-[-0.02em]"
+          className="font-heading text-xl font-semibold tracking-[-0.02em]"
           id="payments-heading"
         >
           Payments

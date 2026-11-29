@@ -52,7 +52,7 @@ function TeamPage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <header className="space-y-2">
-        <h1 className="font-heading text-[clamp(28px,4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em]">
+        <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
           Team
         </h1>
         <p className="max-w-prose text-muted-foreground">
@@ -67,7 +67,7 @@ function TeamPage() {
           className="rounded-[24px] border border-border bg-card p-5 md:p-6"
         >
           <h2
-            className="font-heading text-xl font-bold tracking-[-0.02em]"
+            className="font-heading text-xl font-semibold tracking-[-0.02em]"
             id="add-member"
           >
             Add staff
@@ -111,7 +111,7 @@ function TeamPage() {
         className="rounded-[24px] border border-border bg-card p-5 md:p-6"
       >
         <h2
-          className="font-heading text-xl font-bold tracking-[-0.02em]"
+          className="font-heading text-xl font-semibold tracking-[-0.02em]"
           id="members-heading"
         >
           People with access
@@ -221,7 +221,7 @@ function TeamPage() {
         }}
         open={removing !== null}
       >
-        <DialogContent className="site-theme font-workspace sm:max-w-md">
+        <DialogContent className="site-theme font-sans sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
               Remove {removing?.name ?? removing?.email}?

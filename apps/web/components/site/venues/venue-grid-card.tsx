@@ -26,7 +26,7 @@ function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
       <div className="flex flex-col gap-3 p-4 pt-3 md:p-5 md:pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="font-heading text-lg leading-tight font-bold group-hover:text-primary md:text-xl">
+            <span className="font-heading text-lg leading-tight font-semibold group-hover:text-primary md:text-xl">
               {venue.name}
             </span>
             <p className="mt-1 text-sm text-muted-foreground">

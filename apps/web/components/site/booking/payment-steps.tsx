@@ -30,7 +30,7 @@ function PaymentSteps({
             className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3.5 font-semibold"
             key={step}
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ball text-sm font-bold text-ball-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ball text-sm font-semibold text-ball-foreground">
               {index + 1}
             </span>
             <span>{step}</span>

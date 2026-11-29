@@ -19,7 +19,7 @@ function SiteFooter() {
     <footer className="site-theme bg-background text-foreground border-t border-border font-sans">
       {/* Phone: one 2-column link grid (MobileLander board) */}
       <div className="flex flex-col gap-5 px-4 pt-8 pb-10 text-sm md:hidden">
-        <span className="font-heading text-[22px] font-extrabold">RallyHub</span>
+        <span className="font-heading text-[22px] font-semibold">RallyHub</span>
         <div className="text-muted-foreground grid grid-cols-2 gap-3">
           {PHONE_LINKS.map((l) =>
             l.href ? (
@@ -35,7 +35,7 @@ function SiteFooter() {
       </div>
       <div className="mx-auto hidden max-w-[1280px] grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-8 px-8 pt-14 pb-10 text-sm md:grid">
         <div className="flex flex-col gap-3">
-          <span className="font-heading text-[22px] font-extrabold">RallyHub</span>
+          <span className="font-heading text-[22px] font-semibold">RallyHub</span>
           <span className="text-muted-foreground leading-relaxed">Pickleball courts and Open Play across Cebu.</span>
         </div>
         {COLUMNS.map((col) => (

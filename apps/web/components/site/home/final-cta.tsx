@@ -6,7 +6,7 @@ function FinalCta() {
     <section className="mx-auto max-w-[1280px] px-4 pt-20 pb-16 md:px-8 md:pt-28">
       <div className="grid items-center gap-8 rounded-[40px] bg-ink-band p-[clamp(32px,6vw,80px)] text-hero-foreground lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+          <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
             Your next game is{" "}
             <em className="rounded-[.16em] bg-ball px-[.12em] text-ball-foreground not-italic">
               one tap
