@@ -5,6 +5,10 @@ import type { PublicVenueResponse } from "@workspace/shared"
 import { authClient } from "@/lib/auth/auth-client"
 import { getApiErrorMessage, ReservationApiError } from "@/lib/api/api-error"
 import {
+  isEmailNotVerifiedError,
+  verifyEmailHref,
+} from "@/lib/auth/email-verification"
+import {
   canOfferOpenPlay,
   clearPendingSelection,
   reconcileSelection,
@@ -58,6 +62,16 @@ export function useReserveFlow(
       )
       // Keep disabled until navigation unmounts the screen after a successful response.
     } catch (failure: unknown) {
+      if (isEmailNotVerifiedError(failure)) {
+        // Keep the slots; the verify page links back to this resume URL.
+        savePendingSelection(venue.slug, selection.day.iso, selection.selected)
+        router.push(
+          verifyEmailHref(
+            `/venues/${venue.slug}?date=${selection.day.iso}&resume=1`
+          )
+        )
+        return
+      }
       if (
         failure instanceof ReservationApiError &&
         failure.code === "SLOT_TAKEN"

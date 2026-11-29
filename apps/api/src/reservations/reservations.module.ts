@@ -18,9 +18,11 @@ import { VenueDashboardController } from './venue-dashboard.controller';
 import { VenueDashboardService } from './venue-dashboard.service';
 import { VenueScheduleController } from './venue-schedule.controller';
 import { VenueScheduleService } from './venue-schedule.service';
+import { MailModule } from '../mail/mail.module';
+import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 @Module({
-  imports: [StorageModule, AuthorizationModule],
+  imports: [StorageModule, AuthorizationModule, MailModule],
   controllers: [
     ReservationsController,
     ReservationAdminController,
@@ -31,6 +33,7 @@ import { VenueScheduleService } from './venue-schedule.service';
   providers: [
     ReservationAccessService,
     ReservationPaymentsService,
+    ReservationEmailNotifications,
     ReservationTransitionsRepository,
     ReservationsService,
     VenueDashboardService,

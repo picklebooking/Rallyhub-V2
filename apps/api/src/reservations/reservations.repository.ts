@@ -69,6 +69,7 @@ export const RESERVATION_INCLUDE = {
       paymentQrKey: true,
     },
   },
+  user: { select: { id: true, email: true, name: true } },
   bookings: {
     include: { court: { select: { name: true } } },
     orderBy: { referenceId: 'asc' },

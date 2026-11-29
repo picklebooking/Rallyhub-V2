@@ -22,6 +22,7 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
   let app: INestApplication;
   let fixtures: HttpFixtures;
   let owner: HttpTestSession;
+  const originalVerificationRequired = process.env.EMAIL_VERIFICATION_REQUIRED;
   const start = localSlot('Asia/Manila', 2, 960).toISOString();
   beforeAll(async () => {
     app = await createHttpTestApp();
@@ -29,7 +30,12 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
     owner = await fixtures.signUp(app);
   });
   afterEach(() => fixtures.expireHolds());
-  afterAll(() => teardownHttpSuite(app, fixtures));
+  afterAll(async () => {
+    if (originalVerificationRequired === undefined)
+      delete process.env.EMAIL_VERIFICATION_REQUIRED;
+    else process.env.EMAIL_VERIFICATION_REQUIRED = originalVerificationRequired;
+    await teardownHttpSuite(app, fixtures);
+  });
   async function ready() {
     const tenant = await fixtures.createTenant('ACTIVE');
     const venue = await fixtures.createBookingReadyVenue(tenant.id);
@@ -46,6 +52,24 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
       .set('X-Venue-Id', venueId)
       .send(body);
   const item = (courtId: string) => ({ courtId, start, durationHours: 2 });
+  it('gates unverified accounts only when email verification is required', async () => {
+    const venue = await ready();
+    process.env.EMAIL_VERIFICATION_REQUIRED = 'true';
+    const blocked = await post(venue.venueId, {
+      items: [item(venue.courts[0].id)],
+    }).expect(403);
+    expect(blocked.body).toMatchObject({ code: 'EMAIL_NOT_VERIFIED' });
+    expect(
+      await fixtures.db.reservation.count({
+        where: { venueId: venue.venueId },
+      }),
+    ).toBe(0);
+
+    process.env.EMAIL_VERIFICATION_REQUIRED = 'false';
+    await post(venue.venueId, { items: [item(venue.courts[0].id)] }).expect(
+      201,
+    );
+  });
   it('returns the venue timezone on create and on reads after the venue is suspended', async () => {
     const venue = await ready();
     const timezone = 'America/Los_Angeles';

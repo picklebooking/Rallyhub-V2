@@ -80,6 +80,7 @@ export type ReservationErrorCode =
   | "OVERLAPPING_ITEMS"
   | "PROOF_INVALID"
   | "TOO_MANY_HOLDS"
+  | "EMAIL_NOT_VERIFIED"
 export type ReservationErrorBody = {
   statusCode: number
   message: string

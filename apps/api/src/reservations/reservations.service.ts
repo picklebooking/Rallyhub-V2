@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   HttpException,
   HttpStatus,
@@ -16,6 +17,7 @@ import { OpenPlayTokenHelper } from '../helper/open-play-token.helper';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { ReservationsRepository } from './reservations.repository';
 import { toReservationResponse } from './reservation.mapper';
+import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 @Injectable()
 export class ReservationsService {
@@ -23,13 +25,24 @@ export class ReservationsService {
     private readonly repository: ReservationsRepository,
     private readonly pnr: PNRHelper,
     private readonly token: OpenPlayTokenHelper,
+    private readonly emails: ReservationEmailNotifications,
   ) {}
 
   async create(
     venueId: string,
     dto: CreateReservationDto,
-    owner: { id: string; email: string },
+    owner: { id: string; email: string; emailVerified: boolean },
   ): Promise<ReservationResponse> {
+    if (
+      process.env.EMAIL_VERIFICATION_REQUIRED === 'true' &&
+      !owner.emailVerified
+    ) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Verify your email before making a reservation.',
+      } satisfies ReservationErrorBody);
+    }
     if (dto.openPlay && dto.items.length !== 1)
       throw new BadRequestException(
         'Open Play requires one consecutive booking on one court',
@@ -63,10 +76,11 @@ export class ReservationsService {
       now: new Date(),
     });
     switch (outcome.kind) {
-      case 'CREATED':
-        return toReservationResponse(
-          await this.repository.findById(outcome.reservationId),
-        );
+      case 'CREATED': {
+        const record = await this.repository.findById(outcome.reservationId);
+        await this.emails.created(record);
+        return toReservationResponse(record);
+      }
       case 'TOO_MANY_HOLDS':
         throw new HttpException(
           {
