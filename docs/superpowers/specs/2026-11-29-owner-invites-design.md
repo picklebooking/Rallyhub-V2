@@ -67,7 +67,7 @@ Called after (and never failing) the save in: court create, court update, paymen
 ## Security notes
 
 - The token is shown once and only its hash is stored. Single use is the compare-and-set. Redeem and preview are rate-limited (tight, per IP). All admin endpoints are platform-admin only.
-- Until email verification ships, an email-bound invite proves only that the caller typed that address; treat the link as a private gift code and send it privately. Revisit when verification lands.
+- An email-bound invite currently matches the signed-in account's email address but does not require that address to be verified. Treat the link as a private gift code and send it privately; revisit this rule before relying on email binding as proof of ownership.
 - Audit: creating, revoking and redeeming an invite are logged with actor ids; the table itself is the record.
 
 ## Acceptance

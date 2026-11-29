@@ -41,7 +41,7 @@
 
 - [ ] Add `OwnerInvite` to `apps/api/prisma/schema.prisma` per the spec (relations to `User` for creator and redeemer, optional to `Tenant`; `tokenHash` unique; `tenantId` unique nullable; index on `expiresAt`).
 - [ ] Add shared types in `packages/shared/api/owner-invites.d.ts` and export them: `OwnerInviteStatus`, `CreateOwnerInviteRequest`, `CreateOwnerInviteResponse`, `OwnerInviteSummary`, `ListOwnerInvitesResponse`, `PreviewOwnerInviteRequest`/`Response`, `RedeemOwnerInviteRequest`/`Response`, error code union `OwnerInviteErrorCode`. Add `status: VenueStatus` to `ManagedVenue`.
-- [ ] **Stop and report** the migration command for the owner to run (`npm run db:migrate:dev -w api -- --name add_owner_invites`) and wait for the go-ahead before any step that needs the new table.
+- [ ] **Stop and report** the migration command for the owner to run from `apps/api` (`npx prisma migrate dev --name add_owner_invites`) and wait for the go-ahead before any step that needs the new table.
 - [ ] Commit schema and shared types as `feat(api): add owner invite schema and contracts`.
 
 ## Task 2: Invite rules (pure)
