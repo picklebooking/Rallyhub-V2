@@ -14,6 +14,14 @@ import {
 } from "@workspace/ui/components/empty"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -139,45 +147,71 @@ function ReservationList({
     )
 
   return (
-    <ul className="mt-3 space-y-2">
-      {rows.map((row) => {
-        const first = row.items[0]
-        const more = row.items.length - 1
-        return (
-          <li key={row.reference}>
-            <button
-              className="hover:bg-muted/60 focus-visible:ring-ring/50 flex w-full flex-col gap-2 rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-3 sm:flex-row sm:items-center sm:justify-between"
-              onClick={() => onSelect(row)}
-              type="button"
+    <Table className="mt-3">
+      <TableHeader>
+        <TableRow className="border-line-soft hover:bg-transparent">
+          <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Reference</TableHead>
+          <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Player</TableHead>
+          <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Booking</TableHead>
+          <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Proof</TableHead>
+          <TableHead className="h-10 px-3 text-right text-xs font-medium text-muted-foreground">Total</TableHead>
+          <TableHead className="h-10 px-3">
+            <span className="sr-only">Action</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => {
+          const first = row.items[0]
+          const more = row.items.length - 1
+          return (
+            <TableRow
+              className="border-line-soft hover:bg-surface-soft"
+              key={row.reference}
             >
-              <span className="min-w-0 space-y-0.5">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{row.reference}</span>
-                  {row.needsProof ? (
-                    <Badge variant="outline">Needs proof</Badge>
-                  ) : null}
-                </span>
-                <span className="text-muted-foreground block truncate text-sm">
-                  {row.player.name ?? row.player.email}
-                  {first
-                    ? ` · ${first.courtName}, ${formatReservationTime(first.start, row.venue.timezone)}`
-                    : ""}
-                  {more > 0 ? ` +${more} more` : ""}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-3 text-sm">
-                <span className="text-muted-foreground">
-                  {proofLabel(row.proof)}
-                </span>
-                <span className="font-medium tabular-nums">
-                  {formatPrice(row.total)}
-                </span>
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+              <TableCell className="px-3 py-3.5 align-middle">
+                <span className="block font-medium">{row.reference}</span>
+                {row.needsProof ? (
+                  <Badge variant="outline">Needs proof</Badge>
+                ) : null}
+              </TableCell>
+              <TableCell className="max-w-44 truncate px-3 py-3.5 align-middle">
+                {row.player.name ?? row.player.email}
+              </TableCell>
+              <TableCell className="px-3 py-3.5 align-middle">
+                {first ? (
+                  <>
+                    <span className="block font-medium">
+                      {first.courtName}
+                      {more > 0 ? ` +${more} more` : ""}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      {formatReservationTime(first.start, row.venue.timezone)}
+                    </span>
+                  </>
+                ) : null}
+              </TableCell>
+              <TableCell className="px-3 py-3.5 align-middle text-muted-foreground">
+                {proofLabel(row.proof)}
+              </TableCell>
+              <TableCell className="px-3 py-3.5 text-right align-middle font-semibold tabular-nums">
+                {formatPrice(row.total)}
+              </TableCell>
+              <TableCell className="px-3 py-3.5 text-right align-middle">
+                <Button
+                  className="min-h-11 rounded-full px-5"
+                  onClick={() => onSelect(row)}
+                  type="button"
+                  variant="outline"
+                >
+                  Review
+                </Button>
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
   )
 }
 

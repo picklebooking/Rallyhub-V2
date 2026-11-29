@@ -21,6 +21,14 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
@@ -55,50 +63,54 @@ function CourtRow({
   onStatus: (status: CourtStatus) => void
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-      <div className="min-w-0 flex-1 basis-48">
-        <p className="truncate text-[15px] font-semibold">{court.name}</p>
-        <p className="text-sm text-muted-foreground">
+    <TableRow className="border-line-soft hover:bg-surface-soft">
+      <TableCell className="px-3 py-3.5 align-middle">
+        <span className="block text-[15px] font-semibold">{court.name}</span>
+        <span className="block text-muted-foreground">
           {STATUS_HELP[court.status]}
-        </p>
-      </div>
-      <Select
-        onValueChange={(value) => onStatus(value as CourtStatus)}
-        value={court.status}
-      >
-        <SelectTrigger
-          aria-label={`Status of ${court.name}`}
-          className="min-h-11 w-44"
+        </span>
+      </TableCell>
+      <TableCell className="px-3 py-3.5 align-middle">
+        <Select
+          onValueChange={(value) => onStatus(value as CourtStatus)}
+          value={court.status}
         >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent className="site-theme font-sans">
-          {(Object.keys(STATUS_LABEL) as CourtStatus[]).map((status) => (
-            <SelectItem key={status} value={status}>
-              {STATUS_LABEL[status]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <div className="flex gap-2">
-        <Button
-          className="min-h-11 rounded-full px-4"
-          onClick={onRename}
-          type="button"
-          variant="outline"
-        >
-          Rename
-        </Button>
-        <Button
-          className="min-h-11 rounded-full px-4"
-          onClick={onDelete}
-          type="button"
-          variant="outline"
-        >
-          Delete
-        </Button>
-      </div>
-    </li>
+          <SelectTrigger
+            aria-label={`Status of ${court.name}`}
+            className="min-h-11 w-44"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="site-theme font-sans">
+            {(Object.keys(STATUS_LABEL) as CourtStatus[]).map((status) => (
+              <SelectItem key={status} value={status}>
+                {STATUS_LABEL[status]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </TableCell>
+      <TableCell className="px-3 py-3.5 text-right align-middle">
+        <div className="flex justify-end gap-2">
+          <Button
+            className="min-h-11 rounded-full px-4"
+            onClick={onRename}
+            type="button"
+            variant="outline"
+          >
+            Rename
+          </Button>
+          <Button
+            className="min-h-11 rounded-full px-4"
+            onClick={onDelete}
+            type="button"
+            variant="outline"
+          >
+            Delete
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
   )
 }
 
@@ -201,7 +213,17 @@ function CourtsPage() {
             No courts yet. Add your first one above.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-line-soft">
+          <Table className="mt-3">
+            <TableHeader>
+              <TableRow className="border-line-soft hover:bg-transparent">
+                <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Court</TableHead>
+                <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Status</TableHead>
+                <TableHead className="h-10 px-3">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
             {rows.map((court) => (
               <CourtRow
                 court={court}
@@ -216,7 +238,8 @@ function CourtsPage() {
                 }
               />
             ))}
-          </ul>
+            </TableBody>
+          </Table>
         )}
       </section>
 

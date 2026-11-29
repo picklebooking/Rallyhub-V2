@@ -5,6 +5,14 @@ import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 
 import {
   ReservationReviewDialog,
@@ -17,6 +25,8 @@ import { formatWait } from "@/lib/venue-admin/dashboard-view"
 import { proofLabel } from "@/lib/venue-admin/review-view"
 
 const SHOWN = 5
+const HEAD = "h-10 px-3 text-xs font-medium text-muted-foreground"
+const CELL = "px-3 py-3.5 align-middle"
 
 function initials(name: string): string {
   return (
@@ -92,53 +102,79 @@ function PaymentsQueue({
           Nothing to verify. Payments players report will show up here.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-line-soft">
-          {shown.map((row) => {
-            const first = row.items[0]
-            const more = row.items.length - 1
-            const name = row.player.name ?? row.player.email
-            const waited = minutesSince(row.submittedAt, now)
-            return (
-              <li
-                className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4"
-                key={row.reference}
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-soft text-sm font-semibold text-blue-soft-foreground"
+        <Table className="mt-3">
+          <TableHeader>
+            <TableRow className="border-line-soft hover:bg-transparent">
+              <TableHead className={HEAD}>Player</TableHead>
+              <TableHead className={HEAD}>Booking</TableHead>
+              <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
+              <TableHead className={HEAD}>Proof</TableHead>
+              <TableHead className={HEAD}>Waiting</TableHead>
+              <TableHead className={HEAD}>
+                <span className="sr-only">Action</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shown.map((row) => {
+              const first = row.items[0]
+              const more = row.items.length - 1
+              const name = row.player.name ?? row.player.email
+              const waited = minutesSince(row.submittedAt, now)
+              return (
+                <TableRow
+                  className="border-line-soft hover:bg-surface-soft"
+                  key={row.reference}
                 >
-                  {initials(name)}
-                </span>
-                <div className="min-w-0 flex-1 basis-60">
-                  <p className="truncate text-[15px] font-semibold">
-                    {name}
-                    {first ? (
-                      <span className="font-normal text-muted-foreground">
-                        {" "}
-                        · {first.courtName}
-                        {more > 0 ? ` +${more} more` : ""}
+                  <TableCell className={CELL}>
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-soft text-xs font-semibold text-blue-soft-foreground"
+                      >
+                        {initials(name)}
                       </span>
+                      <span className="max-w-44 truncate font-semibold">
+                        {name}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className={CELL}>
+                    {first ? (
+                      <>
+                        <span className="block font-medium">
+                          {first.courtName}
+                          {more > 0 ? ` +${more} more` : ""}
+                        </span>
+                        <span className="block text-muted-foreground">
+                          {formatReservationTime(first.start, row.venue.timezone)}
+                        </span>
+                      </>
                     ) : null}
-                  </p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {first
-                      ? `${formatReservationTime(first.start, row.venue.timezone)} · `
-                      : ""}
-                    {formatPrice(row.total)} · {proofLabel(row.proof)}
-                    {waited !== null ? ` · waiting ${formatWait(waited)}` : ""}
-                  </p>
-                </div>
-                <Button
-                  className="min-h-11 rounded-full px-5"
-                  onClick={() => setSelected(row)}
-                  type="button"
-                >
-                  Review
-                </Button>
-              </li>
-            )
-          })}
-        </ul>
+                  </TableCell>
+                  <TableCell className={`${CELL} text-right font-semibold tabular-nums`}>
+                    {formatPrice(row.total)}
+                  </TableCell>
+                  <TableCell className={`${CELL} text-muted-foreground`}>
+                    {proofLabel(row.proof)}
+                  </TableCell>
+                  <TableCell className={`${CELL} text-muted-foreground tabular-nums`}>
+                    {waited !== null ? formatWait(waited) : "—"}
+                  </TableCell>
+                  <TableCell className={`${CELL} text-right`}>
+                    <Button
+                      className="min-h-11 rounded-full px-5"
+                      onClick={() => setSelected(row)}
+                      type="button"
+                    >
+                      Review
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       )}
 
       <ReservationReviewDialog

@@ -1,5 +1,13 @@
 import type { VenueDashboardResponse } from "@workspace/shared"
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -45,38 +53,49 @@ function UpNext({
           Nothing else booked for the rest of this day.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-line-soft">
-          {items.map((item) => {
-            const key = blockStyleKey(item.status)
-            if (!key) return null
-            return (
-              <li
-                className="flex items-center gap-3 py-3"
-                key={`${item.reference}-${item.courtId}-${item.start}`}
-              >
-                <span className="w-[72px] shrink-0 text-sm font-semibold tabular-nums">
-                  {formatClock(item.start, timezone)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
-                    {item.playerName ?? "Player"}
-                  </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {item.courtName}
-                  </span>
-                </span>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
-                    PILL[key].className
-                  )}
+        <Table className="mt-3">
+          <TableHeader>
+            <TableRow className="border-line-soft hover:bg-transparent">
+              <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Time</TableHead>
+              <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Booking</TableHead>
+              <TableHead className="h-10 px-3 text-right text-xs font-medium text-muted-foreground">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item) => {
+              const key = blockStyleKey(item.status)
+              if (!key) return null
+              return (
+                <TableRow
+                  className="border-line-soft hover:bg-surface-soft"
+                  key={`${item.reference}-${item.courtId}-${item.start}`}
                 >
-                  {PILL[key].text}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+                  <TableCell className="px-3 py-3 font-semibold tabular-nums">
+                    {formatClock(item.start, timezone)}
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
+                    <span className="block max-w-36 truncate font-medium">
+                      {item.playerName ?? "Player"}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {item.courtName}
+                    </span>
+                  </TableCell>
+                  <TableCell className="px-3 py-3 text-right">
+                    <span
+                      className={cn(
+                        "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
+                        PILL[key].className
+                      )}
+                    >
+                      {PILL[key].text}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       )}
     </section>
   )
