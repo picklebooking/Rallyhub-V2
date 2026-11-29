@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { RiMenuLine } from "@remixicon/react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -37,6 +38,7 @@ type SiteHeaderProps = {
 
 function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
   const { data: session, isPending } = authClient.useSession()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const user = session?.user
   const navRef = useRef<HTMLElement>(null)
@@ -71,7 +73,19 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           </nav>
           <div className="flex min-w-11 items-center justify-end">
             {isPending ? null : user ? (
-              <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+              <div className="flex items-center gap-2">
+                <Link
+                  aria-current={pathname === "/bookings" ? "page" : undefined}
+                  className={cn(
+                    "hidden min-h-11 items-center rounded-full px-3 text-sm font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex",
+                    pathname === "/bookings" && "text-primary",
+                  )}
+                  href="/bookings"
+                >
+                  My bookings
+                </Link>
+                <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+              </div>
             ) : (
               <Link
                 className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -139,7 +153,19 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
         <div className="flex items-center gap-2">
           <ThemeToggle className="hidden md:flex" />
           {isPending ? null : user ? (
-            <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+            <>
+              <Link
+                aria-current={pathname === "/bookings" ? "page" : undefined}
+                className={cn(
+                  "hidden min-h-11 items-center rounded-full px-3 text-sm font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex",
+                  pathname === "/bookings" && "text-primary",
+                )}
+                href="/bookings"
+              >
+                My bookings
+              </Link>
+              <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+            </>
           ) : (
             <Link
               className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"
@@ -171,6 +197,19 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
                     {link.label}
                   </Link>
                 ))}
+                {user ? (
+                  <Link
+                    aria-current={pathname === "/bookings" ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      pathname === "/bookings" && "bg-muted text-primary",
+                    )}
+                    href="/bookings"
+                    onClick={() => setOpen(false)}
+                  >
+                    My bookings
+                  </Link>
+                ) : null}
                 <div className="mt-2 flex items-center gap-3 px-3 text-base">
                   <ThemeToggle />
                   <span className="text-muted-foreground">Theme</span>

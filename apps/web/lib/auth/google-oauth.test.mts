@@ -6,6 +6,7 @@ test("Google sign-in defaults to dashboard and accepts only validated venue retu
     undefined,
     "https://evil.com",
     "/venues/the-baseline-club?date=2026-12-01&resume=1",
+    "/bookings",
   ]) {
     let received: unknown
     await startGoogleSignIn(async (options) => {
@@ -14,7 +15,10 @@ test("Google sign-in defaults to dashboard and accepts only validated venue retu
     }, returnTo)
     assert.deepEqual(received, {
       provider: "google",
-      callbackURL: returnTo?.startsWith("/venues/") ? returnTo : "/dashboard",
+      callbackURL:
+        returnTo === "/bookings" || returnTo?.startsWith("/venues/")
+          ? returnTo
+          : "/dashboard",
     })
   }
 })
