@@ -1,5 +1,8 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
+  GoneException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,9 +12,18 @@ import type {
   CreateOwnerInviteResponse,
   ListOwnerInvitesResponse,
   OwnerInviteErrorCode,
+  PreviewOwnerInviteResponse,
+  RedeemOwnerInviteRequest,
+  RedeemOwnerInviteResponse,
 } from '@workspace/shared';
 import { AuthorizationService } from '../authorization/authorization.service';
-import { generateInviteToken, inviteStatus } from './owner-invite.rules';
+import {
+  emailAllowed,
+  generateInviteToken,
+  hashInviteToken,
+  inviteStatus,
+  normalizeRedeemInput,
+} from './owner-invite.rules';
 import {
   OwnerInvitesRepository,
   type OwnerInviteListRecord,
@@ -60,6 +72,84 @@ export class OwnerInvitesService {
     const now = new Date();
     const rows = await this.repository.list();
     return { invites: rows.map((row) => this.toSummary(row, now)) };
+  }
+
+  async preview(token: string): Promise<PreviewOwnerInviteResponse> {
+    const invite = await this.repository.findByTokenHash(
+      hashInviteToken(token),
+    );
+    if (!invite)
+      throw this.inviteNotFound(
+        'INVITE_INVALID',
+        'This invite link is invalid.',
+      );
+    this.assertUsable(invite, new Date());
+    return { emailLocked: invite.email !== null };
+  }
+
+  async redeem(
+    actor: { id: string; email: string; name: string },
+    request: RedeemOwnerInviteRequest,
+  ): Promise<RedeemOwnerInviteResponse> {
+    const normalized = normalizeRedeemInput(request);
+    if (!normalized.ok)
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'INVALID_INPUT',
+        message: normalized.error,
+      });
+
+    const tokenHash = hashInviteToken(request.token);
+    const email = actor.email.trim().toLowerCase();
+    const invite = await this.repository.findByTokenHash(tokenHash);
+    if (!invite)
+      throw this.inviteNotFound(
+        'INVITE_INVALID',
+        'This invite link is invalid.',
+      );
+    this.assertUsable(invite, new Date());
+    if (!emailAllowed(invite.email, email))
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'INVITE_EMAIL_MISMATCH',
+        message: 'This invite is linked to a different email address.',
+      });
+
+    try {
+      const outcome = await this.repository.redeem({
+        tokenHash,
+        now: new Date(),
+        actor: { ...actor, email },
+        input: normalized.value,
+      });
+      if (outcome.kind === 'REDEEMED') return outcome.response;
+
+      const current = await this.repository.findByTokenHash(tokenHash);
+      if (!current)
+        throw this.inviteNotFound(
+          'INVITE_INVALID',
+          'This invite link is invalid.',
+        );
+      this.assertUsable(current, new Date());
+      if (!emailAllowed(current.email, email))
+        throw new ForbiddenException({
+          statusCode: 403,
+          code: 'INVITE_EMAIL_MISMATCH',
+          message: 'This invite is linked to a different email address.',
+        });
+      throw this.inviteGone(
+        'INVITE_USED',
+        'This invite has already been used.',
+      );
+    } catch (error: unknown) {
+      if (this.isVenueSlugConflict(error))
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'SLUG_TAKEN',
+          message: 'That venue URL is already in use.',
+        });
+      throw error;
+    }
   }
 
   async revoke(actorId: string, id: string): Promise<void> {
@@ -115,6 +205,55 @@ export class OwnerInvitesService {
         'INVITE_EXPIRED',
         'Expired invites cannot be revoked.',
       );
+  }
+
+  private assertUsable(
+    invite: OwnerInviteStateRecord,
+    now: Date,
+  ): asserts invite is OwnerInviteStateRecord {
+    const status = inviteStatus(invite, now);
+    if (status === 'UNUSED') return;
+    if (status === 'EXPIRED')
+      throw this.inviteGone('INVITE_EXPIRED', 'This invite has expired.');
+    if (status === 'REVOKED')
+      throw this.inviteGone('INVITE_REVOKED', 'This invite has been revoked.');
+    throw this.inviteGone('INVITE_USED', 'This invite has already been used.');
+  }
+
+  private inviteNotFound(
+    code: OwnerInviteErrorCode,
+    message: string,
+  ): NotFoundException {
+    return new NotFoundException({ statusCode: 404, code, message });
+  }
+
+  private inviteGone(
+    code: OwnerInviteErrorCode,
+    message: string,
+  ): GoneException {
+    return new GoneException({ statusCode: 410, code, message });
+  }
+
+  private isVenueSlugConflict(error: unknown): boolean {
+    if (typeof error !== 'object' || error === null || !('code' in error))
+      return false;
+    const prismaError = error as {
+      code?: unknown;
+      meta?: { target?: unknown };
+    };
+    if (prismaError.code !== 'P2002') return false;
+    const target = prismaError.meta?.target;
+    // The redeem transaction only creates one unique venue slug; map any
+    // P2002 from that transaction to the owner-facing slug conflict.
+    if (target === undefined) return true;
+    if (typeof target === 'string')
+      return target.toLowerCase().includes('slug');
+    if (Array.isArray(target))
+      return target.some(
+        (field) =>
+          typeof field === 'string' && field.toLowerCase().includes('slug'),
+      );
+    return true;
   }
 
   private inviteConflict(

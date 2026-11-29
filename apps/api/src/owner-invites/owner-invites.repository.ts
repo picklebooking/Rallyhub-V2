@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import type { NormalizedRedeemInput } from './owner-invite.rules';
 
 const OWNER_INVITE_LIST_SELECT = {
   id: true,
@@ -21,6 +22,14 @@ const OWNER_INVITE_STATE_SELECT = {
   redeemedAt: true,
 } satisfies Prisma.OwnerInviteSelect;
 
+const OWNER_INVITE_TOKEN_SELECT = {
+  id: true,
+  email: true,
+  expiresAt: true,
+  revokedAt: true,
+  redeemedAt: true,
+} satisfies Prisma.OwnerInviteSelect;
+
 export type OwnerInviteListRecord = Prisma.OwnerInviteGetPayload<{
   select: typeof OWNER_INVITE_LIST_SELECT;
 }>;
@@ -28,6 +37,27 @@ export type OwnerInviteListRecord = Prisma.OwnerInviteGetPayload<{
 export type OwnerInviteStateRecord = Prisma.OwnerInviteGetPayload<{
   select: typeof OWNER_INVITE_STATE_SELECT;
 }>;
+
+export type OwnerInviteTokenRecord = Prisma.OwnerInviteGetPayload<{
+  select: typeof OWNER_INVITE_TOKEN_SELECT;
+}>;
+
+export type RedeemOwnerInviteArgs = {
+  tokenHash: string;
+  now: Date;
+  actor: { id: string; email: string; name: string };
+  input: NormalizedRedeemInput;
+};
+
+export type RedeemOwnerInviteOutcome =
+  | {
+      kind: 'REDEEMED';
+      response: {
+        tenantId: string;
+        venue: { id: string; slug: string; name: string };
+      };
+    }
+  | { kind: 'NOT_CLAIMED' };
 
 @Injectable()
 export class OwnerInvitesRepository {
@@ -57,6 +87,73 @@ export class OwnerInvitesRepository {
     return this.prisma.db.ownerInvite.findUnique({
       where: { id },
       select: OWNER_INVITE_STATE_SELECT,
+    });
+  }
+
+  findByTokenHash(tokenHash: string): Promise<OwnerInviteTokenRecord | null> {
+    return this.prisma.db.ownerInvite.findUnique({
+      where: { tokenHash },
+      select: OWNER_INVITE_TOKEN_SELECT,
+    });
+  }
+
+  redeem(args: RedeemOwnerInviteArgs): Promise<RedeemOwnerInviteOutcome> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const claimed = await tx.ownerInvite.updateMany({
+        where: {
+          tokenHash: args.tokenHash,
+          redeemedAt: null,
+          revokedAt: null,
+          expiresAt: { gt: args.now },
+          OR: [{ email: null }, { email: args.actor.email }],
+        },
+        data: {
+          redeemedAt: args.now,
+          redeemedById: args.actor.id,
+        },
+      });
+      if (claimed.count !== 1) return { kind: 'NOT_CLAIMED' };
+
+      const tenant = await tx.tenant.create({
+        data: {
+          name: args.input.businessName,
+          status: 'ACTIVE',
+          tenantOwnerName: args.actor.name,
+          email: args.actor.email,
+        },
+        select: { id: true },
+      });
+      await tx.tenantMember.create({
+        data: {
+          userId: args.actor.id,
+          tenantId: tenant.id,
+          role: 'OWNER',
+          venueId: null,
+          isActive: true,
+        },
+      });
+      const venue = await tx.venue.create({
+        data: {
+          tenantId: tenant.id,
+          name: args.input.venueName,
+          slug: args.input.slug,
+          city: args.input.city,
+          timezone: args.input.timezone,
+          country: 'PH',
+          phone: args.input.phone,
+          status: 'PENDING',
+        },
+        select: { id: true, slug: true, name: true },
+      });
+      await tx.ownerInvite.update({
+        where: { tokenHash: args.tokenHash },
+        data: { tenantId: tenant.id },
+      });
+
+      return {
+        kind: 'REDEEMED',
+        response: { tenantId: tenant.id, venue },
+      };
     });
   }
 

@@ -1,0 +1,319 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import type {
+  CreateOwnerInviteResponse,
+  ManagedVenuesResponse,
+  RedeemOwnerInviteResponse,
+} from '@workspace/shared';
+import type { Server } from 'node:http';
+import request from 'supertest';
+import { createHttpTestApp } from '../test-support/http-app';
+import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
+import type { HttpTestSession } from '../test-support/auth-session';
+
+const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
+
+describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
+  let app: INestApplication;
+  let fixtures: HttpFixtures;
+  let admin: HttpTestSession;
+  let owner: HttpTestSession;
+  let otherUser: HttpTestSession;
+
+  beforeAll(async () => {
+    app = await createHttpTestApp();
+    fixtures = new HttpFixtures();
+    [admin, owner, otherUser] = await Promise.all([
+      fixtures.signUp(app),
+      fixtures.signUp(app),
+      fixtures.signUp(app),
+    ]);
+    await fixtures.makePlatformAdmin(admin.userId);
+  });
+
+  afterAll(async () => {
+    if (fixtures && admin) {
+      await fixtures.db.ownerInvite.deleteMany({
+        where: { createdById: admin.userId },
+      });
+    }
+    await teardownHttpSuite(app, fixtures);
+  });
+
+  const agent = () => request(app.getHttpServer() as Server);
+  const adminPath = '/v1/admin/owner-invites';
+  const previewPath = '/v1/owner-invites/preview';
+  const redeemPath = '/v1/owner-invites/redeem';
+  let ipCounter = 1;
+  const nextClientIp = () => `198.51.100.${ipCounter++}`;
+
+  async function mint(email?: string): Promise<CreateOwnerInviteResponse> {
+    const response = await agent()
+      .post(adminPath)
+      .set('Cookie', admin.cookie)
+      .send(email ? { email } : {})
+      .expect(201);
+    return response.body as CreateOwnerInviteResponse;
+  }
+
+  const redeemBody = (token: string, slug: string) => ({
+    token,
+    businessName: 'Northside Racquet Group',
+    venueName: 'Northside Club',
+    slug,
+    city: 'Cebu City',
+  });
+
+  async function redeem(
+    user: HttpTestSession,
+    token: string,
+    slug: string,
+  ): Promise<RedeemOwnerInviteResponse> {
+    const response = await agent()
+      .post(redeemPath)
+      .set('Cookie', user.cookie)
+      .set('X-Forwarded-For', nextClientIp())
+      .send(redeemBody(token, slug))
+      .expect(201);
+    const body = response.body as RedeemOwnerInviteResponse;
+    fixtures.trackTenant(body.tenantId);
+    return body;
+  }
+
+  it('previews an unknown token with a top-level INVITE_INVALID code', async () => {
+    const response = await agent()
+      .post(previewPath)
+      .set('X-Forwarded-For', nextClientIp())
+      .send({ token: randomUUID() })
+      .expect(404);
+    expect(response.body).toMatchObject({
+      statusCode: 404,
+      code: 'INVITE_INVALID',
+    });
+  });
+
+  it.each([
+    ['expired', 'INVITE_EXPIRED'],
+    ['revoked', 'INVITE_REVOKED'],
+    ['used', 'INVITE_USED'],
+  ] as const)(
+    'previews a %s invite with the matching code',
+    async (state, code) => {
+      const invite = await mint();
+      await fixtures.db.ownerInvite.update({
+        where: { id: invite.id },
+        data:
+          state === 'expired'
+            ? { expiresAt: new Date(Date.now() - 1000) }
+            : state === 'revoked'
+              ? { revokedAt: new Date() }
+              : { redeemedAt: new Date(), redeemedById: owner.userId },
+      });
+      const response = await agent()
+        .post(previewPath)
+        .set('X-Forwarded-For', nextClientIp())
+        .send({ token: invite.token })
+        .expect(410);
+      expect(response.body).toMatchObject({ statusCode: 410, code });
+    },
+  );
+
+  it('previews anonymously and reports whether an email is bound', async () => {
+    const unbound = await mint();
+    const bound = await mint(owner.email);
+    await agent()
+      .post(previewPath)
+      .set('X-Forwarded-For', nextClientIp())
+      .send({ token: unbound.token })
+      .expect(200, { emailLocked: false });
+    await agent()
+      .post(previewPath)
+      .set('X-Forwarded-For', nextClientIp())
+      .send({ token: bound.token })
+      .expect(200, { emailLocked: true });
+  });
+
+  it('requires a session to redeem', async () => {
+    const invite = await mint();
+    await agent()
+      .post(redeemPath)
+      .set('X-Forwarded-For', nextClientIp())
+      .send(redeemBody(invite.token, `club-${randomUUID().slice(0, 8)}`))
+      .expect(401);
+  });
+
+  it('redeems into an active tenant, a tenant-wide owner and a pending venue', async () => {
+    const invite = await mint();
+    const created = await redeem(
+      owner,
+      invite.token,
+      `north-${randomUUID().slice(0, 8)}`,
+    );
+    expect(created.venue).toMatchObject({ name: 'Northside Club' });
+    const tenant = await fixtures.db.tenant.findUniqueOrThrow({
+      where: { id: created.tenantId },
+    });
+    const membership = await fixtures.db.tenantMember.findFirstOrThrow({
+      where: { tenantId: created.tenantId, userId: owner.userId },
+    });
+    const venue = await fixtures.db.venue.findUniqueOrThrow({
+      where: { id: created.venue.id },
+    });
+    expect(tenant).toMatchObject({
+      name: 'Northside Racquet Group',
+      status: 'ACTIVE',
+      tenantOwnerName: 'Harness user',
+      email: owner.email,
+    });
+    expect(membership).toMatchObject({
+      role: 'OWNER',
+      venueId: null,
+      isActive: true,
+    });
+    expect(venue).toMatchObject({
+      status: 'PENDING',
+      name: 'Northside Club',
+      slug: created.venue.slug,
+      city: 'Cebu City',
+      timezone: 'Asia/Manila',
+      country: 'PH',
+    });
+    const managedResponse = await agent()
+      .get('/v1/me/managed-venues')
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    const managed = managedResponse.body as ManagedVenuesResponse;
+    expect(managed.venues).toContainEqual({
+      id: venue.id,
+      tenantId: tenant.id,
+      name: venue.name,
+      slug: venue.slug,
+      status: 'PENDING',
+    });
+  });
+
+  it('rejects a different account from redeeming an email-bound invite', async () => {
+    const invite = await mint(owner.email);
+    const response = await agent()
+      .post(redeemPath)
+      .set('Cookie', otherUser.cookie)
+      .set('X-Forwarded-For', nextClientIp())
+      .send(redeemBody(invite.token, `other-${randomUUID().slice(0, 8)}`))
+      .expect(403);
+    expect(response.body).toMatchObject({
+      statusCode: 403,
+      code: 'INVITE_EMAIL_MISMATCH',
+    });
+  });
+
+  it('allows an unverified account when its email matches the invite', async () => {
+    const user = await fixtures.db.user.findUniqueOrThrow({
+      where: { id: owner.userId },
+      select: { emailVerified: true },
+    });
+    expect(user.emailVerified).toBe(false);
+    const invite = await mint(owner.email);
+    const response = await redeem(
+      owner,
+      invite.token,
+      `verified-${randomUUID().slice(0, 8)}`,
+    );
+    expect(response.tenantId).toBeTruthy();
+  });
+
+  it('returns INVITE_USED on a second redeem', async () => {
+    const invite = await mint();
+    const slug = `used-${randomUUID().slice(0, 8)}`;
+    await redeem(owner, invite.token, slug);
+    const response = await agent()
+      .post(redeemPath)
+      .set('Cookie', otherUser.cookie)
+      .send(redeemBody(invite.token, `${slug}-other`))
+      .expect(410);
+    expect(response.body).toMatchObject({ code: 'INVITE_USED' });
+  });
+
+  it('allows exactly one of two concurrent redeems', async () => {
+    const invite = await mint();
+    const results = await Promise.all([
+      agent()
+        .post(redeemPath)
+        .set('Cookie', owner.cookie)
+        .set('X-Forwarded-For', nextClientIp())
+        .send(redeemBody(invite.token, `race-a-${randomUUID().slice(0, 8)}`)),
+      agent()
+        .post(redeemPath)
+        .set('Cookie', otherUser.cookie)
+        .set('X-Forwarded-For', nextClientIp())
+        .send(redeemBody(invite.token, `race-b-${randomUUID().slice(0, 8)}`)),
+    ]);
+    expect(results.filter((result) => result.status === 201)).toHaveLength(1);
+    expect(results.filter((result) => result.status === 410)).toHaveLength(1);
+    const winner = results.find((result) => result.status === 201);
+    const winnerBody = winner?.body as
+      | { tenantId: string; venue: { id: string } }
+      | undefined;
+    expect(typeof winnerBody?.venue.id).toBe('string');
+    const tenantId = winnerBody?.tenantId;
+    if (tenantId) fixtures.trackTenant(tenantId);
+  });
+
+  it('leaves a taken-slug invite unused and accepts a later free slug', async () => {
+    const invite = await mint();
+    const existingTenant = await fixtures.createTenant('ACTIVE');
+    const takenSlug = `taken-${randomUUID().slice(0, 8)}`;
+    await fixtures.db.venue.create({
+      data: { tenantId: existingTenant.id, name: 'Existing', slug: takenSlug },
+    });
+    const conflict = await agent()
+      .post(redeemPath)
+      .set('Cookie', owner.cookie)
+      .set('X-Forwarded-For', nextClientIp())
+      .send(redeemBody(invite.token, takenSlug))
+      .expect(409);
+    expect(conflict.body).toMatchObject({ code: 'SLUG_TAKEN' });
+    expect(
+      (
+        await fixtures.db.ownerInvite.findUniqueOrThrow({
+          where: { id: invite.id },
+        })
+      ).redeemedAt,
+    ).toBeNull();
+    await redeem(owner, invite.token, `free-${randomUUID().slice(0, 8)}`);
+  });
+
+  it('leaves an invalid-slug invite unused and then redeems it with a valid slug', async () => {
+    const invite = await mint();
+    const invalid = await agent()
+      .post(redeemPath)
+      .set('Cookie', owner.cookie)
+      .set('X-Forwarded-For', nextClientIp())
+      .send(redeemBody(invite.token, 'admin'))
+      .expect(400);
+    expect(invalid.body).toMatchObject({ statusCode: 400 });
+    expect(
+      (
+        await fixtures.db.ownerInvite.findUniqueOrThrow({
+          where: { id: invite.id },
+        })
+      ).redeemedAt,
+    ).toBeNull();
+    await redeem(owner, invite.token, `valid-${randomUUID().slice(0, 8)}`);
+  });
+
+  it('lets an existing owner redeem a second invite into a separate tenant', async () => {
+    const first = await mint();
+    const second = await mint();
+    const firstBusiness = await redeem(
+      owner,
+      first.token,
+      `first-${randomUUID().slice(0, 8)}`,
+    );
+    const secondBusiness = await redeem(
+      owner,
+      second.token,
+      `second-${randomUUID().slice(0, 8)}`,
+    );
+    expect(secondBusiness.tenantId).not.toBe(firstBusiness.tenantId);
+  });
+});

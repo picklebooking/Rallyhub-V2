@@ -46,6 +46,7 @@ export type RedeemOwnerInviteResponse = {
 }
 
 export type OwnerInviteErrorCode =
+  | "INVALID_INPUT"
   | "INVITE_INVALID"
   | "INVITE_EXPIRED"
   | "INVITE_REVOKED"
