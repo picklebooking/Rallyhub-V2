@@ -1,7 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { OwnerInviteStatus } from '@workspace/shared';
 import { isValidTimeZone } from '../court-book/booking-rules';
-import { getSlugValidationError, isValidSlug } from '../venues/venue-slug.utils';
+import {
+  getSlugValidationError,
+  isValidSlug,
+} from '../venues/venue-slug.utils';
 
 export type RedeemInput = {
   businessName: string;

@@ -88,7 +88,13 @@ export class AuthorizationRepository {
           ...(member.venueId === null ? {} : { id: member.venueId }),
         })),
       },
-      select: { id: true, slug: true, name: true, tenantId: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        tenantId: true,
+        status: true,
+      },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   }

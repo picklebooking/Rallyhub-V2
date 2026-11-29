@@ -1,4 +1,10 @@
-import { inviteStatus, emailAllowed, generateInviteToken, hashInviteToken, normalizeRedeemInput } from './owner-invite.rules';
+import {
+  inviteStatus,
+  emailAllowed,
+  generateInviteToken,
+  hashInviteToken,
+  normalizeRedeemInput,
+} from './owner-invite.rules';
 
 describe('owner invite rules', () => {
   it('generates unique 32-byte base64url tokens and their stable SHA-256 hashes', () => {
@@ -13,10 +19,30 @@ describe('owner invite rules', () => {
   });
 
   it.each([
-    [{ redeemedAt: new Date('2026-01-01'), revokedAt: null, expiresAt: new Date('2027-01-01') }, 'REDEEMED'],
-    [{ redeemedAt: null, revokedAt: new Date('2026-01-01'), expiresAt: new Date('2027-01-01') }, 'REVOKED'],
-    [{ redeemedAt: null, revokedAt: null, expiresAt: new Date('2026-01-01') }, 'EXPIRED'],
-    [{ redeemedAt: null, revokedAt: null, expiresAt: new Date('2026-01-02') }, 'UNUSED'],
+    [
+      {
+        redeemedAt: new Date('2026-01-01'),
+        revokedAt: null,
+        expiresAt: new Date('2027-01-01'),
+      },
+      'REDEEMED',
+    ],
+    [
+      {
+        redeemedAt: null,
+        revokedAt: new Date('2026-01-01'),
+        expiresAt: new Date('2027-01-01'),
+      },
+      'REVOKED',
+    ],
+    [
+      { redeemedAt: null, revokedAt: null, expiresAt: new Date('2026-01-01') },
+      'EXPIRED',
+    ],
+    [
+      { redeemedAt: null, revokedAt: null, expiresAt: new Date('2026-01-02') },
+      'UNUSED',
+    ],
   ] as const)('derives invite status from timestamps', (invite, expected) => {
     expect(inviteStatus(invite, new Date('2026-01-01'))).toBe(expected);
   });
