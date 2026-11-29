@@ -103,7 +103,7 @@ const NAV: NavItem[] = [
   { label: "Courts", path: "/venue-admin/courts", icon: RiLayoutGridLine, ready: true },
   { label: "Rates and hours", path: "/venue-admin/rates", icon: RiPriceTag3Line, ready: true },
   { label: "Open Play", path: "/venue-admin/open-play", icon: RiGroupLine, ready: true },
-  { label: "Team", path: "/venue-admin/team", icon: RiUserLine, ready: false },
+  { label: "Team", path: "/venue-admin/team", icon: RiUserLine, ready: true },
 ]
 
 function SoonItem({
