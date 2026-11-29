@@ -165,7 +165,43 @@ function localDate(now: Date, timezone: string): string {
   }).format(now)
 }
 
+/** "3:20 PM" in the venue's zone. */
+function formatClock(iso: string | Date, timezone: string): string {
+  return new Intl.DateTimeFormat("en-PH", {
+    timeZone: timezone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(typeof iso === "string" ? new Date(iso) : iso)
+}
+
+/** "6:00 PM to 8:00 PM" in the venue's zone. */
+function formatRange(start: string, end: string, timezone: string): string {
+  return `${formatClock(start, timezone)} to ${formatClock(end, timezone)}`
+}
+
+/** "Sunday, 29 November" for a YYYY-MM-DD venue date. */
+function formatLongDate(date: string): string {
+  const day = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${date}T00:00:00Z`))
+  return `${weekdayName(date)}, ${day}`
+}
+
+function weekdayName(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    weekday: "long",
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
 export {
+  formatClock,
+  formatLongDate,
+  formatRange,
+  weekdayName,
   blockPlacement,
   blockStyleKey,
   compactAmount,

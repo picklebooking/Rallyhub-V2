@@ -2,6 +2,10 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import {
+  formatClock,
+  formatLongDate,
+  formatRange,
+  weekdayName,
   blockPlacement,
   blockStyleKey,
   compactAmount,
@@ -144,4 +148,14 @@ test("compact amounts and waits read naturally", () => {
 test("shiftDate moves across month and year boundaries", () => {
   assert.equal(shiftDate("2026-11-30", 1), "2026-12-01")
   assert.equal(shiftDate("2026-01-01", -1), "2025-12-31")
+})
+
+test("clock and range read in the venue zone", () => {
+  assert.equal(formatClock(at(15, 20), TZ).replace(/\s/g, " ").toLowerCase(), "3:20 pm")
+  assert.match(formatRange(at(18), at(20), TZ), /6:00.*to.*8:00/i)
+})
+
+test("long dates and weekday names come from the venue date", () => {
+  assert.equal(formatLongDate("2026-11-29"), "Sunday, 29 November")
+  assert.equal(weekdayName("2026-11-28"), "Saturday")
 })
