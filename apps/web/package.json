@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
+    "test": "node --experimental-strip-types --test \"lib/**/*.test.mts\"",
     "test:google-oauth": "node --experimental-strip-types lib/auth/google-oauth.test.mts",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"

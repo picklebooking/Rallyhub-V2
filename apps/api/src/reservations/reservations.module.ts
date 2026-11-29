@@ -1,0 +1,37 @@
+import { StorageModule } from '../storage/storage.module';
+import { AuthorizationModule } from '../authorization/authorization.module';
+import { ReservationAccessService } from './reservation-access.service';
+import { ReservationPaymentsService } from './reservation-payments.service';
+import { ReservationTransitionsRepository } from './reservation-transitions.repository';
+import {
+  ReservationAdminController,
+  ReservationExpiryController,
+} from './reservation-admin.controller';
+import { Module } from '@nestjs/common';
+import { OpenPlayTokenHelper } from '../helper/open-play-token.helper';
+import { PNRHelper } from '../helper/pnr.helper';
+import { PNRRepository } from '../helper/pnr.repository';
+import { ReservationsController } from './reservations.controller';
+import { ReservationsRepository } from './reservations.repository';
+import { ReservationsService } from './reservations.service';
+
+@Module({
+  imports: [StorageModule, AuthorizationModule],
+  controllers: [
+    ReservationsController,
+    ReservationAdminController,
+    ReservationExpiryController,
+  ],
+  providers: [
+    ReservationAccessService,
+    ReservationPaymentsService,
+    ReservationTransitionsRepository,
+    ReservationsService,
+    ReservationsRepository,
+    PNRHelper,
+    PNRRepository,
+    OpenPlayTokenHelper,
+  ],
+  exports: [ReservationsService],
+})
+export class ReservationsModule {}

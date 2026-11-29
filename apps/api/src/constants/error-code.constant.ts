@@ -50,6 +50,19 @@ export class ErrorConstant {
       'Sorry, this court is no longer available for the selected time. It may have just been booked by another player.',
   };
 
+  public static readonly RESERVATION_MESSAGES = {
+    SLOT_TAKEN: ErrorConstant.BOOKING_MESSAGES.COURT_UNAVAILABLE,
+    SLOT_TAKEN_AFTER_EXPIRY: 'This slot was taken. Please contact the venue.',
+    BUSY: ErrorConstant.BOOKING_MESSAGES.BUSY,
+    VENUE_NOT_READY: "Online booking isn't available at this venue yet.",
+    RULE_VIOLATION: 'The selected slots do not meet the booking rules.',
+    INVALID_TRANSITION: 'This reservation changed. Refresh and try again.',
+    OVERLAPPING_ITEMS: 'Selected booking items overlap on the same court.',
+    PROOF_INVALID: 'Add a valid receipt image or reference number.',
+    TOO_MANY_HOLDS:
+      'Finish payment on an existing reservation or wait for a hold to expire before reserving another court.',
+  };
+
   public static readonly OPEN_PLAY_MESSAGES = {
     NOT_FOUND: "We couldn't find that open play game.",
     BOOKING_NOT_FOUND: "We couldn't find that booking.",
@@ -70,6 +83,7 @@ export class ErrorConstant {
       'You booked this court. Cancel the booking instead of leaving it.',
     LEAVE_CUTOFF:
       'Seats can only be released up to 24 hours before the game starts.',
+    PAYMENT_CONTACT_VENUE: 'Please contact the venue to cancel a paid booking.',
     CANCEL_CUTOFF:
       'This booking cannot be cancelled within 24 hours of the start time while other players hold seats.',
     NO_LONGER_AVAILABLE:

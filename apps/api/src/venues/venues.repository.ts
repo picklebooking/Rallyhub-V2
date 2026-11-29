@@ -3,6 +3,7 @@ import type { Venue } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateVenueDto } from './dto/create-venue.dto';
 import type { UpdateVenueDto } from './dto/update-venue.dto';
+import type { PutVenuePaymentSettingsDto } from './dto/put-venue-payment-settings.dto';
 
 @Injectable()
 export class VenuesRepository {
@@ -100,7 +101,7 @@ export class VenuesRepository {
   async update(
     id: string,
     tenantId: string,
-    data: UpdateVenueDto,
+    data: UpdateVenueDto | PutVenuePaymentSettingsDto,
   ): Promise<Venue> {
     return this.prisma.db.venue.update({
       where: { id, tenantId },

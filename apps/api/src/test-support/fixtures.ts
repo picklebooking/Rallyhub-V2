@@ -97,6 +97,24 @@ export class HttpFixtures {
     return court;
   }
 
+  async createBookingReadyVenue(
+    tenantId: string,
+    opts: { status?: VenueStatus; timezone?: string } = {},
+  ): Promise<{ id: string }> {
+    const venue = await this.createVenue(tenantId, {
+      status: 'ACTIVE',
+      ...opts,
+    });
+    await this.db.venue.update({
+      where: { id: venue.id },
+      data: {
+        hourlyRate: '800.00',
+        paymentQrKey: `qr/${venue.id}/${randomUUID()}.png`,
+      },
+    });
+    return venue;
+  }
+
   async createBookableCourt(
     opts: { timezone?: string } = {},
   ): Promise<{ tenantId: string; venueId: string; courtId: string }> {
@@ -161,6 +179,14 @@ export class HttpFixtures {
     return user.isPlatformAdmin;
   }
 
+  /** Isolate cases that reuse signed-in users without bypassing the live-hold cap. */
+  async expireHolds(): Promise<void> {
+    await this.db.reservation.updateMany({
+      where: { venueId: { in: this.venueIds }, status: 'AWAITING_PAYMENT' },
+      data: { holdExpiresAt: new Date(0) },
+    });
+  }
+
   async cleanup(): Promise<void> {
     try {
       await this.db.openPlaySeat.deleteMany({
@@ -171,6 +197,9 @@ export class HttpFixtures {
       });
       await this.db.courtSchedule.deleteMany({
         where: { courtId: { in: this.courtIds } },
+      });
+      await this.db.reservation.deleteMany({
+        where: { venueId: { in: this.venueIds } },
       });
       await this.db.tenantMember.deleteMany({
         where: { id: { in: this.memberIds } },

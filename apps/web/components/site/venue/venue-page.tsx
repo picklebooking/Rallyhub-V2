@@ -1,0 +1,295 @@
+"use client"
+import { useState } from "react"
+import type { PublicVenueResponse } from "@workspace/shared"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
+import { Button } from "@workspace/ui/components/button"
+import { SiteHeader } from "@/components/site/shell/site-header"
+import { usePublicVenue } from "@/hooks/public/use-public-venue"
+import { useVenueSelection } from "@/hooks/booking/use-venue-selection"
+import { useReserveFlow } from "@/hooks/booking/use-reserve-flow"
+import { OpenPlayChoice } from "./open-play-choice"
+import { formatPrice } from "@/lib/booking/money"
+import { AvailabilityGrid } from "./availability-grid"
+import { DateRail } from "./date-rail"
+import { MobileBooking } from "./mobile-booking"
+import { SelectionBar } from "./selection-bar"
+import { VenueAbout, VenueAboutPhone, VenueLocation } from "./venue-about"
+import { VenueHero, VenueHeroPhone } from "./venue-hero"
+import { VenueOpenPlay } from "./venue-open-play"
+
+type VenuePageProps = {
+  slug: string
+  nowMs: number
+  initialVenue: PublicVenueResponse
+  initialDate?: string
+  resume?: boolean
+}
+function VenuePage({
+  slug,
+  nowMs,
+  initialVenue,
+  initialDate,
+  resume,
+}: VenuePageProps) {
+  const query = usePublicVenue(slug, initialVenue)
+  if (query.isPending)
+    return (
+      <p role="status" className="p-8">
+        Loading venue…
+      </p>
+    )
+  if (query.isError)
+    return (
+      <div role="alert" className="p-8">
+        <p>Couldn&apos;t load this venue.</p>
+        <Button onClick={() => query.refetch()} variant="outline">
+          Try again
+        </Button>
+      </div>
+    )
+  return (
+    <VenueContent
+      key={query.data.id}
+      nowMs={nowMs}
+      venue={query.data}
+      initialDate={initialDate}
+      resume={resume}
+    />
+  )
+}
+function VenueContent({
+  venue,
+  nowMs,
+  initialDate,
+  resume,
+}: {
+  venue: PublicVenueResponse
+  nowMs: number
+  initialDate?: string
+  resume?: boolean
+}) {
+  const selection = useVenueSelection(venue, nowMs, initialDate, resume)
+  const flow = useReserveFlow(venue, selection)
+  const {
+    days,
+    dayIndex,
+    day,
+    availability,
+    courts,
+    selected,
+    converted,
+    total,
+    detail,
+    pickDay,
+    onToggle,
+    openCounts,
+  } = selection
+  const count = selected.length
+  const [tab, setTab] = useState("book")
+  const gridProps = {
+    courts,
+    selected,
+    onToggle,
+    bookingReady:
+      venue.bookingReady &&
+      !!availability.data?.bookingReady &&
+      !flow.isSubmitting,
+  }
+  const stateMessage = availability.isPending ? (
+    <p aria-live="polite" role="status" className="px-4 py-8">
+      Loading court times…
+    </p>
+  ) : availability.isError ? (
+    <div role="alert" className="flex flex-col items-start gap-3 px-4 py-8">
+      <p>Couldn&apos;t load court times.</p>
+      <Button onClick={() => availability.refetch()} variant="outline">
+        Try again
+      </Button>
+    </div>
+  ) : null
+  return (
+    <div className="min-h-svh bg-surface-soft font-sans text-foreground md:bg-background">
+      <div className="hidden md:block">
+        <SiteHeader active="courts" variant="compact" />
+      </div>
+      <VenueHero
+        facts={[
+          { k: "Courts", v: String(venue.courtCount) },
+          { k: "Time zone", v: venue.timezone },
+          ...(venue.hourlyRate === null
+            ? []
+            : [{ k: "Hourly rate", v: formatPrice(venue.hourlyRate) }]),
+        ]}
+        venue={venue}
+      />
+      <VenueHeroPhone
+        fromPrice={venue.hourlyRate}
+        tags={[`${venue.courtCount} courts`]}
+        venue={venue}
+      />
+      {!venue.bookingReady ? (
+        <p
+          role="status"
+          className="mx-auto mt-6 max-w-[1216px] rounded-2xl border border-border bg-secondary p-4 font-semibold text-secondary-foreground"
+        >
+          Online booking isn&apos;t available yet
+        </p>
+      ) : null}
+      {selection.resumeNotice ? (
+        <p
+          className="mx-auto mt-4 max-w-[1216px] rounded-2xl border border-border bg-secondary p-4 text-secondary-foreground"
+          role="status"
+        >
+          {selection.resumeNotice}
+        </p>
+      ) : null}
+      {flow.error ? (
+        <p
+          className="mx-auto mt-4 max-w-[1216px] rounded-2xl border border-destructive p-4 text-destructive"
+          role="alert"
+        >
+          {flow.error}
+        </p>
+      ) : null}
+      <nav
+        aria-label="On this page"
+        className="sticky top-0 z-10 mt-7 hidden border-b border-border bg-background md:block"
+      >
+        <div className="mx-auto flex max-w-[1280px] gap-1 px-8">
+          {[
+            ["Availability", "availability"],
+            ["Open Play", "open-play"],
+            ["About", "about"],
+            ["Location", "location"],
+          ].map(([label, id]) => (
+            <a
+              className="min-h-12 content-center px-4 py-4 text-[15px] font-semibold text-muted-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              href={`#${id}`}
+              key={id}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <div className="hidden md:block">
+        <section
+          className="mx-auto flex max-w-[1280px] scroll-mt-16 flex-col gap-4 px-8 pt-8"
+          id="availability"
+        >
+          <h2 className="font-heading text-3xl font-extrabold">
+            Pick your court time
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Available · Held · Booked · Open Play · Closed. All times in{" "}
+            {venue.timezone}.
+          </p>
+          <DateRail
+            days={days}
+            onPick={pickDay}
+            openCounts={openCounts}
+            value={dayIndex}
+          />
+          {stateMessage ?? (
+            <AvailabilityGrid {...gridProps} dayLabel={day.longLabel} />
+          )}
+          {converted.errors.map((error) => (
+            <p className="text-sm text-destructive" key={error} role="alert">
+              {error}
+            </p>
+          ))}
+        </section>
+        <section
+          className="mx-auto max-w-[1280px] scroll-mt-16 px-8 pt-14"
+          id="open-play"
+        >
+          <VenueOpenPlay venueId={venue.id} />
+        </section>
+        <section className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-6 px-8 pt-14 pb-36">
+          <div className="min-w-0 flex-[3_1_520px] scroll-mt-16" id="about">
+            <VenueAbout venue={venue} />
+          </div>
+          <div className="min-w-0 flex-[2_1_360px] scroll-mt-16" id="location">
+            <VenueLocation venue={venue} />
+          </div>
+        </section>
+      </div>
+      <Tabs className="gap-0 md:hidden" onValueChange={setTab} value={tab}>
+        <TabsList
+          className="sticky top-0 z-10 grid h-auto w-full grid-cols-3 rounded-none border-b border-border bg-card px-2 py-0"
+          variant="line"
+        >
+          {[
+            ["Book", "book"],
+            ["Open Play", "open-play"],
+            ["About", "about"],
+          ].map(([label, id]) => (
+            <TabsTrigger
+              className="min-h-[52px] text-[15px] font-semibold data-active:text-primary"
+              key={id}
+              value={id!}
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent className="flex flex-col gap-4 pt-4 pb-36" value="book">
+          <DateRail
+            days={days}
+            onPick={pickDay}
+            openCounts={openCounts}
+            value={dayIndex}
+            variant="phone"
+          />
+          {stateMessage ?? <MobileBooking {...gridProps} />}
+          {converted.errors.map((error) => (
+            <p
+              className="px-4 text-sm text-destructive"
+              key={error}
+              role="alert"
+            >
+              {error}
+            </p>
+          ))}
+          <p className="px-4 text-xs text-muted-foreground">
+            All times in {venue.timezone}.
+          </p>
+        </TabsContent>
+        <TabsContent className="px-4 py-6" value="open-play">
+          <VenueOpenPlay venueId={venue.id} />
+        </TabsContent>
+        <TabsContent value="about">
+          <VenueAboutPhone venue={venue} />
+        </TabsContent>
+      </Tabs>
+      {venue.bookingReady ? (
+        <SelectionBar
+          count={count}
+          detail={detail}
+          onClear={() => selection.setSelection([])}
+          onReserve={() => void flow.reserve()}
+          disabled={!flow.enabled}
+          isSubmitting={flow.isSubmitting}
+          option={
+            flow.allowOpenPlay ? (
+              <OpenPlayChoice
+                checked={flow.openPlay}
+                disabled={flow.isSubmitting}
+                onChange={flow.setOpenPlay}
+              />
+            ) : null
+          }
+          phoneVisible={tab === "book"}
+          title={`${count} slot${count === 1 ? "" : "s"} selected · ${day.longLabel}`}
+          total={total}
+        />
+      ) : null}
+    </div>
+  )
+}
+export { VenuePage }

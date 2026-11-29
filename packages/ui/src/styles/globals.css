@@ -100,6 +100,38 @@
 }
 
 @theme inline {
+    --color-hero: var(--hero);
+    --color-hero-foreground: var(--hero-foreground);
+    --color-hero-muted: var(--hero-muted);
+    --color-map-land: var(--map-land);
+    --color-map-water: var(--map-water);
+    --color-map-park: var(--map-park);
+    --color-blue-soft: var(--blue-soft);
+    --color-blue-soft-foreground: var(--blue-soft-foreground);
+    --color-coral: var(--coral);
+    --color-coral-foreground: var(--coral-foreground);
+    --color-coral-soft: var(--coral-soft);
+    --color-coral-soft-foreground: var(--coral-soft-foreground);
+    --color-coral-border: var(--coral-border);
+    --color-ball: var(--ball);
+    --color-ball-foreground: var(--ball-foreground);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-success-soft-foreground: var(--success-soft-foreground);
+    --color-ink: var(--ink);
+    --color-ink-foreground: var(--ink-foreground);
+    --color-ink-band: var(--ink-band);
+    --color-surface-soft: var(--surface-soft);
+    --color-line-soft: var(--line-soft);
+    --color-faint-foreground: var(--faint-foreground);
+    --color-disabled-foreground: var(--disabled-foreground);
+    --color-closed: var(--closed);
+    --color-closed-border: var(--closed-border);
+    --color-court-1: var(--court-1);
+    --color-court-2: var(--court-2);
+    --color-court-3: var(--court-3);
+    --color-court-4: var(--court-4);
+    --color-court-5: var(--court-5);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -145,6 +177,133 @@
     --color-sidebar-ring: var(--sidebar-ring);
     --font-sans: var(--font-sans);
     --font-heading: var(--font-heading);
+}
+
+.site-theme {
+  --background: #FFFFFF;
+  --foreground: #121833;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --card-foreground: #121833;
+  --popover-foreground: #121833;
+  --primary: #2346E8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF2FF;
+  --secondary-foreground: #1F3FBF;
+  --muted: #F5F6FB;
+  --muted-foreground: #525A75;
+  --accent: #F5F6FB;
+  --accent-foreground: #121833;
+  --border: #E3E6F0;
+  --input: #D5DAE8;
+  --ring: #2346E8;
+  --hero: #2346E8;
+  --hero-foreground: #FFFFFF;
+  --hero-muted: #D3DBFF;
+  --map-land: #E6ECF5;
+  --map-water: #C9DAF0;
+  --map-park: #D3E7D6;
+  --blue-soft: #EEF2FF;
+  --blue-soft-foreground: #1F3FBF;
+  --coral: #FF7A4D;
+  --coral-foreground: #1E0A02;
+  --coral-soft: #FFF1EC;
+  --coral-soft-foreground: #A33C12;
+  --coral-border: #FFB8A0;
+  --ball: #D7F205;
+  --ball-foreground: #141600;
+  --success: #1F9D63;
+  --success-soft: #E6F6EC;
+  --success-soft-foreground: #136B42;
+  --ink: #121833;
+  --ink-foreground: #FFFFFF;
+  --ink-band: #121833;
+  --surface-soft: #F5F6FB;
+  --line-soft: #EEF0F5;
+  --faint-foreground: #6A7290;
+  --disabled-foreground: #8A91A8;
+  --closed: #B4231F;
+  --closed-border: #F0B4B2;
+  --court-1: #2D5DA8;
+  --court-2: #1F6B4E;
+  --court-3: #C2502A;
+  --court-4: #5B3FA0;
+  --court-5: #0F766E;
+  --font-heading: var(--font-display);
+  /* The boards never set line-height on running text, so it renders at the
+     font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
+     per-size defaults; explicit leading-* utilities still win. */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+  line-height: normal;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark .site-theme {
+  --background: #0D1124;
+  --foreground: #EEF0FA;
+  --card: #161B33;
+  --popover: #161B33;
+  --card-foreground: #EEF0FA;
+  --popover-foreground: #EEF0FA;
+  --primary: #3D5CF5;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1B2550;
+  --secondary-foreground: #B7C4FF;
+  --muted: #1B2140;
+  --muted-foreground: #A6ADC8;
+  --accent: #1B2140;
+  --accent-foreground: #EEF0FA;
+  --border: #2A3152;
+  --input: #343C60;
+  --ring: #7B93FF;
+  --hero: #1E3BC4;
+  --hero-foreground: #FFFFFF;
+  --hero-muted: #D3DBFF;
+  --map-land: #1A2038;
+  --map-water: #16264A;
+  --map-park: #173326;
+  --blue-soft: #1B2550;
+  --blue-soft-foreground: #B7C4FF;
+  --coral: #FF7A4D;
+  --coral-foreground: #1E0A02;
+  --coral-soft: #3A1E14;
+  --coral-soft-foreground: #FFB8A0;
+  --coral-border: #7A3A22;
+  --ball: #D7F205;
+  --ball-foreground: #141600;
+  --success: #3FCB8A;
+  --success-soft: #10301F;
+  --success-soft-foreground: #7CE0B0;
+  --ink: #EEF0FA;
+  --ink-foreground: #121833;
+  --ink-band: #070A18;
+  --surface-soft: #131830;
+  --line-soft: #222844;
+  --faint-foreground: #8A91A8;
+  --disabled-foreground: #5F6788;
+  --closed: #F28B87;
+  --closed-border: #6B2A28;
+  --court-1: #2D5DA8;
+  --court-2: #1F6B4E;
+  --court-3: #C2502A;
+  --court-4: #5B3FA0;
+  --court-5: #0F766E;
+}
+
+/* Site routes: paint the canvas (overscroll, short pages) with the site
+   background instead of the dashboard's #F4F5F2. Same values as .site-theme. */
+body:has(.site-theme) {
+  background: #FFFFFF;
+}
+
+.dark body:has(.site-theme) {
+  background: #0D1124;
 }
 
 @layer base {

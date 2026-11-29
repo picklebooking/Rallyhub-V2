@@ -7,6 +7,7 @@ import type {
 } from '@workspace/shared';
 import { settingsBody } from './venue-booking-settings.test-support';
 import { VenueBookingSettingsService } from './venue-booking-settings.service';
+import { VenuePaymentSettingsService } from './venue-payment-settings.service';
 import { VenuesController } from './venues.controller';
 import { VenuesService } from './venues.service';
 
@@ -58,7 +59,11 @@ describe('VenuesController', () => {
       put: jest.fn(),
       remove: jest.fn(),
     } as unknown as jest.Mocked<VenueBookingSettingsService>;
-    controller = new VenuesController(service, bookingSettings);
+    controller = new VenuesController(
+      service,
+      bookingSettings,
+      {} as VenuePaymentSettingsService,
+    );
   });
 
   it('delegates settings routes using the signed-in actor', async () => {

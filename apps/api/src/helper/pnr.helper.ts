@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { CommonConstants } from '../constants/common.constant';
-import { PrismaService } from '../prisma/prisma.service';
+import { PNRRepository } from './pnr.repository';
 
 @Injectable()
 export class PNRHelper {
   /**
    * Constructs the `PNRHelper` class.
    *
-   * @param prismaService
+   * @param repository Booking and reservation reference lookups.
    */
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(private readonly repository: PNRRepository) {}
 
   /**
    * Generates a reference ID based on the given characters.
@@ -43,12 +43,7 @@ export class PNRHelper {
     while (exists) {
       referenceId = this.generateReferenceId();
 
-      const getExistingBookingRef =
-        await this.prismaService.db.courtBooking.findUnique({
-          where: { referenceId: referenceId },
-        });
-
-      exists = !!getExistingBookingRef;
+      exists = await this.repository.referenceExists(referenceId);
     }
 
     return referenceId;

@@ -50,6 +50,13 @@ export function createAuth(prisma: PrismaClient) {
       enabled: true,
     },
     socialProviders: { google },
+    account: {
+      accountLinking: {
+        enabled: true,
+        // Google verifies emails, so it can link to an existing email/password user.
+        trustedProviders: ['google'],
+      },
+    },
     rateLimit: getAuthRateLimitOptions(),
     advanced: {
       ipAddress: {

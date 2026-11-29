@@ -1,10 +1,10 @@
 function OpenPlayIntro() {
   return (
     <div className="space-y-2">
-      <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+      <p className="text-muted-foreground text-[13px] font-bold uppercase">
         Open play
       </p>
-      <h1 className="font-heading text-3xl font-semibold tracking-normal md:text-4xl">
+      <h1 className="font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] md:text-[40px]">
         Find a game that needs players
       </h1>
       <p className="text-muted-foreground max-w-2xl text-sm">

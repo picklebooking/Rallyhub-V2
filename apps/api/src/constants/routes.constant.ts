@@ -4,6 +4,8 @@ export class MainRoute {
   };
 
   public static readonly MAIN_ROUTE = {
+    PUBLIC: 'public',
+    RESERVATIONS: 'reservations',
     BOOKING: 'booking',
     TENANT: 'tenant',
     OPEN_PLAY: 'open-play',

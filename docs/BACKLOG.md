@@ -6,8 +6,6 @@ When you start an item, open a ticket and link it here; when it ships, delete th
 
 ## Product features (audit #7–#10)
 
-- **Reserve flow (#7).** The customer booking journey in the web app.
-- **Venue pages (#8).**
 - **Settings (#9).**
 - **Real dashboard figures (#10).** The usage chart shows fixed sample values today.
 
@@ -18,16 +16,20 @@ Source: `docs/superpowers/specs/2026-11-07-booking-integrity-design.md`.
 - **Venue booking-settings UI.** Booking rules (hours, slot length, limits) are API-only today; owners and staff set them through the venue update endpoint.
 - **Holidays and one-off venue closures.**
 - **Scheduled court blocks.** A court plus a time range, one-off or recurring. Court maintenance status is all-or-nothing today.
-- **Public slot endpoint** for browsing availability without signing in.
 - **Per-court hours**, back-to-back windows and split days.
 - **Staff booking on behalf of customers.**
 - **Cancel and reschedule.**
-- **Booking notifications.**
 - **Tenant activation flow.**
+
+### Reserve flow follow-ups
+
+- Half-hour booking grid.
+- Per-court pricing.
+- Payment provider integration.
+- Booking notifications.
 
 ## Sign-in and checkout
 
-- **Sign-in-to-book UX.** Public browsing of venues and slots, a "Sign in required" dialog when booking, then return to the same slot after login.
 - **Passwordless or guest checkout** via email code or Google one-tap. Needs email delivery, a phone field and rate limiting.
 
 ## Membership

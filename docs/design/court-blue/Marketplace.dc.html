@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marketplace, grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+@media (max-width:760px){.wrap{padding:0 16px}.hide-sm{display:none !important}}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #121833; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh">
+
+  <header style="border-bottom: 1px solid #E3E6F0">
+    <div class="wrap" style="display: flex; align-items: center; gap: 24px; height: 76px">
+      <a href="Main.dc.html" class="h" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; flex: 0 0 auto">
+        <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#D7F205" stroke="#141600" stroke-width="2"></circle><circle cx="10" cy="10" r="2" fill="#141600"></circle><circle cx="18" cy="9" r="2" fill="#141600"></circle><circle cx="21" cy="17" r="2" fill="#141600"></circle><circle cx="13" cy="18" r="2" fill="#141600"></circle></svg><span class="hide-sm">RallyHub</span>
+      </a>
+      <form style="flex: 1 1 auto; max-width: 720px; display: flex; align-items: center; border: 1px solid #D5DAE8; border-radius: 999px; padding: 6px; gap: 0">
+        <label style="flex: 1 1 200px; display: flex; flex-direction: column; padding: 2px 16px; font-size: 11px; font-weight: 700; color: #525A75; min-width: 0">WHERE<input type="text" value="Cebu City" style="border: 0; outline: 0; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #121833; padding: 0; background: transparent"></label>
+        <span class="hide-sm" style="width: 1px; height: 32px; background: #E3E6F0"></span>
+        <label class="hide-sm" style="flex: 1 1 140px; display: flex; flex-direction: column; padding: 2px 16px; font-size: 11px; font-weight: 700; color: #525A75">WHEN<span style="font-size: 14px; font-weight: 600; color: #121833">Today · 5–11 PM</span></label>
+        <button type="button" aria-label="Search" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FF7A4D; color: #1E0A02; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+      </form>
+      <div style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+        <a href="#" class="hide-sm" style="font-weight: 600; font-size: 14px; padding: 12px 14px">Open Play</a>
+        <a href="SignIn.dc.html" aria-label="Account" style="width: 44px; height: 44px; border-radius: 50%; background: #2346E8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px">JP</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs + chips -->
+  <div class="wrap" style="padding-top: 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 class="h" style="margin: 0; font-weight: 800; font-size: 40px; letter-spacing: -1px">Courts in Cebu City</h1>
+        <span style="font-size: 15px; color: #525A75">24 venues · showing slots open today after 5 PM</span>
+      </div>
+      <div role="tablist" style="display: flex; background: #F5F6FB; border-radius: 999px; padding: 4px">
+        <button type="button" role="tab" aria-selected="true" style="font: 700 14px 'Plus Jakarta Sans', sans-serif; padding: 10px 18px; min-height: 44px; border: 0; border-radius: 999px; background: #FFFFFF; color: #121833; box-shadow: 0 2px 6px rgba(18,24,51,0.1)">Venues</button>
+        <button type="button" role="tab" aria-selected="false" style="font: 600 14px 'Plus Jakarta Sans', sans-serif; padding: 10px 18px; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: #525A75">Open Play</button>
+        <a href="MarketplaceMap.dc.html" style="font-weight: 600; font-size: 14px; padding: 12px 18px; color: #525A75">Map view</a>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="7"><button type="button" style="{{c.style}}">{{c.label}}</button></sc-for>
+    </div>
+  </div>
+
+  <!-- Body: filters + grid -->
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 32px; padding-top: 24px; padding-bottom: 64px; align-items: flex-start">
+    <aside style="flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-weight: 700; font-size: 15px">Court type</span>
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 32px"><input type="checkbox" checked="{{t.on}}" style="width: 18px; height: 18px; accent-color: #2346E8">{{t.label}}</label></sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-weight: 700; font-size: 15px">Price per hour</span>
+        <div style="position: relative; height: 24px"><div style="position: absolute; top: 10px; left: 0; right: 0; height: 4px; border-radius: 4px; background: #E3E6F0"></div><div style="position: absolute; top: 10px; left: 10%; right: 35%; height: 4px; background: #2346E8"></div><span style="position: absolute; top: 2px; left: 10%; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 2px solid #2346E8; margin-left: -10px"></span><span style="position: absolute; top: 2px; right: 35%; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; border: 2px solid #2346E8; margin-right: -10px"></span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #525A75"><span>₱[MIN]</span><span>₱[MAX]</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-weight: 700; font-size: 15px">Amenities</span>
+        <sc-for list="{{amen}}" as="a" hint-placeholder-count="5"><label style="display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 32px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2346E8">{{a}}</label></sc-for>
+      </div>
+      <div style="background: #EEF2FF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+        <span class="h" style="font-weight: 800; font-size: 18px">Playing solo?</span>
+        <span style="font-size: 14px; color: #525A75; line-height: 1.5">Join an Open Play session instead of booking a whole court.</span>
+        <a href="#" style="font-weight: 700; font-size: 14px; color: #2346E8; padding-top: 4px">Browse Open Play →</a>
+      </div>
+    </aside>
+
+    <section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #525A75"><span>Sorted by <strong style="color: #121833">Most slots open</strong></span><span class="hide-sm">Page 1 of 3</span></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px">
+        <sc-for list="{{venues}}" as="v" hint-placeholder-count="6">
+          <a href="VenueBooking.dc.html" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="height: 210px; border-radius: 22px; background: {{v.court}}; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+              <div style="width: 48%; height: 74%; border: 3px solid rgba(255,255,255,0.9); box-sizing: border-box; position: relative; transform: perspective(420px) rotateX(36deg)"><div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 3px solid rgba(255,255,255,0.9)"></div><div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 2px solid rgba(255,255,255,0.7)"></div><div style="position: absolute; left: 0; right: 0; top: 67%; border-top: 2px solid rgba(255,255,255,0.7)"></div></div>
+              <span style="position: absolute; top: 12px; left: 12px; background: #FFFFFF; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px">{{v.badge}}</span>
+              <span aria-label="Save venue" style="position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#121833" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 0 4px"><span class="h" style="font-weight: 800; font-size: 19px">{{v.name}}</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap">₱[PRICE]<span style="font-weight: 500; color: #525A75">/hr</span></span></div>
+            <span style="font-size: 14px; color: #525A75; padding: 0 4px; margin-top: -8px">{{v.meta}}</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; padding: 0 4px"><sc-for list="{{v.times}}" as="tm" hint-placeholder-count="3"><span style="font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 10px; background: #EEF2FF; color: #1F3FBF">{{tm}}</span></sc-for></div>
+          </a>
+        </sc-for>
+      </div>
+      <nav aria-label="Pagination" style="display: flex; justify-content: center; gap: 6px; padding-top: 16px">
+        <a href="#" style="min-width: 44px; height: 44px; border-radius: 12px; background: #121833; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700">1</a>
+        <a href="#" style="min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E3E6F0; display: flex; align-items: center; justify-content: center; font-weight: 600">2</a>
+        <a href="#" style="min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E3E6F0; display: flex; align-items: center; justify-content: center; font-weight: 600">3</a>
+        <a href="#" style="padding: 0 16px; height: 44px; border-radius: 12px; border: 1px solid #E3E6F0; display: flex; align-items: center; font-weight: 600">Next →</a>
+      </nav>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (label, on) => ({ label, style: 'flex:0 0 auto;font:600 14px Plus Jakarta Sans,sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;cursor:pointer;white-space:nowrap;' + (on ? 'background:#121833;color:#FFFFFF;border:1px solid #121833' : 'background:#FFFFFF;color:#121833;border:1px solid #D5DAE8') });
+    return {
+      chips: [chip('All areas', true), chip('IT Park', false), chip('Banilad', false), chip('Business Park', false), chip('Mandaue', false), chip('Mactan', false), chip('Talamban', false)],
+      types: [{ label: 'Indoor, air-conditioned', on: true }, { label: 'Covered / shaded', on: true }, { label: 'Outdoor', on: false }],
+      amen: ['Paddle rental', 'Parking', 'Showers', 'Coaching', 'Café or drinks'],
+      venues: [
+        { name: 'The Baseline Club', meta: 'IT Park, Lahug · Indoor AC · 10 courts', badge: '6 open today', court: '#2D5DA8', times: ['6 PM', '7 PM', '9 PM'] },
+        { name: 'Apex Racquet Center', meta: 'Banilad · Indoor · 12 courts', badge: '4 open today', court: '#1F6B4E', times: ['5 PM', '8 PM'] },
+        { name: 'Mactan Dink Pavilion', meta: 'Lapu-Lapu · Shaded · 6 courts', badge: '3 open today', court: '#C2502A', times: ['6 PM', '10 PM'] },
+        { name: 'Ayala Courtyard', meta: 'Business Park · Outdoor · 4 courts', badge: '5 open today', court: '#5B3FA0', times: ['7 PM', '8 PM', '9 PM'] },
+        { name: 'Talamban Smash Hall', meta: 'Talamban · Indoor · 8 courts', badge: 'Open Play tonight', court: '#2346E8', times: ['6 PM', '7 PM'] },
+        { name: 'Mandaue Court House', meta: 'Mandaue · Covered · 6 courts', badge: '2 open today', court: '#0F766E', times: ['9 PM', '10 PM'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

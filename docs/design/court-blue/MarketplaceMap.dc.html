@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marketplace, list and map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{text-decoration:none;color:inherit}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+@media (max-width:760px){.hide-sm{display:none !important}}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #121833; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 1100px; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 24px; border-bottom: 1px solid #E3E6F0; flex-wrap: wrap">
+    <a href="Main.dc.html" class="h" style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#D7F205" stroke="#141600" stroke-width="2"></circle><circle cx="10" cy="10" r="2" fill="#141600"></circle><circle cx="18" cy="9" r="2" fill="#141600"></circle><circle cx="21" cy="17" r="2" fill="#141600"></circle><circle cx="13" cy="18" r="2" fill="#141600"></circle></svg><span class="hide-sm">RallyHub</span>
+    </a>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button type="button" style="{{f.style}}">{{f.label}}<span aria-hidden="true" style="font-size: 10px">▾</span></button></sc-for>
+    </div>
+    <a href="Marketplace.dc.html" class="hide-sm" style="margin-left: auto; font-weight: 600; font-size: 14px; padding: 12px 16px; border: 1px solid #D5DAE8; border-radius: 999px">Grid view</a>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+    <!-- List -->
+    <section style="flex: 1 1 520px; min-width: 0; max-width: 640px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 4px">
+        <h1 class="h" style="margin: 0; font-weight: 800; font-size: 30px; letter-spacing: -0.8px">12 venues with courts open tonight</h1>
+        <span style="font-size: 14px; color: #525A75">Move the map to search a different area</span>
+      </div>
+      <sc-for list="{{venues}}" as="v" hint-placeholder-count="5">
+        <a href="VenueBooking.dc.html" style="{{v.cardStyle}}">
+          <span style="flex: 0 0 120px; height: 120px; border-radius: 16px; background: {{v.court}}; display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 80px; border: 3px solid rgba(255,255,255,0.85); box-sizing: border-box; display: block; position: relative"><span style="position: absolute; left: 0; right: 0; top: 50%; border-top: 3px solid rgba(255,255,255,0.85)"></span></span></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <span style="display: flex; justify-content: space-between; gap: 8px"><span class="h" style="font-weight: 800; font-size: 18px">{{v.name}}</span><span style="font-size: 13px; color: #525A75; white-space: nowrap">{{v.km}}</span></span>
+            <span style="font-size: 14px; color: #525A75">{{v.meta}}</span>
+            <span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{v.times}}" as="tm" hint-placeholder-count="3"><span style="font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 9px; background: #EEF2FF; color: #1F3FBF">{{tm}}</span></sc-for></span>
+            <span style="font-size: 14px; font-weight: 700">₱[PRICE]<span style="font-weight: 500; color: #525A75"> / hour</span></span>
+          </span>
+        </a>
+      </sc-for>
+    </section>
+
+    <!-- Map -->
+    <div style="flex: 1 1 480px; min-height: 900px; background: #E6ECF5; position: relative; overflow: hidden; border-left: 1px solid #E3E6F0">
+      <div aria-hidden="true" style="position: absolute; right: -10%; top: 0; width: 42%; height: 100%; background: #C9DAF0"></div>
+      <div aria-hidden="true" style="position: absolute; left: -10%; top: 38%; width: 130%; height: 16px; background: #FFFFFF; transform: rotate(-14deg)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 34%; top: -10%; width: 12px; height: 130%; background: #FFFFFF; transform: rotate(16deg)"></div>
+      <div aria-hidden="true" style="position: absolute; left: -5%; top: 70%; width: 80%; height: 10px; background: #FFFFFF; transform: rotate(6deg)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 10%; top: 10%; width: 120px; height: 90px; border-radius: 20px; background: #D3E7D6"></div>
+      <sc-for list="{{pins}}" as="p" hint-placeholder-count="5">
+        <span style="{{p.style}}">{{p.label}}</span>
+      </sc-for>
+      <div style="position: absolute; left: 50%; top: 24px; transform: translateX(-50%); background: #FFFFFF; border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 20px rgba(18,24,51,0.15); display: flex; gap: 8px; align-items: center"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #2346E8" aria-label="Search as I move the map">Search as I move the map</div>
+      <div style="position: absolute; right: 20px; bottom: 20px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 14px; box-shadow: 0 8px 20px rgba(18,24,51,0.15); overflow: hidden">
+        <button type="button" aria-label="Zoom in" style="width: 44px; height: 44px; border: 0; background: #FFFFFF; font-size: 20px; cursor: pointer">+</button>
+        <button type="button" aria-label="Zoom out" style="width: 44px; height: 44px; border: 0; border-top: 1px solid #E3E6F0; background: #FFFFFF; font-size: 20px; cursor: pointer">−</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = (label, on) => ({ label, style: 'display:flex;align-items:center;gap:6px;font:600 14px Plus Jakarta Sans,sans-serif;padding:10px 14px;min-height:44px;border-radius:999px;cursor:pointer;' + (on ? 'background:#EEF2FF;color:#1F3FBF;border:1px solid #2346E8' : 'background:#FFFFFF;color:#121833;border:1px solid #D5DAE8') });
+    const card = (sel) => 'display:flex;gap:16px;padding:12px;border-radius:22px;align-items:center;' + (sel ? 'border:2px solid #2346E8;background:#F7F9FF' : 'border:1px solid #E3E6F0;background:#FFFFFF');
+    const pin = (l, t, label, sel) => ({ label, style: 'position:absolute;left:' + l + ';top:' + t + ';font:700 13px Plus Jakarta Sans,sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(18,24,51,0.2);white-space:nowrap;' + (sel ? 'background:#FF7A4D;color:#1E0A02;transform:scale(1.12)' : 'background:#FFFFFF;color:#121833') });
+    return {
+      filters: [f('Today, 5–11 PM', true), f('Indoor AC', true), f('Price', false), f('Players', false), f('More filters', false)],
+      venues: [
+        { name: 'The Baseline Club', km: '2.1 km', meta: 'IT Park · Indoor AC · 10 courts', court: '#2D5DA8', times: ['6 PM', '7 PM', '9 PM'], cardStyle: card(true) },
+        { name: 'Apex Racquet Center', km: '3.4 km', meta: 'Banilad · Indoor · 12 courts', court: '#1F6B4E', times: ['5 PM', '8 PM'], cardStyle: card(false) },
+        { name: 'Talamban Smash Hall', km: '5.8 km', meta: 'Talamban · Indoor · 8 courts', court: '#2346E8', times: ['6 PM', '7 PM'], cardStyle: card(false) },
+        { name: 'Ayala Courtyard', km: '1.2 km', meta: 'Business Park · Outdoor · 4 courts', court: '#5B3FA0', times: ['7 PM', '8 PM', '9 PM'], cardStyle: card(false) },
+        { name: 'Mandaue Court House', km: '6.5 km', meta: 'Mandaue · Covered · 6 courts', court: '#0F766E', times: ['9 PM', '10 PM'], cardStyle: card(false) }
+      ],
+      pins: [pin('26%', '30%', '₱[PRICE] · Baseline', true), pin('52%', '20%', '₱[PRICE]', false), pin('38%', '52%', '₱[PRICE]', false), pin('16%', '62%', '₱[PRICE]', false), pin('60%', '74%', '₱[PRICE]', false)]
+    };
+  }
+}
+</script>
+</body>
+</html>

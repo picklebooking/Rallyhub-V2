@@ -40,7 +40,12 @@ describeIfDb('Court booking HTTP integrity', () => {
       });
   const occupied = (courtId: string) =>
     fixtures.db.courtSchedule.count({
-      where: occupiedOverlapWhere(courtId, slot, new Date(+slot + 3 * HOUR)),
+      where: occupiedOverlapWhere(
+        courtId,
+        slot,
+        new Date(+slot + 3 * HOUR),
+        new Date(),
+      ),
     });
   beforeAll(async () => {
     app = await createHttpTestApp((testApp) =>
@@ -49,10 +54,19 @@ describeIfDb('Court booking HTTP integrity', () => {
     fixtures = new HttpFixtures();
     for (let i = 0; i < 8; i++) users.push(await fixtures.signUp(app));
   });
+  async function bookingReadyCourt(
+    opts: { timezone?: string } = {},
+  ): Promise<{ tenantId: string; venueId: string; courtId: string }> {
+    const tenant = await fixtures.createTenant('ACTIVE');
+    const venue = await fixtures.createBookingReadyVenue(tenant.id, opts);
+    const court = await fixtures.createCourt(venue.id);
+    return { tenantId: tenant.id, venueId: venue.id, courtId: court.id };
+  }
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
 
   it('lets exactly one of 8 concurrent overlapping requests from different users win', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     // After the real session guard, align entry into the real service. No
     // production dependency or database operation is mocked or delayed.
     gate.arm(users.length);
@@ -81,7 +95,7 @@ describeIfDb('Court booking HTTP integrity', () => {
   });
 
   it('blocks a request on the court lock and rejects it once the holder commits an overlap', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     let release!: () => void;
     let signal!: () => void;
     const ready = new Promise<void>((resolve) => {
@@ -165,8 +179,8 @@ describeIfDb('Court booking HTTP integrity', () => {
 
   it('allows concurrent bookings on different courts', async () => {
     const courts = await Promise.all([
-      fixtures.createBookableCourt(),
-      fixtures.createBookableCourt(),
+      bookingReadyCourt(),
+      bookingReadyCourt(),
     ]);
     expect(
       (await Promise.all(courts.map((court) => post(court)))).map(
@@ -175,7 +189,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     ).toEqual([201, 201]);
   });
   it('allows back-to-back intervals', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     const responses = await Promise.all([
       post(court),
       post(court, users[1], new Date(+slot + HOUR)),
@@ -183,7 +197,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     expect(responses.map((r) => r.status)).toEqual([201, 201]);
   });
   it('allows a slot with only a vacant cancelled schedule', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await post(court).expect(201);
     await fixtures.db.courtSchedule.updateMany({
       where: { courtId: court.courtId },
@@ -196,7 +210,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     await post(court).expect(201);
   });
   it('owns both rows by the caller despite a spoofed email', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await post(court, users[0], slot, 1, users[1].email).expect(201);
     const booking = await fixtures.db.courtBooking.findFirstOrThrow({
       where: { courtId: court.courtId },
@@ -232,7 +246,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     'tenant-SUSPENDED',
     'tenant-PENDING',
   ] as const)('rejects unavailable %s', async (state) => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     if (state === 'court-MAINTENANCE' || state === 'court-INACTIVE')
       await fixtures.db.court.update({
         where: { id: court.courtId },
@@ -270,7 +284,7 @@ describeIfDb('Court booking HTTP integrity', () => {
     ).toBe(0);
   });
   it('accepts all ACTIVE and leaves existing occupancy intact after a status change', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await post(court).expect(201);
     await fixtures.db.court.update({
       where: { id: court.courtId },

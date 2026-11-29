@@ -4,12 +4,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useMemo } from "react"
 import type { ListOpenPlayQuery } from "@workspace/shared"
 
-import { AuthHeader } from "@/components/auth/auth-header"
-import { LandingFooter } from "@/components/home/landing-footer"
 import { localDayRange } from "@/components/open-play/open-play-dates"
 import { OpenPlayFilters } from "@/components/open-play/open-play-filters"
 import { OpenPlayIntro } from "@/components/open-play/open-play-intro"
 import { OpenPlayList } from "@/components/open-play/open-play-list"
+import { SiteFooter } from "@/components/site/shell/site-footer"
+import { SiteHeader } from "@/components/site/shell/site-header"
 
 function OpenPlayPage() {
   const router = useRouter()
@@ -41,8 +41,8 @@ function OpenPlayPage() {
 
   return (
     <>
-      <AuthHeader />
-      <main className="bg-background text-foreground min-h-svh pt-16">
+      <SiteHeader />
+      <main className="bg-background text-foreground">
         <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
           <OpenPlayIntro />
           <OpenPlayFilters
@@ -58,7 +58,7 @@ function OpenPlayPage() {
           />
         </div>
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </>
   )
 }

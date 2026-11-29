@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile court booking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6FB}
+a{text-decoration:none;color:inherit}
+.h{font-family:'Bricolage Grotesque',sans-serif}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:0 16px 2px}
+</style>
+</helmet>
+<div style="width: 100%; background: #F5F6FB; color: #121833; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 2100px; position: relative">
+
+  <!-- Photo -->
+  <div style="height: 260px; background: #2D5DA8; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+    <div style="width: 44%; height: 78%; border: 4px solid rgba(255,255,255,0.9); box-sizing: border-box; position: relative; transform: perspective(480px) rotateX(42deg)"><div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 4px solid rgba(255,255,255,0.9)"></div><div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 3px solid rgba(255,255,255,0.7)"></div><div style="position: absolute; left: 0; right: 0; top: 67%; border-top: 3px solid rgba(255,255,255,0.7)"></div></div>
+    <a href="MobileMarketplace.dc.html" aria-label="Back" style="position: absolute; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px">‹</a>
+    <div style="position: absolute; top: 14px; right: 14px; display: flex; gap: 8px">
+      <button type="button" aria-label="Share" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #121833"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></svg></button>
+      <button type="button" aria-label="Save venue" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #121833"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button>
+    </div>
+    <span style="position: absolute; bottom: 36px; right: 14px; background: rgba(18,24,51,0.8); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px">1 / 6</span>
+  </div>
+
+  <!-- Info -->
+  <section style="margin-top: -24px; position: relative; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 16px 4px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h1 class="h" style="margin: 0; font-weight: 800; font-size: 26px; letter-spacing: -0.5px; line-height: 1.1">The Baseline Club</h1>
+      <span class="h" style="font-weight: 800; font-size: 19px; color: #2346E8; white-space: nowrap">₱[PRICE]<span style="font-size: 13px; color: #525A75; font-weight: 600">/hr</span></span>
+    </div>
+    <span style="font-size: 14px; color: #525A75">IT Park, Lahug · Open until [CLOSE]</span>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{tags}}" as="tg" hint-placeholder-count="3"><span style="font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #EEF2FF; color: #1F3FBF">{{tg}}</span></sc-for></div>
+  </section>
+
+  <!-- Sticky tabs -->
+  <div role="tablist" style="position: sticky; top: 0; z-index: 4; background: #FFFFFF; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #E3E6F0; padding: 0 8px">
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button type="button" role="tab" onClick="{{tb.pick}}" aria-selected="{{tb.sel}}" style="{{tb.style}}">{{tb.label}}</button></sc-for>
+  </div>
+
+  <!-- BOOK -->
+  <sc-if value="{{onBook}}" hint-placeholder-val="{{ true }}">
+    <div style="padding: 16px 0 140px; display: flex; flex-direction: column; gap: 16px">
+      <div class="rail">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="{{d.style}}"><span style="font-size: 11px; font-weight: 700">{{d.dow}}</span><span style="font-size: 18px; font-weight: 800">{{d.num}}</span><span style="{{d.dot}}"></span></button></sc-for>
+      </div>
+
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; color: #525A75">View</span>
+          <div style="display: flex; gap: 4px">
+            <sc-for list="{{views}}" as="vw" hint-placeholder-count="2"><button type="button" onClick="{{vw.pick}}" aria-pressed="{{vw.pressed}}" style="{{vw.style}}">{{vw.label}}</button></sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- By court -->
+      <sc-if value="{{byCourt}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div class="rail">
+            <sc-for list="{{courtChips}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}"><span style="font-weight: 700; font-size: 14px">{{c.name}}</span><span style="{{c.subStyle}}">{{c.sub}}</span></button></sc-for>
+          </div>
+          <div style="padding: 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-if value="{{hasPast}}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{togglePast}}" style="grid-column: 1 / -1; min-height: 44px; border-radius: 12px; border: 1px dashed #B8C0DA; background: transparent; font: 600 13px 'Plus Jakarta Sans', sans-serif; color: #525A75; cursor: pointer">{{pastLabel}}</button>
+            </sc-if>
+            <sc-for list="{{courtSlots}}" as="s" hint-placeholder-count="6">
+              <sc-if value="{{s.isHead}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: #2346E8; padding-top: 8px; letter-spacing: 0.5px">{{s.head}}</span></sc-if>
+              <button type="button" onClick="{{s.pick}}" disabled="{{s.disabled}}" aria-pressed="{{s.pressed}}" style="{{s.style}}"><span style="font-size: 15px; font-weight: 700">{{s.time}}</span><span style="font-size: 12px; font-weight: 700">{{s.label}}</span></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Grid -->
+      <sc-if value="{{byGrid}}" hint-placeholder-val="{{ false }}">
+        <div style="margin: 0 16px; overflow: auto; max-height: 560px; background: #FFFFFF; border: 1px solid #E3E6F0; border-radius: 16px">
+          <div style="min-width: 560px">
+            <div style="display: grid; grid-template-columns: 80px repeat(6, minmax(0, 1fr)); background: #F5F6FB; border-bottom: 1px solid #E3E6F0; position: sticky; top: 0; z-index: 2">
+              <span style="padding: 10px; font-size: 12px; font-weight: 700; position: sticky; left: 0; background: #F5F6FB">Time</span>
+              <sc-for list="{{courtNames}}" as="cn" hint-placeholder-count="6"><span style="padding: 10px 4px; font-size: 12px; font-weight: 700; text-align: center">{{cn}}</span></sc-for>
+            </div>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 80px repeat(6, minmax(0, 1fr)); border-bottom: 1px solid #EEF0F5">
+                <span style="padding: 8px 10px; font-size: 12px; font-weight: 700; position: sticky; left: 0; background: #FFFFFF; border-right: 1px solid #EEF0F5; display: flex; align-items: center">{{r.time}}</span>
+                <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><span style="padding: 4px"><button type="button" onClick="{{c.pick}}" disabled="{{c.disabled}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.short}}</button></span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="padding: 0 16px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #3A4260">
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 6px"><span style="{{l.sw}}"></span>{{l.label}}</span></sc-for>
+      </div>
+
+      <a href="#" style="margin: 0 16px; border-radius: 20px; background: #FFF1EC; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 15px">Only need one spot?</span><span style="font-size: 13px; color: #525A75">Open Play here at 7 PM · 2 left</span></span>
+        <span style="background: #FF7A4D; color: #1E0A02; font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 999px">Join</span>
+      </a>
+    </div>
+  </sc-if>
+
+  <!-- OPEN PLAY -->
+  <sc-if value="{{onOpenPlay}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border: 1px solid #E3E6F0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span class="h" style="font-weight: 800; font-size: 22px">{{s.time}}</span><span style="font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #FFF1EC; color: #A33C12">{{s.level}}</span></div>
+          <span style="font-size: 14px; color: #525A75">{{s.court}}</span>
+          <div style="height: 6px; border-radius: 999px; background: #E3E6F0; overflow: hidden"><div style="height: 100%; width: {{s.fill}}; background: #2346E8"></div></div>
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 700">{{s.spots}}</span><a href="#" style="background: #FF7A4D; color: #1E0A02; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 999px">Join</a></div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- ABOUT -->
+  <sc-if value="{{onAbout}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 12px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E6F0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A4260">Ten air-conditioned indoor courts with cushioned surfaces and LED lighting, plus a players' lounge.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E3E6F0; padding-top: 14px"><span class="h" style="font-weight: 800; font-size: 17px">Amenities</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{amen}}" as="a" hint-placeholder-count="6"><span style="font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 999px; background: #F5F6FB; border: 1px solid #E3E6F0">{{a}}</span></sc-for></div></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E3E6F0; padding-top: 14px; font-size: 14px"><span class="h" style="font-weight: 800; font-size: 17px">Opening hours</span><span style="display: flex; justify-content: space-between"><span style="font-weight: 600">Sun – Thu</span><span style="color: #525A75">[OPEN] – [CLOSE]</span></span><span style="display: flex; justify-content: space-between"><span style="font-weight: 600">Fri – Sat</span><span style="color: #525A75">[OPEN] – [CLOSE]</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E3E6F0; padding-top: 14px; font-size: 14px"><span class="h" style="font-weight: 800; font-size: 17px">Contact</span><a href="#" style="min-height: 36px; display: flex; align-items: center; color: #2346E8; font-weight: 600">[PHONE]</a><a href="#" style="min-height: 36px; display: flex; align-items: center; color: #2346E8; font-weight: 600">Instagram ↗</a></div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6F0; border-radius: 20px; overflow: hidden">
+        <div style="height: 180px; background: #E6ECF5; position: relative; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -10%; top: 46%; width: 130%; height: 12px; background: #FFFFFF; transform: rotate(-12deg)"></div><div aria-hidden="true" style="position: absolute; left: 40%; top: -10%; width: 10px; height: 130%; background: #FFFFFF; transform: rotate(20deg)"></div><span aria-hidden="true" style="position: absolute; left: 50%; top: 40%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50% 50% 50% 0; background: #FF7A4D; border: 3px solid #FFFFFF; transform: rotate(-45deg)"></span></div>
+        <a href="#" style="display: flex; justify-content: center; align-items: center; min-height: 52px; font-weight: 700; font-size: 15px; border-top: 1px solid #E3E6F0">Get directions</a>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Sticky bottom bar -->
+  <sc-if value="{{showBar}}" hint-placeholder-val="{{ true }}">
+    <div style="position: sticky; bottom: 0; z-index: 5; margin-top: -120px; background: #FFFFFF; border-top: 1px solid #E3E6F0; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -10px 30px rgba(18,24,51,0.08)">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 700; font-size: 15px">{{selTitle}}</span><span style="font-size: 12px; color: #525A75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{selDetail}}</span></span>
+        <span class="h" style="font-weight: 800; font-size: 20px; white-space: nowrap">₱[TOTAL]</span>
+      </div>
+      <a href="MobileBooked.dc.html" style="{{ctaStyle}}">{{ctaLabel}}</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'book', day: 0, showPast: false, view: 'court', court: 1, sel: ['1|19', '1|20'] }; }
+  renderVals() {
+    const st = this.state;
+    const dows = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const fmt = (h) => { const n = Number(h) % 24; const s = n === 0 ? 12 : n > 12 ? n - 12 : n; return s + (n >= 12 ? ' PM' : ' AM'); };
+    const short = (h) => { const n = Number(h) % 24; return String(n === 0 ? 12 : n > 12 ? n - 12 : n) + (n >= 12 ? 'p' : 'a'); };
+    const courtNames = ['Court 1', 'Court 2', 'Court 3', 'Court 4', 'Court 5', 'Court 6'];
+    const NOW = 17;
+    const allHours = [];
+    for (let h = 6; h <= 23; h++) allHours.push(h);
+    const isToday = st.day === 0;
+    const pastCount = isToday ? allHours.filter((h) => h < NOW).length : 0;
+    const hours = isToday && !st.showPast ? allHours.filter((h) => h >= NOW) : allHours;
+    const seed = st.day * 7 + 3;
+    const status = (c, h) => {
+      if (isToday && h < NOW) return 'closed';
+      if (c === 2 && (h === 18 || h === 19)) return 'openplay';
+      if (c === 5 && h === 12) return 'closed';
+      if (c === 1 && (h === 19 || h === 20)) return 'free';
+      const v = (c * 13 + h * 7 + seed) % 10;
+      return h >= 17 ? (v < 6 ? 'booked' : 'free') : (v < 3 ? 'booked' : 'free');
+    };
+    const toggle = (k) => () => { const sel = st.sel.slice(); const i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); this.setState({ sel }); };
+    const cellStyle = (s, on, big) => {
+      const b = big ? 'width:100%;min-height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Plus Jakarta Sans,sans-serif;' : 'width:100%;min-height:44px;border-radius:10px;font:700 11px Plus Jakarta Sans,sans-serif;';
+      if (s === 'booked') return b + 'background:#EEF0F5;color:#8A91A8;border:0;cursor:not-allowed';
+      if (s === 'closed') return b + 'background:#FFFFFF;color:#B4231F;border:1px dashed #F0B4B2;cursor:not-allowed';
+      if (s === 'openplay') return b + 'background:#FFF1EC;color:#A33C12;border:1px solid #FFB8A0;cursor:pointer';
+      if (on) return b + 'background:#2346E8;color:#FFFFFF;border:0;cursor:pointer;box-shadow:0 6px 14px rgba(35,70,232,0.35)';
+      return b + 'background:#FFFFFF;color:#1F9D63;border:1px solid #BFE6CF;cursor:pointer';
+    };
+    const lbl = (s, on) => s === 'booked' ? 'Booked' : s === 'closed' ? 'Closed' : s === 'openplay' ? 'Open Play · 2 left' : on ? 'Selected' : 'Available';
+    const courtChips = courtNames.map((n, c) => {
+      const on = st.court === c;
+      const open = hours.filter((h) => status(c, h) === 'free').length;
+      return { name: n, sub: open + ' open', pressed: on ? 'true' : 'false', pick: () => this.setState({ court: c }),
+        subStyle: 'font-size:11px;font-weight:600;color:' + (on ? '#D3DBFF' : '#1F9D63'),
+        style: 'flex:0 0 auto;min-width:96px;min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 14px;cursor:pointer;font-family:Plus Jakarta Sans,sans-serif;' + (on ? 'background:#121833;color:#FFFFFF;border:0' : 'background:#FFFFFF;color:#121833;border:1px solid #E3E6F0') };
+    });
+    const courtSlots = hours.map((h) => {
+      const k = st.court + '|' + h; const s = status(st.court, h); const on = st.sel.indexOf(k) >= 0;
+      const head = isToday && h === NOW ? 'NOW' : h === 6 ? 'MORNING' : h === 12 ? 'AFTERNOON' : h === 17 ? 'EVENING' : '';
+      return { isHead: head !== '', head, time: fmt(h) + ' – ' + fmt(h + 1), label: isToday && h < NOW ? 'Passed' : lbl(s, on), disabled: s === 'booked' || s === 'closed', pressed: on ? 'true' : 'false',
+        pick: s === 'openplay' ? () => this.setState({ tab: 'openplay' }) : toggle(k), style: cellStyle(s, on, true) };
+    });
+    const rows = hours.map((h) => ({ time: short(h) + '–' + short(h + 1), cells: courtNames.map((cn, c) => {
+      const k = c + '|' + h; const s = status(c, h); const on = st.sel.indexOf(k) >= 0;
+      return { short: s === 'booked' ? '—' : s === 'closed' ? '×' : s === 'openplay' ? 'OP' : on ? '✓' : '', aria: cn + ' ' + fmt(h) + ' ' + lbl(s, on), disabled: s === 'booked' || s === 'closed', pressed: on ? 'true' : 'false',
+        pick: s === 'openplay' ? () => this.setState({ tab: 'openplay' }) : toggle(k), style: cellStyle(s, on, false) };
+    }) }));
+    const sel = st.sel.slice().sort();
+    const byC = {};
+    sel.forEach((k) => { const p = k.split('|'); (byC[p[0]] = byC[p[0]] || []).push(Number(p[1])); });
+    const detail = Object.keys(byC).map((c) => courtNames[Number(c)] + ' · ' + byC[c].sort((a, b) => a - b).map(fmt).join(', ')).join(' · ');
+    const tab = (id, label) => ({ label, sel: st.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }),
+      style: 'font:' + (st.tab === id ? '700' : '600') + ' 15px Plus Jakarta Sans,sans-serif;min-height:52px;border:0;background:transparent;cursor:pointer;margin-bottom:-1px;color:' + (st.tab === id ? '#2346E8;border-bottom:3px solid #2346E8' : '#525A75;border-bottom:3px solid transparent') });
+    const seg = (on) => 'min-height:40px;border:0;border-radius:999px;cursor:pointer;font:' + (on ? '700' : '600') + ' 13px Plus Jakarta Sans,sans-serif;' + (on ? 'background:#FFFFFF;color:#121833;box-shadow:0 2px 6px rgba(18,24,51,0.12)' : 'background:transparent;color:#525A75');
+    const sw = (bg, bd) => 'width:12px;height:12px;border-radius:4px;background:' + bg + ';border:1px solid ' + bd;
+    const n = sel.length;
+    return {
+      tags: ['Indoor AC', '6 courts', 'Paddle rental'],
+      amen: ['Free parking', 'Restrooms', 'Showers', 'Lockers', 'Paddle rental', 'Drinks'],
+      tabs: [tab('book', 'Book'), tab('openplay', 'Open Play'), tab('about', 'About')],
+      onBook: st.tab === 'book', onOpenPlay: st.tab === 'openplay', onAbout: st.tab === 'about',
+      days: dows.map((d, i) => { const on = st.day === i; const busy = (i * 5 + 2) % 3 === 0; return { dow: i === 0 ? 'Today' : d, num: String(7 + i), pressed: on ? 'true' : 'false', pick: () => this.setState({ day: i, sel: [], showPast: false }),
+        dot: 'width:6px;height:6px;border-radius:50%;background:' + (busy ? '#FF7A4D' : '#1F9D63'),
+        style: 'flex:0 0 58px;min-height:70px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:Plus Jakarta Sans,sans-serif;' + (on ? 'background:#2346E8;color:#FFFFFF;border:0' : 'background:#FFFFFF;color:#121833;border:1px solid #E3E6F0') }; }),
+      hasPast: pastCount > 0,
+      pastLabel: st.showPast ? 'Hide earlier times' : 'Show ' + pastCount + ' earlier hours',
+      togglePast: () => this.setState({ showPast: !st.showPast }),
+      views: [['court', 'By court'], ['grid', 'All courts']].map((v) => ({ label: v[1], pressed: st.view === v[0] ? 'true' : 'false', pick: () => this.setState({ view: v[0] }),
+        style: 'min-height:40px;padding:0 12px;border-radius:999px;cursor:pointer;font:' + (st.view === v[0] ? '700' : '600') + ' 13px Plus Jakarta Sans,sans-serif;' + (st.view === v[0] ? 'background:#121833;color:#FFFFFF;border:0' : 'background:#FFFFFF;color:#121833;border:1px solid #D5DAE8') })),
+      byCourt: st.view === 'court', byGrid: st.view === 'grid',
+      courtChips, courtSlots, courtNames: courtNames.map((c) => c.replace('Court ', 'C')), rows,
+      legend: [{ label: 'Available', sw: sw('#FFFFFF', '#1F9D63') }, { label: 'Selected', sw: sw('#2346E8', '#2346E8') }, { label: 'Booked', sw: sw('#EEF0F5', '#D5DAE8') }, { label: 'Open Play', sw: sw('#FFF1EC', '#FF7A4D') }, { label: 'Closed', sw: sw('#FFFFFF', '#B4231F') }],
+      sessions: [
+        { time: '6:00 PM', level: 'Beginner', court: 'Court 3 · 2 hrs', fill: '50%', spots: '4 of 8 spots left' },
+        { time: '7:00 PM', level: 'Intermediate', court: 'Court 3 · 2 hrs', fill: '75%', spots: '2 of 8 spots left' },
+        { time: '9:00 PM', level: 'Advanced', court: 'Court 5 · 1 hr', fill: '88%', spots: '1 spot left' }
+      ],
+      showBar: st.tab === 'book',
+      selTitle: n === 0 ? 'No slots selected' : n + ' slot' + (n === 1 ? '' : 's') + ' · ' + (st.day === 0 ? 'Today' : dows[st.day]) + ', Nov ' + (7 + st.day),
+      selDetail: n === 0 ? 'Tap an available time to start' : detail,
+      ctaLabel: n === 0 ? 'Select a time' : 'Continue to checkout',
+      ctaStyle: 'display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;font-weight:700;font-size:16px;' + (n === 0 ? 'background:#E3E6F0;color:#6A7290;pointer-events:none' : 'background:#FF7A4D;color:#1E0A02')
+    };
+  }
+}
+</script>
+</body>
+</html>

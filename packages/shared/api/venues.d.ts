@@ -92,3 +92,17 @@ export type VenueBookingSettingsResponse = PutVenueBookingSettingsRequest & {
   timezone: string
   isDefault: boolean
 }
+
+export type PutVenuePaymentSettingsRequest = {
+  hourlyRate: string
+  eveningRate?: string | null
+  eveningStartsAtMinute?: number
+}
+export type VenuePaymentSettingsResponse = {
+  venueId: string
+  hourlyRate: string | null
+  eveningRate: string | null
+  eveningStartsAtMinute: number
+  hasQr: boolean
+  qrUrl: string | null
+}

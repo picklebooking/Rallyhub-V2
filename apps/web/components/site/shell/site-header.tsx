@@ -1,0 +1,169 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { RiMenuLine } from "@remixicon/react"
+
+import { Button } from "@workspace/ui/components/button"
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@workspace/ui/components/sheet"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { AccountMenu } from "@/components/auth/account-menu"
+import { authClient } from "@/lib/auth/auth-client"
+
+import { RallyHubLogo } from "./logo"
+import { PillLink } from "./pill-link"
+
+const NAV_LINKS = [
+  { label: "Courts", href: "/venues" },
+  { label: "Open Play", href: "/open-play" },
+  { label: "Venues", href: "/venues" },
+  { label: "For facilities", href: "/sign-up" },
+]
+
+const COMPACT_LINKS = [
+  { id: "courts", label: "Courts", href: "/venues" },
+  { id: "open-play", label: "Open Play", href: "/open-play" },
+  { id: "facilities", label: "For facilities", href: "/sign-up" },
+] as const
+
+type SiteHeaderProps = {
+  /** Compact variant only: which nav item is the current page. */
+  active?: (typeof COMPACT_LINKS)[number]["id"]
+  variant?: "default" | "compact"
+  announcement?: { text: string; shortText?: string; href: string }
+}
+
+function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
+  const { data: session, isPending } = authClient.useSession()
+  const [open, setOpen] = useState(false)
+  const user = session?.user
+
+  if (variant === "compact") {
+    return (
+      <div className="site-theme bg-background text-foreground border-border border-b font-sans">
+        <header className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8">
+          <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
+            <RallyHubLogo />
+          </Link>
+          <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
+            {COMPACT_LINKS.map((link) => (
+              <Link
+                aria-current={link.id === active ? "page" : undefined}
+                className={cn(
+                  "hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                  link.id === active && "text-primary",
+                )}
+                href={link.href}
+                key={link.label}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex min-w-11 items-center justify-end">
+            {isPending ? null : user ? (
+              <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+            ) : (
+              <Link
+                className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+                href="/sign-in"
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
+        </header>
+      </div>
+    )
+  }
+
+  return (
+    <div className="site-theme bg-background text-foreground font-sans">
+      {announcement ? (
+        <Link
+          className="bg-coral text-coral-foreground block px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
+          href={announcement.href}
+        >
+          {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
+        </Link>
+      ) : null}
+      <header
+        className={cn(
+          "bg-background sticky top-0 z-30 border-b border-border md:static md:border-b-0",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8",
+          "h-16 md:h-[76px]",
+        )}
+      >
+        <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
+          <RallyHubLogo />
+        </Link>
+
+        <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              className="hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+              href={link.href}
+              key={link.label}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {isPending ? null : user ? (
+            <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+          ) : (
+            <Link
+              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"
+              href="/sign-in"
+            >
+              Sign in
+            </Link>
+          )}
+          <PillLink className="hidden md:inline-flex" href="/venues" tone="ink">
+            Book a court
+          </PillLink>
+          <Sheet onOpenChange={setOpen} open={open}>
+            <SheetTrigger asChild>
+              <Button aria-label="Open menu" className="size-11 rounded-xl md:hidden" size="icon" variant="outline">
+                <RiMenuLine className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="site-theme font-sans" side="right">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetDescription className="sr-only">Site navigation</SheetDescription>
+              <nav aria-label="Mobile" className="flex flex-col gap-1 p-4 pt-12 text-lg font-semibold">
+                {NAV_LINKS.map((link) => (
+                  <Link
+                    className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    href={link.href}
+                    key={link.label}
+                    onClick={() => setOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                {user ? null : (
+                  <Link
+                    className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    href="/sign-in"
+                    onClick={() => setOpen(false)}
+                  >
+                    Sign in
+                  </Link>
+                )}
+                <PillLink className="mt-3" href="/venues" onClick={() => setOpen(false)} size="lg" tone="ink">
+                  Book a court
+                </PillLink>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </header>
+    </div>
+  )
+}
+
+export { SiteHeader }

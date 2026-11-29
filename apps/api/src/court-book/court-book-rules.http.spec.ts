@@ -23,6 +23,15 @@ describeIfDb('Court booking venue rules HTTP', () => {
     fixtures = new HttpFixtures();
     caller = await fixtures.signUp(app);
   });
+  async function bookingReadyCourt(
+    opts: { timezone?: string } = {},
+  ): Promise<{ tenantId: string; venueId: string; courtId: string }> {
+    const tenant = await fixtures.createTenant('ACTIVE');
+    const venue = await fixtures.createBookingReadyVenue(tenant.id, opts);
+    const court = await fixtures.createCourt(venue.id);
+    return { tenantId: tenant.id, venueId: venue.id, courtId: court.id };
+  }
+  afterEach(() => fixtures.expireHolds());
   afterAll(() => teardownHttpSuite(app, fixtures));
   const post = (
     court: Court,
@@ -94,7 +103,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     'rejects default slot minute %s duration %s',
     async (minute, duration, code) => {
       await reject(
-        await fixtures.createBookableCourt(),
+        await bookingReadyCourt(),
         localSlot(TZ, 1, minute),
         duration,
         code,
@@ -102,21 +111,18 @@ describeIfDb('Court booking venue rules HTTP', () => {
     },
   );
   it('accepts a booking ending exactly at default midnight', async () => {
-    await post(
-      await fixtures.createBookableCourt(),
-      localSlot(TZ, 1, 1380),
-    ).expect(201);
+    await post(await bookingReadyCourt(), localSlot(TZ, 1, 1380)).expect(201);
   });
   it('rejects a start 61 days ahead', async () => {
     await reject(
-      await fixtures.createBookableCourt(),
+      await bookingReadyCourt(),
       localSlot(TZ, 61, 600),
       1,
       'BEYOND_HORIZON',
     );
   });
   async function configured(): Promise<Court> {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await fixtures.setBookingSettings(court.venueId, {
       minDurationHours: 1,
       maxDurationHours: 3,
@@ -156,7 +162,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     );
   });
   it('treats settings with no hours as closed every day', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await fixtures.setBookingSettings(court.venueId, {
       minDurationHours: 1,
       maxDurationHours: 8,
@@ -168,28 +174,24 @@ describeIfDb('Court booking venue rules HTTP', () => {
   });
   it('rejects a past instant and rolls the entire transaction back', async () => {
     await reject(
-      await fixtures.createBookableCourt(),
+      await bookingReadyCourt(),
       new Date(Date.now() - HOUR),
       1,
       'START_IN_PAST',
     );
   });
   it.each([0, -1])('rejects duration %s without writes', async (duration) => {
-    await reject(
-      await fixtures.createBookableCourt(),
-      localSlot(TZ, 1, 600),
-      duration,
-    );
+    await reject(await bookingReadyCourt(), localSlot(TZ, 1, 600), duration);
   });
   it('rejects date-only input', async () => {
     await reject(
-      await fixtures.createBookableCourt(),
+      await bookingReadyCourt(),
       localSlot(TZ, 1, 600).toISOString().slice(0, 10),
       1,
     );
   });
   it('stores an offset instant equivalently to Z, evaluating the venue zone', async () => {
-    const court = await fixtures.createBookableCourt({
+    const court = await bookingReadyCourt({
       timezone: 'Asia/Kolkata',
     });
     const instant = localSlot(TZ, 1, 600);
@@ -224,7 +226,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     expect(booking.bookDate).toEqual(new Date(date));
   });
   it('fails closed on a legacy invalid stored timezone', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await fixtures.db.venue.update({
       where: { id: court.venueId },
       data: { timezone: 'Not/AZone' },
@@ -232,7 +234,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     await reject(court, localSlot(TZ, 1, 600), 1, undefined, false, 409);
   });
   it('hosts valid Open Play with exactly one booker seat', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await post(court, localSlot(TZ, 1, 600), 1, true).expect(201);
     const seats = await fixtures.db.openPlaySeat.findMany({
       where: { booking: { courtId: court.courtId } },
@@ -242,7 +244,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
   });
   it('rejects Open Play outside hours with no booking or seat', async () => {
     await reject(
-      await fixtures.createBookableCourt(),
+      await bookingReadyCourt(),
       localSlot(TZ, 1, 300),
       1,
       'OUTSIDE_OPENING_HOURS',
@@ -250,7 +252,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     );
   });
   it('rolls back the court lock when the venue is not bookable', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     await fixtures.db.venue.update({
       where: { id: court.venueId },
       data: { status: 'SUSPENDED' },
@@ -258,7 +260,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
     await reject(court, localSlot(TZ, 1, 600), 1, undefined, false, 409);
   });
   it('rolls back the court lock when the slot is taken', async () => {
-    const court = await fixtures.createBookableCourt();
+    const court = await bookingReadyCourt();
     const start = localSlot(TZ, 1, 600);
     await post(court, start).expect(201);
     const before = await fixtures.db.court.findUniqueOrThrow({

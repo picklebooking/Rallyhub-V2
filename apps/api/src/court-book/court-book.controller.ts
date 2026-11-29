@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { ReservationCreateThrottlerGuard } from '../common/guards/reservation-throttler.guard';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { MainRoute } from '../constants/routes.constant';
 import { CreateBookingResponse } from '../models/create-booking.model';
@@ -19,6 +20,7 @@ export class CourtBookController {
   constructor(private readonly courtBookService: CourtBookService) {}
 
   @Post(MainRoute.SUB_ROUTE.CREATE_BOOKING)
+  @UseGuards(ReservationCreateThrottlerGuard)
   /**
    * Creates a new court booking.
    *
