@@ -35,7 +35,7 @@ function UpNext({
       className="rounded-3xl border border-border bg-card p-5 md:p-6"
     >
       <h2
-        className="font-heading text-xl font-semibold tracking-[-0.02em]"
+        className="font-heading text-xl font-bold tracking-[-0.02em]"
         id="next-heading"
       >
         Up next

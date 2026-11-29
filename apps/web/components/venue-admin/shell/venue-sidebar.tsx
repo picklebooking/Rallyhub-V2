@@ -35,7 +35,7 @@ function BrandMark() {
           <path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0" />
         </svg>
       </span>
-      <span className="font-heading text-lg font-semibold tracking-[-0.02em]">
+      <span className="font-heading text-lg font-bold tracking-[-0.02em]">
         RallyHub
       </span>
     </Link>

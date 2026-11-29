@@ -23,12 +23,12 @@ function RevenueChart({
       className="rounded-3xl border border-border bg-card p-5 md:p-6"
     >
       <h2
-        className="font-heading text-xl font-semibold tracking-[-0.02em]"
+        className="font-heading text-xl font-bold tracking-[-0.02em]"
         id="revenue-heading"
       >
         Revenue, last 7 days
       </h2>
-      <p className="mt-3 font-heading text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+      <p className="mt-3 font-heading text-[28px] leading-none font-bold tracking-[-0.03em] tabular-nums">
         {formatPrice(total)}
       </p>
       <ol className="mt-5 flex items-end gap-2.5">
