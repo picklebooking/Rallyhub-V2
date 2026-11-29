@@ -33,3 +33,23 @@ test("accepts a venue returnTo after an encode/decode round trip", () => {
   const path = "/venues/the-baseline-club?date=2026-12-01&resume=1"
   assert.equal(safeReturnTo(decodeURIComponent(encodeURIComponent(path))), path)
 })
+test("accepts exactly /onboard with one base64url invite parameter", () => {
+  const path = "/onboard?invite=AbC_def-0123456789AbC_def-0123456789xyz"
+  assert.equal(safeReturnTo(path), path)
+})
+test("rejects onboard returns with extra parameters, odd characters or no invite", () => {
+  for (const input of [
+    "/onboard",
+    "/onboard?invite=",
+    "/onboard?invite=short",
+    "/onboard?invite=AbC_def-0123456789AbC_def-0123456789xyz&next=https://evil.com",
+    "/onboard?next=x&invite=AbC_def-0123456789AbC_def-0123456789xyz",
+    "/onboard?invite=AbC_def-0123456789AbC_def-0123456789xyz/../x",
+    "/onboard?invite=AbC_def-0123456789AbC def-0123456789xyz",
+    "/onboard?invite=AbC_def-0123456789AbC%5Cdef-0123456789xyz",
+    "/onboard/x?invite=AbC_def-0123456789AbC_def-0123456789xyz",
+    "//onboard?invite=AbC_def-0123456789AbC_def-0123456789xyz",
+    "/onboard?invite=AbC_def-0123456789AbC_def-0123456789xyz\n",
+  ])
+    assert.equal(safeReturnTo(input), null, input)
+})
