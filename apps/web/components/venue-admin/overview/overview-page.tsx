@@ -10,6 +10,8 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { CourtSchedule } from "@/components/venue-admin/overview/court-schedule"
 import { KpiStrip } from "@/components/venue-admin/overview/kpi-strip"
 import { PaymentsQueue } from "@/components/venue-admin/overview/payments-queue"
+import { SetupChecklist } from "@/components/venue-admin/overview/setup-checklist"
+import { VenueLiveNotice } from "@/components/venue-admin/overview/venue-live-notice"
 import { RevenueChart } from "@/components/venue-admin/overview/revenue-chart"
 import { UpNext } from "@/components/venue-admin/overview/up-next"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
@@ -138,6 +140,10 @@ function OverviewPage() {
         </div>
       ) : (
         <>
+          <VenueLiveNotice key={venue.id} venue={venue} />
+          {venue.status === "PENDING" ? (
+            <SetupChecklist venue={venue} venueCount={venues.length} />
+          ) : null}
           <KpiStrip date={data.date} kpis={data.kpis} />
           <div className="flex flex-wrap items-start gap-6">
             <div className="flex min-w-0 flex-[999_1_620px] flex-col gap-6">

@@ -9,6 +9,7 @@ import {
 import type { CourtStatus } from "@workspace/shared"
 import { toast } from "sonner"
 
+import { managedVenuesKey } from "@/hooks/venue-admin/use-venue-admin"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import {
   createCourt,
@@ -25,6 +26,8 @@ function refresh(client: QueryClient, venueId: string) {
     client.invalidateQueries({ queryKey: courtsKey(venueId) }),
     client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
     client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
+    // An active court can complete setup and activate the venue server-side.
+    client.invalidateQueries({ queryKey: managedVenuesKey }),
   ])
 }
 

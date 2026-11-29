@@ -60,6 +60,8 @@ function useSavePaymentSettings(venueId: string) {
     retry: false,
     onSuccess: (data) => {
       client.setQueryData(paymentSettingsKey(venueId), data)
+      // Saving rates can complete setup, which activates the venue server-side.
+      void client.invalidateQueries({ queryKey: managedVenuesKey })
       toast.success("Payment settings saved")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
@@ -81,6 +83,7 @@ function useUploadQr(venueId: string) {
     retry: false,
     onSuccess: (data) => {
       client.setQueryData(paymentSettingsKey(venueId), data)
+      void client.invalidateQueries({ queryKey: managedVenuesKey })
       toast.success("QR code updated")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
@@ -150,6 +153,7 @@ function useOpenReceipt() {
 }
 
 export {
+  managedVenuesKey,
   useManagedVenues,
   useOpenReceipt,
   usePaymentSettings,
