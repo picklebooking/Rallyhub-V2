@@ -14,7 +14,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 
 const BOX =
-  "flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl border border-hero-foreground/15 bg-hero-foreground/5 px-3.5 py-2 text-left text-hero-foreground"
+  "flex min-h-14 w-full items-center justify-between gap-2 rounded-[14px] border border-hero-foreground/15 bg-hero-foreground/5 px-3.5 py-2 text-left text-hero-foreground"
 
 function VenueName({ name }: { name: string }) {
   return (
@@ -30,7 +30,7 @@ function VenueName({ name }: { name: string }) {
 function VenueSwitcher() {
   const { venues, venue, setVenueId, isPending } = useSelectedVenue()
 
-  if (isPending) return <Skeleton className="h-14 w-full rounded-2xl bg-hero-foreground/10" />
+  if (isPending) return <Skeleton className="h-14 w-full rounded-[14px] bg-hero-foreground/10" />
   if (!venue) return null
   if (venues.length < 2)
     return (

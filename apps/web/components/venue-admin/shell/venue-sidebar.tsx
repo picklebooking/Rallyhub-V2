@@ -66,7 +66,7 @@ function NavLink({
     <Link
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-hero-muted outline-none transition-colors hover:bg-hero-foreground/10 hover:text-hero-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted outline-none transition-colors hover:bg-hero-foreground/10 hover:text-hero-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
         active && "bg-hero-foreground/10 text-hero-foreground"
       )}
       href={href}
@@ -116,7 +116,7 @@ function SoonItem({
   return (
     <div
       aria-disabled="true"
-      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-hero-muted/60"
+      className="flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted/60"
     >
       <Icon aria-hidden="true" className="size-[18px]" />
       <span className="flex-1">{children}</span>

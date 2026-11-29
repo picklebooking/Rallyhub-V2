@@ -51,7 +51,7 @@ function PaymentsQueue({
   return (
     <section
       aria-labelledby="queue-heading"
-      className="rounded-3xl border border-border bg-card p-5 md:p-6"
+      className="rounded-[24px] border border-border bg-card p-5 md:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2

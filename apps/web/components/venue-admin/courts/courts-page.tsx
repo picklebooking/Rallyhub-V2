@@ -131,7 +131,7 @@ function CourtsPage() {
 
       <section
         aria-labelledby="add-court"
-        className="rounded-3xl border border-border bg-card p-5 md:p-6"
+        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
       >
         <h2
           className="font-heading text-xl font-bold tracking-[-0.02em]"
@@ -169,7 +169,7 @@ function CourtsPage() {
 
       <section
         aria-labelledby="court-list"
-        className="rounded-3xl border border-border bg-card p-5 md:p-6"
+        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
       >
         <h2
           className="font-heading text-xl font-bold tracking-[-0.02em]"

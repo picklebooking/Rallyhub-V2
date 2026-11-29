@@ -29,15 +29,15 @@ function OverviewSkeleton() {
   return (
     <div aria-label="Loading the day" className="space-y-6" role="status">
       <span className="sr-only">Loading the day…</span>
-      <Skeleton className="h-32 w-full rounded-3xl" />
+      <Skeleton className="h-32 w-full rounded-[24px]" />
       <div className="flex flex-wrap gap-6">
         <div className="min-w-0 flex-[999_1_620px] space-y-6">
-          <Skeleton className="h-64 w-full rounded-3xl" />
-          <Skeleton className="h-80 w-full rounded-3xl" />
+          <Skeleton className="h-64 w-full rounded-[24px]" />
+          <Skeleton className="h-80 w-full rounded-[24px]" />
         </div>
         <div className="min-w-0 flex-[1_1_320px] space-y-6">
-          <Skeleton className="h-72 w-full rounded-3xl" />
-          <Skeleton className="h-64 w-full rounded-3xl" />
+          <Skeleton className="h-72 w-full rounded-[24px]" />
+          <Skeleton className="h-64 w-full rounded-[24px]" />
         </div>
       </div>
     </div>
@@ -118,7 +118,7 @@ function OverviewPage() {
         </p>
       ) : dashboard.isError || !data ? (
         <div
-          className="flex flex-col items-start gap-3 rounded-3xl border border-border bg-card p-6"
+          className="flex flex-col items-start gap-3 rounded-[24px] border border-border bg-card p-6"
           role="alert"
         >
           <p className="font-medium">

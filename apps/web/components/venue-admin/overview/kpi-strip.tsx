@@ -20,7 +20,7 @@ function KpiStrip({ date, kpis }: { date: string; kpis: VenueDashboardKpis }) {
   return (
     <section
       aria-label="At a glance"
-      className="grid overflow-hidden rounded-3xl border border-border bg-card sm:grid-cols-2 xl:grid-cols-4 [&>*]:border-b [&>*]:border-line-soft xl:[&>*]:border-b-0 xl:[&>*+*]:border-l"
+      className="grid overflow-hidden rounded-[24px] border border-border bg-card sm:grid-cols-2 xl:grid-cols-4 [&>*]:border-b [&>*]:border-line-soft xl:[&>*]:border-b-0 xl:[&>*+*]:border-l"
     >
       <div className={CELL}>
         <span className={LABEL}>Revenue</span>

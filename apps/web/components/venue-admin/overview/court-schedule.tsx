@@ -55,7 +55,7 @@ function CourtSchedule({
   return (
     <section
       aria-labelledby="schedule-heading"
-      className="rounded-3xl border border-border bg-card p-5 md:p-6"
+      className="rounded-[24px] border border-border bg-card p-5 md:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2

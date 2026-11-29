@@ -176,6 +176,7 @@
 }
 
 .site-theme {
+  --radius: 0.5rem;
   --background: #FFFFFF;
   --foreground: #121833;
   --card: #FFFFFF;
