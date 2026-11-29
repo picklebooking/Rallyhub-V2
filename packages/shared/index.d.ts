@@ -83,3 +83,9 @@ export type {
   VenueScheduleDay,
   VenueScheduleResponse,
 } from "./api/venue-schedule"
+
+export type {
+  VenueOpenPlayQuery,
+  VenueOpenPlayGame,
+  VenueOpenPlayResponse,
+} from "./api/venue-open-play"
