@@ -70,3 +70,10 @@ export type {
   ListVenueReservationsQuery,
   ListVenueReservationsResponse,
 } from "./api/reservations"
+
+export type {
+  VenueDashboardBlock,
+  VenueDashboardCourt,
+  VenueDashboardKpis,
+  VenueDashboardResponse,
+} from "./api/venue-dashboard"
