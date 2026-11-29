@@ -124,7 +124,9 @@ export function buildKpis(args: {
   const revenueDeltaPercent =
     previousRevenue === 0
       ? null
-      : ((currentRevenue - previousRevenue) / previousRevenue) * 100;
+      : Math.round(
+          ((currentRevenue - previousRevenue) / previousRevenue) * 100,
+        );
 
   let courtHoursOpen = 0;
   let openStart: Date | null = null;
@@ -145,6 +147,12 @@ export function buildKpis(args: {
   }
 
   const courtHoursBooked = liveItems.reduce((sum, item) => {
+    if (
+      !courts.some(
+        (court) => court.id === item.courtId && court.status === 'ACTIVE',
+      )
+    )
+      return sum;
     if (!openStart || !openEnd) return sum;
     const start = Math.max(
       item.start.getTime(),

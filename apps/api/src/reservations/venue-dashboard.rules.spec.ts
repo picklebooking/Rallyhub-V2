@@ -102,6 +102,20 @@ describe('venue dashboard rules', () => {
     expect(kpis.courtHoursOpen).toBe(1);
   });
 
+  it('excludes bookings on non-active courts from booked hours', () => {
+    const kpis = buildKpis({
+      items: [item({ courtId: 'maintenance' })],
+      courts: [{ id: 'maintenance', status: 'MAINTENANCE' }],
+      window: { startMinute: 0, endMinute: 1440 },
+      day: dayWindow(date, 'UTC'),
+      date,
+      timezone: 'UTC',
+      now,
+      pendingSubmittedAt: [],
+    });
+    expect(kpis.courtHoursBooked).toBe(0);
+  });
+
   it('returns closed utilization without NaN when there is no window', () => {
     const kpis = buildKpis({
       items: [],
@@ -146,7 +160,7 @@ describe('venue dashboard rules', () => {
         item({
           reservationId: 'current',
           start: new Date('2026-11-29T15:30:00Z'),
-          price: '75.00',
+          price: '51.25',
         }),
       ],
       courts: [],
@@ -157,7 +171,7 @@ describe('venue dashboard rules', () => {
       now,
       pendingSubmittedAt: [],
     });
-    expect(kpis.revenueDeltaPercent).toBe(50);
+    expect(kpis.revenueDeltaPercent).toBe(3);
   });
 
   it('returns null oldest waiting time when no payment was submitted', () => {

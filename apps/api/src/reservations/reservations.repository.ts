@@ -11,6 +11,50 @@ import {
   type CreateReservationArgs,
   type CreateReservationOutcome,
 } from './reservation-types';
+import { blockingScheduleWhere } from '../court-book/court-book.repository';
+
+const DASHBOARD_VENUE_SELECT = {
+  id: true,
+  tenantId: true,
+  timezone: true,
+  courts: {
+    select: { id: true, name: true, status: true },
+    orderBy: { name: 'asc' },
+  },
+  bookingSettings: {
+    select: {
+      openingHours: {
+        select: { weekday: true, opensAtMinute: true, closesAtMinute: true },
+      },
+    },
+  },
+} satisfies Prisma.VenueSelect;
+
+const DASHBOARD_SCHEDULE_SELECT = {
+  courtId: true,
+  bookedDate: true,
+  dateTimeVacant: true,
+  referenceId: true,
+  reservation: {
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      holdExpiresAt: true,
+      user: { select: { name: true } },
+      bookings: {
+        select: { courtId: true, referenceId: true, totalPrice: true },
+      },
+    },
+  },
+} satisfies Prisma.CourtScheduleSelect;
+
+export type DashboardVenueRecord = Prisma.VenueGetPayload<{
+  select: typeof DASHBOARD_VENUE_SELECT;
+}>;
+export type DashboardScheduleRecord = Prisma.CourtScheduleGetPayload<{
+  select: typeof DASHBOARD_SCHEDULE_SELECT;
+}>;
 
 export const RESERVATION_INCLUDE = {
   venue: {
@@ -72,6 +116,41 @@ export class ReservationsRepository {
       where: { id: venueId },
       select: { id: true, tenantId: true },
     });
+  }
+
+  findDashboardVenue(venueId: string): Promise<DashboardVenueRecord | null> {
+    return this.prisma.db.venue.findUnique({
+      where: { id: venueId },
+      select: DASHBOARD_VENUE_SELECT,
+    });
+  }
+
+  listDashboardSchedules(
+    venueId: string,
+    start: Date,
+    end: Date,
+    now: Date,
+  ): Promise<DashboardScheduleRecord[]> {
+    return this.prisma.db.courtSchedule.findMany({
+      where: {
+        venueId,
+        bookedDate: { lt: end },
+        dateTimeVacant: { gt: start },
+        ...blockingScheduleWhere(now),
+      },
+      select: DASHBOARD_SCHEDULE_SELECT,
+      orderBy: [{ bookedDate: 'asc' }, { courtId: 'asc' }],
+    });
+  }
+
+  async listPaymentSubmittedAt(venueId: string): Promise<Date[]> {
+    const reservations = await this.prisma.db.reservation.findMany({
+      where: { venueId, status: 'PAYMENT_SUBMITTED' },
+      select: { submittedAt: true, createdAt: true },
+    });
+    return reservations.map(
+      (reservation) => reservation.submittedAt ?? reservation.createdAt,
+    );
   }
 
   list(
