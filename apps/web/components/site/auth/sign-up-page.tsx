@@ -5,13 +5,11 @@ import { useState } from "react"
 
 import { AuthForm } from "@/components/auth/auth-form"
 import { CheckInbox } from "@/components/site/auth/check-inbox"
-import { RolePicker, type AuthRole } from "@/components/site/auth/role-picker"
 import { RallyHubLogo } from "@/components/site/shell/logo"
 
-type SignUpPageProps = { initialRole: AuthRole; returnTo?: string | null }
+type SignUpPageProps = { returnTo?: string | null }
 
-function SignUpPage({ initialRole, returnTo }: SignUpPageProps) {
-  const [role, setRole] = useState<AuthRole>(initialRole)
+function SignUpPage({ returnTo }: SignUpPageProps) {
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
 
   return (
@@ -63,15 +61,6 @@ function SignUpPage({ initialRole, returnTo }: SignUpPageProps) {
               <p className="text-base text-muted-foreground">
                 Free to join. Book your first court in a minute.
               </p>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              <RolePicker onChange={setRole} value={role} />
-              {role === "venue" ? (
-                <p className="text-[13px] text-muted-foreground" role="status">
-                  Venue setup isn&apos;t open yet — you&apos;ll start with a
-                  player account.
-                </p>
-              ) : null}
             </div>
             <AuthForm
               mode="sign-up"
