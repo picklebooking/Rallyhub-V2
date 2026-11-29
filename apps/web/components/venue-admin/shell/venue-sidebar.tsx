@@ -4,8 +4,13 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   RiBankCardLine,
+  RiCalendarLine,
+  RiGroupLine,
+  RiLayoutGridLine,
+  RiListUnordered,
+  RiPriceTag3Line,
+  RiUserLine,
   RiDashboardLine,
-  RiSettings3Line,
 } from "@remixicon/react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -81,6 +86,47 @@ function NavLink({
   )
 }
 
+type NavItem = {
+  label: string
+  path: string
+  icon: typeof RiDashboardLine
+  exact?: boolean
+  /** False until the page ships; shown disabled rather than as a dead link. */
+  ready: boolean
+}
+
+const NAV: NavItem[] = [
+  { label: "Overview", path: "/venue-admin", icon: RiDashboardLine, exact: true, ready: true },
+  { label: "Calendar", path: "/venue-admin/calendar", icon: RiCalendarLine, ready: false },
+  { label: "Bookings", path: "/venue-admin/bookings", icon: RiListUnordered, ready: false },
+  { label: "Payments", path: "/venue-admin/payments", icon: RiBankCardLine, ready: true },
+  { label: "Courts", path: "/venue-admin/courts", icon: RiLayoutGridLine, ready: true },
+  { label: "Rates and hours", path: "/venue-admin/rates", icon: RiPriceTag3Line, ready: false },
+  { label: "Open Play", path: "/venue-admin/open-play", icon: RiGroupLine, ready: false },
+  { label: "Team", path: "/venue-admin/team", icon: RiUserLine, ready: false },
+]
+
+function SoonItem({
+  children,
+  icon: Icon,
+}: {
+  children: string
+  icon: typeof RiDashboardLine
+}) {
+  return (
+    <div
+      aria-disabled="true"
+      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-hero-muted/60"
+    >
+      <Icon aria-hidden="true" className="size-[18px]" />
+      <span className="flex-1">{children}</span>
+      <span className="rounded-full border border-hero-foreground/20 px-2 py-0.5 text-[11px] font-medium text-hero-muted/70">
+        Soon
+      </span>
+    </div>
+  )
+}
+
 /** Shared by the desktop sidebar and the mobile menu. */
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
@@ -95,31 +141,28 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       <BrandMark />
       <VenueSwitcher />
       <nav aria-label="Venue workspace" className="flex flex-1 flex-col gap-1">
-        <NavLink
-          active={pathname === "/venue-admin"}
-          href={href("/venue-admin")}
-          icon={RiDashboardLine}
-          onNavigate={onNavigate}
-        >
-          Overview
-        </NavLink>
-        <NavLink
-          active={pathname.startsWith("/venue-admin/payments")}
-          badge={toVerify}
-          href={href("/venue-admin/payments")}
-          icon={RiBankCardLine}
-          onNavigate={onNavigate}
-        >
-          Payments
-        </NavLink>
-        <NavLink
-          active={pathname.startsWith("/settings")}
-          href="/settings"
-          icon={RiSettings3Line}
-          onNavigate={onNavigate}
-        >
-          Settings
-        </NavLink>
+        {NAV.map((item) =>
+          item.ready ? (
+            <NavLink
+              active={
+                item.exact
+                  ? pathname === item.path
+                  : pathname.startsWith(item.path)
+              }
+              badge={item.path === "/venue-admin/payments" ? toVerify : undefined}
+              href={href(item.path)}
+              icon={item.icon}
+              key={item.path}
+              onNavigate={onNavigate}
+            >
+              {item.label}
+            </NavLink>
+          ) : (
+            <SoonItem icon={item.icon} key={item.path}>
+              {item.label}
+            </SoonItem>
+          )
+        )}
       </nav>
       <div className="flex items-center gap-3 border-t border-hero-foreground/15 px-1 pt-4">
         <AccountMenu

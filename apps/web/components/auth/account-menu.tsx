@@ -4,6 +4,7 @@ import {
   RiBuilding2Line,
   RiCalendarEventLine,
   RiLogoutBoxRLine,
+  RiSettings3Line,
 } from "@remixicon/react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -46,6 +47,9 @@ function AccountMenu({ contentClassName, email, imageUrl, name }: AccountMenuPro
         <DropdownMenuItem asChild><Link href="/bookings"><RiCalendarEventLine />My bookings</Link></DropdownMenuItem>
         {managed.data?.venues.length ? (
           <DropdownMenuItem asChild><Link href="/venue-admin"><RiBuilding2Line />Venue workspace</Link></DropdownMenuItem>
+        ) : null}
+        {managed.data?.venues.length ? (
+          <DropdownMenuItem asChild><Link href="/settings"><RiSettings3Line />Settings</Link></DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}><RiLogoutBoxRLine />Sign out</DropdownMenuItem>
