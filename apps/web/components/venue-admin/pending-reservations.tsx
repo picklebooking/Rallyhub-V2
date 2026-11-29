@@ -52,16 +52,24 @@ function PendingReservations({ venueId }: { venueId: string }) {
   const refreshing = submitted.isFetching || held.isFetching
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Reservations to review</h2>
+    <section
+      aria-labelledby="review-heading"
+      className="rounded-[24px] border border-border bg-card p-5 md:p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          className="font-heading text-xl font-bold tracking-[-0.02em]"
+          id="review-heading"
+        >
+          Reservations to review
+        </h2>
         <Button
           disabled={refreshing}
           onClick={() => {
             void submitted.refetch()
             void held.refetch()
           }}
-          size="sm"
+          className="min-h-11 rounded-full px-4"
           type="button"
           variant="outline"
         >
@@ -70,8 +78,8 @@ function PendingReservations({ venueId }: { venueId: string }) {
         </Button>
       </div>
 
-      <Tabs defaultValue="verification">
-        <TabsList>
+      <Tabs className="mt-4" defaultValue="verification">
+        <TabsList className="h-auto bg-surface-soft">
           <TabsTrigger value="verification">
             Awaiting verification
             <Badge variant="secondary">{tabs.verification.length}</Badge>
@@ -138,7 +146,7 @@ function ReservationList({
     )
   if (rows.length === 0)
     return (
-      <Empty className="mt-3 border">
+      <Empty className="mt-3 rounded-[20px] border border-dashed">
         <EmptyHeader>
           <EmptyTitle>All caught up</EmptyTitle>
           <EmptyDescription>{emptyText}</EmptyDescription>

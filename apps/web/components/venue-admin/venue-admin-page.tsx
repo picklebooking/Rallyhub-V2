@@ -9,11 +9,14 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { HowPaymentsWork } from "@/components/venue-admin/payments/how-it-works"
+import { PaymentsSummary } from "@/components/venue-admin/payments/payments-summary"
 import { PendingReservations } from "@/components/venue-admin/pending-reservations"
 import { QrUpload } from "@/components/venue-admin/qr-upload"
+import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
 function VenueAdminPage() {
-  const { venue, isPending, isError } = useSelectedVenue()
+  const { venue, venues, isPending, isError } = useSelectedVenue()
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 md:p-8">
@@ -22,8 +25,7 @@ function VenueAdminPage() {
           Payments
         </h1>
         <p className="max-w-prose text-muted-foreground">
-          Check each reported payment against your account before confirming.
-          Your QR code lives here; set your rates under Rates and hours.
+          Check each reported payment against your account before confirming it.
         </p>
       </section>
 
@@ -47,8 +49,16 @@ function VenueAdminPage() {
         </Empty>
       ) : (
         <>
+          <PaymentsSummary
+            key={`s-${venue.id}`}
+            ratesHref={withVenueParam("/venue-admin/rates", venue.id, venues.length)}
+            venueId={venue.id}
+          />
           <PendingReservations key={`r-${venue.id}`} venueId={venue.id} />
-          <QrUpload key={`q-${venue.id}`} venueId={venue.id} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <QrUpload key={`q-${venue.id}`} venueId={venue.id} />
+            <HowPaymentsWork />
+          </div>
         </>
       )}
     </div>
