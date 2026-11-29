@@ -55,6 +55,8 @@ interface DataTableProps<TData, TValue> {
   /** Dim the rows while a new page loads. */
   isFetching?: boolean
   hideColumnToggle?: boolean
+  /** For short lists: show every row and drop the page controls. */
+  hidePagination?: boolean
   /** Replaces the row-selection summary under the table. */
   summary?: React.ReactNode
   /** Content for the left of the toolbar when there is no filter input. */
@@ -73,6 +75,7 @@ function DataTable<TData, TValue>({
   manualPagination,
   isFetching,
   hideColumnToggle,
+  hidePagination,
   summary,
   toolbar,
   popoverClassName,
@@ -109,7 +112,12 @@ function DataTable<TData, TValue>({
             )
           },
         }
-      : { getPaginationRowModel: getPaginationRowModel() }),
+      : {
+          getPaginationRowModel: getPaginationRowModel(),
+          ...(hidePagination
+            ? { initialState: { pagination: { pageIndex: 0, pageSize: 1000 } } }
+            : {}),
+        }),
     state: {
       sorting,
       columnFilters,
@@ -229,12 +237,14 @@ function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      <DataTablePagination
-        popoverClassName={popoverClassName}
-        pageSizeOptions={pageSizeOptions}
-        summary={summary}
-        table={table}
-      />
+      {hidePagination ? null : (
+        <DataTablePagination
+          popoverClassName={popoverClassName}
+          pageSizeOptions={pageSizeOptions}
+          summary={summary}
+          table={table}
+        />
+      )}
     </div>
   )
 }

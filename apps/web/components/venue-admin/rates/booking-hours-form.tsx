@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import type {
   BookingStartAlignment,
   VenueBookingSettingsResponse,
 } from "@workspace/shared"
 
+import type { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@workspace/ui/components/button"
+import { DataTable } from "@workspace/ui/components/data-table"
 import { Input } from "@workspace/ui/components/input"
 import {
   Select,
@@ -39,7 +41,7 @@ function TimeSelect({
 }) {
   return (
     <Select onValueChange={onChange} value={value}>
-      <SelectTrigger aria-label={label} className="min-h-11 w-32">
+      <SelectTrigger aria-label={label} className="w-32">
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="site-theme max-h-72 font-workspace">
@@ -105,13 +107,81 @@ function Editor({
   const [form, setForm] = useState<BookingSettingsForm>(() => toForm(settings))
   const [errors, setErrors] = useState<FormErrors>({})
 
-  const setDay = (key: DayForm["key"], patch: Partial<DayForm>) =>
-    setForm((prev) => ({
-      ...prev,
-      days: prev.days.map((day) =>
-        day.key === key ? { ...day, ...patch } : day
-      ),
-    }))
+  const setDay = useCallback(
+    (key: DayForm["key"], patch: Partial<DayForm>) =>
+      setForm((prev) => ({
+        ...prev,
+        days: prev.days.map((day) =>
+          day.key === key ? { ...day, ...patch } : day
+        ),
+      })),
+    []
+  )
+
+  const columns = useMemo<ColumnDef<DayForm>[]>(
+    () => [
+      {
+        id: "day",
+        header: "Day",
+        cell: ({ row }) => (
+          <div className="whitespace-normal">
+            <span className="font-medium">{row.original.label}</span>
+            {errors[row.original.key] ? (
+              <span
+                className="mt-1 block text-sm text-destructive"
+                role="alert"
+              >
+                {errors[row.original.key]}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        id: "open",
+        header: "Open",
+        cell: ({ row }) => (
+          <label className="flex min-h-9 items-center gap-2 text-sm">
+            <Switch
+              aria-label={`${row.original.label} open`}
+              checked={row.original.open}
+              onCheckedChange={(open) => setDay(row.original.key, { open })}
+            />
+            {row.original.open ? "Open" : "Closed"}
+          </label>
+        ),
+      },
+      {
+        id: "opensAt",
+        header: "Opens",
+        cell: ({ row }) =>
+          row.original.open ? (
+            <TimeSelect
+              label={`${row.original.label} opens`}
+              onChange={(opensAt) => setDay(row.original.key, { opensAt })}
+              value={row.original.opensAt}
+            />
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
+      },
+      {
+        id: "closesAt",
+        header: "Closes",
+        cell: ({ row }) =>
+          row.original.open ? (
+            <TimeSelect
+              label={`${row.original.label} closes`}
+              onChange={(closesAt) => setDay(row.original.key, { closesAt })}
+              value={row.original.closesAt}
+            />
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
+      },
+    ],
+    [errors, setDay]
+  )
 
   return (
     <form
@@ -135,45 +205,15 @@ function Editor({
           Times are in {settings.timezone}. A closing time at or before the
           opening time means you stay open past midnight.
         </p>
-        <ul className="mt-3 divide-y divide-line-soft">
-          {form.days.map((day) => (
-            <li className="py-3" key={day.key}>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="w-28 text-[15px] font-semibold">
-                  {day.label}
-                </span>
-                <label className="flex min-h-11 items-center gap-2 text-sm">
-                  <Switch
-                    aria-label={`${day.label} open`}
-                    checked={day.open}
-                    onCheckedChange={(open) => setDay(day.key, { open })}
-                  />
-                  {day.open ? "Open" : "Closed"}
-                </label>
-                {day.open ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <TimeSelect
-                      label={`${day.label} opens`}
-                      onChange={(opensAt) => setDay(day.key, { opensAt })}
-                      value={day.opensAt}
-                    />
-                    <span className="text-sm text-muted-foreground">to</span>
-                    <TimeSelect
-                      label={`${day.label} closes`}
-                      onChange={(closesAt) => setDay(day.key, { closesAt })}
-                      value={day.closesAt}
-                    />
-                  </div>
-                ) : null}
-              </div>
-              {errors[day.key] ? (
-                <p className="mt-1.5 text-sm text-destructive" role="alert">
-                  {errors[day.key]}
-                </p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4">
+          <DataTable
+            columns={columns}
+            data={form.days}
+            hideColumnToggle
+            hidePagination
+            popoverClassName="site-theme font-workspace"
+          />
+        </div>
       </fieldset>
 
       <fieldset>

@@ -27,10 +27,7 @@ function RatesPage() {
 
       {venue ? <PaymentSettingsForm key={`p-${venue.id}`} venueId={venue.id} /> : null}
 
-      <section
-        aria-label="Opening hours and booking rules"
-        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
-      >
+      <section aria-label="Opening hours and booking rules">
         {isPending || settings.isPending ? (
           <div className="space-y-3">
             <Skeleton className="h-10 w-48" />

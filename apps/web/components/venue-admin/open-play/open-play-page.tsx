@@ -1,19 +1,15 @@
 "use client"
 
+import { useMemo } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table"
+import type { ColumnDef } from "@tanstack/react-table"
+import type { VenueOpenPlayGame } from "@workspace/shared"
+import { DataTable } from "@workspace/ui/components/data-table"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
@@ -27,15 +23,9 @@ import {
   localDate,
   shiftDate,
 } from "@/lib/venue-admin/dashboard-view"
-import {
-  fillPercent,
-  groupByDate,
-  seatsLeftLabel,
-} from "@/lib/venue-admin/open-play-view"
+import { fillPercent, seatsLeftLabel } from "@/lib/venue-admin/open-play-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
-const HEAD = "h-10 px-3 text-xs font-medium text-muted-foreground"
-const CELL = "px-3 py-3.5 align-middle"
 const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/
 
 function OpenPlayPage() {
@@ -56,9 +46,83 @@ function OpenPlayPage() {
       venue?.id,
       venues.length
     )
-  const groups = data
-    ? groupByDate(data.games, (start) => localDate(new Date(start), data.timezone))
-    : []
+  const timezone = data?.timezone
+  const columns = useMemo<ColumnDef<VenueOpenPlayGame>[]>(
+    () => [
+      {
+        id: "date",
+        header: "Date",
+        cell: ({ row }) =>
+          timezone
+            ? formatLongDate(localDate(new Date(row.original.start), timezone))
+            : null,
+      },
+      {
+        id: "when",
+        header: "Time",
+        cell: ({ row }) =>
+          timezone ? (
+            <span className="font-medium tabular-nums">
+              {formatClock(row.original.start, timezone)} to{" "}
+              {formatClock(row.original.end, timezone)}
+            </span>
+          ) : null,
+      },
+      {
+        id: "court",
+        header: "Court",
+        cell: ({ row }) => row.original.court.name,
+      },
+      {
+        id: "host",
+        header: "Host",
+        cell: ({ row }) => row.original.hostName ?? "Player",
+      },
+      {
+        id: "seats",
+        header: "Seats",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3">
+            <div
+              aria-label={`${row.original.confirmedSeats} of ${row.original.capacity} seats filled`}
+              className="h-2 w-24 overflow-hidden rounded-full bg-blue-soft"
+              role="img"
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width: `${fillPercent(row.original.confirmedSeats, row.original.capacity)}%`,
+                }}
+              />
+            </div>
+            <span className="tabular-nums">
+              {row.original.confirmedSeats} of {row.original.capacity}
+            </span>
+            <span className="text-muted-foreground">
+              {seatsLeftLabel(row.original.confirmedSeats, row.original.capacity)}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "listing",
+        header: "Listing",
+        cell: ({ row }) => (
+          <span
+            className={cn(
+              "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
+              row.original.isPublic
+                ? "bg-success-soft text-success-soft-foreground"
+                : "bg-muted text-muted-foreground"
+            )}
+          >
+            {row.original.isPublic ? "Public" : "Private"}
+          </span>
+        ),
+      },
+    ],
+    [timezone]
+  )
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
@@ -94,10 +158,7 @@ function OpenPlayPage() {
         </nav>
       </header>
 
-      <section
-        aria-label="Open Play games"
-        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
-      >
+      <section aria-label="Open Play games">
         {isPending || (query.isPending && !data) ? (
           <div className="space-y-3" role="status">
             <span className="sr-only">Loading games…</span>
@@ -118,87 +179,15 @@ function OpenPlayPage() {
               Try again
             </Button>
           </div>
-        ) : !data || data.games.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No Open Play games this week. They show up here when a player opens
-            seats on a confirmed booking.
-          </p>
-        ) : (
-          <Table className={cn(query.isFetching && "opacity-70")}>
-            <TableHeader>
-              <TableRow className="border-line-soft hover:bg-transparent">
-                <TableHead className={HEAD}>When</TableHead>
-                <TableHead className={HEAD}>Court</TableHead>
-                <TableHead className={HEAD}>Host</TableHead>
-                <TableHead className={HEAD}>Seats</TableHead>
-                <TableHead className={HEAD}>Listing</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {groups.flatMap((group) => [
-                <TableRow
-                  className="border-line-soft bg-surface-soft hover:bg-surface-soft"
-                  key={`d-${group.date}`}
-                >
-                  <TableCell
-                    className="px-3 py-2 text-xs font-semibold text-muted-foreground"
-                    colSpan={5}
-                  >
-                    {formatLongDate(group.date)}
-                  </TableCell>
-                </TableRow>,
-                ...group.games.map((game) => (
-                  <TableRow
-                    className="border-line-soft hover:bg-surface-soft"
-                    key={game.bookingId}
-                  >
-                    <TableCell className={`${CELL} font-semibold tabular-nums`}>
-                      {formatClock(game.start, data.timezone)} to{" "}
-                      {formatClock(game.end, data.timezone)}
-                    </TableCell>
-                    <TableCell className={CELL}>{game.court.name}</TableCell>
-                    <TableCell className={`${CELL} max-w-40 truncate`}>
-                      {game.hostName ?? "Player"}
-                    </TableCell>
-                    <TableCell className={CELL}>
-                      <div className="flex items-center gap-3">
-                        <div
-                          aria-label={`${game.confirmedSeats} of ${game.capacity} seats filled`}
-                          className="h-2 w-24 overflow-hidden rounded-full bg-blue-soft"
-                          role="img"
-                        >
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{
-                              width: `${fillPercent(game.confirmedSeats, game.capacity)}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="tabular-nums">
-                          {game.confirmedSeats} of {game.capacity}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {seatsLeftLabel(game.confirmedSeats, game.capacity)}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className={CELL}>
-                      <span
-                        className={cn(
-                          "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
-                          game.isPublic
-                            ? "bg-success-soft text-success-soft-foreground"
-                            : "bg-muted text-muted-foreground"
-                        )}
-                      >
-                        {game.isPublic ? "Public" : "Private"}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )),
-              ])}
-            </TableBody>
-          </Table>
+        ) : !data ? null : (
+          <DataTable
+            columns={columns}
+            data={data.games}
+            isFetching={query.isFetching}
+            noResultsMessage="No Open Play games this week. They show up here when a player opens seats on a confirmed booking."
+            pageSizeOptions={[10, 25, 50]}
+            popoverClassName="site-theme font-workspace"
+          />
         )}
       </section>
     </div>

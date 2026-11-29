@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { VenueTeamMember } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
@@ -14,14 +14,8 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table"
+import type { ColumnDef } from "@tanstack/react-table"
+import { DataTable } from "@workspace/ui/components/data-table"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
@@ -32,8 +26,6 @@ import {
 } from "@/hooks/venue-admin/use-venue-team"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 
-const HEAD = "h-10 px-3 text-xs font-medium text-muted-foreground"
-const CELL = "px-3 py-3.5 align-middle"
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function TeamPage() {
@@ -44,6 +36,76 @@ function TeamPage() {
   const remove = useRemoveTeamMember(venueId ?? "")
   const [email, setEmail] = useState("")
   const [removing, setRemoving] = useState<VenueTeamMember | null>(null)
+
+  const columns = useMemo<ColumnDef<VenueTeamMember>[]>(
+    () => [
+      {
+        id: "person",
+        header: "Person",
+        cell: ({ row }) => (
+          <div className="whitespace-normal">
+            <span className="block font-medium">
+              {row.original.name ?? row.original.email}
+              {row.original.isYou ? (
+                <span className="ml-2 text-muted-foreground">(you)</span>
+              ) : null}
+            </span>
+            {row.original.name ? (
+              <span className="block text-muted-foreground">
+                {row.original.email}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        id: "role",
+        header: "Role",
+        cell: ({ row }) => (
+          <span
+            className={cn(
+              "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
+              row.original.role === "OWNER"
+                ? "bg-primary text-primary-foreground"
+                : "bg-blue-soft text-blue-soft-foreground"
+            )}
+          >
+            {row.original.role === "OWNER" ? "Owner" : "Staff"}
+          </span>
+        ),
+      },
+      {
+        id: "access",
+        header: "Access",
+        cell: ({ row }) => (
+          <span className="text-muted-foreground">
+            {row.original.scope === "TENANT"
+              ? "All venues in your business"
+              : "This venue only"}
+          </span>
+        ),
+      },
+      {
+        id: "action",
+        enableHiding: false,
+        header: () => <span className="sr-only">Action</span>,
+        cell: ({ row }) =>
+          row.original.canRemove ? (
+            <div className="text-right">
+              <Button
+                onClick={() => setRemoving(row.original)}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                Remove
+              </Button>
+            </div>
+          ) : null,
+      },
+    ],
+    []
+  )
 
   const trimmed = email.trim()
   const valid = EMAIL.test(trimmed)
@@ -106,10 +168,7 @@ function TeamPage() {
         </section>
       ) : null}
 
-      <section
-        aria-labelledby="members-heading"
-        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
-      >
+      <section aria-labelledby="members-heading" className="space-y-1">
         <h2
           className="font-heading text-xl font-semibold tracking-[-0.02em]"
           id="members-heading"
@@ -141,71 +200,16 @@ function TeamPage() {
           </p>
         ) : (
           <>
-            <Table className="mt-3">
-              <TableHeader>
-                <TableRow className="border-line-soft hover:bg-transparent">
-                  <TableHead className={HEAD}>Person</TableHead>
-                  <TableHead className={HEAD}>Role</TableHead>
-                  <TableHead className={HEAD}>Access</TableHead>
-                  <TableHead className={HEAD}>
-                    <span className="sr-only">Action</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.members.map((member) => (
-                  <TableRow
-                    className="border-line-soft hover:bg-surface-soft"
-                    key={member.id}
-                  >
-                    <TableCell className={CELL}>
-                      <span className="block font-medium">
-                        {member.name ?? member.email}
-                        {member.isYou ? (
-                          <span className="ml-2 text-muted-foreground">
-                            (you)
-                          </span>
-                        ) : null}
-                      </span>
-                      {member.name ? (
-                        <span className="block text-muted-foreground">
-                          {member.email}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className={CELL}>
-                      <span
-                        className={cn(
-                          "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
-                          member.role === "OWNER"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-blue-soft text-blue-soft-foreground"
-                        )}
-                      >
-                        {member.role === "OWNER" ? "Owner" : "Staff"}
-                      </span>
-                    </TableCell>
-                    <TableCell className={`${CELL} text-muted-foreground`}>
-                      {member.scope === "TENANT"
-                        ? "All venues in your business"
-                        : "This venue only"}
-                    </TableCell>
-                    <TableCell className={`${CELL} text-right`}>
-                      {member.canRemove ? (
-                        <Button
-                          className="min-h-11 rounded-full px-4"
-                          onClick={() => setRemoving(member)}
-                          type="button"
-                          variant="outline"
-                        >
-                          Remove
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className="mt-4">
+              <DataTable
+                columns={columns}
+                data={data.members}
+                hideColumnToggle
+                hidePagination
+                noResultsMessage="No one has access yet."
+                popoverClassName="site-theme font-workspace"
+              />
+            </div>
             {!data.canManage ? (
               <p className="mt-3 text-sm text-muted-foreground">
                 Only business owners can add or remove people.

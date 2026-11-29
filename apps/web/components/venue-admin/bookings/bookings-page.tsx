@@ -1,9 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import type { ColumnDef } from "@tanstack/react-table"
 import type { ReservationStatus } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
+import { DataTable } from "@workspace/ui/components/data-table"
 import { Input } from "@workspace/ui/components/input"
 import {
   Select,
@@ -13,14 +15,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -40,12 +34,11 @@ import {
   rangeError,
   rangeLabel,
   toQuery,
-  totalPages,
   type BookingsFilters,
 } from "@/lib/venue-admin/bookings-filters"
 
-const HEAD = "h-10 px-3 text-xs font-medium text-muted-foreground"
-const CELL = "px-3 py-3.5 align-middle"
+const PAGE_SIZES = [10, 25, 50, 100]
+const WRAP = "whitespace-normal"
 const PILL: Record<ReservationStatus, string> = {
   AWAITING_PAYMENT: "bg-ball text-ball-foreground",
   PAYMENT_SUBMITTED:
@@ -58,23 +51,115 @@ const PILL: Record<ReservationStatus, string> = {
 function BookingsPage() {
   const { venue, isPending: venuePending } = useSelectedVenue()
   const [filters, setFilters] = useState<BookingsFilters>(EMPTY_FILTERS)
+  const [pageSize, setPageSize] = useState(25)
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<AdminReservation | null>(null)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const error = rangeError(filters.from, filters.to)
   const effective: BookingsFilters = { ...filters, q: debouncedSearch }
-  const query = useVenueBookings(
-    venue?.id,
-    error ? toQuery({ ...effective, from: "", to: "" }) : toQuery(effective)
-  )
+  const query = useVenueBookings(venue?.id, {
+    ...toQuery(error ? { ...effective, from: "", to: "" } : effective),
+    pageSize,
+  })
   const data = query.data
-  const rows = data?.reservations ?? []
-  const pages = data ? totalPages(data.total, data.pageSize) : 1
   const active = hasActiveFilters({ ...filters, q: search })
 
   const change = (patch: Partial<BookingsFilters>) =>
     setFilters((prev) => ({ ...prev, ...patch, page: 1 }))
+
+  const columns = useMemo<ColumnDef<AdminReservation>[]>(
+    () => [
+      {
+        id: "reference",
+        header: "Reference",
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.reference}</span>
+        ),
+      },
+      {
+        id: "player",
+        header: "Player",
+        cell: ({ row }) => (
+          <div className={`${WRAP} min-w-36`}>
+            <span className="block font-medium">
+              {row.original.player.name ?? row.original.player.email}
+            </span>
+            {row.original.player.name ? (
+              <span className="block text-muted-foreground">
+                {row.original.player.email}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        id: "booking",
+        header: "Booking",
+        cell: ({ row }) => {
+          const first = row.original.items[0]
+          const more = row.original.items.length - 1
+          return first ? (
+            <div className={`${WRAP} min-w-40`}>
+              <span className="block font-medium">
+                {first.courtName}
+                {more > 0 ? ` +${more} more` : ""}
+              </span>
+              <span className="block text-muted-foreground">
+                {formatReservationTime(first.start, row.original.venue.timezone)}
+              </span>
+            </div>
+          ) : null
+        },
+      },
+      {
+        id: "status",
+        header: "Status",
+        cell: ({ row }) => (
+          <span
+            className={cn(
+              "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
+              PILL[row.original.status]
+            )}
+          >
+            {STATUS_LABELS[row.original.status]}
+          </span>
+        ),
+      },
+      {
+        id: "total",
+        header: () => <div className="text-right">Total</div>,
+        cell: ({ row }) => (
+          <div className="text-right font-semibold tabular-nums">
+            {formatPrice(row.original.total)}
+          </div>
+        ),
+      },
+      {
+        id: "action",
+        enableHiding: false,
+        header: () => <span className="sr-only">Action</span>,
+        cell: ({ row }) => {
+          const actionable =
+            row.original.status === "PAYMENT_SUBMITTED" ||
+            row.original.status === "AWAITING_PAYMENT"
+          return (
+            <div className="text-right">
+              <Button
+                onClick={() => setSelected(row.original)}
+                size="sm"
+                type="button"
+                variant={actionable ? "default" : "outline"}
+              >
+                {actionable ? "Review" : "View"}
+              </Button>
+            </div>
+          )
+        },
+      },
+    ],
+    []
+  )
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
@@ -88,15 +173,11 @@ function BookingsPage() {
         </p>
       </header>
 
-      <section
-        aria-label="Bookings"
-        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
-      >
+      <section aria-label="Bookings" className="space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-48 flex-1 basis-60 flex-col gap-1.5 text-sm font-medium">
             Search
             <Input
-              className="min-h-11"
               onChange={(event) => {
                 setSearch(event.target.value)
                 setFilters((prev) => ({ ...prev, page: 1 }))
@@ -114,10 +195,7 @@ function BookingsPage() {
               }
               value={filters.status}
             >
-              <SelectTrigger
-                aria-labelledby="status-label"
-                className="min-h-11 w-48"
-              >
+              <SelectTrigger aria-labelledby="status-label" className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="site-theme font-workspace">
@@ -135,7 +213,7 @@ function BookingsPage() {
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             From
             <Input
-              className="min-h-11 w-40"
+              className="w-40"
               onChange={(event) => change({ from: event.target.value })}
               type="date"
               value={filters.from}
@@ -144,7 +222,7 @@ function BookingsPage() {
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             To
             <Input
-              className="min-h-11 w-40"
+              className="w-40"
               onChange={(event) => change({ to: event.target.value })}
               type="date"
               value={filters.to}
@@ -152,7 +230,6 @@ function BookingsPage() {
           </label>
           {active ? (
             <Button
-              className="min-h-11 rounded-full px-4"
               onClick={() => {
                 setFilters(EMPTY_FILTERS)
                 setSearch("")
@@ -165,24 +242,22 @@ function BookingsPage() {
           ) : null}
         </div>
         {error ? (
-          <p className="mt-2 text-sm text-destructive" role="alert">
+          <p className="text-sm text-destructive" role="alert">
             {error}
           </p>
         ) : null}
 
         {venuePending || (query.isPending && !data) ? (
-          <div className="mt-5 space-y-3">
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-12 w-full rounded-xl" />
+          <div className="space-y-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-48 w-full" />
           </div>
         ) : query.isError && !data ? (
-          <div className="mt-5 flex flex-wrap items-center gap-3" role="alert">
+          <div className="flex flex-wrap items-center gap-3" role="alert">
             <p className="text-sm text-muted-foreground">
               {getApiErrorMessage(query.error, "Couldn’t load bookings.")}
             </p>
             <Button
-              className="min-h-11 rounded-full"
               onClick={() => void query.refetch()}
               type="button"
               variant="outline"
@@ -190,134 +265,35 @@ function BookingsPage() {
               Try again
             </Button>
           </div>
-        ) : rows.length === 0 ? (
-          <p className="mt-5 text-sm text-muted-foreground">
-            {active
-              ? "No bookings match these filters."
-              : "No bookings yet. They appear here as players reserve."}
-          </p>
         ) : (
-          <>
-            <Table className={cn("mt-4", query.isFetching && "opacity-70")}>
-              <TableHeader>
-                <TableRow className="border-line-soft hover:bg-transparent">
-                  <TableHead className={HEAD}>Reference</TableHead>
-                  <TableHead className={HEAD}>Player</TableHead>
-                  <TableHead className={HEAD}>Booking</TableHead>
-                  <TableHead className={HEAD}>Status</TableHead>
-                  <TableHead className={`${HEAD} text-right`}>Total</TableHead>
-                  <TableHead className={HEAD}>
-                    <span className="sr-only">Action</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => {
-                  const first = row.items[0]
-                  const more = row.items.length - 1
-                  return (
-                    <TableRow
-                      className="border-line-soft hover:bg-surface-soft"
-                      key={row.reference}
-                    >
-                      <TableCell className={`${CELL} font-medium`}>
-                        {row.reference}
-                      </TableCell>
-                      <TableCell className={CELL}>
-                        <span className="block max-w-48 truncate font-medium">
-                          {row.player.name ?? row.player.email}
-                        </span>
-                        {row.player.name ? (
-                          <span className="block max-w-48 truncate text-muted-foreground">
-                            {row.player.email}
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className={CELL}>
-                        {first ? (
-                          <>
-                            <span className="block font-medium">
-                              {first.courtName}
-                              {more > 0 ? ` +${more} more` : ""}
-                            </span>
-                            <span className="block text-muted-foreground">
-                              {formatReservationTime(
-                                first.start,
-                                row.venue.timezone
-                              )}
-                            </span>
-                          </>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className={CELL}>
-                        <span
-                          className={cn(
-                            "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
-                            PILL[row.status]
-                          )}
-                        >
-                          {STATUS_LABELS[row.status]}
-                        </span>
-                      </TableCell>
-                      <TableCell
-                        className={`${CELL} text-right font-semibold tabular-nums`}
-                      >
-                        {formatPrice(row.total)}
-                      </TableCell>
-                      <TableCell className={`${CELL} text-right`}>
-                        <Button
-                          className="min-h-11 rounded-full px-5"
-                          onClick={() => setSelected(row)}
-                          type="button"
-                          variant="outline"
-                        >
-                          {row.status === "PAYMENT_SUBMITTED" ||
-                          row.status === "AWAITING_PAYMENT"
-                            ? "Review"
-                            : "View"}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {data
-                  ? rangeLabel(data.total, data.page, data.pageSize)
-                  : null}
-              </p>
-              <div className="flex items-center gap-2">
-                <Button
-                  className="min-h-11 rounded-full px-4"
-                  disabled={filters.page <= 1}
-                  onClick={() =>
-                    setFilters((prev) => ({ ...prev, page: prev.page - 1 }))
-                  }
-                  type="button"
-                  variant="outline"
-                >
-                  Previous
-                </Button>
-                <span className="text-sm text-muted-foreground tabular-nums">
-                  Page {filters.page} of {pages}
-                </span>
-                <Button
-                  className="min-h-11 rounded-full px-4"
-                  disabled={filters.page >= pages}
-                  onClick={() =>
-                    setFilters((prev) => ({ ...prev, page: prev.page + 1 }))
-                  }
-                  type="button"
-                  variant="outline"
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          </>
+          <DataTable
+            columns={columns}
+            data={data?.reservations ?? []}
+            isFetching={query.isFetching}
+            manualPagination={{
+              pageIndex: filters.page - 1,
+              pageSize,
+              rowCount: data?.total ?? 0,
+              onPaginationChange: (next) => {
+                if (next.pageSize !== pageSize) {
+                  setPageSize(next.pageSize)
+                  setFilters((prev) => ({ ...prev, page: 1 }))
+                } else {
+                  setFilters((prev) => ({ ...prev, page: next.pageIndex + 1 }))
+                }
+              },
+            }}
+            noResultsMessage={
+              active
+                ? "No bookings match these filters."
+                : "No bookings yet. They appear here as players reserve."
+            }
+            pageSizeOptions={PAGE_SIZES}
+            popoverClassName="site-theme font-workspace"
+            summary={
+              data ? rangeLabel(data.total, data.page, data.pageSize) : null
+            }
+          />
         )}
       </section>
 

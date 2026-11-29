@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { CourtResponse, CourtStatus } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
@@ -21,14 +21,8 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table"
+import type { ColumnDef } from "@tanstack/react-table"
+import { DataTable } from "@workspace/ui/components/data-table"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
@@ -51,69 +45,6 @@ const STATUS_HELP: Record<CourtStatus, string> = {
 }
 const MAX_NAME = 40
 
-function CourtRow({
-  court,
-  onDelete,
-  onRename,
-  onStatus,
-}: {
-  court: CourtResponse
-  onDelete: () => void
-  onRename: () => void
-  onStatus: (status: CourtStatus) => void
-}) {
-  return (
-    <TableRow className="border-line-soft hover:bg-surface-soft">
-      <TableCell className="px-3 py-3.5 align-middle">
-        <span className="block text-[15px] font-semibold">{court.name}</span>
-        <span className="block text-muted-foreground">
-          {STATUS_HELP[court.status]}
-        </span>
-      </TableCell>
-      <TableCell className="px-3 py-3.5 align-middle">
-        <Select
-          onValueChange={(value) => onStatus(value as CourtStatus)}
-          value={court.status}
-        >
-          <SelectTrigger
-            aria-label={`Status of ${court.name}`}
-            className="min-h-11 w-44"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="site-theme font-workspace">
-            {(Object.keys(STATUS_LABEL) as CourtStatus[]).map((status) => (
-              <SelectItem key={status} value={status}>
-                {STATUS_LABEL[status]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </TableCell>
-      <TableCell className="px-3 py-3.5 text-right align-middle">
-        <div className="flex justify-end gap-2">
-          <Button
-            className="min-h-11 rounded-full px-4"
-            onClick={onRename}
-            type="button"
-            variant="outline"
-          >
-            Rename
-          </Button>
-          <Button
-            className="min-h-11 rounded-full px-4"
-            onClick={onDelete}
-            type="button"
-            variant="outline"
-          >
-            Delete
-          </Button>
-        </div>
-      </TableCell>
-    </TableRow>
-  )
-}
-
 function CourtsPage() {
   const { venue, isPending } = useSelectedVenue()
   const venueId = venue?.id
@@ -125,6 +56,82 @@ function CourtsPage() {
   const [renaming, setRenaming] = useState<CourtResponse | null>(null)
   const [renameValue, setRenameValue] = useState("")
   const [deleting, setDeleting] = useState<CourtResponse | null>(null)
+
+  const columns = useMemo<ColumnDef<CourtResponse>[]>(
+    () => [
+      {
+        id: "court",
+        header: "Court",
+        cell: ({ row }) => (
+          <div className="whitespace-normal">
+            <span className="block font-medium">{row.original.name}</span>
+            <span className="block text-muted-foreground">
+              {STATUS_HELP[row.original.status]}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        cell: ({ row }) => (
+          <Select
+            onValueChange={(value) =>
+              update.mutate({
+                courtId: row.original.id,
+                status: value as CourtStatus,
+              })
+            }
+            value={row.original.status}
+          >
+            <SelectTrigger
+              aria-label={`Status of ${row.original.name}`}
+              className="w-44"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="site-theme font-workspace">
+              {(Object.keys(STATUS_LABEL) as CourtStatus[]).map((status) => (
+                <SelectItem key={status} value={status}>
+                  {STATUS_LABEL[status]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
+      },
+      {
+        id: "actions",
+        enableHiding: false,
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-2">
+            <Button
+              onClick={() => {
+                setRenaming(row.original)
+                setRenameValue(row.original.name)
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              Rename
+            </Button>
+            <Button
+              onClick={() => setDeleting(row.original)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              Delete
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [update.mutate]
+  )
 
   const trimmed = newName.trim()
   const rows = courts.data ?? []
@@ -179,10 +186,7 @@ function CourtsPage() {
         </form>
       </section>
 
-      <section
-        aria-labelledby="court-list"
-        className="rounded-[24px] border border-border bg-card p-5 md:p-6"
-      >
+      <section aria-labelledby="court-list" className="space-y-1">
         <h2
           className="font-heading text-xl font-semibold tracking-[-0.02em]"
           id="court-list"
@@ -213,33 +217,16 @@ function CourtsPage() {
             No courts yet. Add your first one above.
           </p>
         ) : (
-          <Table className="mt-3">
-            <TableHeader>
-              <TableRow className="border-line-soft hover:bg-transparent">
-                <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Court</TableHead>
-                <TableHead className="h-10 px-3 text-xs font-medium text-muted-foreground">Status</TableHead>
-                <TableHead className="h-10 px-3">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-            {rows.map((court) => (
-              <CourtRow
-                court={court}
-                key={court.id}
-                onDelete={() => setDeleting(court)}
-                onRename={() => {
-                  setRenaming(court)
-                  setRenameValue(court.name)
-                }}
-                onStatus={(status) =>
-                  update.mutate({ courtId: court.id, status })
-                }
-              />
-            ))}
-            </TableBody>
-          </Table>
+          <div className="mt-4">
+            <DataTable
+              columns={columns}
+              data={rows}
+              hideColumnToggle
+              hidePagination
+              noResultsMessage="No courts yet."
+              popoverClassName="site-theme font-workspace"
+            />
+          </div>
         )}
       </section>
 
