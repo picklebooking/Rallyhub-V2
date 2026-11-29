@@ -507,5 +507,20 @@ describeIfDb(
         .set('Cookie', foreignStaff.cookie)
         .expect(403);
     });
+    it('venue-scoped staff cannot access another venue in the same tenant', async () => {
+      const tenant = await fixtures.createTenant('ACTIVE');
+      const venueA = await fixtures.createBookingReadyVenue(tenant.id);
+      const venueB = await fixtures.createBookingReadyVenue(tenant.id);
+      await fixtures.addMember(stranger.userId, tenant.id, 'STAFF', venueA.id);
+
+      await agent()
+        .get(`/venues/${venueB.id}/payment-settings`)
+        .set('Cookie', stranger.cookie)
+        .expect(403);
+      await agent()
+        .get(`/v1/venues/${venueB.id}/reservations`)
+        .set('Cookie', stranger.cookie)
+        .expect(403);
+    });
   },
 );
