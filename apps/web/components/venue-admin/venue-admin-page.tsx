@@ -9,10 +9,8 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { HowPaymentsWork } from "@/components/venue-admin/payments/how-it-works"
 import { PaymentsSummary } from "@/components/venue-admin/payments/payments-summary"
 import { PaymentsTable } from "@/components/venue-admin/payments/payments-table"
-import { QrUpload } from "@/components/venue-admin/qr-upload"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
 function VenueAdminPage() {
@@ -54,11 +52,15 @@ function VenueAdminPage() {
             ratesHref={withVenueParam("/venue-admin/rates", venue.id, venues.length)}
             venueId={venue.id}
           />
-          <PaymentsTable key={`r-${venue.id}`} venueId={venue.id} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <QrUpload key={`q-${venue.id}`} venueId={venue.id} />
-            <HowPaymentsWork />
-          </div>
+          <PaymentsTable
+            key={`r-${venue.id}`}
+            settingsHref={withVenueParam(
+              "/venue-admin/payments/settings",
+              venue.id,
+              venues.length
+            )}
+            venueId={venue.id}
+          />
         </>
       )}
     </div>
