@@ -1,4 +1,4 @@
-import { SAMPLE_CONTENT } from "@/lib/site/sample-content"
+import { HOME_CONTENT } from "@/lib/site/home-content"
 
 function HowItWorks() {
   return (
@@ -7,10 +7,10 @@ function HowItWorks() {
       id="how-it-works"
     >
       <h2 className="font-heading text-[30px] leading-none font-extrabold tracking-[-1px] md:text-[52px] md:tracking-[-1.5px]">
-        Court to game in three taps
+        From court search to confirmed booking
       </h2>
       <div className="flex flex-col gap-5 md:grid md:w-full md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:gap-6">
-        {SAMPLE_CONTENT.steps.map((s) => (
+        {HOME_CONTENT.steps.map((s) => (
           <div
             className="flex items-start gap-3.5 md:flex-col md:items-center md:gap-3.5 md:px-4 md:py-2"
             key={s.n}
