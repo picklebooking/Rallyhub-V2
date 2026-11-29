@@ -9,7 +9,6 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { PaymentSettingsForm } from "@/components/venue-admin/payment-settings-form"
 import { PendingReservations } from "@/components/venue-admin/pending-reservations"
 import { QrUpload } from "@/components/venue-admin/qr-upload"
 
@@ -23,8 +22,8 @@ function VenueAdminPage() {
           Payments
         </h1>
         <p className="max-w-prose text-muted-foreground">
-          Set your rates and QR code, then check each reported payment against
-          your account before confirming.
+          Check each reported payment against your account before confirming.
+          Your QR code lives here; set your rates under Rates and hours.
         </p>
       </section>
 
@@ -49,10 +48,7 @@ function VenueAdminPage() {
       ) : (
         <>
           <PendingReservations key={`r-${venue.id}`} venueId={venue.id} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <QrUpload key={`q-${venue.id}`} venueId={venue.id} />
-            <PaymentSettingsForm key={`p-${venue.id}`} venueId={venue.id} />
-          </div>
+          <QrUpload key={`q-${venue.id}`} venueId={venue.id} />
         </>
       )}
     </div>
