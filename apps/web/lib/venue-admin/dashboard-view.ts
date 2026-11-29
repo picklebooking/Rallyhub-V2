@@ -16,11 +16,21 @@ function hourLabel(hour24: number): string {
   return `${hour}${suffix}`
 }
 
-/** Whole-hour columns that cover the opening window; null when closed. */
+/**
+ * Whole-hour columns that cover the opening window; null when closed. A window
+ * that closes at or before it opens runs past midnight, so its end is shifted
+ * a day (hours past 24 wrap in the labels).
+ */
 function timelineColumns(openWindow: OpenWindow | null): Timeline | null {
-  if (!openWindow || openWindow.endMinute <= openWindow.startMinute) return null
-  const startHour = Math.floor(openWindow.startMinute / 60)
-  const endHour = Math.ceil(openWindow.endMinute / 60)
+  if (!openWindow) return null
+  const startMinute = openWindow.startMinute
+  const endMinute =
+    openWindow.endMinute <= startMinute
+      ? openWindow.endMinute + 1440
+      : openWindow.endMinute
+  if (endMinute === startMinute) return null
+  const startHour = Math.floor(startMinute / 60)
+  const endHour = Math.ceil(endMinute / 60)
   return {
     startHour,
     endHour,
@@ -54,8 +64,11 @@ function blockPlacement(
 ): { left: number; width: number } | null {
   const windowStart = timeline.startHour * 60
   const windowEnd = timeline.endHour * 60
-  const start = localMinutes(block.start, timezone)
+  let start = localMinutes(block.start, timezone)
+  // On an overnight timeline, early-morning times belong to the next day.
+  if (windowEnd > 1440 && start < windowStart) start += 1440
   let end = localMinutes(block.end, timezone)
+  if (windowEnd > 1440 && end < windowStart) end += 1440
   // A block that ends at or past local midnight reads as an earlier time.
   if (end <= start) end += 24 * 60
   const from = Math.max(start, windowStart)
@@ -73,7 +86,8 @@ function nowFraction(
 ): number | null {
   const windowStart = timeline.startHour * 60
   const windowEnd = timeline.endHour * 60
-  const minutes = localMinutes(now, timezone)
+  let minutes = localMinutes(now, timezone)
+  if (windowEnd > 1440 && minutes < windowStart) minutes += 1440
   if (minutes < windowStart || minutes > windowEnd) return null
   return (minutes - windowStart) / (windowEnd - windowStart)
 }

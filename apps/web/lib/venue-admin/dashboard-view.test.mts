@@ -34,7 +34,23 @@ test("timeline covers the window in whole hours with labels", () => {
 
 test("a closed day has no timeline", () => {
   assert.equal(timelineColumns(null), null)
-  assert.equal(timelineColumns({ startMinute: 600, endMinute: 600 }), null)
+  // Equal open and close means open all day, matching the API.
+  assert.equal(
+    timelineColumns({ startMinute: 360, endMinute: 360 })!.labels.length,
+    24
+  )
+})
+
+test("an overnight window runs past midnight and keeps late blocks on the line", () => {
+  // 18:00 to 02:00 local.
+  const night = timelineColumns({ startMinute: 1080, endMinute: 120 })!
+  assert.equal(night.startHour, 18)
+  assert.equal(night.endHour, 26)
+  assert.deepEqual(night.labels.slice(5), ["11p", "12a", "1a"])
+  const late = blockPlacement({ start: at(23), end: at(25) }, TZ, night)!
+  assert.equal(late.left, 5 / 8)
+  assert.equal(late.width, 2 / 8)
+  assert.equal(nowFraction(new Date(at(25)), TZ, night), 7 / 8)
 })
 
 test("a window that starts mid-hour rounds outward", () => {
