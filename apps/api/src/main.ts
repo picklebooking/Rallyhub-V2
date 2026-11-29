@@ -7,6 +7,7 @@ import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
+import { stripGatewayPrefix } from './common/middleware/strip-gateway-prefix.middleware';
 import {
   describeClientIpSettings,
   getTrustProxyHops,
@@ -20,6 +21,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
+  // The web app calls us as /api/backend/*; Vercel may not strip that prefix.
+  app.use(stripGatewayPrefix);
   // Per-IP rate limits must see the client, not the proxy in front of us.
   app.set('trust proxy', getTrustProxyHops());
   new Logger('RateLimit').log(describeClientIpSettings());
