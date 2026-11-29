@@ -24,6 +24,7 @@ function refresh(client: QueryClient, venueId: string) {
   return Promise.all([
     client.invalidateQueries({ queryKey: courtsKey(venueId) }),
     client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+    client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
   ])
 }
 

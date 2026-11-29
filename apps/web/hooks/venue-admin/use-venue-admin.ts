@@ -129,6 +129,7 @@ function useResolveReservation(venueId: string) {
       return Promise.all([
         invalidateVenueReservations(client, venueId),
         client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+        client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
       ])
     },
     // The dialog shows slot conflicts inline; other errors surface as a toast.

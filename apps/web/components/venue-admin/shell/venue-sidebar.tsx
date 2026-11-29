@@ -97,7 +97,7 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { label: "Overview", path: "/venue-admin", icon: RiDashboardLine, exact: true, ready: true },
-  { label: "Calendar", path: "/venue-admin/calendar", icon: RiCalendarLine, ready: false },
+  { label: "Calendar", path: "/venue-admin/calendar", icon: RiCalendarLine, ready: true },
   { label: "Bookings", path: "/venue-admin/bookings", icon: RiListUnordered, ready: true },
   { label: "Payments", path: "/venue-admin/payments", icon: RiBankCardLine, ready: true },
   { label: "Courts", path: "/venue-admin/courts", icon: RiLayoutGridLine, ready: true },
