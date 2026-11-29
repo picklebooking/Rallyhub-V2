@@ -64,10 +64,10 @@ Both need email delivery, which the repo does not have today. `docs/BACKLOG.md` 
 ### Mail service
 
 - `apps/api/src/mail/mail.module.ts` and `mail.service.ts`.
-- `MailService.send({ to, subject, html, text, from, replyTo })` wraps the Resend client. It returns a result and does not throw on provider errors; it logs them.
-- A `buildSender(venue?)` function returns `{ from, replyTo }`:
-  - Platform mail: `"RallyHub" <no-reply@<MAIL_DOMAIN>>`.
-  - Venue mail: `"<Venue name> via RallyHub" <bookings@<MAIL_DOMAIN>>`, Reply-To = `venue.email` when set, otherwise omitted.
+- `MailService.send({ to, subject, html, text, venue? })` chooses the sender and wraps the mail transport. It returns a result and does not throw on provider errors; it logs them.
+- A `buildSender(mode, venue?, env = process.env)` function returns `{ from, replyTo? }`:
+  - Platform mail: `"RallyHub" <no-reply@<MAIL_FROM_DOMAIN>>`.
+  - Venue mail: `"<Venue name> via RallyHub" <bookings@<MAIL_FROM_DOMAIN>>`, Reply-To = `venue.email` when set, otherwise omitted.
   - This function is the single place a per-tenant domain would later plug in.
 - Templates are plain TypeScript functions returning `{ subject, html, text }`, kept in `apps/api/src/mail/templates/`. Always include a text part. Escape all interpolated values.
 - Env vars: `RESEND_API_KEY`, `MAIL_FROM_DOMAIN`. When `RESEND_API_KEY` is unset in local dev, the service logs the email to the console instead of sending, so dev works without a key.
