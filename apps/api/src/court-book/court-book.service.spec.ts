@@ -4,7 +4,11 @@ import type { ReservationResponse } from '@workspace/shared';
 import { ReservationsService } from '../reservations/reservations.service';
 import { CourtBookService } from './court-book.service';
 
-const owner = { id: 'caller', email: 'caller@example.com' };
+const owner = {
+  id: 'caller',
+  email: 'caller@example.com',
+  emailVerified: false,
+};
 const payload = {
   date: '2026-12-01T02:00:00Z',
   courtId: 'court',

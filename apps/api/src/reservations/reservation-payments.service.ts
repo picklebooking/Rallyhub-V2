@@ -40,6 +40,7 @@ import {
 } from './reservation-transitions.repository';
 import { ReservationAccessService } from './reservation-access.service';
 import { requireUpdatedReservation } from './reservation-transition-errors';
+import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 @Injectable()
 export class ReservationPaymentsService {
@@ -49,6 +50,7 @@ export class ReservationPaymentsService {
     private readonly transitions: ReservationTransitionsRepository,
     private readonly access: ReservationAccessService,
     private readonly storage: StorageService,
+    private readonly emails: ReservationEmailNotifications,
   ) {}
 
   expire(): Promise<number> {
@@ -64,12 +66,12 @@ export class ReservationPaymentsService {
     actorId: string,
   ): Promise<ReservationResponse> {
     const record = await this.access.owned(reference, actorId);
-    return this.access.view(
-      requireUpdatedReservation(
-        await this.transitions.mutate(record.id, { kind: 'mark-paid' }),
-        record,
-      ),
+    const updated = requireUpdatedReservation(
+      await this.transitions.mutate(record.id, { kind: 'mark-paid' }),
+      record,
     );
+    await this.emails.paymentSubmitted(updated);
+    return this.access.view(updated);
   }
 
   async resolve(
@@ -88,12 +90,13 @@ export class ReservationPaymentsService {
       action === 'confirm'
         ? { kind: 'confirm', actorId }
         : { kind: 'reject', actorId, reason };
-    return this.access.view(
-      requireUpdatedReservation(
-        await this.transitions.mutate(record.id, mutation, record.status),
-        record,
-      ),
+    const updated = requireUpdatedReservation(
+      await this.transitions.mutate(record.id, mutation, record.status),
+      record,
     );
+    if (action === 'confirm') await this.emails.confirmed(updated);
+    else await this.emails.rejected(updated);
+    return this.access.view(updated);
   }
 
   async attachProof(

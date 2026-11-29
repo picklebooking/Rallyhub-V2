@@ -12,7 +12,7 @@ export class CourtBookService {
   async createBookingRoute(
     venueId: string,
     payload: CreateCourtBookingDto,
-    owner: { id: string; email: string },
+    owner: { id: string; email: string; emailVerified: boolean },
   ): Promise<CreateBookingResponse> {
     if (
       !payload.isOpenPlay &&

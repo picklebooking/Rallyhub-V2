@@ -49,6 +49,7 @@ export class ReservationsController {
     return this.service.create(venueId, dto, {
       id: session.user.id,
       email: session.user.email,
+      emailVerified: session.user.emailVerified,
     });
   }
   @Get(':reference')

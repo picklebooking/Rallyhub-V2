@@ -5,7 +5,7 @@ import { CourtBookService } from './court-book.service';
 import { CreateBookingResponse } from '../models/create-booking.model';
 
 const session = {
-  user: { id: 'u-1', email: 'player@example.com' },
+  user: { id: 'u-1', email: 'player@example.com', emailVerified: false },
 } as unknown as UserSession;
 
 describe('CourtBookController', () => {
@@ -38,6 +38,7 @@ describe('CourtBookController', () => {
       expect(service.createBookingRoute).toHaveBeenCalledWith('venue-1', dto, {
         id: 'u-1',
         email: 'player@example.com',
+        emailVerified: false,
       });
     });
   });
