@@ -74,7 +74,7 @@ function Hero() {
         <p className="mb-5 inline-flex items-center text-sm font-semibold text-muted-foreground">
           Courts open across the network today
         </p>
-        <h1 className="font-heading text-[clamp(38px,5.6vw,76px)] leading-[1.08] font-semibold tracking-[-0.02em] text-balance">
+        <h1 className="font-heading text-[clamp(38px,5.6vw,76px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
           <span className="block overflow-hidden pb-[.08em]">
             <span className="rh-rise inline-block">Book the court.</span>
           </span>

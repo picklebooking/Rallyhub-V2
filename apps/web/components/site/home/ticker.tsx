@@ -6,7 +6,7 @@ function Row({ words, reverse, offset }: { words: string[]; reverse?: boolean; o
   return (
     <div className="flex overflow-hidden">
       <div
-        className={`${reverse ? "rh-slide-rev" : "rh-slide"} flex w-max gap-[.5em] pr-[.5em] font-heading text-[clamp(56px,10vw,128px)] leading-[1.05] font-semibold tracking-[-0.02em] whitespace-nowrap`}
+        className={`${reverse ? "rh-slide-rev" : "rh-slide"} flex w-max gap-[.5em] pr-[.5em] font-heading text-[clamp(56px,10vw,128px)] leading-[1.05] font-bold tracking-[-0.04em] whitespace-nowrap`}
       >
         {all.map((w, i) => (
           <span

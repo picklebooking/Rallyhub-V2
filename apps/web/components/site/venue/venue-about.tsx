@@ -5,7 +5,7 @@ import { PillLink } from "@/components/site/shell/pill-link"
 function VenueAbout({ venue }: { venue: PublicVenue }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <h2 className="font-heading text-3xl font-semibold tracking-normal">
+      <h2 className="font-heading text-3xl font-extrabold tracking-normal">
         About the venue
       </h2>
       {venue.description ? (
@@ -27,7 +27,7 @@ function VenueLocation({ venue }: { venue: PublicVenue }) {
       aria-label="Location and contact"
       className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border p-5"
     >
-      <h2 className="font-heading text-xl font-semibold">
+      <h2 className="font-heading text-xl font-extrabold">
         Location and contact
       </h2>
       {venue.address ? (

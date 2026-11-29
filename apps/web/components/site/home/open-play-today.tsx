@@ -58,7 +58,7 @@ function OpenPlayToday() {
               href={sample ? "/open-play" : `/venues/${g.venue.slug}`}
               key={g.id}
             >
-              <b className="font-heading text-2xl font-semibold">
+              <b className="font-heading text-2xl font-bold">
                 {timeLabel(g.startsAt, g.venue.timezone)}
               </b>
               <span className="truncate font-semibold">{g.venue.name}</span>

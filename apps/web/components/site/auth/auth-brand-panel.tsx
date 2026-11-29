@@ -65,7 +65,7 @@ function AuthBrandPanel() {
       </Link>
 
       <div className="relative flex flex-col gap-7">
-        <h2 className="max-w-[480px] font-heading text-[60px] leading-[0.98] font-semibold tracking-[-1px]">
+        <h2 className="max-w-[480px] font-heading text-[60px] leading-[0.98] font-extrabold tracking-[-2px]">
           Your court is <span className="text-ball">waiting.</span>
         </h2>
         <div className="flex max-w-[380px] flex-col gap-3">
@@ -74,14 +74,14 @@ function AuthBrandPanel() {
               <RiCheckLine aria-hidden="true" className="size-[18px]" />
             </span>
             <span className="flex flex-col">
-              <span className="text-[15px] font-semibold">Find a court</span>
+              <span className="text-[15px] font-bold">Find a court</span>
               <span className="text-[13px] text-muted-foreground">
                 Compare venues and check live availability.
               </span>
             </span>
           </div>
           <div className="ml-10 flex rotate-[1.5deg] items-center justify-between rounded-[20px] bg-ball px-4 py-3.5 text-ball-foreground">
-            <span className="text-[15px] font-semibold">
+            <span className="text-[15px] font-bold">
               Pick your slots, pay, and the venue confirms.
             </span>
           </div>

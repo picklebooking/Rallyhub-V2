@@ -54,7 +54,7 @@ function ReservationStatusBanner({
           </svg>
         </span>
       ) : null}
-      <h1 className="rh-fade font-heading text-[clamp(34px,5vw,56px)] leading-[1.08] font-semibold tracking-[-0.02em] text-balance">
+      <h1 className="rh-fade font-heading text-[clamp(34px,5vw,56px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
         {view.title}
       </h1>
       <p className="max-w-[52ch] text-[17px] text-muted-foreground">{view.description}</p>

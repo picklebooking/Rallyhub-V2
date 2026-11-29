@@ -194,7 +194,7 @@ function VenueContent({
               ))}
             </nav>
             <section className="flex scroll-mt-16 flex-col gap-4 pt-8" id="availability">
-              <h2 className="font-heading text-3xl font-semibold tracking-[-0.02em]">
+              <h2 className="font-heading text-3xl font-bold tracking-[-0.02em]">
                 Pick your court time
               </h2>
               <p className="text-sm text-muted-foreground">

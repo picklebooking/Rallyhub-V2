@@ -11,20 +11,20 @@ function ReservationItems({
       <div className="flex flex-wrap items-center justify-between gap-4 bg-ink-band px-6 py-5 text-hero-foreground">
         <div className="grid gap-1">
           <small className="text-xs opacity-65">Booking reference</small>
-          <b className="font-heading text-xl font-semibold tracking-wide">
+          <b className="font-heading text-xl font-bold tracking-wide">
             {reservation.reference}
           </b>
         </div>
         <div className="grid gap-1 text-right">
           <small className="text-xs opacity-65">Total</small>
-          <b className="font-heading text-xl font-semibold">
+          <b className="font-heading text-xl font-bold">
             {formatPrice(reservation.total)}
           </b>
         </div>
       </div>
       <div className="grid gap-1 p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-heading text-xl font-semibold">
+          <h2 className="font-heading text-xl font-bold">
             {reservation.venue.name}
           </h2>
           <span className="text-xs text-muted-foreground">

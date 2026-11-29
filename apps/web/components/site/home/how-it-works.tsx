@@ -50,7 +50,7 @@ function HowItWorks() {
       className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28"
       id="how-it-works"
     >
-      <h2 className="mb-9 max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
+      <h2 className="mb-9 max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
         From search to serve
       </h2>
       <div className="grid items-stretch gap-10 lg:grid-cols-[1fr_1.1fr]">
@@ -69,13 +69,13 @@ function HowItWorks() {
             >
               <span
                 className={cn(
-                  "row-span-2 grid size-10 place-items-center rounded-full bg-muted text-sm font-semibold transition-colors duration-500",
+                  "row-span-2 grid size-10 place-items-center rounded-full bg-muted text-sm font-bold transition-colors duration-500",
                   i === active && "bg-ball text-ball-foreground"
                 )}
               >
                 {i + 1}
               </span>
-              <h3 className="self-center font-heading text-[26px] font-semibold">{s.title}</h3>
+              <h3 className="self-center font-heading text-[26px] font-bold">{s.title}</h3>
               <p
                 className={cn(
                   "col-start-2 max-h-0 overflow-hidden text-muted-foreground opacity-0 transition-[max-height,opacity] duration-500",

@@ -14,7 +14,7 @@ function VenueWorkspaceShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div className="site-theme flex min-h-svh flex-col bg-surface-soft font-sans text-foreground md:flex-row">
+    <div className="site-theme flex min-h-svh flex-col bg-surface-soft font-workspace text-foreground md:flex-row">
       <a
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ball focus:px-4 focus:py-2 focus:text-ball-foreground"
         href="#workspace-main"

@@ -60,7 +60,7 @@ function SlotButton({
     slot.state === "available"
   const label = `${courtName}, ${timeLabel(slot.startMinute)}, ${isSelected ? "selected" : stateWord(slot.state)}`
   const className = cn(
-    "flex min-h-12 w-full items-center justify-center rounded-xl text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 enabled:hover:brightness-95",
+    "flex min-h-12 w-full items-center justify-center rounded-xl text-xs font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 enabled:hover:brightness-95",
     cellClass(slot.state, isSelected)
   )
   if (slot.state === "openplay")
@@ -115,12 +115,12 @@ function AvailabilityGrid({
             className="sticky top-0 z-10 grid bg-ink-band text-hero-foreground"
             style={columns}
           >
-            <span className="sticky left-0 bg-ink-band px-3 py-4 text-[13px] font-semibold">
+            <span className="sticky left-0 bg-ink-band px-3 py-4 text-[13px] font-bold">
               {dayLabel}
             </span>
             {courts.map((c) => (
               <span
-                className="flex items-center justify-center px-2 py-4 text-center text-sm font-semibold"
+                className="flex items-center justify-center px-2 py-4 text-center text-sm font-bold"
                 key={c.courtId}
               >
                 {c.name}
@@ -133,7 +133,7 @@ function AvailabilityGrid({
               key={minute}
               style={columns}
             >
-              <span className="sticky left-0 z-[1] flex items-center border-r border-line-soft bg-card px-3 py-2 text-[13px] font-semibold">
+              <span className="sticky left-0 z-[1] flex items-center border-r border-line-soft bg-card px-3 py-2 text-[13px] font-bold">
                 {timeLabel(minute)}
               </span>
               {courts.map((c) => {

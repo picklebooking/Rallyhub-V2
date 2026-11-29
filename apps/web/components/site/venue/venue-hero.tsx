@@ -53,7 +53,7 @@ function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
       <div className="grid gap-4 p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1.5">
-            <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
+            <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
               {venue.name}
             </h1>
             <span className="text-[15px] text-muted-foreground">
@@ -114,11 +114,11 @@ function VenueHeroPhone({
       </div>
       <section className="relative -mt-6 flex flex-col gap-2.5 rounded-t-3xl bg-card px-4 pt-5 pb-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="font-heading text-[26px] leading-[1.1] font-semibold tracking-[-0.5px]">
+          <h1 className="font-heading text-[26px] leading-[1.1] font-extrabold tracking-[-0.5px]">
             {venue.name}
           </h1>
           {fromPrice !== null ? (
-            <span className="font-heading text-[19px] font-semibold whitespace-nowrap text-primary">
+            <span className="font-heading text-[19px] font-extrabold whitespace-nowrap text-primary">
               {formatPrice(fromPrice)}
               <span className="text-[13px] font-semibold text-muted-foreground">
                 /hr
@@ -130,7 +130,7 @@ function VenueHeroPhone({
         <div className="flex flex-wrap gap-1.5">
           {tags.map((t) => (
             <span
-              className="rounded-full bg-secondary px-2.5 py-1.5 text-xs font-semibold text-secondary-foreground"
+              className="rounded-full bg-secondary px-2.5 py-1.5 text-xs font-bold text-secondary-foreground"
               key={t}
             >
               {t}

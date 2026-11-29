@@ -17,7 +17,7 @@ const NotFoundPage = () => {
         className="space-y-6"
       >
         <motion.div variants={fadeUp} className="space-y-2">
-          <h1 className="text-muted-foreground/20 text-8xl font-semibold tracking-tighter">
+          <h1 className="text-muted-foreground/20 text-8xl font-bold tracking-tighter">
             404
           </h1>
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">

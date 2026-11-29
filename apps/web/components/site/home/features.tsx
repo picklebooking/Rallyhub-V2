@@ -8,7 +8,7 @@ function Features() {
   return (
     <section className="flex flex-col gap-4 pt-10 md:mx-auto md:max-w-[1280px] md:gap-10 md:px-8 md:pt-24 md:pb-8">
       <div className="flex flex-wrap items-end justify-between gap-4 px-4 md:px-0">
-        <h2 className="max-w-[640px] font-heading text-[32px] leading-[1.05] font-semibold tracking-[-1px] md:text-[52px] md:leading-none md:tracking-[-1px]">
+        <h2 className="max-w-[640px] font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] md:text-[52px] md:leading-none md:tracking-[-1.5px]">
           One app for every part of the game.
         </h2>
         <p className="hidden max-w-[380px] text-[17px] leading-relaxed text-muted-foreground md:block">
@@ -37,14 +37,14 @@ function Features() {
                 <path d={f.icon} />
               </svg>
             </span>
-            <span className="font-heading text-[22px] font-semibold md:text-[26px] md:tracking-[-0.5px]">
+            <span className="font-heading text-[22px] font-extrabold md:text-[26px] md:tracking-[-0.5px]">
               {f.title}
             </span>
             <span className="text-sm leading-relaxed text-muted-foreground md:text-[15px] md:leading-[1.6]">
               <span className="md:hidden">{f.body}</span>
               <span className="hidden md:inline">{f.body}</span>
             </span>
-            <span className="mt-auto flex items-center justify-between text-sm font-semibold text-primary md:text-[15px] md:text-foreground">
+            <span className="mt-auto flex items-center justify-between text-sm font-bold text-primary md:text-[15px] md:text-foreground">
               <span>
                 <span className="md:hidden">{f.cta} →</span>
                 <span className="hidden md:inline">{f.cta}</span>

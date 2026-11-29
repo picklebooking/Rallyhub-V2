@@ -168,7 +168,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
             </>
           ) : (
             <Link
-              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"
+              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"
               href="/sign-in"
             >
               Sign in

@@ -60,10 +60,10 @@ function DateTile({ iso, timezone }: { iso: string; timezone: string }) {
       aria-hidden="true"
       className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-blue-soft text-blue-soft-foreground"
     >
-      <span className="text-[11px] font-semibold tracking-[.08em] uppercase">
+      <span className="text-[11px] font-bold tracking-[.08em] uppercase">
         {zoned(iso, timezone, { month: "short" })}
       </span>
-      <span className="font-heading text-2xl leading-none font-semibold tabular-nums">
+      <span className="font-heading text-2xl leading-none font-bold tabular-nums">
         {zoned(iso, timezone, { day: "numeric" })}
       </span>
     </div>
@@ -88,7 +88,7 @@ function ReservationCard({
           {first ? <DateTile iso={first.start} timezone={venue.timezone} /> : null}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h2 className="font-heading text-lg leading-tight font-semibold md:text-xl">
+              <h2 className="font-heading text-lg leading-tight font-bold md:text-xl">
                 <Link
                   className="rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                   href={`/venues/${venue.slug}`}
@@ -113,7 +113,7 @@ function ReservationCard({
                 : null}
             </p>
           </div>
-          <span className="shrink-0 text-right text-lg font-semibold tabular-nums">
+          <span className="shrink-0 text-right text-lg font-bold tabular-nums">
             {formatPrice(reservation.total)}
           </span>
         </div>
@@ -191,7 +191,7 @@ function MyBookingsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1072px] flex-1 px-4 py-10 md:py-14">
         <header className="mb-8 flex flex-col gap-2">
-          <h1 className="font-heading text-[clamp(32px,4.5vw,48px)] leading-[1.08] font-semibold tracking-[-0.02em] text-balance">
+          <h1 className="font-heading text-[clamp(32px,4.5vw,48px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
             My bookings
           </h1>
           <p className="max-w-[52ch] text-[17px] text-muted-foreground">
@@ -221,7 +221,7 @@ function MyBookingsPage() {
           </section>
         ) : count === 0 ? (
           <section className="flex flex-col items-start gap-4 rounded-3xl border border-dashed border-border bg-card p-8 md:p-12">
-            <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em]">
+            <h2 className="font-heading text-2xl font-bold tracking-[-0.02em]">
               No current bookings
             </h2>
             <p className="max-w-[48ch] text-muted-foreground">

@@ -77,7 +77,7 @@ function ProofForm({ reservation }: { reservation: ReservationResponse }) {
   const pending = form.formState.isSubmitting || isSaving
   return (
     <section className="flex flex-col gap-4 border-t border-border pt-6">
-      <h2 className="font-heading text-xl font-semibold">Add payment proof</h2>
+      <h2 className="font-heading text-xl font-bold">Add payment proof</h2>
       {!reservation.proof.referenceNumber && !reservation.proof.hasReceipt ? (
         <p className="text-sm text-muted-foreground">
           No proof added yet. A receipt or reference number helps the venue

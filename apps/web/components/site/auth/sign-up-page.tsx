@@ -51,7 +51,7 @@ function SignUpPage({ initialRole, returnTo }: SignUpPageProps) {
 
       <main className="relative mt-10 flex w-full max-w-[520px] flex-col gap-[22px] rounded-[32px] bg-card p-6 shadow-[0_24px_60px] shadow-ink/12 sm:p-10">
         <div className="flex flex-col gap-2 text-center">
-          <h1 className="font-heading text-[38px] font-semibold tracking-[-1px]">
+          <h1 className="font-heading text-[38px] font-extrabold tracking-[-1px]">
             Join RallyHub
           </h1>
           <p className="text-base text-muted-foreground">
@@ -75,7 +75,7 @@ function SignUpPage({ initialRole, returnTo }: SignUpPageProps) {
         <p className="text-center text-[15px] text-muted-foreground">
           Already have an account?{" "}
           <Link
-            className="rounded-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-sm font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             href={
               returnTo
                 ? `/sign-in?returnTo=${encodeURIComponent(returnTo)}`

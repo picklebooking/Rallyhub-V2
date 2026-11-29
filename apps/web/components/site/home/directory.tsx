@@ -20,7 +20,7 @@ function Directory() {
   return (
     <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
       <div className="rounded-[32px] border border-border bg-card p-[clamp(24px,4vw,48px)]">
-        <h2 className="mb-8 max-w-[22ch] font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
+        <h2 className="mb-8 max-w-[22ch] font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
           {data.venues.length} {data.venues.length === 1 ? "venue" : "venues"} across{" "}
           {rows.length} {rows.length === 1 ? "city" : "cities"}
         </h2>

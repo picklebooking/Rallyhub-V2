@@ -38,7 +38,7 @@ function OpenPlayCard({ listing, action, onVenueClick }: OpenPlayCardProps) {
         </span>
       </div>
       <div>
-        <h3 className="font-heading text-2xl leading-tight font-semibold tracking-[-0.02em]">
+        <h3 className="font-heading text-2xl leading-tight font-bold tracking-[-0.02em]">
           {onVenueClick ? (
             <Button
               className="h-auto p-0 text-left font-[inherit] text-[inherit] hover:text-primary"

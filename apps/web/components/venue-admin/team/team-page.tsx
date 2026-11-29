@@ -221,7 +221,7 @@ function TeamPage() {
         }}
         open={removing !== null}
       >
-        <DialogContent className="site-theme font-sans sm:max-w-md">
+        <DialogContent className="site-theme font-workspace sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
               Remove {removing?.name ?? removing?.email}?

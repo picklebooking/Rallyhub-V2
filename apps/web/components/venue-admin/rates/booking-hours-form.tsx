@@ -42,7 +42,7 @@ function TimeSelect({
       <SelectTrigger aria-label={label} className="min-h-11 w-32">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="site-theme max-h-72 font-sans">
+      <SelectContent className="site-theme max-h-72 font-workspace">
         {TIME_OPTIONS.map((time) => (
           <SelectItem key={time} value={time}>
             {timeLabel(time)}
@@ -230,7 +230,7 @@ function Editor({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="site-theme font-sans">
+              <SelectContent className="site-theme font-workspace">
                 <SelectItem value="HOUR">On the hour</SelectItem>
                 <SelectItem value="HALF_HOUR">On the hour or half hour</SelectItem>
               </SelectContent>

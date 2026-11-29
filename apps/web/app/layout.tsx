@@ -1,13 +1,20 @@
-import { Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Inter, Poppins } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 
 import "@workspace/ui/globals.css"
 import { AppProviders } from "@/components/providers/app-providers"
 import { cn } from "@workspace/ui/lib/utils"
 
-const inter = Inter({
+// Storefront and marketing pages use Poppins; the venue workspace uses Inter.
+const poppins = Poppins({
   subsets: ["latin"],
   variable: "--font-sans",
+  weight: ["400", "500", "600", "700", "800"],
+})
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
 })
 
 const fontMono = Geist_Mono({
@@ -28,6 +35,7 @@ export default function RootLayout({
         "overflow-x-clip antialiased",
         fontMono.variable,
         "font-sans",
+        poppins.variable,
         inter.variable
       )}
     >

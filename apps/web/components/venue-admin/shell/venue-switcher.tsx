@@ -52,7 +52,7 @@ function VenueSwitcher() {
           <RiExpandUpDownLine aria-hidden="true" className="size-4 shrink-0 text-hero-muted" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="site-theme w-64 font-sans">
+      <DropdownMenuContent align="start" className="site-theme w-64 font-workspace">
         {venues.map((v) => (
           <DropdownMenuItem key={v.id} onSelect={() => setVenueId(v.id)}>
             <span className="min-w-0 flex-1 truncate">{v.name}</span>
