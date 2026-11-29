@@ -77,3 +77,9 @@ export type {
   VenueDashboardKpis,
   VenueDashboardResponse,
 } from "./api/venue-dashboard"
+
+export type {
+  VenueScheduleQuery,
+  VenueScheduleDay,
+  VenueScheduleResponse,
+} from "./api/venue-schedule"

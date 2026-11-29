@@ -9,12 +9,12 @@ import {
   type LocalDate,
 } from '../court-book/booking-rules';
 import { ReservationsRepository } from './reservations.repository';
+import { dashboardItemsFromSchedules } from './venue-dashboard.mapper';
 import {
   buildCourtBlocks,
   dayWindow,
   buildKpis,
   buildRevenueByDay,
-  type DashboardItem,
 } from './venue-dashboard.rules';
 
 function parseLocalDate(value: string): LocalDate {
@@ -65,28 +65,7 @@ export class VenueDashboardService {
       this.repository.listPaymentSubmittedAt(venueId),
     ]);
 
-    const items: DashboardItem[] = schedules.flatMap((schedule) => {
-      const reservation = schedule.reservation;
-      if (!reservation) return [];
-      const booking = reservation.bookings.find(
-        (candidate) =>
-          candidate.courtId === schedule.courtId &&
-          candidate.referenceId === schedule.referenceId,
-      );
-      return [
-        {
-          reservationId: reservation.id,
-          reference: reservation.reference,
-          status: reservation.status,
-          courtId: schedule.courtId,
-          start: schedule.bookedDate,
-          end: schedule.dateTimeVacant,
-          price: booking?.totalPrice?.toString() ?? '0.00',
-          playerName: reservation.user?.name ?? null,
-          holdExpiresAt: reservation.holdExpiresAt,
-        },
-      ];
-    });
+    const items = dashboardItemsFromSchedules(schedules);
     const weekdayKey = weekday(date).toUpperCase() as Weekday;
     const venueWindow = venue.bookingSettings?.openingHours.find(
       (entry) => entry.weekday === weekdayKey,
