@@ -76,6 +76,7 @@ Both need email delivery, which the repo does not have today. `docs/BACKLOG.md` 
 
 - In `createAuth`, accept the mail service and set `emailVerification: { sendOnSignUp: true, autoSignInAfterVerification: true, sendVerificationEmail }`. Do not set `requireEmailVerification`.
 - `sendVerificationEmail` sends a platform-sender email containing the link Better Auth provides.
+- Better Auth errors redirect to `${BETTER_AUTH_URL}/auth/error` (default `http://localhost:3000/auth/error`); the web page reads the `error` query parameter.
 - Keep the `accountLinking` block already added (`trustedProviders: ['google']`).
 - Web: the sign-up form shows a "check your inbox" state after signup, with a resend action. The reservation flow handles `EMAIL_NOT_VERIFIED` by showing a verify page with resend and a way back.
 - The Google `account_not_linked` error should land on a friendly page via Better Auth's `onAPIError.errorURL`, saying the email already has an account and to verify it first.

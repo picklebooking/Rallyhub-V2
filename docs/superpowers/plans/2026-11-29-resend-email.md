@@ -66,7 +66,7 @@
 
 **Files:** `apps/api/src/auth/auth.ts`, `apps/api/src/app.module.ts` (factory injection), specs.
 
-- [ ] Change `createAuth(prisma)` to also receive the mail service; set `emailVerification: { sendOnSignUp: true, autoSignInAfterVerification: true, sendVerificationEmail }` where the sender uses `verificationEmail`; keep `accountLinking` and do not set `requireEmailVerification`. Set `onAPIError.errorURL` so Better Auth errors (including `account_not_linked`) land on a web error route; the web page is built in Task 7.
+- [ ] Change `createAuth(prisma)` to also receive the mail service; set `emailVerification: { sendOnSignUp: true, autoSignInAfterVerification: true, sendVerificationEmail }` where the sender uses `verificationEmail`; keep `accountLinking` and do not set `requireEmailVerification`. Set `onAPIError.errorURL` through a tested helper to `${BETTER_AUTH_URL}/auth/error` (default `http://localhost:3000/auth/error`), the Task 7 web page path for `?error=<code>`.
 - [ ] Specs: signing up calls the mail transport once with the platform sender and the verification link; Google link behavior unchanged; existing auth specs still pass.
 - [ ] Commit as `feat(api): send email verification on signup`.
 

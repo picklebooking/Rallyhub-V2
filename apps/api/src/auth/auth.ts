@@ -5,6 +5,8 @@ import {
   getAuthRateLimitOptions,
 } from '../config/rate-limit.config';
 import type { PrismaClient } from '../generated/prisma/client';
+import type { MailService } from '../mail/mail.service';
+import { verificationEmail } from '../mail/templates';
 
 type GoogleProviderConfig = {
   clientId: string;
@@ -29,7 +31,17 @@ function getGoogleProviderConfig(): GoogleProviderConfig {
   return { clientId, clientSecret };
 }
 
-export function createAuth(prisma: PrismaClient) {
+export function getAuthErrorURL(env: NodeJS.ProcessEnv = process.env): string {
+  return new URL(
+    '/auth/error',
+    env.BETTER_AUTH_URL ?? 'http://localhost:3000',
+  ).toString();
+}
+
+export function createAuth(
+  prisma: PrismaClient,
+  mailService: Pick<MailService, 'send'>,
+) {
   const secret = process.env.BETTER_AUTH_SECRET;
 
   if (!secret) {
@@ -49,6 +61,19 @@ export function createAuth(prisma: PrismaClient) {
     emailAndPassword: {
       enabled: true,
     },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        const email = verificationEmail({ name: user.name, url });
+        await mailService.send({
+          to: user.email,
+          subject: email.subject,
+          html: email.html,
+          text: email.text,
+        });
+      },
+    },
     socialProviders: { google },
     account: {
       accountLinking: {
@@ -57,6 +82,7 @@ export function createAuth(prisma: PrismaClient) {
         trustedProviders: ['google'],
       },
     },
+    onAPIError: { errorURL: getAuthErrorURL() },
     rateLimit: getAuthRateLimitOptions(),
     advanced: {
       ipAddress: {

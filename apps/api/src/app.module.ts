@@ -25,6 +25,8 @@ import { CourtBookModule } from './court-book/court-book.module';
 import { OpenPlayModule } from './open-play/open-play.module';
 import { TenantModule } from './tenant/tenant.module';
 import { TenantMemberModule } from './tenant-member/tenant-member.module';
+import { MailModule } from './mail/mail.module';
+import { MailService } from './mail/mail.service';
 
 const devAuthBypassEnabled = Boolean(process.env.AUTH_DEV_BYPASS_EMAIL);
 
@@ -42,11 +44,12 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
       }),
     }),
     PrismaModule,
+    MailModule,
     AuthModule.forRootAsync({
-      imports: [PrismaModule],
-      inject: [PrismaService],
-      useFactory: (prisma: PrismaService) => ({
-        auth: createAuth(prisma.db),
+      imports: [PrismaModule, MailModule],
+      inject: [PrismaService, MailService],
+      useFactory: (prisma: PrismaService, mailService: MailService) => ({
+        auth: createAuth(prisma.db, mailService),
         bodyParser: {
           rawBody: true,
         },
