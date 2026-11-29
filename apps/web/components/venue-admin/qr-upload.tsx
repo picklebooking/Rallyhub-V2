@@ -27,7 +27,9 @@ function QrUpload({ venueId }: { venueId: string }) {
   const upload = useUploadQr(venueId)
   const input = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
-  const [broken, setBroken] = useState(false)
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
+  const qrUrl = settings.data?.qrUrl ?? null
+  const broken = qrUrl !== null && brokenUrl === qrUrl
 
   function onPick(file: File | undefined) {
     if (!file) return
@@ -37,14 +39,11 @@ function QrUpload({ venueId }: { venueId: string }) {
       setFileError("Choose an image up to 5 MB.")
     } else {
       setFileError(null)
-      setBroken(false)
       upload.mutate(file)
     }
     // Allow picking the same file again after an error.
     if (input.current) input.current.value = ""
   }
-
-  const qrUrl = settings.data?.qrUrl ?? null
 
   return (
     <Card>
@@ -65,7 +64,7 @@ function QrUpload({ venueId }: { venueId: string }) {
             <img
               alt="Current payment QR code"
               className="size-full object-contain"
-              onError={() => setBroken(true)}
+              onError={() => setBrokenUrl(qrUrl)}
               src={qrUrl}
             />
           ) : (
