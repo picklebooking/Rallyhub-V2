@@ -4,13 +4,6 @@ import { useRef, useState } from "react"
 import { RiUploadLine } from "@remixicon/react"
 
 import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import {
@@ -46,16 +39,22 @@ function QrUpload({ venueId }: { venueId: string }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Payment QR code</CardTitle>
-        <CardDescription>
-          The bank or e-wallet QR players scan to pay. Replace it any time; new
-          reservations show the latest one.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="bg-muted flex aspect-square w-44 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
+    <section
+      aria-labelledby="qr-heading"
+      className="rounded-[24px] border border-border bg-card p-5 md:p-6"
+    >
+      <h2
+        className="font-heading text-xl font-semibold tracking-[-0.02em]"
+        id="qr-heading"
+      >
+        Payment QR code
+      </h2>
+      <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+        The bank or e-wallet QR players scan to pay. Replace it any time; new
+        reservations show the latest one.
+      </p>
+      <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div className="flex aspect-square w-44 shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-border bg-surface-soft">
           {settings.isPending ? (
             <Skeleton className="size-full" />
           ) : qrUrl && !broken ? (
@@ -68,7 +67,7 @@ function QrUpload({ venueId }: { venueId: string }) {
               src={qrUrl}
             />
           ) : (
-            <p className="text-muted-foreground px-3 text-center text-sm">
+            <p className="px-3 text-center text-sm text-muted-foreground">
               {settings.data?.hasQr
                 ? "Preview unavailable. The QR is saved."
                 : "No QR uploaded yet"}
@@ -85,6 +84,7 @@ function QrUpload({ venueId }: { venueId: string }) {
             type="file"
           />
           <Button
+            className="min-h-11 rounded-full px-5"
             disabled={upload.isPending}
             onClick={() => input.current?.click()}
             type="button"
@@ -97,17 +97,17 @@ function QrUpload({ venueId }: { venueId: string }) {
                 ? "Replace QR code"
                 : "Upload QR code"}
           </Button>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-xs text-muted-foreground">
             JPEG, PNG or WebP, up to 5 MB.
           </p>
           {fileError ? (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-sm text-destructive" role="alert">
               {fileError}
             </p>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }
 

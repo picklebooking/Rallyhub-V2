@@ -4,10 +4,17 @@ import { OpenPlayTokenHelper } from '../helper/open-play-token.helper';
 import { OpenPlayController } from './open-play.controller';
 import { OpenPlayRepository } from './open-play.repository';
 import { OpenPlayService } from './open-play.service';
+import { VenueOpenPlayController } from './venue-open-play.controller';
+import { VenueOpenPlayService } from './venue-open-play.service';
 
 @Module({
   imports: [AuthorizationModule],
-  controllers: [OpenPlayController],
-  providers: [OpenPlayService, OpenPlayRepository, OpenPlayTokenHelper],
+  controllers: [OpenPlayController, VenueOpenPlayController],
+  providers: [
+    OpenPlayService,
+    VenueOpenPlayService,
+    OpenPlayRepository,
+    OpenPlayTokenHelper,
+  ],
 })
 export class OpenPlayModule {}

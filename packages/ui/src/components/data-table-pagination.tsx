@@ -1,5 +1,6 @@
 "use client"
 
+import type * as React from "react"
 import type { Table } from "@tanstack/react-table"
 import {
   RiArrowLeftSLine,
@@ -20,17 +21,27 @@ import {
 interface DataTablePaginationProps<TData> {
   table: Table<TData>
   pageSizeOptions?: number[]
+  /** Replace the "x of y row(s) selected" text, for tables without selection. */
+  summary?: React.ReactNode
+  /** Extra classes for the page-size menu, which renders in a portal. */
+  popoverClassName?: string
 }
 
 function DataTablePagination<TData>({
   table,
   pageSizeOptions = [10, 20, 25, 30, 40, 50],
+  summary,
+  popoverClassName,
 }: DataTablePaginationProps<TData>) {
   return (
     <div className="flex flex-col gap-4 px-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="text-muted-foreground text-sm">
-        {table.getFilteredSelectedRowModel().rows.length} of{" "}
-        {table.getFilteredRowModel().rows.length} row(s) selected.
+      <div className="text-sm text-muted-foreground">
+        {summary ?? (
+          <>
+            {table.getFilteredSelectedRowModel().rows.length} of{" "}
+            {table.getFilteredRowModel().rows.length} row(s) selected.
+          </>
+        )}
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 lg:gap-8">
         <div className="flex items-center gap-2">
@@ -44,7 +55,7 @@ function DataTablePagination<TData>({
             <SelectTrigger className="h-8 w-[76px]">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
-            <SelectContent side="top">
+            <SelectContent className={popoverClassName} side="top">
               {pageSizeOptions.map((pageSize) => (
                 <SelectItem key={pageSize} value={`${pageSize}`}>
                   {pageSize}

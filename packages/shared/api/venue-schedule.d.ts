@@ -1,0 +1,19 @@
+import type { VenueDashboardCourt } from "./venue-dashboard"
+
+export type VenueScheduleQuery = {
+  /** Inclusive venue-local calendar date, YYYY-MM-DD. */
+  from: string
+  /** Inclusive venue-local calendar date, YYYY-MM-DD; at most 14 days from `from`. */
+  to: string
+}
+
+export type VenueScheduleDay = {
+  date: string
+  openWindow: { startMinute: number; endMinute: number } | null
+  courts: VenueDashboardCourt[]
+}
+
+export type VenueScheduleResponse = {
+  timezone: string
+  days: VenueScheduleDay[]
+}

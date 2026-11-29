@@ -158,6 +158,42 @@ export type OpenPlayRosterRecord = {
   user: { name: string };
 };
 
+const VENUE_GAME_SELECT = {
+  id: true,
+  bookDate: true,
+  openPlayCapacity: true,
+  isOpenPlayPublic: true,
+  referenceId: true,
+  courtId: true,
+  court: { select: { id: true, name: true } },
+  user: { select: { name: true } },
+  reservation: {
+    select: {
+      status: true,
+      schedules: {
+        where: { isVacant: false, isActive: true },
+        select: {
+          courtId: true,
+          referenceId: true,
+          bookedDate: true,
+          dateTimeVacant: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.CourtBookingSelect;
+
+export type VenueOpenPlayRecord = {
+  bookingId: string;
+  start: Date;
+  end: Date;
+  court: { id: string; name: string };
+  capacity: number;
+  confirmedSeats: number;
+  isPublic: boolean;
+  hostName: string | null;
+};
+
 @Injectable()
 export class OpenPlayRepository {
   /**
@@ -166,6 +202,57 @@ export class OpenPlayRepository {
    * @param {PrismaService} prisma The Prisma service.
    */
   constructor(private readonly prisma: PrismaService) {}
+
+  async findVenueForStaff(venueId: string): Promise<{
+    id: string;
+    tenantId: string;
+    timezone: string;
+  } | null> {
+    return this.prisma.db.venue.findUnique({
+      where: { id: venueId },
+      select: { id: true, tenantId: true, timezone: true },
+    });
+  }
+
+  async listVenueGames(args: {
+    venueId: string;
+    start: Date;
+    end: Date;
+  }): Promise<VenueOpenPlayRecord[]> {
+    const rows = await this.prisma.db.courtBooking.findMany({
+      where: {
+        venueId: args.venueId,
+        ...openPlayLiveScalars(),
+        bookDate: { gte: args.start, lt: args.end },
+        reservation: { is: { status: 'CONFIRMED' } },
+      },
+      select: VENUE_GAME_SELECT,
+      orderBy: [{ bookDate: 'asc' }, { id: 'asc' }],
+    });
+    const seats = await this.countSeats(rows.map((row) => row.id));
+    return rows.flatMap((row) => {
+      const capacity = row.openPlayCapacity;
+      const schedule = row.reservation?.schedules.find(
+        (candidate) =>
+          candidate.courtId === row.courtId &&
+          candidate.referenceId === row.referenceId &&
+          candidate.bookedDate.getTime() === row.bookDate.getTime(),
+      );
+      if (capacity === null || schedule === undefined) return [];
+      return [
+        {
+          bookingId: row.id,
+          start: row.bookDate,
+          end: schedule.dateTimeVacant,
+          court: row.court,
+          capacity,
+          confirmedSeats: seats.get(row.id) ?? 0,
+          isPublic: row.isOpenPlayPublic,
+          hostName: row.user?.name ?? null,
+        },
+      ];
+    });
+  }
 
   /**
    * Lists publicly visible, joinable Open Play bookings, oldest start first.

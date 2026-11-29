@@ -1,0 +1,238 @@
+import type { INestApplication } from '@nestjs/common';
+import type { ListVenueReservationsResponse } from '@workspace/shared';
+import type { Server } from 'node:http';
+import request from 'supertest';
+import { localParts } from '../court-book/booking-rules';
+import { localSlot } from '../test-support/booking-times';
+import type { HttpTestSession } from '../test-support/auth-session';
+import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
+import { createHttpTestApp } from '../test-support/http-app';
+
+const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
+
+function listResponse(body: unknown): ListVenueReservationsResponse {
+  return body as ListVenueReservationsResponse;
+}
+
+function localDate(instant: Date): string {
+  const parts = localParts(instant, 'Asia/Manila');
+  return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+}
+
+describeIfDb(
+  'Venue reservations list HTTP (requires TEST_DATABASE_URL)',
+  () => {
+    let app: INestApplication;
+    let fixtures: HttpFixtures;
+    let tenantId: string;
+    let staff: HttpTestSession;
+    let player: HttpTestSession;
+    let scopedStaff: HttpTestSession;
+    let scopedVenueId: string;
+
+    beforeAll(async () => {
+      app = await createHttpTestApp();
+      fixtures = new HttpFixtures();
+      [staff, player, scopedStaff] = await Promise.all([
+        fixtures.signUp(app, { name: 'Searchable Player' }),
+        fixtures.signUp(app, { name: 'Other Player' }),
+        fixtures.signUp(app, { name: 'Scoped Staff' }),
+      ]);
+      tenantId = (await fixtures.createTenant('ACTIVE')).id;
+      scopedVenueId = (await fixtures.createVenue(tenantId)).id;
+      await fixtures.addMember(staff.userId, tenantId, 'STAFF');
+      await fixtures.addMember(
+        scopedStaff.userId,
+        tenantId,
+        'STAFF',
+        scopedVenueId,
+      );
+    });
+
+    afterAll(() => teardownHttpSuite(app, fixtures));
+
+    async function venueAndCourt(): Promise<{
+      venueId: string;
+      courtId: string;
+    }> {
+      const venue = await fixtures.createVenue(tenantId, {
+        timezone: 'Asia/Manila',
+      });
+      const court = await fixtures.createCourt(venue.id);
+      return { venueId: venue.id, courtId: court.id };
+    }
+
+    async function seed(
+      venueId: string,
+      courtId: string,
+      options: {
+        status?: 'AWAITING_PAYMENT' | 'PAYMENT_SUBMITTED' | 'CONFIRMED';
+        start?: Date;
+        userId?: string;
+      } = {},
+    ): Promise<string> {
+      const start = options.start ?? localSlot('Asia/Manila', 2, 600);
+      return (
+        await fixtures.seedReservation({
+          userId: options.userId ?? player.userId,
+          venueId,
+          courtId,
+          status: options.status ?? 'CONFIRMED',
+          holdExpiresAt:
+            options.status === 'AWAITING_PAYMENT'
+              ? new Date(Date.now() + 3_600_000)
+              : null,
+          start,
+          end: new Date(+start + 3_600_000),
+        })
+      ).reference;
+    }
+
+    function list(venueId: string, cookie: string, query = '') {
+      return request(app.getHttpServer() as Server)
+        .get(`/v1/venues/${venueId}/reservations${query ? `?${query}` : ''}`)
+        .set('Cookie', cookie);
+    }
+
+    it('filters by inclusive venue-local item-start date and status', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const firstStart = localSlot('Asia/Manila', 2, 600);
+      const secondStart = localSlot('Asia/Manila', 3, 600);
+      const firstRef = await seed(venueId, courtId, { start: firstStart });
+      const secondRef = await seed(venueId, courtId, {
+        start: secondStart,
+        status: 'PAYMENT_SUBMITTED',
+      });
+      const response = await list(
+        venueId,
+        staff.cookie,
+        `from=${localDate(secondStart)}&to=${localDate(secondStart)}&status=PAYMENT_SUBMITTED`,
+      ).expect(200);
+      const body = listResponse(response.body);
+      expect(
+        body.reservations.map((reservation) => reservation.reference),
+      ).toEqual([secondRef]);
+      expect(
+        body.reservations.map((reservation) => reservation.reference),
+      ).not.toContain(firstRef);
+      expect(body.total).toBe(1);
+    });
+
+    it('searches reference, player name, and email with case-insensitive contains', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const reference = await seed(venueId, courtId, {
+        userId: staff.userId,
+        start: localSlot('Asia/Manila', 2, 600),
+      });
+      const byReference = await list(
+        venueId,
+        staff.cookie,
+        `q=${reference.slice(2, 8).toLowerCase()}`,
+      ).expect(200);
+      expect(
+        listResponse(byReference.body).reservations.map((row) => row.reference),
+      ).toContain(reference);
+
+      const byName = await list(venueId, staff.cookie, 'q=searchable').expect(
+        200,
+      );
+      expect(
+        listResponse(byName.body).reservations.map((row) => row.reference),
+      ).toContain(reference);
+
+      const byEmail = await list(
+        venueId,
+        staff.cookie,
+        `q=${encodeURIComponent(staff.email.split('@')[0].toUpperCase())}`,
+      ).expect(200);
+      expect(
+        listResponse(byEmail.body).reservations.map((row) => row.reference),
+      ).toContain(reference);
+    });
+
+    it('paginates after sorting by earliest item start descending, with id as a stable tie-break', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const dayStart = localSlot('Asia/Manila', 2, 600);
+      const latestStart = new Date(+dayStart + 4 * 3_600_000);
+      const references = await Promise.all([
+        seed(venueId, courtId, { start: dayStart }),
+        seed(venueId, courtId, { start: new Date(+dayStart + 2 * 3_600_000) }),
+        seed(venueId, courtId, { start: latestStart }),
+        seed(venueId, courtId, { start: latestStart }),
+      ]);
+      const ids = await fixtures.db.reservation.findMany({
+        where: { reference: { in: references } },
+        select: { id: true, reference: true },
+      });
+      const latestReferenceOrder = ids
+        .filter((row) => references.slice(2).includes(row.reference))
+        .sort((left, right) => left.id.localeCompare(right.id))
+        .map((row) => row.reference);
+      const firstPage = await list(
+        venueId,
+        staff.cookie,
+        `page=1&pageSize=2&from=${localDate(dayStart)}&to=${localDate(dayStart)}`,
+      ).expect(200);
+      const body = listResponse(firstPage.body);
+      expect(body.total).toBe(4);
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(2);
+      expect(
+        body.reservations.map((reservation) => reservation.reference),
+      ).toEqual(latestReferenceOrder);
+
+      const secondPage = await list(
+        venueId,
+        staff.cookie,
+        `page=2&pageSize=2&from=${localDate(dayStart)}&to=${localDate(dayStart)}`,
+      ).expect(200);
+      expect(
+        listResponse(secondPage.body).reservations.map((row) => row.reference),
+      ).toEqual([references[1], references[0]]);
+    });
+
+    it('uses the legacy 100-row page for requests with no new query parameters', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const first = await seed(venueId, courtId, {
+        status: 'PAYMENT_SUBMITTED',
+      });
+      const second = await seed(venueId, courtId, {
+        status: 'PAYMENT_SUBMITTED',
+        start: new Date(+localSlot('Asia/Manila', 2, 600) + 2 * 3_600_000),
+      });
+      const response = await list(
+        venueId,
+        staff.cookie,
+        'status=PAYMENT_SUBMITTED',
+      ).expect(200);
+      const body = listResponse(response.body);
+      expect(body.total).toBe(2);
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(100);
+      expect(body.reservations.map((row) => row.reference)).toEqual(
+        expect.arrayContaining([first, second]),
+      );
+    });
+
+    it('rejects invalid date ranges, page values, and oversized page sizes', async () => {
+      const { venueId } = await venueAndCourt();
+      await list(venueId, staff.cookie, 'from=2026-02-30').expect(400);
+      await list(venueId, staff.cookie, 'from=2026-12-02&to=2026-12-01').expect(
+        400,
+      );
+      await list(venueId, staff.cookie, 'page=0').expect(400);
+      await list(venueId, staff.cookie, 'pageSize=101').expect(400);
+    });
+
+    it('denies venue-scoped staff from a different venue and adds no proof keys', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      await seed(venueId, courtId);
+      await list(venueId, scopedStaff.cookie).expect(403);
+      const response = await list(venueId, staff.cookie).expect(200);
+      const serialized = JSON.stringify(response.body);
+      expect(serialized).not.toMatch(
+        /proofReceiptKey|openPlayJoinToken|joinToken/i,
+      );
+    });
+  },
+);

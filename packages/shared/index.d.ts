@@ -56,6 +56,8 @@ export type {
   CreateReservationRequest,
   ReservationItem,
   ReservationResponse,
+  PlayerReservationSummary,
+  MyReservationsResponse,
   AttachProofRequest,
   ProofUploadUrlRequest,
   UploadUrlResponse,
@@ -68,3 +70,28 @@ export type {
   ListVenueReservationsQuery,
   ListVenueReservationsResponse,
 } from "./api/reservations"
+
+export type {
+  VenueDashboardBlock,
+  VenueDashboardCourt,
+  VenueDashboardKpis,
+  VenueDashboardResponse,
+} from "./api/venue-dashboard"
+
+export type {
+  VenueScheduleQuery,
+  VenueScheduleDay,
+  VenueScheduleResponse,
+} from "./api/venue-schedule"
+
+export type {
+  VenueOpenPlayQuery,
+  VenueOpenPlayGame,
+  VenueOpenPlayResponse,
+} from "./api/venue-open-play"
+
+export type {
+  VenueTeamMember,
+  VenueTeamResponse,
+  AddVenueTeamMemberRequest,
+} from "./api/venue-team"

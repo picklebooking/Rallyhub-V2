@@ -26,7 +26,7 @@ export class ReservationAdminController {
     @Query() query: ListVenueReservationsDto,
     @Session() session: UserSession,
   ): Promise<ListVenueReservationsResponse> {
-    return this.service.list(venueId, session.user.id, query.status);
+    return this.service.list(venueId, session.user.id, query);
   }
 }
 @Controller({ path: 'internal/reservations', version: '1' })

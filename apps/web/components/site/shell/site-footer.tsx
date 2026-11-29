@@ -2,7 +2,7 @@ import Link from "next/link"
 
 const COLUMNS = [
   { title: "Play", links: [{ label: "Book a court", href: "/venues" }, { label: "Open Play", href: "/open-play" }, { label: "Venues", href: "/venues" }] },
-  { title: "Venues", links: [{ label: "List your venue", href: "/sign-up" }, { label: "Venue dashboard", href: "/dashboard" }] },
+  { title: "Venues", links: [{ label: "List your venue", href: "/sign-up" }, { label: "Venue dashboard", href: "/venue-admin" }] },
 ]
 
 const PHONE_LINKS = [

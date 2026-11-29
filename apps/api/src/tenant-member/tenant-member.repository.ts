@@ -20,6 +20,10 @@ export interface LockedMembershipStore {
     venueId: string | null,
     excludeMemberId?: string,
   ): Promise<ITenantGeneric | null>;
+  findActiveApplicableMembership(
+    userId: string,
+    venueId: string,
+  ): Promise<ITenantGeneric | null>;
   insert(
     userId: string,
     role: TenantRole,
@@ -126,6 +130,15 @@ export class TenantMemberRepository {
             ...(excludeMemberId === undefined
               ? {}
               : { id: { not: excludeMemberId } }),
+          },
+        }),
+      findActiveApplicableMembership: (userId, venueId) =>
+        tx.tenantMember.findFirst({
+          where: {
+            tenantId,
+            userId,
+            isActive: true,
+            OR: [{ venueId: null }, { venueId }],
           },
         }),
       findActive: (id) =>

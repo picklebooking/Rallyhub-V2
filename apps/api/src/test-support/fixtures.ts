@@ -4,6 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 import type {
   CourtStatus,
+  ReservationStatus,
   TenantStatus,
   VenueStatus,
   Weekday,
@@ -21,6 +22,18 @@ export type FixtureBookingSettings = {
     opensAtMinute: number;
     closesAtMinute: number;
   }[];
+};
+
+export type SeedReservationArgs = {
+  userId: string;
+  venueId: string;
+  courtId: string;
+  status: ReservationStatus;
+  start: Date;
+  end: Date;
+  holdExpiresAt?: Date | null;
+  createdAt?: Date;
+  rejectionReason?: string | null;
 };
 
 /** One instance per suite; every deletion is limited to explicitly tracked IDs. */
@@ -125,6 +138,59 @@ export class HttpFixtures {
     });
     const court = await this.createCourt(venue.id);
     return { tenantId: tenant.id, venueId: venue.id, courtId: court.id };
+  }
+
+  async seedReservation(
+    args: SeedReservationArgs,
+  ): Promise<{ reference: string }> {
+    const reference = `TEST-${randomUUID()}`;
+    const durationHours = Math.max(
+      1,
+      Math.round((+args.end - +args.start) / 3_600_000),
+    );
+    const userEmail = `reservation-${this.suffix}@example.test`;
+    await this.db.reservation.create({
+      data: {
+        reference,
+        userId: args.userId,
+        venueId: args.venueId,
+        status: args.status,
+        total: '800.00',
+        holdExpiresAt: args.holdExpiresAt ?? null,
+        rejectionReason: args.rejectionReason ?? null,
+        ...(args.createdAt ? { createdAt: args.createdAt } : {}),
+        bookings: {
+          create: {
+            venueId: args.venueId,
+            courtId: args.courtId,
+            userEmail,
+            userId: args.userId,
+            bookDate: args.start,
+            isActive: true,
+            referenceId: reference,
+            isOpenPlay: false,
+            totalPrice: '800.00',
+            ...(args.createdAt ? { createdAt: args.createdAt } : {}),
+          },
+        },
+        schedules: {
+          create: {
+            courtId: args.courtId,
+            venueId: args.venueId,
+            userEmail,
+            userId: args.userId,
+            bookedDate: args.start,
+            isVacant: false,
+            isActive: true,
+            hoursBooked: durationHours,
+            dateTimeVacant: args.end,
+            referenceId: reference,
+            ...(args.createdAt ? { createdAt: args.createdAt } : {}),
+          },
+        },
+      },
+    });
+    return { reference };
   }
 
   async setBookingSettings(

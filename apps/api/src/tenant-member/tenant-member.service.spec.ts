@@ -47,6 +47,8 @@ describe('TenantMemberService', () => {
     venueBelongsToTenant:
       jest.fn<LockedMembershipStore['venueBelongsToTenant']>(),
     findSameScope: jest.fn<LockedMembershipStore['findSameScope']>(),
+    findActiveApplicableMembership:
+      jest.fn<LockedMembershipStore['findActiveApplicableMembership']>(),
     insert: jest.fn<LockedMembershipStore['insert']>(),
     reactivate: jest.fn<LockedMembershipStore['reactivate']>(),
     findActive: jest.fn<LockedMembershipStore['findActive']>(),
@@ -84,6 +86,7 @@ describe('TenantMemberService', () => {
     store.findTenantEmail.mockResolvedValue(actor.email);
     store.findUserIdByEmail.mockResolvedValue('target-1');
     store.findSameScope.mockResolvedValue(null);
+    store.findActiveApplicableMembership.mockResolvedValue(null);
     store.venueBelongsToTenant.mockResolvedValue(true);
     store.insert.mockResolvedValue(member);
     store.reactivate.mockResolvedValue(member);

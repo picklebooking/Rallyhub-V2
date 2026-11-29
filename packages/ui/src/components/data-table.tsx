@@ -36,6 +36,14 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 
+/** Server-side paging: `data` is one page and the parent owns the page state. */
+interface DataTableManualPagination {
+  pageIndex: number
+  pageSize: number
+  rowCount: number
+  onPaginationChange: (next: { pageIndex: number; pageSize: number }) => void
+}
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
@@ -43,6 +51,18 @@ interface DataTableProps<TData, TValue> {
   filterPlaceholder?: string
   noResultsMessage?: string
   pageSizeOptions?: number[]
+  manualPagination?: DataTableManualPagination
+  /** Dim the rows while a new page loads. */
+  isFetching?: boolean
+  hideColumnToggle?: boolean
+  /** For short lists: show every row and drop the page controls. */
+  hidePagination?: boolean
+  /** Replaces the row-selection summary under the table. */
+  summary?: React.ReactNode
+  /** Content for the left of the toolbar when there is no filter input. */
+  toolbar?: React.ReactNode
+  /** Extra classes for menus that render in a portal (column and page size). */
+  popoverClassName?: string
 }
 
 function DataTable<TData, TValue>({
@@ -52,6 +72,13 @@ function DataTable<TData, TValue>({
   filterPlaceholder = "Filter results...",
   noResultsMessage = "No results.",
   pageSizeOptions,
+  manualPagination,
+  isFetching,
+  hideColumnToggle,
+  hidePagination,
+  summary,
+  toolbar,
+  popoverClassName,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -69,14 +96,41 @@ function DataTable<TData, TValue>({
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    ...(manualPagination
+      ? {
+          manualPagination: true,
+          rowCount: manualPagination.rowCount,
+          onPaginationChange: (updater) => {
+            const current = {
+              pageIndex: manualPagination.pageIndex,
+              pageSize: manualPagination.pageSize,
+            }
+            manualPagination.onPaginationChange(
+              typeof updater === "function" ? updater(current) : updater
+            )
+          },
+        }
+      : {
+          getPaginationRowModel: getPaginationRowModel(),
+          ...(hidePagination
+            ? { initialState: { pagination: { pageIndex: 0, pageSize: 1000 } } }
+            : {}),
+        }),
     state: {
       sorting,
       columnFilters,
       columnVisibility,
       rowSelection,
+      ...(manualPagination
+        ? {
+            pagination: {
+              pageIndex: manualPagination.pageIndex,
+              pageSize: manualPagination.pageSize,
+            },
+          }
+        : {}),
     },
   })
 
@@ -91,38 +145,50 @@ function DataTable<TData, TValue>({
           <Input
             placeholder={filterPlaceholder}
             value={(filterColumn.getFilterValue() as string) ?? ""}
-            onChange={(event) => filterColumn.setFilterValue(event.target.value)}
+            onChange={(event) =>
+              filterColumn.setFilterValue(event.target.value)
+            }
             className="w-full sm:max-w-sm"
           />
         ) : (
-          <div />
+          (toolbar ?? <div />)
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="sm:ml-auto">
-              <RiSettings4Line className="size-4" />
-              Columns
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => (
-                <DropdownMenuCheckboxItem
-                  key={column.id}
-                  className="capitalize"
-                  checked={column.getIsVisible()}
-                  onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                >
-                  {column.id.replace(/[-_]/g, " ")}
-                </DropdownMenuCheckboxItem>
-              ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {hideColumnToggle ? null : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="sm:ml-auto">
+                <RiSettings4Line className="size-4" />
+                Columns
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className={popoverClassName}>
+              {table
+                .getAllColumns()
+                .filter((column) => column.getCanHide())
+                .map((column) => (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    className="capitalize"
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
+                  >
+                    {column.id.replace(/[-_]/g, " ")}
+                  </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      <div
+        className={
+          isFetching
+            ? "overflow-hidden rounded-md border opacity-70 transition-opacity"
+            : "overflow-hidden rounded-md border"
+        }
+      >
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -149,14 +215,20 @@ function DataTable<TData, TValue>({
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   {noResultsMessage}
                 </TableCell>
               </TableRow>
@@ -165,12 +237,17 @@ function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      <DataTablePagination
-        table={table}
-        pageSizeOptions={pageSizeOptions}
-      />
+      {hidePagination ? null : (
+        <DataTablePagination
+          popoverClassName={popoverClassName}
+          pageSizeOptions={pageSizeOptions}
+          summary={summary}
+          table={table}
+        />
+      )}
     </div>
   )
 }
 
 export { DataTable }
+export type { DataTableManualPagination }

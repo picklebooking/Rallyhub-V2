@@ -1,9 +1,11 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsDateString,
   IsIn,
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -13,6 +15,7 @@ import type {
   AttachProofRequest,
   ProofUploadUrlRequest,
   RejectReservationRequest,
+  ListVenueReservationsQuery,
 } from '@workspace/shared';
 import { IMAGE_TYPES, MAX_PROOF_BYTES } from '../../storage/storage.rules';
 
@@ -45,7 +48,7 @@ export class RejectReservationDto implements RejectReservationRequest {
   @MaxLength(1000)
   reason?: string;
 }
-export class ListVenueReservationsDto {
+export class ListVenueReservationsDto implements ListVenueReservationsQuery {
   @IsOptional()
   @IsIn([
     'AWAITING_PAYMENT',
@@ -60,4 +63,35 @@ export class ListVenueReservationsDto {
     | 'CONFIRMED'
     | 'CANCELLED'
     | 'EXPIRED';
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
+  from?: string;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
+  to?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize?: number;
 }

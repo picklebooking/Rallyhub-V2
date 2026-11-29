@@ -14,6 +14,10 @@ import { PNRRepository } from '../helper/pnr.repository';
 import { ReservationsController } from './reservations.controller';
 import { ReservationsRepository } from './reservations.repository';
 import { ReservationsService } from './reservations.service';
+import { VenueDashboardController } from './venue-dashboard.controller';
+import { VenueDashboardService } from './venue-dashboard.service';
+import { VenueScheduleController } from './venue-schedule.controller';
+import { VenueScheduleService } from './venue-schedule.service';
 
 @Module({
   imports: [StorageModule, AuthorizationModule],
@@ -21,12 +25,16 @@ import { ReservationsService } from './reservations.service';
     ReservationsController,
     ReservationAdminController,
     ReservationExpiryController,
+    VenueDashboardController,
+    VenueScheduleController,
   ],
   providers: [
     ReservationAccessService,
     ReservationPaymentsService,
     ReservationTransitionsRepository,
     ReservationsService,
+    VenueDashboardService,
+    VenueScheduleService,
     ReservationsRepository,
     PNRHelper,
     PNRRepository,

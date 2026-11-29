@@ -7,12 +7,17 @@ import {
 } from '@nestjs/common';
 import type {
   DownloadUrlResponse,
+  ListVenueReservationsQuery,
   ListVenueReservationsResponse,
   ReservationErrorBody,
   ReservationResponse,
-  ReservationStatus,
   UploadUrlResponse,
 } from '@workspace/shared';
+import {
+  shiftDate,
+  toInstant,
+  type LocalDate,
+} from '../court-book/booking-rules';
 import { ErrorConstant } from '../constants/error-code.constant';
 import { StorageService } from '../storage/storage.service';
 import {
@@ -171,15 +176,51 @@ export class ReservationPaymentsService {
   async list(
     venueId: string,
     actorId: string,
-    status?: ReservationStatus,
+    query: ListVenueReservationsQuery,
   ): Promise<ListVenueReservationsResponse> {
     const venue = await this.repository.findVenue(venueId);
     if (!venue) throw new NotFoundException('Venue not found');
     await this.access.assertManager(actorId, venue.tenantId, venue.id);
-    const rows = await this.repository.list(venueId, status);
+    if (query.from && query.to && query.from > query.to)
+      throw new BadRequestException('from must be on or before to');
+    const parseDate = (value: string): LocalDate => {
+      const [year, month, day] = value.split('-').map(Number);
+      return { year, month, day };
+    };
+    const from = query.from
+      ? toInstant(parseDate(query.from), 0, venue.timezone)
+      : undefined;
+    const toExclusive = query.to
+      ? toInstant(shiftDate(parseDate(query.to), 1), 0, venue.timezone)
+      : undefined;
+    const rows = await this.repository.list(venueId, {
+      status: query.status,
+      from,
+      toExclusive,
+      query: query.q,
+    });
+    const earliestItemStart = (row: (typeof rows)[number]): number =>
+      row.bookings.length
+        ? Math.min(...row.bookings.map((booking) => booking.bookDate.getTime()))
+        : Number.NEGATIVE_INFINITY;
+    rows.sort(
+      (left, right) =>
+        earliestItemStart(right) - earliestItemStart(left) ||
+        left.id.localeCompare(right.id),
+    );
+    const page = query.page ?? 1;
+    const isLegacyRequest =
+      query.from === undefined &&
+      query.to === undefined &&
+      query.q === undefined &&
+      query.page === undefined &&
+      query.pageSize === undefined;
+    const pageSize = query.pageSize ?? (isLegacyRequest ? 100 : 25);
+    const total = rows.length;
+    const pageRows = rows.slice((page - 1) * pageSize, page * pageSize);
     return {
       reservations: await Promise.all(
-        rows.map(async (row) => ({
+        pageRows.map(async (row) => ({
           ...(await this.access.view(row)),
           player: row.user ?? {
             id: '',
@@ -189,6 +230,9 @@ export class ReservationPaymentsService {
           needsProof: !row.proofReferenceNumber && !row.proofReceiptKey,
         })),
       ),
+      total,
+      page,
+      pageSize,
     };
   }
 

@@ -6,6 +6,7 @@ import { PrismaClient } from '../../generated/prisma/client';
 import { findEnvFile } from '../make-admin/make-admin.logic';
 import { assertLocalSeedDatabase } from './seed.logic';
 import { seedDemoVenues } from './seed.repository';
+import { seedBaselineDashboardDay } from './seed-dashboard.repository';
 
 async function main(): Promise<void> {
   const envPath = findEnvFile(
@@ -26,8 +27,18 @@ async function main(): Promise<void> {
         `${venue.created ? 'Created' : 'Reused'} /venues/${venue.slug}: ${venue.courtCount} courts (${venue.courtsCreated} new), bookingReady=${String(venue.bookingReady)}`,
       );
     console.log(
-      'Existing data preserved. No users or memberships created. QR images are placeholders.',
+      'Existing venues/courts are preserved; dashboard sample reservations with SEED-DASH- are refreshed. No users or memberships are created. QR images are placeholders.',
     );
+    const dashboard = await seedBaselineDashboardDay(
+      db,
+      process.env.SEED_DEMO_PLAYER_EMAIL,
+    );
+    if (dashboard.kind === 'SKIPPED')
+      console.log(`Skipped dashboard sample: ${dashboard.reason}`);
+    else
+      console.log(
+        `Seeded dashboard sample for ${dashboard.date}: ${dashboard.references.join(', ')}`,
+      );
   } finally {
     await db.$disconnect();
   }

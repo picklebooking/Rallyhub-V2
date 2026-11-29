@@ -1,6 +1,7 @@
-/** Only venue paths may receive an auth return; validate decoded traversal too. */
+/** Only venue paths and the exact bookings page may receive an auth return. */
 export function safeReturnTo(value: string | null | undefined): string | null {
   if (typeof value !== "string" || !value) return null
+  if (value === "/bookings") return value
   let decoded = value
   for (let n = 0; n < 5; n++) {
     if (

@@ -11,6 +11,50 @@ import {
   type CreateReservationArgs,
   type CreateReservationOutcome,
 } from './reservation-types';
+import { blockingScheduleWhere } from '../court-book/court-book.repository';
+
+const DASHBOARD_VENUE_SELECT = {
+  id: true,
+  tenantId: true,
+  timezone: true,
+  courts: {
+    select: { id: true, name: true, status: true },
+    orderBy: { name: 'asc' },
+  },
+  bookingSettings: {
+    select: {
+      openingHours: {
+        select: { weekday: true, opensAtMinute: true, closesAtMinute: true },
+      },
+    },
+  },
+} satisfies Prisma.VenueSelect;
+
+const DASHBOARD_SCHEDULE_SELECT = {
+  courtId: true,
+  bookedDate: true,
+  dateTimeVacant: true,
+  referenceId: true,
+  reservation: {
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      holdExpiresAt: true,
+      user: { select: { name: true } },
+      bookings: {
+        select: { courtId: true, referenceId: true, totalPrice: true },
+      },
+    },
+  },
+} satisfies Prisma.CourtScheduleSelect;
+
+export type DashboardVenueRecord = Prisma.VenueGetPayload<{
+  select: typeof DASHBOARD_VENUE_SELECT;
+}>;
+export type DashboardScheduleRecord = Prisma.CourtScheduleGetPayload<{
+  select: typeof DASHBOARD_SCHEDULE_SELECT;
+}>;
 
 export const RESERVATION_INCLUDE = {
   venue: {
@@ -67,28 +111,118 @@ export class ReservationsRepository {
     });
   }
 
-  findVenue(venueId: string): Promise<{ id: string; tenantId: string } | null> {
+  findVenue(
+    venueId: string,
+  ): Promise<{ id: string; tenantId: string; timezone: string } | null> {
     return this.prisma.db.venue.findUnique({
       where: { id: venueId },
-      select: { id: true, tenantId: true },
+      select: { id: true, tenantId: true, timezone: true },
     });
+  }
+
+  findDashboardVenue(venueId: string): Promise<DashboardVenueRecord | null> {
+    return this.prisma.db.venue.findUnique({
+      where: { id: venueId },
+      select: DASHBOARD_VENUE_SELECT,
+    });
+  }
+
+  listDashboardSchedules(
+    venueId: string,
+    start: Date,
+    end: Date,
+    now: Date,
+  ): Promise<DashboardScheduleRecord[]> {
+    return this.prisma.db.courtSchedule.findMany({
+      where: {
+        venueId,
+        bookedDate: { lt: end },
+        dateTimeVacant: { gt: start },
+        ...blockingScheduleWhere(now),
+      },
+      select: DASHBOARD_SCHEDULE_SELECT,
+      orderBy: [{ bookedDate: 'asc' }, { courtId: 'asc' }],
+    });
+  }
+
+  async listPaymentSubmittedAt(venueId: string): Promise<Date[]> {
+    const reservations = await this.prisma.db.reservation.findMany({
+      where: { venueId, status: 'PAYMENT_SUBMITTED' },
+      select: { submittedAt: true, createdAt: true },
+    });
+    return reservations.map(
+      (reservation) => reservation.submittedAt ?? reservation.createdAt,
+    );
   }
 
   list(
     venueId: string,
-    status?: import('@workspace/shared').ReservationStatus,
+    filters: {
+      status?: import('@workspace/shared').ReservationStatus;
+      from?: Date;
+      toExclusive?: Date;
+      query?: string;
+    },
   ): Promise<
     (ReservationRecord & {
       user: { id: string; email: string; name: string } | null;
     })[]
   > {
+    const query = filters.query?.trim();
     return this.prisma.db.reservation.findMany({
-      where: { venueId, ...(status ? { status } : {}) },
+      where: {
+        venueId,
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.from || filters.toExclusive
+          ? {
+              bookings: {
+                some: {
+                  bookDate: {
+                    ...(filters.from ? { gte: filters.from } : {}),
+                    ...(filters.toExclusive ? { lt: filters.toExclusive } : {}),
+                  },
+                },
+              },
+            }
+          : {}),
+        ...(query
+          ? {
+              OR: [
+                {
+                  reference: {
+                    contains: query,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  user: {
+                    is: {
+                      name: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+                {
+                  user: {
+                    is: {
+                      email: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+                {
+                  bookings: {
+                    some: {
+                      userEmail: { contains: query, mode: 'insensitive' },
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
       include: {
         ...RESERVATION_INCLUDE,
         user: { select: { id: true, email: true, name: true } },
       },
-      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -96,6 +230,27 @@ export class ReservationsRepository {
     return this.prisma.db.reservation.findUniqueOrThrow({
       where: { id },
       include: RESERVATION_INCLUDE,
+    });
+  }
+
+  listMineLive(userId: string, now: Date): Promise<ReservationRecord[]> {
+    return this.prisma.db.reservation.findMany({
+      where: {
+        userId,
+        OR: [
+          { status: 'AWAITING_PAYMENT', holdExpiresAt: { gt: now } },
+          { status: 'PAYMENT_SUBMITTED' },
+          {
+            status: 'CONFIRMED',
+            schedules: { some: { dateTimeVacant: { gt: now } } },
+          },
+        ],
+      },
+      include: RESERVATION_INCLUDE,
+      // Bound reads even when many proof-submitted bookings await staff review.
+      // The accepted trade-off is that older live rows may fall outside this set.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 50,
     });
   }
 }
