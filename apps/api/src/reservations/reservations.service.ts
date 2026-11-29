@@ -6,6 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type {
+  MyReservationsResponse,
   ReservationErrorBody,
   ReservationResponse,
 } from '@workspace/shared';
@@ -104,5 +105,39 @@ export class ReservationsService {
           message: ErrorConstant.RESERVATION_MESSAGES[outcome.kind],
         } satisfies ReservationErrorBody);
     }
+  }
+
+  async listMineLive(userId: string): Promise<MyReservationsResponse> {
+    const records = await this.repository.listMineLive(userId, new Date());
+    const reservations = records
+      .map((record) => {
+        const response = toReservationResponse(record);
+        return {
+          reference: response.reference,
+          status: response.status,
+          venue: {
+            id: response.venue.id,
+            name: response.venue.name,
+            slug: response.venue.slug,
+            timezone: response.venue.timezone,
+          },
+          items: response.items,
+          total: response.total,
+          holdExpiresAt: response.holdExpiresAt,
+        };
+      })
+      .sort((left, right) => {
+        const leftStart = Math.min(
+          ...left.items.map((item) => +new Date(item.start)),
+        );
+        const rightStart = Math.min(
+          ...right.items.map((item) => +new Date(item.start)),
+        );
+        return (
+          leftStart - rightStart ||
+          left.reference.localeCompare(right.reference)
+        );
+      });
+    return { reservations };
   }
 }

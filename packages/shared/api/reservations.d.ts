@@ -44,6 +44,17 @@ export type ReservationResponse = {
   confirmedAt: string | null
   openPlay: { bookingId: string; joinToken: string } | null
 }
+export type PlayerReservationSummary = {
+  reference: string
+  status: ReservationStatus
+  venue: { id: string; name: string; slug: string; timezone: string }
+  items: ReservationItem[]
+  total: string
+  holdExpiresAt: string | null
+}
+export type MyReservationsResponse = {
+  reservations: PlayerReservationSummary[]
+}
 export type AttachProofRequest = {
   referenceNumber?: string
   receiptKey?: string

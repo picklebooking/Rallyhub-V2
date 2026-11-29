@@ -56,6 +56,8 @@ export type {
   CreateReservationRequest,
   ReservationItem,
   ReservationResponse,
+  PlayerReservationSummary,
+  MyReservationsResponse,
   AttachProofRequest,
   ProofUploadUrlRequest,
   UploadUrlResponse,

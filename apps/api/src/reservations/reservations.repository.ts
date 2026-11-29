@@ -98,4 +98,25 @@ export class ReservationsRepository {
       include: RESERVATION_INCLUDE,
     });
   }
+
+  listMineLive(userId: string, now: Date): Promise<ReservationRecord[]> {
+    return this.prisma.db.reservation.findMany({
+      where: {
+        userId,
+        OR: [
+          { status: 'AWAITING_PAYMENT', holdExpiresAt: { gt: now } },
+          { status: 'PAYMENT_SUBMITTED' },
+          {
+            status: 'CONFIRMED',
+            schedules: { some: { dateTimeVacant: { gt: now } } },
+          },
+        ],
+      },
+      include: RESERVATION_INCLUDE,
+      // Bound reads even when many proof-submitted bookings await staff review.
+      // The accepted trade-off is that older live rows may fall outside this set.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 50,
+    });
+  }
 }
