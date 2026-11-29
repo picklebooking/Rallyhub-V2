@@ -1,0 +1,160 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { VenueTeamMember, VenueTeamResponse } from '@workspace/shared';
+import { AuthorizationService } from '../authorization/authorization.service';
+import { ErrorConstant } from '../constants/error-code.constant';
+import { TenantRole } from '../generated/prisma/enums';
+import { TenantMemberRepository } from './tenant-member.repository';
+import type { LockedMembershipStore } from './tenant-member.repository';
+import { VenueTeamRepository } from './venue-team.repository';
+import type { VenueTeamMemberRecord } from './venue-team.repository';
+
+const MESSAGES = ErrorConstant.TENANT_MEMBER_MESSAGES;
+
+@Injectable()
+export class VenueTeamService {
+  constructor(
+    private readonly teamRepository: VenueTeamRepository,
+    private readonly memberRepository: TenantMemberRepository,
+    private readonly authorization: AuthorizationService,
+  ) {}
+
+  async list(venueId: string, userId: string): Promise<VenueTeamResponse> {
+    const venue = await this.findVenue(venueId);
+    await this.authorization.assertCanManageVenue(
+      userId,
+      venue.tenantId,
+      venue.id,
+    );
+    const canManage = await this.teamRepository.isTenantOwner(
+      venue.tenantId,
+      userId,
+    );
+    return {
+      canManage,
+      members: (
+        await this.teamRepository.listMembers(venue.tenantId, venue.id)
+      ).map((member) => this.toResponseMember(member, userId, canManage)),
+    };
+  }
+
+  async add(
+    venueId: string,
+    ownerId: string,
+    email: string,
+  ): Promise<VenueTeamMember> {
+    const venue = await this.findVenue(venueId);
+    const memberId = await this.withOwnerLock(
+      venue.tenantId,
+      ownerId,
+      async (store) => {
+        if (!(await store.venueBelongsToTenant(venue.id))) {
+          throw new NotFoundException('Venue not found');
+        }
+        const userId = await store.findUserIdByEmail(email);
+        if (userId === null) throw new NotFoundException(MESSAGES.NOT_FOUND);
+        if (await store.findActiveApplicableMembership(userId, venue.id)) {
+          throw new ConflictException(MESSAGES.ALREADY_EXISTS);
+        }
+        const sameScope = await store.findSameScope(userId, venue.id);
+        if (sameScope) {
+          return (await store.reactivate(sameScope.id, TenantRole.STAFF)).id;
+        }
+        return (await store.insert(userId, TenantRole.STAFF, venue.id)).id;
+      },
+    );
+    const member = await this.teamRepository.findMember(
+      venue.tenantId,
+      venue.id,
+      memberId,
+    );
+    if (!member) throw new NotFoundException(MESSAGES.NOT_FOUND);
+    return this.toResponseMember(member, ownerId, true);
+  }
+
+  async remove(
+    venueId: string,
+    ownerId: string,
+    memberId: string,
+  ): Promise<void> {
+    const venue = await this.findVenue(venueId);
+    await this.withOwnerLock(venue.tenantId, ownerId, async (store) => {
+      if (!(await store.venueBelongsToTenant(venue.id))) {
+        throw new NotFoundException('Venue not found');
+      }
+      const member = await store.findActive(memberId);
+      if (!member) throw new NotFoundException(MESSAGES.NOT_FOUND);
+      if (member.venueId === null) {
+        if (
+          member.role === TenantRole.OWNER &&
+          (await store.countActiveOwnersExcept(member.id)) === 0
+        ) {
+          throw new ConflictException(MESSAGES.LAST_OWNER);
+        }
+        throw new ConflictException(
+          'Tenant-wide members cannot be removed from a venue team.',
+        );
+      }
+      if (member.venueId !== venue.id) {
+        throw new NotFoundException(MESSAGES.NOT_FOUND);
+      }
+      await store.softDelete(member.id);
+    });
+  }
+
+  private async findVenue(venueId: string): Promise<{
+    id: string;
+    tenantId: string;
+  }> {
+    const venue = await this.teamRepository.findVenue(venueId);
+    if (!venue) throw new NotFoundException('Venue not found');
+    return venue;
+  }
+
+  private toResponseMember(
+    member: VenueTeamMemberRecord,
+    currentUserId: string,
+    canManage: boolean,
+  ): VenueTeamMember {
+    return {
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      role: member.role,
+      scope: member.scope,
+      canRemove:
+        canManage && member.scope === 'VENUE' && member.role === 'STAFF',
+      isYou: member.userId === currentUserId,
+    };
+  }
+
+  private async withOwnerLock<T>(
+    tenantId: string,
+    ownerId: string,
+    work: (store: LockedMembershipStore) => Promise<T>,
+  ): Promise<T> {
+    const outcome = await this.memberRepository.withTenantLock(
+      tenantId,
+      async (store) => {
+        if (!(await store.isActiveOwner(ownerId))) {
+          throw new ForbiddenException(MESSAGES.FORBIDDEN);
+        }
+        return work(store);
+      },
+    );
+    switch (outcome.kind) {
+      case 'DONE':
+        return outcome.value;
+      case 'TENANT_NOT_FOUND':
+        throw new NotFoundException(MESSAGES.TENANT_NOT_FOUND);
+      case 'ALREADY_EXISTS':
+        throw new ConflictException(MESSAGES.ALREADY_EXISTS);
+      case 'BUSY':
+        throw new ConflictException(MESSAGES.BUSY);
+    }
+  }
+}

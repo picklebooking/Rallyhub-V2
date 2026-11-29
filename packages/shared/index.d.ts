@@ -89,3 +89,9 @@ export type {
   VenueOpenPlayGame,
   VenueOpenPlayResponse,
 } from "./api/venue-open-play"
+
+export type {
+  VenueTeamMember,
+  VenueTeamResponse,
+  AddVenueTeamMemberRequest,
+} from "./api/venue-team"
