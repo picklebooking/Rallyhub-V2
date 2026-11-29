@@ -80,7 +80,7 @@ function AuthBrandPanel() {
               </span>
             </span>
           </div>
-          <div className="ml-10 flex rotate-[1.5deg] items-center justify-between rounded-[20px] bg-coral px-4 py-3.5 text-coral-foreground">
+          <div className="ml-10 flex rotate-[1.5deg] items-center justify-between rounded-[20px] bg-ball px-4 py-3.5 text-ball-foreground">
             <span className="text-[15px] font-bold">
               Pick your slots, pay, and the venue confirms.
             </span>

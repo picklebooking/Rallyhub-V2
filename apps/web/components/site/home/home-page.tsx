@@ -1,11 +1,13 @@
 import { SiteFooter } from "@/components/site/shell/site-footer"
 import { SiteHeader } from "@/components/site/shell/site-header"
 
-import { Facilities } from "./facilities"
+import { Directory } from "./directory"
 import { FinalCta } from "./final-cta"
-import { Features } from "./features"
+import { GamesSection } from "./games-section"
 import { Hero } from "./hero"
 import { HowItWorks } from "./how-it-works"
+import { OpenPlayToday } from "./open-play-today"
+import { SlotPreview } from "./slot-preview"
 import { Ticker } from "./ticker"
 import { VenuesRail } from "./venues-rail"
 
@@ -21,11 +23,13 @@ function HomePage() {
       />
       <main className="site-theme bg-background font-sans text-foreground">
         <Hero />
+        <OpenPlayToday />
         <Ticker />
-        <Features />
         <VenuesRail />
+        <Directory />
+        <SlotPreview />
+        <GamesSection />
         <HowItWorks />
-        <Facilities />
         <FinalCta />
       </main>
       <SiteFooter />

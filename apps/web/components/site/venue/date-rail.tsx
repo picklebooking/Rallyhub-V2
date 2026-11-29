@@ -12,7 +12,7 @@ type DateRailProps = {
   variant?: "desktop" | "phone"
 }
 
-/** Fewer than 7 open cells reads as busy (coral), otherwise healthy (success). */
+/** Fewer than 7 open cells reads as busy (ball), otherwise healthy (success). */
 function DateRail({
   days,
   openCounts,
@@ -62,7 +62,7 @@ function DateRail({
                 aria-hidden="true"
                 className={cn(
                   "size-1.5 rounded-full",
-                  open < 7 ? "bg-coral" : "bg-success"
+                  open < 7 ? "bg-ball" : "bg-success"
                 )}
               />
             ) : (
@@ -72,7 +72,7 @@ function DateRail({
                   on
                     ? "text-hero-muted dark:text-primary-foreground"
                     : open < 7
-                      ? "text-coral-soft-foreground"
+                      ? "text-blue-soft-foreground"
                       : "text-success"
                 )}
               >

@@ -8,7 +8,6 @@ import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { VenueCover } from "@/components/site/venue/venue-cover"
-import { PillLink } from "@/components/site/shell/pill-link"
 import type { PublicVenue } from "@workspace/shared"
 import { formatPrice } from "@/lib/booking/money"
 
@@ -44,57 +43,39 @@ function ShareButton({ className }: { className?: string }) {
 
 function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
   return (
-    <section className="mx-auto hidden w-full max-w-[1280px] flex-col gap-5 px-8 pt-7 md:flex">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <Link
-            className="flex items-center text-sm font-semibold text-muted-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            href="/venues"
-          >
-            <RiArrowLeftSLine aria-hidden="true" className="-ml-1 size-4" />
-            All venues
-          </Link>
-          <h1 className="font-heading text-[56px] leading-[0.95] font-extrabold tracking-[-2px]">
-            {venue.name}
-          </h1>
-          <span className="text-[15px] text-muted-foreground">
-            {[venue.address, venue.city].filter(Boolean).join(" · ")}
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ShareButton className="size-12 border border-input bg-card text-foreground" />
-          {venue.bookingReady ? (
-            <PillLink
-              className="min-h-12 px-[22px]"
-              href="#availability"
-              tone="primary"
-            >
-              Check availability
-            </PillLink>
-          ) : null}
-        </div>
-      </div>
-
+    <section className="hidden overflow-hidden rounded-[28px] border border-border bg-card md:block">
       <VenueCover
-        className="h-[390px] rounded-3xl"
-        src={venue.coverImage}
+        className="aspect-[16/10] w-full"
         name={venue.name}
+        src={venue.coverImage}
         variant="venue"
       />
-
-      {facts.length > 0 ? (
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] overflow-hidden rounded-[20px] border border-border">
-          {facts.map((f) => (
-            <div
-              className="flex flex-col gap-0.5 border-r border-border px-5 py-4 last:border-r-0"
-              key={f.k}
-            >
-              <dt className="text-xs font-bold text-muted-foreground">{f.k}</dt>
-              <dd className="font-heading text-xl font-extrabold">{f.v}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      <div className="grid gap-4 p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="grid min-w-0 gap-1.5">
+            <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+              {venue.name}
+            </h1>
+            <span className="text-[15px] text-muted-foreground">
+              {[venue.address, venue.city].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+          <ShareButton className="size-11 shrink-0 border border-border bg-card text-foreground transition-colors hover:bg-muted" />
+        </div>
+        {facts.length > 0 ? (
+          <dl className="flex flex-wrap gap-2">
+            {facts.map((f) => (
+              <div
+                className="flex items-baseline gap-2 rounded-full bg-muted px-3.5 py-2 text-sm"
+                key={f.k}
+              >
+                <dt className="text-muted-foreground">{f.k}</dt>
+                <dd className="font-semibold">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
     </section>
   )
 }

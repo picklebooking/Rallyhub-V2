@@ -25,14 +25,20 @@ function PaymentSteps({
   return (
     <section className="flex flex-col gap-5">
       <ol className="flex flex-col gap-3">
-        {PAYMENT_STEPS.map((step) => (
-          <li className="font-semibold" key={step}>
-            {step}
+        {PAYMENT_STEPS.map((step, index) => (
+          <li
+            className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3.5 font-semibold"
+            key={step}
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ball text-sm font-bold text-ball-foreground">
+              {index + 1}
+            </span>
+            <span>{step}</span>
           </li>
         ))}
       </ol>
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-h-60 w-full max-w-72 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-4">
+        <div className="flex min-h-60 w-full max-w-72 flex-col items-center justify-center gap-3 rounded-[28px] border border-border bg-background p-4">
           {reservation.qrUrl && !failed ? (
             <Image
               alt={`Payment QR for ${reservation.venue.name}`}

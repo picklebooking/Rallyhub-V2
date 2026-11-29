@@ -31,9 +31,9 @@ function OpenPlayList({ query, onVenueClick, onPageChange }: OpenPlayListProps) 
 
   if (isPending) {
     return (
-      <div className="space-y-3" aria-busy="true">
+      <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]" aria-busy="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-xl" />
+          <Skeleton key={i} className="h-56 w-full rounded-[26px]" />
         ))}
       </div>
     )
@@ -78,7 +78,8 @@ function OpenPlayList({ query, onVenueClick, onPageChange }: OpenPlayListProps) 
   const lastPage = Math.max(Math.ceil(data.total / data.pageSize), 1)
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
+      <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
       {data.items.map((listing) => (
         <OpenPlayCard
           key={listing.id}
@@ -102,6 +103,7 @@ function OpenPlayList({ query, onVenueClick, onPageChange }: OpenPlayListProps) 
           }
         />
       ))}
+      </div>
       <div className="flex items-center justify-between pt-2">
         <span className="text-muted-foreground text-sm">
           Page {data.page} of {lastPage}

@@ -33,11 +33,6 @@ const TOKENS: Array<[string, string, string]> = [
   ["hero-muted", "#D3DBFF", "#D3DBFF"],
   ["blue-soft", "#EEF2FF", "#1B2550"],
   ["blue-soft-foreground", "#1F3FBF", "#B7C4FF"],
-  ["coral", "#FF7A4D", "#FF7A4D"],
-  ["coral-foreground", "#1E0A02", "#1E0A02"],
-  ["coral-soft", "#FFF1EC", "#3A1E14"],
-  ["coral-soft-foreground", "#A33C12", "#FFB8A0"],
-  ["coral-border", "#FFB8A0", "#7A3A22"],
   ["ball", "#D7F205", "#D7F205"],
   ["ball-foreground", "#141600", "#141600"],
   ["success", "#1F9D63", "#3FCB8A"],
@@ -97,8 +92,8 @@ test("site theme dark tokens are all defined", () => {
   }
 })
 
-test("site theme points headings at Bricolage", () => {
-  assert.match(block(".site-theme"), /--font-heading:\s*var\(--font-display\)/)
+test("site theme uses the sans font for headings", () => {
+  assert.match(block(".site-theme"), /--font-heading:\s*var\(--font-sans\)/)
 })
 
 test("dashboard theme is unchanged", () => {

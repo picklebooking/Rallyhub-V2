@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { RiMenuLine } from "@remixicon/react"
 
@@ -13,11 +13,12 @@ import { authClient } from "@/lib/auth/auth-client"
 
 import { RallyHubLogo } from "./logo"
 import { PillLink } from "./pill-link"
+import { ThemeToggle } from "./theme-toggle"
 
 const NAV_LINKS = [
+  { label: "Home", href: "/" },
   { label: "Courts", href: "/venues" },
   { label: "Open Play", href: "/open-play" },
-  { label: "Venues", href: "/venues" },
   { label: "For facilities", href: "/sign-up" },
 ]
 
@@ -38,6 +39,13 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
   const { data: session, isPending } = authClient.useSession()
   const [open, setOpen] = useState(false)
   const user = session?.user
+  const navRef = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
+
+  function movePill(event: { currentTarget: HTMLElement }) {
+    const el = event.currentTarget
+    setPill({ x: el.offsetLeft, w: el.offsetWidth })
+  }
 
   if (variant === "compact") {
     return (
@@ -82,7 +90,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
     <div className="site-theme bg-background text-foreground font-sans">
       {announcement ? (
         <Link
-          className="bg-coral text-coral-foreground block px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
+          className="bg-ball text-ball-foreground block px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
           href={announcement.href}
         >
           {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
@@ -99,12 +107,29 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <RallyHubLogo />
         </Link>
 
-        <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
+        <nav
+          aria-label="Main"
+          className="relative hidden gap-1.5 text-[15px] font-semibold md:flex"
+          onMouseLeave={() => setPill(null)}
+          ref={navRef}
+        >
+          <span
+            aria-hidden="true"
+            className="bg-muted pointer-events-none absolute top-0 left-0 h-full rounded-full transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none"
+            style={{
+              opacity: pill ? 1 : 0,
+              transform: `translateX(${pill?.x ?? 0}px)`,
+              width: pill?.w ?? 0,
+            }}
+          />
           {NAV_LINKS.map((link) => (
             <Link
-              className="hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="relative rounded-full px-3.5 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               href={link.href}
               key={link.label}
+              onBlur={() => setPill(null)}
+              onFocus={movePill}
+              onMouseEnter={movePill}
             >
               {link.label}
             </Link>
@@ -112,6 +137,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle className="hidden md:flex" />
           {isPending ? null : user ? (
             <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
           ) : (
@@ -145,6 +171,10 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
                     {link.label}
                   </Link>
                 ))}
+                <div className="mt-2 flex items-center gap-3 px-3 text-base">
+                  <ThemeToggle />
+                  <span className="text-muted-foreground">Theme</span>
+                </div>
                 {user ? null : (
                   <Link
                     className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
