@@ -1,7 +1,9 @@
-import { VenueAdminPage } from "@/components/venue-admin/venue-admin-page"
+import { redirect } from "next/navigation"
+
 import { requireVenueWorkspace } from "@/lib/auth/workspace-access.server"
 
-export default async function VenueAdminRoute() {
+// Temporary until the Overview lands: keep the workspace usable meanwhile.
+export default async function VenueOverviewRoute() {
   await requireVenueWorkspace()
-  return <VenueAdminPage />
+  redirect("/venue-admin/payments")
 }

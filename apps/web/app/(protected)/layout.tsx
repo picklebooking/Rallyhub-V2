@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation"
 
-import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { DashboardUserProvider } from "@/components/dashboard/dashboard-user-provider"
 import { BrandThemeProvider } from "@/components/theme/brand-theme-provider"
 import { getCurrentDashboardUser } from "@/lib/auth/current-dashboard-user"
+import { VenueWorkspaceShell } from "@/components/venue-admin/shell/venue-workspace-shell"
 import { requireVenueWorkspace } from "@/lib/auth/workspace-access.server"
 
 export default async function WorkspaceLayout({
@@ -24,7 +24,7 @@ export default async function WorkspaceLayout({
   return (
     <BrandThemeProvider>
       <DashboardUserProvider user={user}>
-        <DashboardShell>{children}</DashboardShell>
+        <VenueWorkspaceShell>{children}</VenueWorkspaceShell>
       </DashboardUserProvider>
     </BrandThemeProvider>
   )
