@@ -46,7 +46,18 @@ test("splits a run longer than max duration", () => {
 test("reports a run shorter than min duration", () => {
   const result = selectionToItems([cell(10)], { ...rules, minDurationHours: 2 })
   assert.equal(result.errors.length, 1)
+  assert.match(result.errors[0]!, /at least 2 consecutive hours/)
   assert.equal(result.items.length, 0)
+})
+test("the final selectable hour alone is rejected, but 20:00–22:00 is valid", () => {
+  const twoHourRules = { ...rules, minDurationHours: 2 }
+  const finalHour = selectionToItems([cell(21)], twoHourRules)
+  assert.deepEqual(finalHour.items, [])
+  assert.match(finalHour.errors[0]!, /at least 2 consecutive hours/)
+  assert.deepEqual(selectionToItems([cell(20), cell(21)], twoHourRules), {
+    items: [{ ...cell(20), durationHours: 2 }],
+    errors: [],
+  })
 })
 test("partitions long runs without leaving an undersized tail", () => {
   const result = selectionToItems(

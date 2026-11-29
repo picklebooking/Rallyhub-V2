@@ -97,13 +97,22 @@ describe('computeDayAvailability', () => {
       }),
     ).toEqual([{ courtId: 'court', name: 'Court 1', slots: [] }]);
   });
-  it('minDurationHours 2 does not close every slot', () => {
+  it('shows the final hour as selectable when it can continue a min-duration run', () => {
     const [court] = computeDayAvailability({
       ...args,
-      rules: { ...args.rules, minDurationHours: 2 },
+      rules: {
+        ...rulesWithWindow(360, 1320),
+        minDurationHours: 2,
+      },
     });
-    expect(court.slots[0].state).toBe('available');
-    expect(court.slots.at(-1)!.state).toBe('closed');
+    expect(court.slots[0]).toMatchObject({
+      startMinute: 360,
+      state: 'available',
+    });
+    expect(court.slots.at(-1)).toMatchObject({
+      startMinute: 1260,
+      state: 'available',
+    });
   });
   it('a window crossing midnight yields startMinute above 1440 and ISO starts on the next date', () => {
     const [court] = computeDayAvailability({

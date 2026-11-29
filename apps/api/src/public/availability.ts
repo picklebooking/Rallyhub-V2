@@ -81,10 +81,12 @@ export function computeDayAvailability(args: {
           overlap?.kind ??
           (evaluateBookingRules({
             start,
-            durationHours: Math.max(rules.minDurationHours, 1),
+            // Availability describes one selectable hour. Minimum duration is
+            // enforced after the user has assembled a run and again on create.
+            durationHours: 1,
             now,
             timeZone: timezone,
-            rules,
+            rules: { ...rules, minDurationHours: 1 },
           })
             ? 'closed'
             : 'available');
