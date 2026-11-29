@@ -37,7 +37,7 @@ function KpiStrip({ date, kpis }: { date: string; kpis: VenueDashboardKpis }) {
         >
           {delta === null
             ? "Confirmed bookings for this day"
-            : `${delta >= 0 ? "+" : "−"}${Math.abs(delta)}% vs last ${weekdayName(date)}`}
+            : `${delta >= 0 ? "+" : "−"}${Math.round(Math.abs(delta))}% vs last ${weekdayName(date)}`}
         </span>
       </div>
 
