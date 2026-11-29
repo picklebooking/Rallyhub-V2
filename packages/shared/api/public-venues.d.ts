@@ -30,7 +30,14 @@ export type PublicVenue = {
   maxDurationHours: number
   horizonDays: number
 }
-export type ListPublicVenuesResponse = { venues: PublicVenue[] }
+export type TodayAvailabilitySummary = {
+  openSlotCount: number
+  starts: string[]
+}
+export type PublicVenueListItem = PublicVenue & {
+  todayAvailability: TodayAvailabilitySummary
+}
+export type ListPublicVenuesResponse = { venues: PublicVenueListItem[] }
 export type PublicVenueResponse = PublicVenue & { courts: PublicCourt[] }
 export type AvailabilitySlot = {
   start: string

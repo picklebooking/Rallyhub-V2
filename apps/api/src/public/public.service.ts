@@ -6,6 +6,7 @@ import {
 import type {
   ListPublicVenuesResponse,
   PublicVenueResponse,
+  TodayAvailabilitySummary,
   VenueAvailabilityResponse,
 } from '@workspace/shared';
 import {
@@ -19,7 +20,7 @@ import {
 } from '../court-book/booking-rules';
 import { computeDayAvailability } from './availability';
 import { PublicRepository, type PublicVenueRecord } from './public.repository';
-import { toPublicVenue } from './public-venue.mapper';
+import { toPublicVenue, toPublicVenueListItem } from './public-venue.mapper';
 
 function dateValue(d: LocalDate): number {
   return Date.UTC(d.year, d.month - 1, d.day);
@@ -51,7 +52,57 @@ export class PublicService {
   constructor(private readonly repository: PublicRepository) {}
 
   async list(): Promise<ListPublicVenuesResponse> {
-    return { venues: (await this.repository.listVenues()).map(toPublicVenue) };
+    const now = new Date();
+    const venues = await this.repository.listVenues();
+    return {
+      venues: await Promise.all(
+        venues.map(async (venue) =>
+          toPublicVenueListItem(
+            venue,
+            await this.todayAvailability(venue, now),
+          ),
+        ),
+      ),
+    };
+  }
+
+  private async todayAvailability(
+    venue: PublicVenueRecord,
+    now: Date,
+  ): Promise<TodayAvailabilitySummary> {
+    const today = localParts(now, venue.timezone);
+    const rules = bookingRulesFromRecord(venue.bookingSettings);
+    const window = rules.weeklyWindows[weekday(today)];
+    const occupied = window
+      ? await this.repository.occupancy(
+          venue.id,
+          toInstant(today, window.opensAtMinute, venue.timezone),
+          toInstant(
+            shiftDate(
+              today,
+              window.closesAtMinute <= window.opensAtMinute ? 1 : 0,
+            ),
+            window.closesAtMinute,
+            venue.timezone,
+          ),
+          now,
+        )
+      : [];
+    const slots = computeDayAvailability({
+      date: today,
+      timezone: venue.timezone,
+      now,
+      rules,
+      courts: venue.courts,
+      occupied,
+      rates: toPublicVenue(venue),
+    }).flatMap((court) =>
+      court.slots.filter((slot) => slot.state === 'available'),
+    );
+    return {
+      openSlotCount: slots.length,
+      starts: [...new Set(slots.map((slot) => slot.start))].sort().slice(0, 3),
+    };
   }
 
   async detail(slug: string): Promise<PublicVenueResponse> {

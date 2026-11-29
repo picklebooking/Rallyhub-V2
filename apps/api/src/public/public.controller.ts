@@ -15,7 +15,7 @@ import { PublicService } from './public.service';
   version: MainRoute.API_VERSIONS.VERSION_ONE,
 })
 @AllowAnonymous()
-@Throttle({ default: { limit: 30, ttl: 60_000 } })
+@Throttle({ default: { limit: 120, ttl: 60_000, blockDuration: 60_000 } })
 export class PublicController {
   constructor(private readonly service: PublicService) {}
 

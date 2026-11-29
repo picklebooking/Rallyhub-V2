@@ -8,7 +8,7 @@ export function useVenueAvailability(slug: string, date: string) {
     enabled: !!slug && !!date,
     // Refetch on date changes / focus only; availability is never polled.
     refetchInterval: false,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     retry: false,
   })
 }

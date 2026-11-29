@@ -59,6 +59,27 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
     expect(ids).not.toContain(pending.id);
     expect(ids).not.toContain(suspended.id);
   });
+  it('includes today open-slot count and first starts in the venue list response', async () => {
+    const listed = (await get('/v1/public/venues').expect(200))
+      .body as ListPublicVenuesResponse;
+    const item = listed.venues.find((venue) => venue.id === venueId)!;
+    const today = localParts(new Date(), 'Asia/Manila');
+    const todayIso = `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`;
+    const availabilityResponse = await get(
+      `/v1/public/venues/${slug}/availability?date=${todayIso}`,
+    ).expect(200);
+    const available = (
+      availabilityResponse.body as VenueAvailabilityResponse
+    ).courts
+      .flatMap((court) => court.slots)
+      .filter((slot) => slot.state === 'available');
+    expect(item.todayAvailability).toEqual({
+      openSlotCount: available.length,
+      starts: [...new Set(available.map((slot) => slot.start))]
+        .sort()
+        .slice(0, 3),
+    });
+  });
   it('does not expose email/userId/tenantId of any user or storage keys', async () => {
     const response = await get(`/v1/public/venues/${slug}`);
     expect(response.status).toBe(200);

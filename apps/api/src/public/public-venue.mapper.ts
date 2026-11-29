@@ -1,4 +1,8 @@
-import type { PublicVenue } from '@workspace/shared';
+import type {
+  PublicVenue,
+  PublicVenueListItem,
+  TodayAvailabilitySummary,
+} from '@workspace/shared';
 import { bookingRulesFromRecord } from '../court-book/booking-rules';
 import type { PublicVenueRecord } from './public.repository';
 
@@ -24,4 +28,11 @@ export function toPublicVenue(venue: PublicVenueRecord): PublicVenue {
     maxDurationHours: rules.maxDurationHours,
     horizonDays: rules.horizonDays,
   };
+}
+
+export function toPublicVenueListItem(
+  venue: PublicVenueRecord,
+  todayAvailability: TodayAvailabilitySummary,
+): PublicVenueListItem {
+  return { ...toPublicVenue(venue), todayAvailability };
 }
