@@ -1,6 +1,10 @@
 "use client"
 
-import { RiCalendarEventLine, RiLogoutBoxRLine } from "@remixicon/react"
+import {
+  RiBuilding2Line,
+  RiCalendarEventLine,
+  RiLogoutBoxRLine,
+} from "@remixicon/react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
@@ -12,12 +16,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { cn } from "@workspace/ui/lib/utils"
 
 import { authClient } from "@/lib/auth/auth-client"
+import { useManagedVenues } from "@/hooks/venue-admin/use-venue-admin"
 
 type AccountMenuProps = { contentClassName?: string; email: string; imageUrl?: string | null; name: string }
 
 function AccountMenu({ contentClassName, email, imageUrl, name }: AccountMenuProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const managed = useManagedVenues()
   const initials = name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()
 
   async function signOut() {
@@ -38,6 +44,9 @@ function AccountMenu({ contentClassName, email, imageUrl, name }: AccountMenuPro
         <DropdownMenuLabel><p className="truncate font-medium text-foreground">{name}</p><p className="truncate font-normal text-muted-foreground">{email}</p></DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link href="/bookings"><RiCalendarEventLine />My bookings</Link></DropdownMenuItem>
+        {managed.data?.venues.length ? (
+          <DropdownMenuItem asChild><Link href="/venue-admin"><RiBuilding2Line />Venue workspace</Link></DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}><RiLogoutBoxRLine />Sign out</DropdownMenuItem>
       </DropdownMenuContent>

@@ -16,10 +16,6 @@ type DashboardBreadcrumbResolver = (
   input: DashboardBreadcrumbResolverInput
 ) => string | null
 
-const staticSegmentLabels: Record<string, string> = {
-  dashboard: "Overview",
-}
-
 const breadcrumbResolvers: DashboardBreadcrumbResolver[] = [
   ({ href }) => {
     const navItem = dashboardNavItems.find((item) => item.href === href)
@@ -32,7 +28,6 @@ const breadcrumbResolvers: DashboardBreadcrumbResolver[] = [
 
     return segment === "new" ? "New" : "Edit"
   },
-  ({ segment }) => staticSegmentLabels[segment] ?? null,
   ({ segment }) => formatRouteSegment(segment),
 ]
 

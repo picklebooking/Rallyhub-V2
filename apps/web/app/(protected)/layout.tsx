@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { DashboardUserProvider } from "@/components/dashboard/dashboard-user-provider"
 import { BrandThemeProvider } from "@/components/theme/brand-theme-provider"
 import { getCurrentDashboardUser } from "@/lib/auth/current-dashboard-user"
+import { requireVenueWorkspace } from "@/lib/auth/workspace-access.server"
 
 export default async function WorkspaceLayout({
   children,
@@ -17,6 +18,8 @@ export default async function WorkspaceLayout({
   } catch {
     redirect("/sign-in")
   }
+
+  await requireVenueWorkspace()
 
   return (
     <BrandThemeProvider>

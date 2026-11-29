@@ -29,7 +29,7 @@ function VenueAdminPage() {
   const venue = venues.find((v) => v.id === chosenId) ?? venues[0]
 
   return (
-    <main className="flex flex-1 flex-col gap-6 p-4 md:p-8">
+    <div className="flex flex-1 flex-col gap-6 p-4 md:p-8">
       <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <p className="text-muted-foreground text-sm">Venue admin</p>
@@ -84,7 +84,7 @@ function VenueAdminPage() {
           </div>
         </>
       )}
-    </main>
+    </div>
   )
 }
 

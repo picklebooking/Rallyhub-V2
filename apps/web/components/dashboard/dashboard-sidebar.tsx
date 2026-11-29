@@ -38,7 +38,7 @@ function DashboardSidebar({ mode }: { mode: SidebarModeId }) {
               tooltip="RallyHub"
               className="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
             >
-              <Link href="/dashboard">
+              <Link href="/venue-admin">
                 {/* Expanded: icon + text */}
                 <span className="bg-sidebar-primary text-sidebar-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-lg group-data-[collapsible=icon]:hidden">
                   <RiFlashlightLine className="size-5" />
@@ -65,11 +65,9 @@ function DashboardSidebar({ mode }: { mode: SidebarModeId }) {
           <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarGroupContent className="group-data-[collapsible=icon]:w-full">
             <SidebarMenu className="group-data-[collapsible=icon]:items-center">
-              {dashboardNavItems.map((item, index) => {
+              {dashboardNavItems.map((item) => {
                 const Icon = item.icon
-                const isActive =
-                  pathname === item.href &&
-                  (item.href !== "/dashboard" || index === 0)
+                const isActive = pathname === item.href
 
                 return (
                   <SidebarMenuItem
