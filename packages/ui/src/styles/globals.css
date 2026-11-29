@@ -350,3 +350,11 @@ body:has(.site-theme) {
 }
 ::view-transition-old(root) { z-index: 1 }
 ::view-transition-new(root) { z-index: 2 }
+
+/* The venue workspace is data-dense product UI: Inter, not the storefront face.
+   Portals (dialogs, menus) add this class too, since they render outside the shell. */
+.font-workspace {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}

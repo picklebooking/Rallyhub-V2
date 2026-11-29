@@ -120,7 +120,7 @@ function BookingsPage() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="site-theme font-sans">
+              <SelectContent className="site-theme font-workspace">
                 <SelectItem value="ALL">All statuses</SelectItem>
                 {(Object.keys(STATUS_LABELS) as ReservationStatus[]).map(
                   (status) => (

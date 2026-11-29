@@ -45,7 +45,7 @@ function ReservationReviewDialog({
       }}
       open={reservation !== null}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="site-theme font-workspace max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         {reservation ? (
           // Remount per reservation so the reject form and errors start clean.
           <ReviewBody

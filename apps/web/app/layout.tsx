@@ -1,4 +1,4 @@
-import { Geist_Mono, Poppins } from "next/font/google"
+import { Geist_Mono, Inter, Poppins } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 
 import "@workspace/ui/globals.css"
@@ -9,6 +9,11 @@ const poppins = Poppins({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700", "800"],
+})
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
 })
 
 const fontMono = Geist_Mono({
@@ -29,7 +34,8 @@ export default function RootLayout({
         "overflow-x-clip antialiased",
         fontMono.variable,
         "font-sans",
-        poppins.variable
+        poppins.variable,
+        inter.variable
       )}
     >
       <head>

@@ -81,7 +81,7 @@ function CourtRow({
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="site-theme font-sans">
+          <SelectContent className="site-theme font-workspace">
             {(Object.keys(STATUS_LABEL) as CourtStatus[]).map((status) => (
               <SelectItem key={status} value={status}>
                 {STATUS_LABEL[status]}
@@ -249,7 +249,7 @@ function CourtsPage() {
         }}
         open={renaming !== null}
       >
-        <DialogContent className="site-theme font-sans sm:max-w-md">
+        <DialogContent className="site-theme font-workspace sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Rename court</DialogTitle>
             <DialogDescription>
@@ -300,7 +300,7 @@ function CourtsPage() {
         }}
         open={deleting !== null}
       >
-        <DialogContent className="site-theme font-sans sm:max-w-md">
+        <DialogContent className="site-theme font-workspace sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Delete {deleting?.name}?</DialogTitle>
             <DialogDescription>

@@ -166,7 +166,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="flex items-center gap-3 border-t border-hero-foreground/15 px-1 pt-4">
         <AccountMenu
-          contentClassName="site-theme font-sans"
+          contentClassName="site-theme font-workspace"
           email={user.email}
           imageUrl={user.imageUrl}
           name={user.name}

@@ -153,7 +153,7 @@ function CalendarPage() {
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="site-theme font-sans">
+                  <SelectContent className="site-theme font-workspace">
                     {courts.map((c) => (
                       <SelectItem key={c.courtId} value={c.courtId}>
                         {c.name}
