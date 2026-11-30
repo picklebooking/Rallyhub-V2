@@ -8,6 +8,8 @@ import type {
   ReservationResponse,
   UploadUrlResponse,
   VenuePaymentSettingsResponse,
+  VenueResponse,
+  UpdateVenueRequest,
 } from "@workspace/shared"
 import { apiClient } from "@/lib/axios"
 import { reservationRequest } from "./api-error"
@@ -88,5 +90,54 @@ export function rejectReservation(
 export function getManagedVenues(): Promise<ManagedVenuesResponse> {
   return reservationRequest(() =>
     apiClient.get<ManagedVenuesResponse>("/v1/me/managed-venues")
+  )
+}
+
+export type VenueImages = { cover: string | null; logo: string | null }
+export type VenueImageKind = "cover" | "logo"
+
+export function getVenue(venueId: string): Promise<VenueResponse> {
+  return reservationRequest(() => apiClient.get<VenueResponse>(venue(venueId)))
+}
+export function updateVenue(
+  venueId: string,
+  body: UpdateVenueRequest
+): Promise<VenueResponse> {
+  return reservationRequest(() =>
+    apiClient.patch<VenueResponse>(venue(venueId), body)
+  )
+}
+export function getVenueImages(venueId: string): Promise<VenueImages> {
+  return reservationRequest(() =>
+    apiClient.get<VenueImages>(`${venue(venueId)}/images`)
+  )
+}
+export function getVenueImageUploadUrl(
+  venueId: string,
+  kind: VenueImageKind,
+  body: ProofUploadUrlRequest
+): Promise<UploadUrlResponse> {
+  return reservationRequest(() =>
+    apiClient.post<UploadUrlResponse>(
+      `${venue(venueId)}/images/${kind}/upload-url`,
+      body
+    )
+  )
+}
+export function saveVenueImage(
+  venueId: string,
+  kind: VenueImageKind,
+  key: string
+): Promise<VenueImages> {
+  return reservationRequest(() =>
+    apiClient.put<VenueImages>(`${venue(venueId)}/images/${kind}`, { key })
+  )
+}
+export function removeVenueImage(
+  venueId: string,
+  kind: VenueImageKind
+): Promise<VenueImages> {
+  return reservationRequest(() =>
+    apiClient.delete<VenueImages>(`${venue(venueId)}/images/${kind}`)
   )
 }

@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { VenueCover } from "@/components/site/venue/venue-cover"
+import { VenueLogo } from "@/components/site/venue/venue-logo"
 import type { PublicVenue } from "@workspace/shared"
 import { formatPrice } from "@/lib/booking/money"
 
@@ -52,13 +53,16 @@ function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
       />
       <div className="grid gap-4 p-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="grid min-w-0 gap-1.5">
-            <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-              {venue.name}
-            </h1>
-            <span className="text-[15px] text-muted-foreground">
-              {[venue.address, venue.city].filter(Boolean).join(" · ")}
-            </span>
+          <div className="flex min-w-0 items-center gap-3">
+            <VenueLogo name={venue.name} src={venue.logo} />
+            <div className="grid min-w-0 gap-1.5">
+              <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+                {venue.name}
+              </h1>
+              <span className="text-[15px] text-muted-foreground">
+                {[venue.address, venue.city].filter(Boolean).join(" · ")}
+              </span>
+            </div>
           </div>
           <ShareButton className="size-11 shrink-0 border border-border bg-card text-foreground transition-colors hover:bg-muted" />
         </div>
@@ -113,10 +117,13 @@ function VenueHeroPhone({
         </div>
       </div>
       <section className="relative -mt-6 flex flex-col gap-2.5 rounded-t-3xl bg-card px-4 pt-5 pb-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="font-heading text-[26px] leading-[1.1] font-extrabold tracking-[-0.5px]">
-            {venue.name}
-          </h1>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <VenueLogo name={venue.name} src={venue.logo} />
+            <h1 className="font-heading text-[26px] leading-[1.1] font-extrabold tracking-[-0.5px]">
+              {venue.name}
+            </h1>
+          </div>
           {fromPrice !== null ? (
             <span className="font-heading text-[19px] font-extrabold whitespace-nowrap text-primary">
               {formatPrice(fromPrice)}

@@ -10,6 +10,7 @@ import { VenueBookingSettingsService } from './venue-booking-settings.service';
 import { VenuePaymentSettingsService } from './venue-payment-settings.service';
 import { VenuesController } from './venues.controller';
 import { VenuesService } from './venues.service';
+import { VenueImagesService } from './venue-images.service';
 
 function createMockVenueResponse(
   overrides: Partial<VenueResponse> = {},
@@ -63,6 +64,7 @@ describe('VenuesController', () => {
       service,
       bookingSettings,
       {} as VenuePaymentSettingsService,
+      {} as VenueImagesService,
     );
   });
 

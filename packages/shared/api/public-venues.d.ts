@@ -17,6 +17,7 @@ export type PublicVenue = {
   address: string | null
   city: string | null
   coverImage: string | null
+  logo: string | null
   description: string | null
   phone: string | null
   email: string | null

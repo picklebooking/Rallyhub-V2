@@ -53,11 +53,11 @@ export class UpdateVenueDto {
 
   @IsOptional()
   @IsString()
-  logo?: string;
+  logo?: string | null;
 
   @IsOptional()
   @IsString()
-  coverImage?: string;
+  coverImage?: string | null;
 
   @IsOptional()
   @IsString()

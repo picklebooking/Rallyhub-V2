@@ -5,7 +5,7 @@ export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 export const STORAGE_URL_SECONDS = 300;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const KEY_PATTERN =
-  /^(?:receipts\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+|qr\/[a-zA-Z0-9_-]+)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
+  /^(?:receipts\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+|qr\/[a-zA-Z0-9_-]+|venues\/[a-zA-Z0-9_-]+\/(?:cover|logo))\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 
 export function receiptKey(
   venueId: string,
@@ -16,6 +16,13 @@ export function receiptKey(
 }
 export function qrKey(venueId: string, ext: string): string {
   return `qr/${venueId}/${randomUUID()}.${ext}`;
+}
+export function venueImageKey(
+  venueId: string,
+  kind: 'cover' | 'logo',
+  ext: string,
+): string {
+  return `venues/${venueId}/${kind}/${randomUUID()}.${ext}`;
 }
 export function imageExtension(contentType: string): string {
   if (contentType === 'image/jpeg') return 'jpg';

@@ -11,6 +11,7 @@ import {
   RiPriceTag3Line,
   RiUserLine,
   RiDashboardLine,
+  RiSettings3Line,
 } from "@remixicon/react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -54,7 +55,7 @@ function NavLink({
     <Link
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted outline-none transition-colors hover:bg-hero-foreground/10 hover:text-hero-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted transition-colors outline-none hover:bg-hero-foreground/10 hover:text-hero-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
         active && "bg-hero-foreground/10 text-hero-foreground"
       )}
       href={href}
@@ -84,14 +85,51 @@ type NavItem = {
 }
 
 const NAV: NavItem[] = [
-  { label: "Overview", path: "/venue-admin", icon: RiDashboardLine, exact: true, ready: true },
-  { label: "Calendar", path: "/venue-admin/calendar", icon: RiCalendarLine, ready: true },
-  { label: "Bookings", path: "/venue-admin/bookings", icon: RiListUnordered, ready: true },
-  { label: "Payments", path: "/venue-admin/payments", icon: RiBankCardLine, ready: true },
-  { label: "Courts", path: "/venue-admin/courts", icon: RiLayoutGridLine, ready: true },
-  { label: "Rates and hours", path: "/venue-admin/rates", icon: RiPriceTag3Line, ready: true },
-  { label: "Open Play", path: "/venue-admin/open-play", icon: RiGroupLine, ready: true },
+  {
+    label: "Overview",
+    path: "/venue-admin",
+    icon: RiDashboardLine,
+    exact: true,
+    ready: true,
+  },
+  {
+    label: "Calendar",
+    path: "/venue-admin/calendar",
+    icon: RiCalendarLine,
+    ready: true,
+  },
+  {
+    label: "Bookings",
+    path: "/venue-admin/bookings",
+    icon: RiListUnordered,
+    ready: true,
+  },
+  {
+    label: "Payments",
+    path: "/venue-admin/payments",
+    icon: RiBankCardLine,
+    ready: true,
+  },
+  {
+    label: "Courts",
+    path: "/venue-admin/courts",
+    icon: RiLayoutGridLine,
+    ready: true,
+  },
+  {
+    label: "Rates and hours",
+    path: "/venue-admin/rates",
+    icon: RiPriceTag3Line,
+    ready: true,
+  },
+  {
+    label: "Open Play",
+    path: "/venue-admin/open-play",
+    icon: RiGroupLine,
+    ready: true,
+  },
   { label: "Team", path: "/venue-admin/team", icon: RiUserLine, ready: true },
+  { label: "Settings", path: "/settings", icon: RiSettings3Line, ready: true },
 ]
 
 function SoonItem({
@@ -137,7 +175,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
                   ? pathname === item.path
                   : pathname.startsWith(item.path)
               }
-              badge={item.path === "/venue-admin/payments" ? toVerify : undefined}
+              badge={
+                item.path === "/venue-admin/payments" ? toVerify : undefined
+              }
               href={href(item.path)}
               icon={item.icon}
               key={item.path}
@@ -158,6 +198,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           email={user.email}
           imageUrl={user.imageUrl}
           name={user.name}
+          settingsHref={href("/settings")}
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-hero-foreground">

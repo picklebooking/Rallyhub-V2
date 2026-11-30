@@ -4,6 +4,7 @@ import {
 } from '../common/guards/reservation-throttler.guard';
 import {
   Body,
+  BadRequestException,
   Controller,
   Delete,
   Get,
@@ -40,6 +41,16 @@ import {
 } from './dto';
 import { VenueBookingSettingsService } from './venue-booking-settings.service';
 import { VenuesService } from './venues.service';
+import {
+  VenueImagesService,
+  type VenueImageKind,
+} from './venue-images.service';
+import { IsString } from 'class-validator';
+
+class SaveVenueImageDto {
+  @IsString()
+  key!: string;
+}
 
 @Controller('venues')
 export class VenuesController {
@@ -52,7 +63,55 @@ export class VenuesController {
     private readonly venuesService: VenuesService,
     private readonly bookingSettings: VenueBookingSettingsService,
     private readonly paymentSettings: VenuePaymentSettingsService,
+    private readonly images: VenueImagesService,
   ) {}
+
+  private imageKind(value: string): VenueImageKind {
+    if (value !== 'cover' && value !== 'logo')
+      throw new BadRequestException('Invalid image kind');
+    return value;
+  }
+
+  @Get(':id/images')
+  getImages(@Session() session: UserSession, @Param('id') id: string) {
+    return this.images.get(session.user.id, id);
+  }
+
+  @Post(':id/images/:kind/upload-url')
+  @UseGuards(VenueQrUploadThrottlerGuard)
+  getImageUploadUrl(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Param('kind') kind: string,
+    @Body() dto: ProofUploadUrlDto,
+  ) {
+    return this.images.uploadUrl(
+      session.user.id,
+      id,
+      this.imageKind(kind),
+      dto,
+    );
+  }
+
+  @Put(':id/images/:kind')
+  @UseGuards(VenueQrThrottlerGuard)
+  saveImage(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Param('kind') kind: string,
+    @Body() dto: SaveVenueImageDto,
+  ) {
+    return this.images.save(session.user.id, id, this.imageKind(kind), dto.key);
+  }
+
+  @Delete(':id/images/:kind')
+  removeImage(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Param('kind') kind: string,
+  ) {
+    return this.images.remove(session.user.id, id, this.imageKind(kind));
+  }
 
   /**
    * Lists every venue, newest first.
