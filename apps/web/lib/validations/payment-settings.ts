@@ -63,8 +63,11 @@ function paymentSettingsDefaults(
 
 export {
   minuteToTime,
+  normalizeRate,
   paymentSettingsDefaults,
   paymentSettingsSchema,
+  RATE,
+  rateMessage,
   timeToMinute,
   toPaymentSettingsRequest,
 }
