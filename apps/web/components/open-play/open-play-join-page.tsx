@@ -2,7 +2,11 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -11,7 +15,10 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 import { OpenPlayBookerControls } from "@/components/open-play/open-play-booker-controls"
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
 import { useOpenPlayByToken } from "@/hooks/open-play/use-open-play-by-token"
-import { useJoinOpenPlayByToken, useLeaveOpenPlay } from "@/hooks/open-play/use-open-play-mutations"
+import {
+  useJoinOpenPlayByToken,
+  useLeaveOpenPlay,
+} from "@/hooks/open-play/use-open-play-mutations"
 
 function OpenPlayJoinPage() {
   const { token } = useParams<{ token: string }>()
@@ -25,7 +32,7 @@ function OpenPlayJoinPage() {
       <main className="bg-background text-foreground">
         <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Open play invite
             </p>
             <h1 className="font-heading text-3xl font-semibold tracking-normal md:text-4xl">
@@ -58,7 +65,7 @@ function OpenPlayJoinPage() {
                   ) : data.viewer.isBooker ? null : data.viewer.hasSeat ? (
                     <Button
                       variant="outline"
-                      disabled={leave.isPending}
+                      isLoading={leave.isPending}
                       onClick={() => leave.mutate(data.listing.id)}
                     >
                       Leave
@@ -66,14 +73,20 @@ function OpenPlayJoinPage() {
                   ) : data.listing.isFull ? (
                     <Button disabled>Full</Button>
                   ) : (
-                    <Button disabled={join.isPending} onClick={() => join.mutate(token)}>
+                    <Button
+                      isLoading={join.isPending}
+                      onClick={() => join.mutate(token)}
+                    >
                       Join
                     </Button>
                   )
                 }
               />
               {data.viewer?.isBooker ? (
-                <OpenPlayBookerControls bookingId={data.listing.id} isPublic={data.isPublic} />
+                <OpenPlayBookerControls
+                  bookingId={data.listing.id}
+                  isPublic={data.isPublic}
+                />
               ) : null}
             </>
           )}

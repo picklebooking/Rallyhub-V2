@@ -15,14 +15,20 @@ import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { toast } from "sonner"
 
-import { useCancelOpenPlay, useSetOpenPlayVisibility } from "@/hooks/open-play/use-open-play-mutations"
+import {
+  useCancelOpenPlay,
+  useSetOpenPlayVisibility,
+} from "@/hooks/open-play/use-open-play-mutations"
 
 type OpenPlayBookerControlsProps = {
   bookingId: string
   isPublic: boolean
 }
 
-function OpenPlayBookerControls({ bookingId, isPublic }: OpenPlayBookerControlsProps) {
+function OpenPlayBookerControls({
+  bookingId,
+  isPublic,
+}: OpenPlayBookerControlsProps) {
   const visibility = useSetOpenPlayVisibility()
   const cancel = useCancelOpenPlay()
 
@@ -34,25 +40,33 @@ function OpenPlayBookerControls({ bookingId, isPublic }: OpenPlayBookerControlsP
       await navigator.clipboard.writeText(window.location.href)
       toast.success("Invite link copied.")
     } catch {
-      toast.error("Couldn't copy the link. Copy it from your browser's address bar instead.")
+      toast.error(
+        "Couldn't copy the link. Copy it from your browser's address bar instead."
+      )
     }
   }
 
   return (
-    <div className="border-border space-y-4 rounded-xl border p-5">
+    <div className="space-y-4 rounded-xl border border-border p-5">
       <p className="text-sm font-semibold">You booked this court</p>
       <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="open-play-public" className="flex-col items-start gap-0.5">
+        <Label
+          htmlFor="open-play-public"
+          className="flex-col items-start gap-0.5"
+        >
           <span>List publicly</span>
-          <span className="text-muted-foreground text-xs font-normal">
-            Show this game on the Open Play page. People with your link can always join.
+          <span className="text-xs font-normal text-muted-foreground">
+            Show this game on the Open Play page. People with your link can
+            always join.
           </span>
         </Label>
         <Switch
           id="open-play-public"
           checked={isPublic}
           disabled={visibility.isPending}
-          onCheckedChange={(checked) => visibility.mutate({ bookingId, isPublic: checked })}
+          onCheckedChange={(checked) =>
+            visibility.mutate({ bookingId, isPublic: checked })
+          }
         />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -67,8 +81,9 @@ function OpenPlayBookerControls({ bookingId, isPublic }: OpenPlayBookerControlsP
             <DialogHeader>
               <DialogTitle>Cancel this booking?</DialogTitle>
               <DialogDescription>
-                This releases the court for everyone on the roster. Within 24 hours of the start time,
-                you can only cancel if no other players have joined.
+                This releases the court for everyone on the roster. Within 24
+                hours of the start time, you can only cancel if no other players
+                have joined.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -77,7 +92,7 @@ function OpenPlayBookerControls({ bookingId, isPublic }: OpenPlayBookerControlsP
               </DialogClose>
               <Button
                 variant="destructive"
-                disabled={cancel.isPending}
+                isLoading={cancel.isPending}
                 onClick={() => cancel.mutate(bookingId)}
               >
                 Cancel booking

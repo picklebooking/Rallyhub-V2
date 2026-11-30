@@ -73,7 +73,11 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={isLoading || undefined}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        "data-loading:[&_[data-icon]]:hidden"
+      )}
       disabled={asChild ? undefined : isDisabled}
       aria-busy={isLoading || undefined}
       aria-disabled={asChild && isDisabled ? true : undefined}

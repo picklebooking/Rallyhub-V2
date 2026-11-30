@@ -3,11 +3,39 @@
 import { useMemo } from "react"
 import Link from "next/link"
 
+import { Skeleton } from "@workspace/ui/components/skeleton"
+
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
+
+function DirectorySkeleton() {
+  return (
+    <section
+      aria-busy="true"
+      aria-label="Loading cities"
+      className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28"
+      role="status"
+    >
+      <div className="rounded-[32px] border border-border bg-card p-[clamp(24px,4vw,48px)]">
+        <Skeleton className="mb-8 h-10 w-3/4 max-w-md rounded-lg" />
+        <div className="grid gap-x-12 md:grid-cols-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div
+              className="flex items-center justify-between border-b border-border py-4"
+              key={i}
+            >
+              <Skeleton className="h-6 w-28 rounded-lg" />
+              <Skeleton className="h-4 w-16 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 /** "Browse by city" list. Counts come from the real venue list. */
 function Directory() {
-  const { data } = usePublicVenues()
+  const { data, isPending } = usePublicVenues()
   const rows = useMemo(() => {
     const counts = new Map<string, number>()
     for (const v of data?.venues ?? []) {
@@ -15,16 +43,17 @@ function Directory() {
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
   }, [data])
+  if (isPending) return <DirectorySkeleton />
   if (rows.length === 0 || !data) return null
 
   return (
     <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
       <div className="rounded-[32px] border border-border bg-card p-[clamp(24px,4vw,48px)]">
         <h2 className="mb-8 max-w-[22ch] font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-          {data.venues.length} {data.venues.length === 1 ? "venue" : "venues"} across{" "}
-          {rows.length} {rows.length === 1 ? "city" : "cities"}
+          {data.venues.length} {data.venues.length === 1 ? "venue" : "venues"}{" "}
+          across {rows.length} {rows.length === 1 ? "city" : "cities"}
         </h2>
-        <div className="text-[13px] font-semibold text-muted-foreground border-b border-border pb-2.5">
+        <div className="border-b border-border pb-2.5 text-[13px] font-semibold text-muted-foreground">
           By city
         </div>
         <div className="grid gap-x-12 md:grid-cols-2">
@@ -38,7 +67,7 @@ function Directory() {
               <span className="text-sm text-muted-foreground">
                 {count} {count === 1 ? "venue" : "venues"}
               </span>
-              <i className="text-primary transition-transform duration-300 group-hover:translate-x-1 not-italic">
+              <i className="text-primary not-italic transition-transform duration-300 group-hover:translate-x-1">
                 →
               </i>
             </Link>

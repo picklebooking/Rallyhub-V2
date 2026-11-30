@@ -178,7 +178,8 @@ function CourtsPage() {
           </label>
           <Button
             className="min-h-11 rounded-full px-6"
-            disabled={!trimmed || create.isPending || !venueId}
+            disabled={!trimmed || !venueId}
+            isLoading={create.isPending}
             type="submit"
           >
             {create.isPending ? "Adding…" : "Add court"}
@@ -306,7 +307,7 @@ function CourtsPage() {
             </Button>
             <Button
               className="min-h-11 rounded-full"
-              disabled={remove.isPending}
+              isLoading={remove.isPending}
               onClick={() => {
                 if (!deleting) return
                 remove.mutate(deleting.id, {

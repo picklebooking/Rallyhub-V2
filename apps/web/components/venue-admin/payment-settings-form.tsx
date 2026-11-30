@@ -57,7 +57,11 @@ function PaymentSettingsForm({ venueId }: { venueId: string }) {
           Players see these prices and pay you by QR. Both rates are in pesos.
           {settings.data &&
           (!settings.data.hourlyRate || !settings.data.hasQr) ? (
-            <> Online booking stays off for this venue until an hourly rate and a QR code are set.</>
+            <>
+              {" "}
+              Online booking stays off for this venue until an hourly rate and a
+              QR code are set.
+            </>
           ) : null}
         </CardDescription>
       </CardHeader>
@@ -68,7 +72,7 @@ function PaymentSettingsForm({ venueId }: { venueId: string }) {
             <Skeleton className="h-9 w-full" />
           </div>
         ) : settings.isError ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-sm text-destructive" role="alert">
             Couldn&apos;t load the saved rates. Refresh the page to try again.
           </p>
         ) : (
@@ -124,7 +128,7 @@ function PaymentSettingsForm({ venueId }: { venueId: string }) {
                 Leave the evening rate empty to charge the hourly rate all day.
               </FieldDescription>
               <div>
-                <Button disabled={save.isPending} type="submit">
+                <Button isLoading={save.isPending} type="submit">
                   <RiCheckLine data-icon="inline-start" />
                   {save.isPending ? "Saving…" : "Save rates"}
                 </Button>

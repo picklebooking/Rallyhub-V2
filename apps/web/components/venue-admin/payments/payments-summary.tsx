@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useNow } from "@/hooks/venue-admin/use-now"
@@ -15,6 +16,16 @@ const CELL = "flex flex-col gap-1.5 px-5 py-5 md:px-6"
 const LABEL = "text-sm font-medium text-muted-foreground"
 const VALUE =
   "font-heading text-[clamp(26px,2.6vw,32px)] leading-none font-semibold tracking-[-0.02em] tabular-nums"
+
+function ValueSkeleton() {
+  return (
+    <Skeleton
+      aria-label="Loading"
+      className="h-8 w-12 rounded-lg"
+      role="status"
+    />
+  )
+}
 
 function PaymentsSummary({
   ratesHref,
@@ -52,7 +63,7 @@ function PaymentsSummary({
       <div className={cn(CELL, verifying.length > 0 && "bg-ball/20")}>
         <span className={LABEL}>Awaiting verification</span>
         <span className={VALUE}>
-          {submitted.isPending ? "–" : verifying.length}
+          {submitted.isPending ? <ValueSkeleton /> : verifying.length}
         </span>
         <span className="text-sm text-muted-foreground">
           {verifying.length === 0
@@ -64,7 +75,13 @@ function PaymentsSummary({
       </div>
       <div className={CELL}>
         <span className={LABEL}>Held, not paid</span>
-        <span className={VALUE}>{held.isPending ? "–" : (held.data?.reservations.length ?? 0)}</span>
+        <span className={VALUE}>
+          {held.isPending ? (
+            <ValueSkeleton />
+          ) : (
+            (held.data?.reservations.length ?? 0)
+          )}
+        </span>
         <span className="text-sm text-muted-foreground">
           Slots held for 30 minutes while players pay
         </span>
@@ -72,7 +89,7 @@ function PaymentsSummary({
       <div className={CELL}>
         <span className={LABEL}>Online booking</span>
         <span className={VALUE}>
-          {bookingOn === null ? "–" : bookingOn ? "On" : "Off"}
+          {bookingOn === null ? <ValueSkeleton /> : bookingOn ? "On" : "Off"}
         </span>
         <span className="text-sm text-muted-foreground">
           {bookingOn === null ? (
