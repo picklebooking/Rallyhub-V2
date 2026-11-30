@@ -1,5 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { VenueDashboardResponse } from '@workspace/shared';
+import type {
+  VenueDashboardResponse,
+  VenuePulseResponse,
+} from '@workspace/shared';
 import type { Weekday } from '../generated/prisma/client';
 import { AuthorizationService } from '../authorization/authorization.service';
 import {
@@ -14,6 +17,7 @@ import {
   buildCourtBlocks,
   dayWindow,
   buildKpis,
+  buildPulse,
   buildRevenueByDay,
 } from './venue-dashboard.rules';
 
@@ -93,6 +97,46 @@ export class VenueDashboardService {
       }),
       courts: buildCourtBlocks(items, venue.courts, day, now),
       revenueByDay: buildRevenueByDay(items, date, venue.timezone, 7),
+    };
+  }
+
+  async getPulse(venueId: string, userId: string): Promise<VenuePulseResponse> {
+    const venue = await this.repository.findDashboardVenue(venueId);
+    if (!venue) throw new NotFoundException('Venue not found');
+    await this.authorization.assertCanManageVenue(
+      userId,
+      venue.tenantId,
+      venue.id,
+    );
+
+    const now = new Date();
+    const local = localParts(now, venue.timezone);
+    const today = { year: local.year, month: local.month, day: local.day };
+    const thisMonthStart = { ...today, day: 1 };
+    const lastMonthStart = shiftDate(thisMonthStart, -1);
+    const firstOfLastMonth = { ...lastMonthStart, day: 1 };
+    const firstOfNextMonth = shiftDate(
+      {
+        ...thisMonthStart,
+        day: new Date(Date.UTC(today.year, today.month, 0)).getUTCDate(),
+      },
+      1,
+    );
+    const schedules = await this.repository.listDashboardSchedules(
+      venueId,
+      dayWindow(firstOfLastMonth, venue.timezone).start,
+      dayWindow(firstOfNextMonth, venue.timezone).start,
+      now,
+    );
+    return {
+      date: formatLocalDate(today),
+      timezone: venue.timezone,
+      ...buildPulse({
+        items: dashboardItemsFromSchedules(schedules),
+        today,
+        timezone: venue.timezone,
+        now,
+      }),
     };
   }
 }

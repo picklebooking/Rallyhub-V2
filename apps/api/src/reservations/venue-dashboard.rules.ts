@@ -4,6 +4,7 @@ import type {
   VenueDashboardBlock,
   VenueDashboardCourt,
   VenueDashboardKpis,
+  VenuePulseResponse,
 } from '@workspace/shared';
 import {
   localParts,
@@ -243,4 +244,82 @@ export function buildCourtBlocks(
       blocks,
     };
   });
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Month-to-date revenue against the same elapsed days of last month. Revenue is
+ * CONFIRMED bookings by local play date, like the daily KPI. Unconfirmed bookings
+ * that still hold a slot this month are totalled separately as "awaiting".
+ */
+export function buildPulse(args: {
+  items: DashboardItem[];
+  today: LocalDate;
+  timezone: string;
+  now: Date;
+}): Omit<VenuePulseResponse, 'date' | 'timezone'> {
+  const { items, today, timezone, now } = args;
+  const confirmedByDate = new Map<string, number>();
+  for (const item of items) {
+    if (item.status !== 'CONFIRMED') continue;
+    const key = itemLocalDate(item, timezone);
+    confirmedByDate.set(
+      key,
+      (confirmedByDate.get(key) ?? 0) + toCentavos(item.price),
+    );
+  }
+
+  const lastMonth =
+    today.month === 1
+      ? { year: today.year - 1, month: 12 }
+      : { year: today.year, month: today.month - 1 };
+  const previousDays = Math.min(
+    today.day,
+    daysInMonth(lastMonth.year, lastMonth.month),
+  );
+
+  let total = 0;
+  let previousTotal = 0;
+  const daily = Array.from({ length: today.day }, (_, index) => {
+    const day = index + 1;
+    total +=
+      confirmedByDate.get(
+        dateKey({ year: today.year, month: today.month, day }),
+      ) ?? 0;
+    let previousRevenue: string | null = null;
+    if (day <= previousDays) {
+      previousTotal += confirmedByDate.get(dateKey({ ...lastMonth, day })) ?? 0;
+      previousRevenue = fromCentavos(previousTotal);
+    }
+    return { day, revenue: fromCentavos(total), previousRevenue };
+  });
+
+  const monthStart = dateKey({ year: today.year, month: today.month, day: 1 });
+  const awaitingReservations = new Set<string>();
+  let awaitingValue = 0;
+  for (const item of items) {
+    if (item.status === 'CONFIRMED' || !isLiveItem(item, now)) continue;
+    if (itemLocalDate(item, timezone) < monthStart) continue;
+    awaitingReservations.add(item.reservationId);
+    awaitingValue += toCentavos(item.price);
+  }
+
+  return {
+    revenue: fromCentavos(total),
+    previousRevenue: fromCentavos(previousTotal),
+    deltaPercent:
+      previousTotal === 0
+        ? null
+        : Math.round(((total - previousTotal) / previousTotal) * 1000) / 10,
+    elapsedDays: today.day,
+    previousElapsedDays: previousDays,
+    daily,
+    awaiting: {
+      count: awaitingReservations.size,
+      value: fromCentavos(awaitingValue),
+    },
+  };
 }
