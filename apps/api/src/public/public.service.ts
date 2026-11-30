@@ -21,6 +21,7 @@ import {
 import { computeDayAvailability } from './availability';
 import { PublicRepository, type PublicVenueRecord } from './public.repository';
 import { toPublicVenue, toPublicVenueListItem } from './public-venue.mapper';
+import { StorageService } from '../storage/storage.service';
 
 function dateValue(d: LocalDate): number {
   return Date.UTC(d.year, d.month - 1, d.day);
@@ -49,19 +50,34 @@ function parseDate(value: string): LocalDate {
 
 @Injectable()
 export class PublicService {
-  constructor(private readonly repository: PublicRepository) {}
+  constructor(
+    private readonly repository: PublicRepository,
+    private readonly storage: StorageService,
+  ) {}
+
+  private async coverUrl(value: string | null): Promise<string | null> {
+    if (!value?.startsWith('venues/')) return value;
+    try {
+      return await this.storage.publicUrl(value);
+    } catch {
+      // A missing photo must never take the marketplace down.
+      return null;
+    }
+  }
 
   async list(): Promise<ListPublicVenuesResponse> {
     const now = new Date();
     const venues = await this.repository.listVenues();
     return {
       venues: await Promise.all(
-        venues.map(async (venue) =>
-          toPublicVenueListItem(
+        venues.map(async (venue) => ({
+          ...toPublicVenueListItem(
             venue,
             await this.todayAvailability(venue, now),
           ),
-        ),
+          coverImage: await this.coverUrl(venue.coverImage),
+          logo: await this.coverUrl(venue.logo),
+        })),
       ),
     };
   }
@@ -107,7 +123,12 @@ export class PublicService {
 
   async detail(slug: string): Promise<PublicVenueResponse> {
     const venue = await this.load(slug);
-    return { ...toPublicVenue(venue), courts: venue.courts };
+    return {
+      ...toPublicVenue(venue),
+      coverImage: await this.coverUrl(venue.coverImage),
+      logo: await this.coverUrl(venue.logo),
+      courts: venue.courts,
+    };
   }
 
   async availability(

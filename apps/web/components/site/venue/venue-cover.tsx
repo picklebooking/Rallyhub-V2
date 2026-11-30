@@ -15,7 +15,11 @@ function VenueCover({
   variant?: "grid" | "venue"
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  if (!src || failedSrc === src || !/^https?:\/\//i.test(src))
+  if (
+    !src ||
+    failedSrc === src ||
+    !/^(https?:\/\/|\/api\/backend\/)/i.test(src)
+  )
     return <CourtArt className={className} tone={1} variant={variant} />
   return (
     <div className={cn("relative overflow-hidden", className)}>

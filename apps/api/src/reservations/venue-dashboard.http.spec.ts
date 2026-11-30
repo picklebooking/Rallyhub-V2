@@ -1,5 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import type { VenueDashboardResponse } from '@workspace/shared';
+import type {
+  VenueDashboardResponse,
+  VenuePulseResponse,
+} from '@workspace/shared';
 import type { Server } from 'node:http';
 import { WEEKDAY_KEYS, localParts } from '../court-book/booking-rules';
 import { localSlot } from '../test-support/booking-times';
@@ -263,5 +266,56 @@ describeIfDb('Venue dashboard HTTP (requires TEST_DATABASE_URL)', () => {
       court.blocks.map((block) => block.reference),
     );
     expect(new Set(actual)).toEqual(expected);
+  });
+  describe('pulse', () => {
+    const pulse = (venueId: string, cookie?: string) => {
+      const agent = request(app.getHttpServer() as Server).get(
+        `/v1/venues/${venueId}/dashboard/pulse`,
+      );
+      return cookie ? agent.set('Cookie', cookie) : agent;
+    };
+
+    it('requires a session and managed-venue access', async () => {
+      const venue = await createDashboardVenue();
+      await pulse(venue.venueId).expect(401);
+      await pulse(venue.venueId, player.cookie).expect(403);
+      await pulse(venue.venueId, scopedStaff.cookie).expect(403);
+    });
+
+    it('totals confirmed revenue for the month so far and counts unconfirmed bookings as awaiting', async () => {
+      const venue = await createDashboardVenue();
+      const start = localSlot('Asia/Manila', 0, 60);
+      await fixtures.seedReservation({
+        userId: player.userId,
+        venueId: venue.venueId,
+        courtId: venue.activeCourtId,
+        status: 'CONFIRMED',
+        start,
+        end: new Date(+start + 3_600_000),
+      });
+      await fixtures.seedReservation({
+        userId: player.userId,
+        venueId: venue.venueId,
+        courtId: venue.activeCourtId,
+        status: 'PAYMENT_SUBMITTED',
+        start: new Date(+start + 3_600_000),
+        end: new Date(+start + 7_200_000),
+      });
+
+      const body = (await pulse(venue.venueId, staff.cookie).expect(200))
+        .body as VenuePulseResponse;
+      const local = localParts(new Date(), 'Asia/Manila');
+      expect(body).toMatchObject({
+        timezone: 'Asia/Manila',
+        revenue: '800.00',
+        previousRevenue: '0.00',
+        deltaPercent: null,
+        elapsedDays: local.day,
+      });
+      expect(body.daily).toHaveLength(local.day);
+      expect(body.daily.at(-1)?.revenue).toBe('800.00');
+      expect(body.awaiting.count).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(body)).not.toMatch(/playerEmail|proof|qrUrl/i);
+    });
   });
 });

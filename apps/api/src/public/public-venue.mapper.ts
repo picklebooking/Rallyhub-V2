@@ -15,6 +15,7 @@ export function toPublicVenue(venue: PublicVenueRecord): PublicVenue {
     address: venue.address,
     city: venue.city,
     coverImage: venue.coverImage,
+    logo: venue.logo,
     description: venue.description,
     phone: venue.phone,
     email: venue.email,

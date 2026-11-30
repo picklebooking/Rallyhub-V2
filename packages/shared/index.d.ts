@@ -76,6 +76,8 @@ export type {
   VenueDashboardCourt,
   VenueDashboardKpis,
   VenueDashboardResponse,
+  VenuePulseDay,
+  VenuePulseResponse,
 } from "./api/venue-dashboard"
 
 export type {

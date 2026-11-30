@@ -12,6 +12,7 @@ const VENUE_SELECT = {
   address: true,
   city: true,
   coverImage: true,
+  logo: true,
   description: true,
   phone: true,
   email: true,

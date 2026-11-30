@@ -3,6 +3,7 @@ import type { LocalDate } from '../court-book/booking-rules';
 import {
   buildCourtBlocks,
   buildKpis,
+  buildPulse,
   buildRevenueByDay,
   dayWindow,
   isLiveItem,
@@ -212,5 +213,107 @@ describe('venue dashboard rules', () => {
       now,
     );
     expect(result[0]?.blocks.map((block) => block.reference)).toEqual(['RH-1']);
+  });
+});
+
+describe('venue pulse rules', () => {
+  const today: LocalDate = { year: 2026, month: 11, day: 5 };
+  // Manila is UTC+8, so 02:00Z is 10:00 local on the same day.
+  const at = (iso: string): Date => new Date(iso);
+
+  it('sums confirmed revenue by local play date and compares the same elapsed days', () => {
+    const result = buildPulse({
+      items: [
+        item({ start: at('2026-11-01T02:00:00Z'), price: '400.00' }),
+        item({ start: at('2026-11-05T02:00:00Z'), price: '600.00' }),
+        item({ start: at('2026-10-02T02:00:00Z'), price: '500.00' }),
+        item({ start: at('2026-10-05T02:00:00Z'), price: '500.00' }),
+        // after the compared window, must not count
+        item({ start: at('2026-10-06T02:00:00Z'), price: '900.00' }),
+      ],
+      today,
+      timezone: 'Asia/Manila',
+      now: at('2026-11-05T05:00:00Z'),
+    });
+    expect(result.revenue).toBe('1000.00');
+    expect(result.previousRevenue).toBe('1000.00');
+    expect(result.deltaPercent).toBe(0);
+    expect(result.elapsedDays).toBe(5);
+    expect(result.daily).toHaveLength(5);
+    expect(result.daily[0]).toEqual({
+      day: 1,
+      revenue: '400.00',
+      previousRevenue: '0.00',
+    });
+    expect(result.daily[4]).toEqual({
+      day: 5,
+      revenue: '1000.00',
+      previousRevenue: '1000.00',
+    });
+  });
+
+  it('reports growth with one decimal and null when last month had nothing', () => {
+    const up = buildPulse({
+      items: [
+        item({ start: at('2026-11-02T02:00:00Z'), price: '1140.00' }),
+        item({ start: at('2026-10-02T02:00:00Z'), price: '1000.00' }),
+      ],
+      today,
+      timezone: 'Asia/Manila',
+      now: at('2026-11-05T05:00:00Z'),
+    });
+    expect(up.deltaPercent).toBe(14);
+    const none = buildPulse({
+      items: [item({ start: at('2026-11-02T02:00:00Z') })],
+      today,
+      timezone: 'Asia/Manila',
+      now: at('2026-11-05T05:00:00Z'),
+    });
+    expect(none.deltaPercent).toBeNull();
+  });
+
+  it('ignores unconfirmed items in revenue and totals them as awaiting', () => {
+    const result = buildPulse({
+      items: [
+        item({
+          reservationId: 'r-a',
+          status: 'PAYMENT_SUBMITTED',
+          start: at('2026-11-03T02:00:00Z'),
+          price: '300.00',
+        }),
+        item({
+          reservationId: 'r-b',
+          status: 'AWAITING_PAYMENT',
+          holdExpiresAt: new Date('2026-11-05T06:00:00Z'),
+          start: at('2026-11-20T02:00:00Z'),
+          price: '200.00',
+        }),
+        item({
+          reservationId: 'r-c',
+          status: 'AWAITING_PAYMENT',
+          holdExpiresAt: new Date('2026-11-05T04:00:00Z'),
+          start: at('2026-11-21T02:00:00Z'),
+          price: '999.00',
+        }),
+      ],
+      today,
+      timezone: 'Asia/Manila',
+      now: at('2026-11-05T05:00:00Z'),
+    });
+    expect(result.revenue).toBe('0.00');
+    expect(result.awaiting).toEqual({ count: 2, value: '500.00' });
+  });
+
+  it('clamps the comparison when last month is shorter', () => {
+    const result = buildPulse({
+      items: [],
+      today: { year: 2026, month: 3, day: 31 },
+      timezone: 'Asia/Manila',
+      now: at('2026-03-31T05:00:00Z'),
+    });
+    expect(result.elapsedDays).toBe(31);
+    expect(result.previousElapsedDays).toBe(28);
+    expect(result.daily).toHaveLength(31);
+    expect(result.daily[28]?.previousRevenue).toBeNull();
   });
 });

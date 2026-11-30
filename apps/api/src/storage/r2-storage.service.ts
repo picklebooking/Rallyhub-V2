@@ -14,6 +14,7 @@ import {
   validateStorageKey,
   validateDownloadKey,
   validateUpload,
+  isPublicMediaKey,
 } from './storage.rules';
 
 export class R2StorageService extends StorageService {
@@ -31,6 +32,11 @@ export class R2StorageService extends StorageService {
       },
     });
   }
+  /** Venue photos live in the public bucket when one is configured. */
+  private bucketFor(key: string): string {
+    const media = this.config.publicMedia;
+    return media && isPublicMediaKey(key) ? media.bucket : this.config.bucket;
+  }
   async createUploadUrl(
     key: string,
     contentType: string,
@@ -39,7 +45,7 @@ export class R2StorageService extends StorageService {
     validateStorageKey(key);
     validateUpload(contentType, sizeBytes);
     const command = new PutObjectCommand({
-      Bucket: this.config.bucket,
+      Bucket: this.bucketFor(key),
       Key: key,
       ContentType: contentType,
       ContentLength: sizeBytes,
@@ -59,11 +65,19 @@ export class R2StorageService extends StorageService {
     return {
       url: await getSignedUrl(
         this.client,
-        new GetObjectCommand({ Bucket: this.config.bucket, Key: key }),
+        new GetObjectCommand({ Bucket: this.bucketFor(key), Key: key }),
         { expiresIn: STORAGE_URL_SECONDS },
       ),
       expiresInSeconds: STORAGE_URL_SECONDS,
     };
+  }
+  async publicUrl(key: string): Promise<string> {
+    const media = this.config.publicMedia;
+    if (media && isPublicMediaKey(key)) {
+      validateDownloadKey(key);
+      return `${media.baseUrl}/${key}`;
+    }
+    return (await this.createDownloadUrl(key)).url;
   }
   async headObject(
     key: string,
@@ -71,7 +85,7 @@ export class R2StorageService extends StorageService {
     validateStorageKey(key);
     try {
       const object = await this.client.send(
-        new HeadObjectCommand({ Bucket: this.config.bucket, Key: key }),
+        new HeadObjectCommand({ Bucket: this.bucketFor(key), Key: key }),
       );
       return {
         sizeBytes: object.ContentLength ?? 0,
@@ -89,7 +103,7 @@ export class R2StorageService extends StorageService {
   async deleteObject(key: string): Promise<void> {
     validateStorageKey(key);
     await this.client.send(
-      new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
+      new DeleteObjectCommand({ Bucket: this.bucketFor(key), Key: key }),
     );
   }
 }

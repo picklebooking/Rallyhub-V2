@@ -1,7 +1,6 @@
 import type {
   ReservationStatus,
   VenueDashboardBlock,
-  VenueDashboardCourt,
   VenueDashboardResponse,
 } from "@workspace/shared"
 
@@ -92,66 +91,11 @@ function nowFraction(
   return (minutes - windowStart) / (windowEnd - windowStart)
 }
 
-type UpNextItem = VenueDashboardBlock & { courtId: string; courtName: string }
-
-/** Soonest blocks that have not ended yet, across all courts. */
-function upNext(
-  courts: readonly VenueDashboardCourt[],
-  now: Date,
-  limit = 5
-): UpNextItem[] {
-  return courts
-    .flatMap((court) =>
-      court.blocks.map((block) => ({
-        ...block,
-        courtId: court.courtId,
-        courtName: court.name,
-      }))
-    )
-    .filter((block) => Date.parse(block.end) > now.getTime())
-    .sort(
-      (a, b) =>
-        Date.parse(a.start) - Date.parse(b.start) ||
-        a.courtName.localeCompare(b.courtName)
-    )
-    .slice(0, limit)
-}
-
 function blockStyleKey(status: ReservationStatus): BlockStyleKey | null {
   if (status === "CONFIRMED") return "confirmed"
   if (status === "PAYMENT_SUBMITTED") return "submitted"
   if (status === "AWAITING_PAYMENT") return "unpaid"
   return null
-}
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
-
-/** Bars scale to the busiest day; an all-zero week stays flat, never NaN. */
-function revenueBars(
-  revenueByDay: VenueDashboardResponse["revenueByDay"],
-  selectedDate: string
-): { date: string; label: string; revenue: string; heightPct: number; isSelected: boolean }[] {
-  const amounts = revenueByDay.map((day) => Number(day.revenue))
-  const max = Math.max(0, ...amounts)
-  return revenueByDay.map((day, i) => {
-    const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay()
-    const isSelected = day.date === selectedDate
-    return {
-      date: day.date,
-      label: isSelected ? "Today" : WEEKDAYS[weekday]!,
-      revenue: day.revenue,
-      heightPct: max > 0 ? Math.round(((amounts[i] ?? 0) / max) * 100) : 0,
-      isSelected,
-    }
-  })
-}
-
-/** Compact money for bar tops: 14200 becomes "14.2k", under 1000 stays whole. */
-function compactAmount(value: string): string {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return ""
-  if (n >= 1000) return `${(Math.round(n / 100) / 10).toString()}k`
-  return String(Math.round(n))
 }
 
 /** "1h 20m" style wait, or "42 min". */
@@ -218,15 +162,12 @@ export {
   weekdayName,
   blockPlacement,
   blockStyleKey,
-  compactAmount,
   formatWait,
   hourLabel,
   localDate,
   localMinutes,
   nowFraction,
-  revenueBars,
   shiftDate,
   timelineColumns,
-  upNext,
 }
-export type { BlockStyleKey, Timeline, UpNextItem }
+export type { BlockStyleKey, Timeline }

@@ -36,8 +36,8 @@ export type CreateVenueRequest = {
   phone?: string
   email?: string
   website?: string
-  logo?: string
-  coverImage?: string
+  logo?: string | null
+  coverImage?: string | null
   description?: string
 }
 
