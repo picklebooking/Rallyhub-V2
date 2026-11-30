@@ -9,6 +9,7 @@ import { VenuesController } from './venues.controller';
 import { VenuesRepository } from './venues.repository';
 import { VenuesService } from './venues.service';
 import { VenueActivationService } from './venue-activation.service';
+import { VenueActivationRepository } from './venue-activation.repository';
 
 @Module({
   imports: [AuthorizationModule, StorageModule],
@@ -16,6 +17,7 @@ import { VenueActivationService } from './venue-activation.service';
   providers: [
     VenuePaymentSettingsService,
     VenueActivationService,
+    VenueActivationRepository,
     VenuePaymentSettingsRepository,
     VenuesRepository,
     VenuesService,
