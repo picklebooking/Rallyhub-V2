@@ -6,6 +6,7 @@ import { RiArrowRightLine } from "@remixicon/react"
 import { Button } from "@workspace/ui/components/button"
 
 import { VenueGridCard } from "@/components/site/venues/venue-grid-card"
+import { VenueGridSkeleton } from "@/components/site/venues/venue-grid-skeleton"
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
 
 function VenuesRail() {
@@ -22,7 +23,7 @@ function VenuesRail() {
         </p>
       </div>
       {venues.isPending ? (
-        <p role="status">Loading venues…</p>
+        <VenueGridSkeleton count={3} />
       ) : venues.isError ? (
         <div role="alert">
           <p>Couldn&apos;t load venues.</p>
@@ -33,7 +34,7 @@ function VenuesRail() {
       ) : venues.data.venues.length === 0 ? (
         <p className="text-muted-foreground">No venues available yet.</p>
       ) : (
-        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
+        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))] gap-5">
           {venues.data.venues.slice(0, 6).map((venue) => (
             <VenueGridCard key={venue.id} venue={venue} />
           ))}
@@ -41,7 +42,7 @@ function VenuesRail() {
       )}
       <div className="mt-9 flex justify-center">
         <Link
-          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-6 text-[15px] font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-6 text-[15px] font-semibold transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
           href="/venues"
         >
           See all courts

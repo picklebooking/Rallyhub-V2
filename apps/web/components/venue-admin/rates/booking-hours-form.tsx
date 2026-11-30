@@ -44,7 +44,7 @@ function TimeSelect({
       <SelectTrigger aria-label={label} className="w-32">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="site-theme max-h-72 font-workspace">
+      <SelectContent className="site-theme font-workspace max-h-72">
         {TIME_OPTIONS.map((time) => (
           <SelectItem key={time} value={time}>
             {timeLabel(time)}
@@ -272,7 +272,9 @@ function Editor({
               </SelectTrigger>
               <SelectContent className="site-theme font-workspace">
                 <SelectItem value="HOUR">On the hour</SelectItem>
-                <SelectItem value="HALF_HOUR">On the hour or half hour</SelectItem>
+                <SelectItem value="HALF_HOUR">
+                  On the hour or half hour
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -282,7 +284,7 @@ function Editor({
       <div className="flex flex-wrap items-center gap-3">
         <Button
           className="min-h-11 rounded-full px-6"
-          disabled={save.isPending}
+          isLoading={save.isPending}
           type="submit"
         >
           {save.isPending ? "Saving…" : "Save hours and rules"}

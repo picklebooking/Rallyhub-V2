@@ -159,7 +159,8 @@ function TeamPage() {
             </label>
             <Button
               className="min-h-11 rounded-full px-6"
-              disabled={!valid || add.isPending}
+              disabled={!valid}
+              isLoading={add.isPending}
               type="submit"
             >
               {add.isPending ? "Adding…" : "Add staff"}
@@ -246,7 +247,7 @@ function TeamPage() {
             </Button>
             <Button
               className="min-h-11 rounded-full"
-              disabled={remove.isPending}
+              isLoading={remove.isPending}
               onClick={() => {
                 if (!removing) return
                 remove.mutate(removing.id, {
