@@ -72,6 +72,7 @@ describeIfDb('Venue payment settings HTTP (requires TEST_DATABASE_URL)', () => {
       hourlyRate: '800.10',
       eveningRate: '1000.20',
       eveningStartsAtMinute: 1020,
+      paymentMode: 'MANUAL_QR',
       hasQr: false,
       qrUrl: null,
     });

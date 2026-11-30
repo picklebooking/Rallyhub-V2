@@ -5,7 +5,9 @@ import type { INestApplication } from '@nestjs/common';
 import type {
   CreateOwnerInviteResponse,
   ManagedVenuesResponse,
+  RedeemOwnerInviteRequest,
   RedeemOwnerInviteResponse,
+  VenuePaymentSettingsResponse,
 } from '@workspace/shared';
 import type { Server } from 'node:http';
 import request from 'supertest';
@@ -354,5 +356,212 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
       `second-${randomUUID().slice(0, 8)}`,
     );
     expect(secondBusiness.tenantId).not.toBe(firstBusiness.tenantId);
+  });
+
+  const onboardingFields = {
+    courtCount: 3,
+    hours: { opensAt: '06:00', closesAt: '00:00' },
+    rates: {
+      hourlyRate: '350.50',
+      eveningRate: '450.00',
+      eveningStartsAtMinute: 1080,
+    },
+    paymentMode: 'MANUAL_QR',
+  } satisfies Partial<RedeemOwnerInviteRequest>;
+
+  async function redeemWith(
+    token: string,
+    // Loosely typed on purpose: the rejection cases send values outside the
+    // contract (for example an unknown paymentMode).
+    body: Record<string, unknown>,
+  ): Promise<request.Response> {
+    return agent()
+      .post(redeemPath)
+      .set('Cookie', owner.cookie)
+      .set('X-Forwarded-For', nextClientIp())
+      .send({
+        ...redeemBody(token, `onboard-${randomUUID().slice(0, 8)}`),
+        ...body,
+      });
+  }
+
+  it('creates courts, opening hours for every weekday, rates and payment mode on redeem', async () => {
+    const invite = await mint();
+    const response = await redeemWith(invite.token, onboardingFields);
+    expect(response.status).toBe(201);
+    const created = response.body as RedeemOwnerInviteResponse;
+    fixtures.trackTenant(created.tenantId);
+
+    const venue = await fixtures.db.venue.findUniqueOrThrow({
+      where: { id: created.venue.id },
+    });
+    expect(venue.status).toBe('PENDING');
+    expect(venue.paymentMode).toBe('MANUAL_QR');
+    expect(venue.hourlyRate?.toFixed(2)).toBe('350.50');
+    expect(venue.eveningRate?.toFixed(2)).toBe('450.00');
+    expect(venue.eveningStartsAtMinute).toBe(1080);
+
+    const courts = await fixtures.db.court.findMany({
+      where: { venueId: venue.id },
+      orderBy: { name: 'asc' },
+      select: { name: true, status: true },
+    });
+    expect(courts).toEqual([
+      { name: 'Court 1', status: 'ACTIVE' },
+      { name: 'Court 2', status: 'ACTIVE' },
+      { name: 'Court 3', status: 'ACTIVE' },
+    ]);
+
+    const settings = await fixtures.db.venueBookingSettings.findUniqueOrThrow({
+      where: { venueId: venue.id },
+      include: { openingHours: true },
+    });
+    expect(settings).toMatchObject({
+      minDurationHours: 1,
+      maxDurationHours: 8,
+      horizonDays: 60,
+      startAlignment: 'HOUR',
+    });
+    expect(settings.openingHours).toHaveLength(7);
+    expect(new Set(settings.openingHours.map((row) => row.weekday)).size).toBe(
+      7,
+    );
+    for (const row of settings.openingHours)
+      expect(row).toMatchObject({ opensAtMinute: 360, closesAtMinute: 0 });
+
+    const paymentResponse = await agent()
+      .get(`/venues/${venue.id}/payment-settings`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    expect(paymentResponse.body as VenuePaymentSettingsResponse).toMatchObject({
+      venueId: venue.id,
+      hourlyRate: '350.50',
+      eveningRate: '450.00',
+      eveningStartsAtMinute: 1080,
+      paymentMode: 'MANUAL_QR',
+      hasQr: false,
+    });
+  });
+
+  it('keeps the previous redeem behavior when onboarding fields are omitted', async () => {
+    const invite = await mint();
+    const created = await redeem(
+      owner,
+      invite.token,
+      `plain-${randomUUID().slice(0, 8)}`,
+    );
+    const venue = await fixtures.db.venue.findUniqueOrThrow({
+      where: { id: created.venue.id },
+    });
+    expect(venue).toMatchObject({
+      status: 'PENDING',
+      paymentMode: 'MANUAL_QR',
+      hourlyRate: null,
+      eveningRate: null,
+      eveningStartsAtMinute: 1020,
+    });
+    expect(
+      await fixtures.db.court.count({ where: { venueId: venue.id } }),
+    ).toBe(0);
+    expect(
+      await fixtures.db.venueBookingSettings.count({
+        where: { venueId: venue.id },
+      }),
+    ).toBe(0);
+  });
+
+  it.each([
+    ['courtCount out of range', { courtCount: 13 }, 'Court count'],
+    [
+      'hours closing before opening',
+      { hours: { opensAt: '20:00', closesAt: '08:00' } },
+      'Closing time must be after opening time',
+    ],
+    [
+      'hours off the half hour',
+      { hours: { opensAt: '08:15', closesAt: '20:00' } },
+      'Opening time',
+    ],
+    [
+      'hours shorter than the minimum booking',
+      { hours: { opensAt: '10:00', closesAt: '10:30' } },
+      'at least 1 hour',
+    ],
+    ['a zero hourly rate', { rates: { hourlyRate: '0' } }, 'Hourly rate'],
+    [
+      'a float-precision evening rate',
+      { rates: { hourlyRate: '500', eveningRate: '1.001' } },
+      'Evening rate',
+    ],
+    [
+      'an evening start past the end of day',
+      { rates: { hourlyRate: '500', eveningStartsAtMinute: 1440 } },
+      'Evening start',
+    ],
+    ['an unknown payment mode', { paymentMode: 'CASH' }, 'Payment mode'],
+    [
+      'PayMongo while it is not live',
+      { paymentMode: 'PAYMONGO' },
+      'PayMongo is not available yet.',
+    ],
+  ])(
+    'rejects %s with INVALID_INPUT and leaves the invite unused',
+    async (_case, body, message) => {
+      const invite = await mint();
+      const response = await redeemWith(invite.token, body);
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({
+        statusCode: 400,
+        code: 'INVALID_INPUT',
+      });
+      expect((response.body as { message: string }).message).toContain(message);
+      expect(
+        (
+          await fixtures.db.ownerInvite.findUniqueOrThrow({
+            where: { id: invite.id },
+          })
+        ).redeemedAt,
+      ).toBeNull();
+    },
+  );
+
+  it('rolls back the whole onboarding when the slug is taken', async () => {
+    const invite = await mint();
+    const existingTenant = await fixtures.createTenant('ACTIVE');
+    const takenSlug = `taken-${randomUUID().slice(0, 8)}`;
+    await fixtures.db.venue.create({
+      data: { tenantId: existingTenant.id, name: 'Existing', slug: takenSlug },
+    });
+    const businessName = `Rollback ${randomUUID().slice(0, 8)}`;
+    const conflict = await redeemWith(invite.token, {
+      ...onboardingFields,
+      businessName,
+      slug: takenSlug,
+    });
+    expect(conflict.status).toBe(409);
+    expect(conflict.body).toMatchObject({ code: 'SLUG_TAKEN' });
+    expect(
+      (
+        await fixtures.db.ownerInvite.findUniqueOrThrow({
+          where: { id: invite.id },
+        })
+      ).redeemedAt,
+    ).toBeNull();
+    expect(
+      await fixtures.db.tenant.count({ where: { name: businessName } }),
+    ).toBe(0);
+    const takenVenue = await fixtures.db.venue.findUniqueOrThrow({
+      where: { slug: takenSlug },
+      select: { id: true, tenantId: true },
+    });
+    expect(takenVenue.tenantId).toBe(existingTenant.id);
+    expect(
+      await fixtures.db.court.count({ where: { venueId: takenVenue.id } }),
+    ).toBe(0);
+    expect(
+      await fixtures.db.venueBookingSettings.count({
+        where: { venueId: takenVenue.id },
+      }),
+    ).toBe(0);
   });
 });

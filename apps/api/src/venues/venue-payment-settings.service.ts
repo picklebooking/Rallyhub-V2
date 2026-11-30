@@ -106,6 +106,7 @@ export class VenuePaymentSettingsService {
       hourlyRate: venue.hourlyRate?.toFixed(2) ?? null,
       eveningRate: venue.eveningRate?.toFixed(2) ?? null,
       eveningStartsAtMinute: venue.eveningStartsAtMinute,
+      paymentMode: venue.paymentMode,
       hasQr: venue.paymentQrKey !== null,
       qrUrl: venue.paymentQrKey
         ? (await this.storage.createDownloadUrl(venue.paymentQrKey)).url

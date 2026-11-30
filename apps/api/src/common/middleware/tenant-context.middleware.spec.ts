@@ -35,6 +35,7 @@ function createMockVenue(overrides: Partial<Venue> = {}): Venue {
     eveningRate: null,
     eveningStartsAtMinute: 1020,
     paymentQrKey: null,
+    paymentMode: 'MANUAL_QR',
     phone: null,
     email: null,
     website: null,
