@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rh {{cls}}">
+<aside class="side" aria-label="Venue workspace">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <button class="vsw"><span class="vav">BP</span><span class="grow"><b>Banilad Pickleball Club</b><span>4 courts · Cebu City</span></span><i class="ic s i-chd"></i></button>
+  <div class="grp">Operate</div>
+  <a class="nav" href="Main.dc.html"><i class="ic i-dash"></i>Overview</a>
+  <a class="nav" href="Calendar.dc.html"><i class="ic i-cal"></i>Calendar</a>
+  <a class="nav" href="Bookings.dc.html"><i class="ic i-list"></i>Bookings</a>
+  <a class="nav" href="OpenPlay.dc.html"><i class="ic i-users"></i>Open Play</a>
+  <div class="grp">Manage</div>
+  <a class="nav" href="Courts.dc.html"><i class="ic i-grid"></i>Courts</a>
+  <a class="nav" href="Rates.dc.html"><i class="ic i-tag"></i>Rates and hours</a>
+  <a class="nav" href="Team.dc.html"><i class="ic i-uplus"></i>Team</a>
+  <div class="grp">Money</div>
+  <a class="nav on" href="Payments.dc.html"><i class="ic i-card"></i>Payments<span class="cnt">3</span></a>
+  <div class="sp"></div>
+  <a class="nav" href="Settings.dc.html"><i class="ic i-cog"></i>Settings</a>
+  <a class="nav" href="Main.dc.html"><i class="ic i-help"></i>Help center</a>
+  <div class="live"><span class="pulse"></span><div><b>Venue is live</b><a href="Main.dc.html">View public page <i class="ic s i-arrow"></i></a></div></div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn" aria-label="Collapse sidebar"><i class="ic i-panel"></i></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Banilad Pickleball Club</span><i class="ic s i-chr"></i><a href="Payments.dc.html">Payments</a><i class="ic s i-chr"></i><b>Settings</b></nav>
+    <div class="search"><i class="ic s i-search"></i><input aria-label="Search" placeholder="Search bookings, players, courts"><span class="kbd">⌘K</span></div>
+    <button class="iconbtn" aria-label="Notifications, 2 unread"><i class="ic i-bell"></i><span class="pip"></span></button>
+    <div class="acct"><span class="av a2">PM</span><div><b>Patrick M.</b><span>Owner</span></div></div>
+  </header>
+  <main class="page">
+    <div class="ph">
+      <div>
+        <div class="eyebrow">Money</div>
+        <h1>Payment settings</h1>
+        <p>Where players send money, and how long you hold their slot while you check.</p>
+      </div>
+      <div class="acts"><a class="btn" href="Payments.dc.html"><i class="ic i-chl"></i>Back to payments</a><button class="btn pri">Save changes</button></div>
+    </div>
+
+    <div class="split h">
+      <div class="col" style="gap:20px">
+        <section class="card" aria-labelledby="gc-h">
+          <div class="ch"><div class="row" style="gap:12px"><span class="ico info"><i class="ic s i-qr"></i></span><div><h2 id="gc-h">GCash</h2><p>Players scan this QR and upload a screenshot.</p></div></div><button class="tg on" role="switch" aria-checked="true" aria-label="GCash enabled"></button></div>
+          <div class="cb row wrap" style="gap:24px;align-items:flex-start">
+            <div class="col" style="gap:10px;width:180px">
+              <div style="width:180px;height:180px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center"><i class="ic i-qr" style="width:120px;height:120px"></i></div>
+              <button class="btn s"><i class="ic s i-up"></i>Replace QR</button>
+            </div>
+            <div class="grow col" style="gap:16px;min-width:260px">
+              <label class="fld">Account name<input class="in" value="Banilad Pickleball Club"></label>
+              <label class="fld">Mobile number<input class="in" value="0900 000 0000"><span class="hint">Shown under the QR in case a player cannot scan it.</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="my-h">
+          <div class="ch"><div class="row" style="gap:12px"><span class="ico"><i class="ic s i-qr"></i></span><div><h2 id="my-h">Maya</h2><p>Add a second QR for players who prefer it.</p></div></div><button class="tg on" role="switch" aria-checked="true" aria-label="Maya enabled"></button></div>
+          <div class="cb row wrap" style="gap:24px;align-items:flex-start">
+            <div class="col" style="gap:10px;width:180px">
+              <div style="width:180px;height:180px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center"><i class="ic i-qr" style="width:120px;height:120px"></i></div>
+              <button class="btn s"><i class="ic s i-up"></i>Replace QR</button>
+            </div>
+            <div class="grow col" style="gap:16px;min-width:260px">
+              <label class="fld">Account name<input class="in" value="Banilad Pickleball Club"></label>
+              <label class="fld">Mobile number<input class="in" value="0900 000 0001"></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="bk-h">
+          <div class="ch"><div class="row" style="gap:12px"><span class="ico ok"><i class="ic s i-bldg"></i></span><div><h2 id="bk-h">Bank transfer</h2><p>Off, because no bank details have been added.</p></div></div><button class="tg" role="switch" aria-checked="false" aria-label="Bank transfer enabled"></button></div>
+          <div class="cb"><button class="btn"><i class="ic i-plus"></i>Add bank details</button></div>
+        </section>
+      </div>
+
+      <div class="col" style="gap:20px">
+        <section class="card" aria-labelledby="rl-h">
+          <div class="ch"><h2 id="rl-h">Checking rules</h2></div>
+          <div class="cb col" style="gap:16px">
+            <label class="fld">Hold unpaid slots for<select class="in"><option>2 hours</option><option>1 hour</option><option>4 hours</option></select><span class="hint">After this, the slot is released to other players.</span></label>
+            <div class="row" style="gap:12px;align-items:flex-start"><button class="tg on" role="switch" aria-checked="true" aria-label="Require proof" style="margin-top:2px"></button><div><b>Require proof of payment</b><div class="sm mut">Players must attach a screenshot before submitting.</div></div></div>
+            <div class="row" style="gap:12px;align-items:flex-start"><button class="tg on" role="switch" aria-checked="true" aria-label="Notify staff" style="margin-top:2px"></button><div><b>Notify staff of new proofs</b><div class="sm mut">Sends a bell notification and an email.</div></div></div>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="pr-h">
+          <div class="ch"><h2 id="pr-h">What players see</h2></div>
+          <div class="cb col" style="gap:12px">
+            <div class="row" style="justify-content:space-between"><span class="mut">Court 2 · Today, 10 AM</span><b class="tnum">₱900</b></div>
+            <div class="dash col" style="align-items:center;padding:18px;gap:8px;text-align:center"><i class="ic i-qr" style="width:72px;height:72px"></i><b class="sm">Pay with GCash or Maya</b><span class="hint">Send ₱900, then upload your screenshot within 2 hours.</span></div>
+            <button class="btn pri" style="width:100%">Upload proof</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

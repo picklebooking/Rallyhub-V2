@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Courts</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rh {{cls}}">
+<aside class="side" aria-label="Venue workspace">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <button class="vsw"><span class="vav">BP</span><span class="grow"><b>Banilad Pickleball Club</b><span>4 courts · Cebu City</span></span><i class="ic s i-chd"></i></button>
+  <div class="grp">Operate</div>
+  <a class="nav" href="Main.dc.html"><i class="ic i-dash"></i>Overview</a>
+  <a class="nav" href="Calendar.dc.html"><i class="ic i-cal"></i>Calendar</a>
+  <a class="nav" href="Bookings.dc.html"><i class="ic i-list"></i>Bookings</a>
+  <a class="nav" href="OpenPlay.dc.html"><i class="ic i-users"></i>Open Play</a>
+  <div class="grp">Manage</div>
+  <a class="nav on" href="Courts.dc.html"><i class="ic i-grid"></i>Courts</a>
+  <a class="nav" href="Rates.dc.html"><i class="ic i-tag"></i>Rates and hours</a>
+  <a class="nav" href="Team.dc.html"><i class="ic i-uplus"></i>Team</a>
+  <div class="grp">Money</div>
+  <a class="nav" href="Payments.dc.html"><i class="ic i-card"></i>Payments<span class="cnt">3</span></a>
+  <div class="sp"></div>
+  <a class="nav" href="Settings.dc.html"><i class="ic i-cog"></i>Settings</a>
+  <a class="nav" href="Main.dc.html"><i class="ic i-help"></i>Help center</a>
+  <div class="live"><span class="pulse"></span><div><b>Venue is live</b><a href="Main.dc.html">View public page <i class="ic s i-arrow"></i></a></div></div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn" aria-label="Collapse sidebar"><i class="ic i-panel"></i></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Banilad Pickleball Club</span><i class="ic s i-chr"></i><b>Courts</b></nav>
+    <div class="search"><i class="ic s i-search"></i><input aria-label="Search" placeholder="Search bookings, players, courts"><span class="kbd">⌘K</span></div>
+    <button class="iconbtn" aria-label="Notifications, 2 unread"><i class="ic i-bell"></i><span class="pip"></span></button>
+    <div class="acct"><span class="av a2">PM</span><div><b>Patrick M.</b><span>Owner</span></div></div>
+  </header>
+  <main class="page">
+    <div class="ph">
+      <div>
+        <div class="eyebrow">Manage</div>
+        <h1>Courts</h1>
+        <p>The courts players can book at this venue.</p>
+      </div>
+      <div class="acts">
+        <button class="btn pri"><i class="ic i-plus"></i>Add court</button>
+      </div>
+    </div>
+
+    <section class="kpis" aria-label="Court summary">
+      <div class="card kpi"><div class="l">Total courts<span class="ico"><i class="ic s i-grid"></i></span></div><div class="v">4</div><div class="s">All indoor</div></div>
+      <div class="card kpi"><div class="l">Bookable now<span class="ico ok"><i class="ic s i-okc"></i></span></div><div class="v">3</div><div class="s">Visible on your public page</div></div>
+      <div class="card kpi"><div class="l">Under maintenance<span class="ico warn"><i class="ic s i-warn"></i></span></div><div class="v">1</div><div class="s">Court 3 until 12 PM today</div></div>
+      <div class="card kpi"><div class="l">Avg weekly utilization<span class="ico info"><i class="ic s i-trend"></i></span></div><div class="v">64%</div><div class="s"><span class="up">+5%</span> vs last week</div></div>
+    </section>
+
+    <section class="card" aria-labelledby="add-h">
+      <div class="ch"><div><h2 id="add-h">Add a court</h2><p>New courts are bookable as soon as you save, using your venue's default rates.</p></div></div>
+      <div class="cb row wrap" style="gap:16px;align-items:flex-end">
+        <label class="fld grow" style="min-width:220px">Court name<input class="in" placeholder="Court 5"></label>
+        <label class="fld" style="width:180px">Surface<select class="in"><option>Hard court</option><option>Cushioned</option><option>Concrete</option></select></label>
+        <label class="fld" style="width:160px">Setting<select class="in"><option>Indoor</option><option>Outdoor</option></select></label>
+        <button class="btn pri" style="height:38px"><i class="ic i-plus"></i>Add court</button>
+      </div>
+    </section>
+
+    <section aria-label="Courts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
+      <article class="card">
+        <div class="cb" style="padding-bottom:0"><svg viewBox="0 0 200 90" width="100%" role="img" aria-label="Court 1 layout" style="display:block;border-radius:8px;background:var(--primary-soft)"><g style="fill:none;stroke:var(--primary-soft-fg);stroke-width:1.5;opacity:.7"><rect x="14" y="10" width="172" height="70" rx="2"/><line x1="100" y1="10" x2="100" y2="80" style="stroke-width:2.5"/><line x1="68" y1="10" x2="68" y2="80"/><line x1="132" y1="10" x2="132" y2="80"/><line x1="14" y1="45" x2="68" y2="45"/><line x1="132" y1="45" x2="186" y2="45"/></g></svg></div>
+        <div class="cb col" style="gap:14px">
+          <div class="row" style="justify-content:space-between"><div><h3 class="hd" style="font-size:16px;font-weight:600">Court 1</h3><div class="sm mut">Indoor · Hard court</div></div><span class="chip ok">Active</span></div>
+          <div><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span class="mut">Utilization this week</span><b class="tnum">72%</b></div><div class="bar"><i style="width:72%"></i></div></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Next booking</span><b>Today, 6:00 PM</b></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Rate</span><b class="tnum">₱900 off-peak · ₱1,200 peak</b></div>
+        </div>
+        <div class="cf"><div class="row sm" style="gap:10px"><button class="tg on" role="switch" aria-checked="true" aria-label="Court 1 bookable"></button>Bookable</div><div class="row" style="gap:6px"><button class="btn s"><i class="ic s i-edit"></i>Edit</button><button class="btn s">Maintenance</button></div></div>
+      </article>
+
+      <article class="card">
+        <div class="cb" style="padding-bottom:0"><svg viewBox="0 0 200 90" width="100%" role="img" aria-label="Court 2 layout" style="display:block;border-radius:8px;background:var(--primary-soft)"><g style="fill:none;stroke:var(--primary-soft-fg);stroke-width:1.5;opacity:.7"><rect x="14" y="10" width="172" height="70" rx="2"/><line x1="100" y1="10" x2="100" y2="80" style="stroke-width:2.5"/><line x1="68" y1="10" x2="68" y2="80"/><line x1="132" y1="10" x2="132" y2="80"/><line x1="14" y1="45" x2="68" y2="45"/><line x1="132" y1="45" x2="186" y2="45"/></g></svg></div>
+        <div class="cb col" style="gap:14px">
+          <div class="row" style="justify-content:space-between"><div><h3 class="hd" style="font-size:16px;font-weight:600">Court 2</h3><div class="sm mut">Indoor · Hard court</div></div><span class="chip ok">Active</span></div>
+          <div><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span class="mut">Utilization this week</span><b class="tnum">66%</b></div><div class="bar"><i style="width:66%"></i></div></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Next booking</span><b>Today, 6:00 PM</b></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Rate</span><b class="tnum">₱900 off-peak · ₱1,200 peak</b></div>
+        </div>
+        <div class="cf"><div class="row sm" style="gap:10px"><button class="tg on" role="switch" aria-checked="true" aria-label="Court 2 bookable"></button>Bookable</div><div class="row" style="gap:6px"><button class="btn s"><i class="ic s i-edit"></i>Edit</button><button class="btn s">Maintenance</button></div></div>
+      </article>
+
+      <article class="card">
+        <div class="cb" style="padding-bottom:0"><svg viewBox="0 0 200 90" width="100%" role="img" aria-label="Court 3 layout, under maintenance" style="display:block;border-radius:8px;background:var(--warn-soft)"><g style="fill:none;stroke:var(--warn);stroke-width:1.5;opacity:.6"><rect x="14" y="10" width="172" height="70" rx="2"/><line x1="100" y1="10" x2="100" y2="80" style="stroke-width:2.5"/><line x1="68" y1="10" x2="68" y2="80"/><line x1="132" y1="10" x2="132" y2="80"/><line x1="14" y1="45" x2="68" y2="45"/><line x1="132" y1="45" x2="186" y2="45"/></g></svg></div>
+        <div class="cb col" style="gap:14px">
+          <div class="row" style="justify-content:space-between"><div><h3 class="hd" style="font-size:16px;font-weight:600">Court 3</h3><div class="sm mut">Indoor · Cushioned</div></div><span class="chip warn">Maintenance</span></div>
+          <div><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span class="mut">Utilization this week</span><b class="tnum">41%</b></div><div class="bar warn"><i style="width:41%"></i></div></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Reopens</span><b>Today, 12:00 PM</b></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Rate</span><b class="tnum">₱1,100 off-peak · ₱1,400 peak</b></div>
+        </div>
+        <div class="cf"><div class="row sm" style="gap:10px"><button class="tg" role="switch" aria-checked="false" aria-label="Court 3 bookable"></button>Closed to bookings</div><div class="row" style="gap:6px"><button class="btn s"><i class="ic s i-edit"></i>Edit</button><button class="btn s">Reopen</button></div></div>
+      </article>
+
+      <article class="card">
+        <div class="cb" style="padding-bottom:0"><svg viewBox="0 0 200 90" width="100%" role="img" aria-label="Court 4 layout" style="display:block;border-radius:8px;background:var(--primary-soft)"><g style="fill:none;stroke:var(--primary-soft-fg);stroke-width:1.5;opacity:.7"><rect x="14" y="10" width="172" height="70" rx="2"/><line x1="100" y1="10" x2="100" y2="80" style="stroke-width:2.5"/><line x1="68" y1="10" x2="68" y2="80"/><line x1="132" y1="10" x2="132" y2="80"/><line x1="14" y1="45" x2="68" y2="45"/><line x1="132" y1="45" x2="186" y2="45"/></g></svg></div>
+        <div class="cb col" style="gap:14px">
+          <div class="row" style="justify-content:space-between"><div><h3 class="hd" style="font-size:16px;font-weight:600">Court 4</h3><div class="sm mut">Indoor · Hard court</div></div><span class="chip info">In use</span></div>
+          <div><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span class="mut">Utilization this week</span><b class="tnum">78%</b></div><div class="bar"><i style="width:78%"></i></div></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Next booking</span><b>Today, 6:00 PM</b></div>
+          <div class="row sm" style="justify-content:space-between"><span class="mut">Rate</span><b class="tnum">₱900 off-peak · ₱1,200 peak</b></div>
+        </div>
+        <div class="cf"><div class="row sm" style="gap:10px"><button class="tg on" role="switch" aria-checked="true" aria-label="Court 4 bookable"></button>Bookable</div><div class="row" style="gap:6px"><button class="btn s"><i class="ic s i-edit"></i>Edit</button><button class="btn s">Maintenance</button></div></div>
+      </article>
+    </section>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

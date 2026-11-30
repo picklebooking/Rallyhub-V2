@@ -1,5 +1,9 @@
 "use client"
 
+import Link from "next/link"
+import { Download, Settings } from "lucide-react"
+
+import { Button } from "@workspace/ui/components/button"
 import {
   Empty,
   EmptyDescription,
@@ -8,32 +12,59 @@ import {
 } from "@workspace/ui/components/empty"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { BTN_OUTLINE } from "@/components/venue-admin/payments/button-styles"
+import { PaymentsKpis } from "@/components/venue-admin/payments/payments-kpis"
+import { PaymentsListCard } from "@/components/venue-admin/payments/payments-list-card"
+import {
+  NextRemittanceCard,
+  PaymentMethodsCard,
+} from "@/components/venue-admin/payments/payments-side"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { PaymentsSummary } from "@/components/venue-admin/payments/payments-summary"
-import { PaymentsTable } from "@/components/venue-admin/payments/payments-table"
+import { ComingSoonBadge, PageHeader } from "@/components/venue-admin/ui"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
-function VenueAdminPage() {
+/** The Payments page: KPIs, proofs to review, and the payout side cards. */
+function VenueAdminPage(): React.JSX.Element {
   const { venue, venues, isPending, isError } = useSelectedVenue()
+  const settingsHref = withVenueParam(
+    "/venue-admin/payments/settings",
+    venue?.id,
+    venues.length
+  )
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-4 md:p-8">
-      <section className="space-y-2">
-        <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
-          Payments
-        </h1>
-        <p className="max-w-prose text-muted-foreground">
-          Check each reported payment against your account before confirming it.
-        </p>
-      </section>
+    <>
+      <PageHeader
+        actions={
+          <>
+            <Button
+              aria-disabled="true"
+              className={BTN_OUTLINE}
+              disabled
+              type="button"
+              variant="outline"
+            >
+              <Download className="size-4" />
+              Export
+              <ComingSoonBadge />
+            </Button>
+            <Button asChild className={BTN_OUTLINE} variant="outline">
+              <Link href={settingsHref}>
+                <Settings className="size-4" />
+                Payment settings
+              </Link>
+            </Button>
+          </>
+        }
+        description="Players pay by QR and upload proof. Check each one and confirm the booking."
+        eyebrow="Money"
+        title="Payments"
+      />
 
       {isPending ? (
-        <div className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-48 w-full" />
-        </div>
+        <Skeleton className="h-64 w-full" />
       ) : isError ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-sm text-bad" role="alert">
           Couldn&apos;t load your venues. Refresh the page to try again.
         </p>
       ) : !venue ? (
@@ -47,23 +78,21 @@ function VenueAdminPage() {
         </Empty>
       ) : (
         <>
-          <PaymentsSummary
-            key={`s-${venue.id}`}
-            ratesHref={withVenueParam("/venue-admin/rates", venue.id, venues.length)}
-            venueId={venue.id}
-          />
-          <PaymentsTable
-            key={`r-${venue.id}`}
-            settingsHref={withVenueParam(
-              "/venue-admin/payments/settings",
-              venue.id,
-              venues.length
-            )}
-            venueId={venue.id}
-          />
+          <PaymentsKpis key={`k-${venue.id}`} venueId={venue.id} />
+          <div className="grid items-start gap-5 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+            <PaymentsListCard key={`l-${venue.id}`} venueId={venue.id} />
+            <div className="flex flex-col gap-5">
+              <PaymentMethodsCard
+                key={`m-${venue.id}`}
+                settingsHref={settingsHref}
+                venueId={venue.id}
+              />
+              <NextRemittanceCard />
+            </div>
+          </div>
         </>
       )}
-    </div>
+    </>
   )
 }
 

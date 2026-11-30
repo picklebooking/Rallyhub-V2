@@ -1,259 +1,176 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import type { ColumnDef } from "@tanstack/react-table"
-import type { ReservationStatus } from "@workspace/shared"
+import { useState } from "react"
+import { Download, Plus } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { DataTable } from "@workspace/ui/components/data-table"
-import { Input } from "@workspace/ui/components/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import { cn } from "@workspace/ui/lib/utils"
 
+import { BookingsKpis } from "@/components/venue-admin/bookings/bookings-kpis"
+import { BookingsPager } from "@/components/venue-admin/bookings/bookings-pager"
+import { BookingsTable } from "@/components/venue-admin/bookings/bookings-table"
+import { BookingsToolbar } from "@/components/venue-admin/bookings/bookings-toolbar"
+import { monthRange } from "@/components/venue-admin/bookings/booking-view"
 import {
   ReservationReviewDialog,
   type AdminReservation,
 } from "@/components/venue-admin/reservation-review-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import {
+  ComingSoonBadge,
+  PageHeader,
+  PaginationBar,
+  TableCard,
+  UnderlineTabs,
+} from "@/components/venue-admin/ui"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useVenueBookings } from "@/hooks/venue-admin/use-venue-bookings"
+import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { getApiErrorMessage } from "@/lib/api/api-error"
-import { formatPrice } from "@/lib/booking/money"
-import { formatReservationTime } from "@/lib/booking/reservation-view"
 import {
   EMPTY_FILTERS,
+  PAGE_SIZE,
   STATUS_LABELS,
   hasActiveFilters,
   rangeError,
   rangeLabel,
   toQuery,
+  totalPages,
   type BookingsFilters,
 } from "@/lib/venue-admin/bookings-filters"
 
-const PAGE_SIZES = [10, 25, 50, 100]
-const WRAP = "whitespace-normal"
-const PILL: Record<ReservationStatus, string> = {
-  AWAITING_PAYMENT: "bg-ball text-ball-foreground",
-  PAYMENT_SUBMITTED:
-    "border border-dashed border-primary bg-blue-soft text-blue-soft-foreground",
-  CONFIRMED: "bg-primary text-primary-foreground",
-  CANCELLED: "bg-muted text-muted-foreground",
-  EXPIRED: "bg-muted text-muted-foreground",
-}
+const TAB_ORDER = [
+  "ALL",
+  "AWAITING_PAYMENT",
+  "PAYMENT_SUBMITTED",
+  "CONFIRMED",
+  "CANCELLED",
+  "EXPIRED",
+] as const
 
-function BookingsPage() {
+function BookingsPage(): React.JSX.Element {
   const { venue, isPending: venuePending } = useSelectedVenue()
   const [filters, setFilters] = useState<BookingsFilters>(EMPTY_FILTERS)
-  const [pageSize, setPageSize] = useState(25)
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<AdminReservation | null>(null)
   const debouncedSearch = useDebouncedValue(search, 300)
 
+  const dashboard = useVenueDashboard(venue?.id)
+  const today = dashboard.data?.date
+  const month = today ? monthRange(today) : undefined
+  const monthly = useVenueBookings(month ? venue?.id : undefined, {
+    status: "CONFIRMED",
+    ...month,
+    page: 1,
+    pageSize: 1,
+  })
+
   const error = rangeError(filters.from, filters.to)
   const effective: BookingsFilters = { ...filters, q: debouncedSearch }
-  const query = useVenueBookings(venue?.id, {
-    ...toQuery(error ? { ...effective, from: "", to: "" } : effective),
-    pageSize,
-  })
+  const query = useVenueBookings(
+    venue?.id,
+    toQuery(error ? { ...effective, from: "", to: "" } : effective)
+  )
   const data = query.data
   const active = hasActiveFilters({ ...filters, q: search })
 
-  const change = (patch: Partial<BookingsFilters>) =>
+  const change = (patch: Partial<BookingsFilters>): void =>
     setFilters((prev) => ({ ...prev, ...patch, page: 1 }))
 
-  const columns = useMemo<ColumnDef<AdminReservation>[]>(
-    () => [
-      {
-        id: "reference",
-        header: "Reference",
-        cell: ({ row }) => (
-          <span className="font-medium">{row.original.reference}</span>
-        ),
-      },
-      {
-        id: "player",
-        header: "Player",
-        cell: ({ row }) => (
-          <div className={`${WRAP} min-w-36`}>
-            <span className="block font-medium">
-              {row.original.player.name ?? row.original.player.email}
-            </span>
-            {row.original.player.name ? (
-              <span className="block text-muted-foreground">
-                {row.original.player.email}
-              </span>
-            ) : null}
-          </div>
-        ),
-      },
-      {
-        id: "booking",
-        header: "Booking",
-        cell: ({ row }) => {
-          const first = row.original.items[0]
-          const more = row.original.items.length - 1
-          return first ? (
-            <div className={`${WRAP} min-w-40`}>
-              <span className="block font-medium">
-                {first.courtName}
-                {more > 0 ? ` +${more} more` : ""}
-              </span>
-              <span className="block text-muted-foreground">
-                {formatReservationTime(first.start, row.original.venue.timezone)}
-              </span>
-            </div>
-          ) : null
-        },
-      },
-      {
-        id: "status",
-        header: "Status",
-        cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
-              PILL[row.original.status]
-            )}
-          >
-            {STATUS_LABELS[row.original.status]}
-          </span>
-        ),
-      },
-      {
-        id: "total",
-        header: () => <div className="text-right">Total</div>,
-        cell: ({ row }) => (
-          <div className="text-right font-semibold tabular-nums">
-            {formatPrice(row.original.total)}
-          </div>
-        ),
-      },
-      {
-        id: "action",
-        enableHiding: false,
-        header: () => <span className="sr-only">Action</span>,
-        cell: ({ row }) => {
-          const actionable =
-            row.original.status === "PAYMENT_SUBMITTED" ||
-            row.original.status === "AWAITING_PAYMENT"
-          return (
-            <div className="text-right">
-              <Button
-                onClick={() => setSelected(row.original)}
-                size="sm"
-                type="button"
-                variant={actionable ? "default" : "outline"}
-              >
-                {actionable ? "Review" : "View"}
-              </Button>
-            </div>
-          )
-        },
-      },
-    ],
-    []
-  )
+  const tabs = TAB_ORDER.map((value) => ({
+    value,
+    label: value === "ALL" ? "All" : STATUS_LABELS[value],
+    count: value === filters.status && data ? data.total : undefined,
+  }))
+  const isLoading = venuePending || (query.isPending && !data)
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8">
-      <header className="space-y-2">
-        <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
-          Bookings
-        </h1>
-        <p className="max-w-prose text-muted-foreground">
-          Every reservation at your venue. Filter by status or date, or search
-          by reference or player.
-        </p>
-      </header>
+    <>
+      <PageHeader
+        actions={
+          <>
+            <Button
+              aria-disabled="true"
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled
+              type="button"
+              variant="outline"
+            >
+              <Download className="size-4" />
+              Export CSV
+              <ComingSoonBadge />
+            </Button>
+            <Button
+              aria-disabled="true"
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled
+              type="button"
+            >
+              <Plus className="size-4" />
+              Manual booking
+              <ComingSoonBadge />
+            </Button>
+          </>
+        }
+        description="Review, confirm and manage every reservation at this venue."
+        eyebrow="Operate"
+        title="Bookings"
+      />
 
-      <section aria-label="Bookings" className="space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-48 flex-1 basis-60 flex-col gap-1.5 text-sm font-medium">
-            Search
-            <Input
-              onChange={(event) => {
-                setSearch(event.target.value)
+      <BookingsKpis
+        confirmedThisMonth={monthly.data?.total}
+        notYetPaid={dashboard.data?.kpis.bookings.notYetPaid}
+        today={dashboard.data?.kpis.bookings.total}
+        toVerify={dashboard.data?.kpis.paymentsToVerify.count}
+      />
+
+      <TableCard
+        footer={
+          data ? (
+            <PaginationBar
+              summary={
+                data.total === 0
+                  ? "0 bookings"
+                  : `Showing ${rangeLabel(data.total, data.page, data.pageSize)} bookings`
+              }
+            >
+              <BookingsPager
+                onPage={(page) => setFilters((prev) => ({ ...prev, page }))}
+                page={data.page}
+                pages={totalPages(data.total, PAGE_SIZE)}
+              />
+            </PaginationBar>
+          ) : null
+        }
+        header={
+          <>
+            <BookingsToolbar
+              from={filters.from}
+              onRangeChange={(range) => change(range)}
+              onSearchChange={(value) => {
+                setSearch(value)
                 setFilters((prev) => ({ ...prev, page: 1 }))
               }}
-              placeholder="Reference, player name or email"
-              type="search"
-              value={search}
+              rangeError={error}
+              search={search}
+              to={filters.to}
             />
-          </label>
-          <div className="flex flex-col gap-1.5 text-sm font-medium">
-            <span id="status-label">Status</span>
-            <Select
-              onValueChange={(value) =>
-                change({ status: value as BookingsFilters["status"] })
-              }
-              value={filters.status}
-            >
-              <SelectTrigger aria-labelledby="status-label" className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
-                <SelectItem value="ALL">All statuses</SelectItem>
-                {(Object.keys(STATUS_LABELS) as ReservationStatus[]).map(
-                  (status) => (
-                    <SelectItem key={status} value={status}>
-                      {STATUS_LABELS[status]}
-                    </SelectItem>
-                  )
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            From
-            <Input
-              className="w-40"
-              onChange={(event) => change({ from: event.target.value })}
-              type="date"
-              value={filters.from}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            To
-            <Input
-              className="w-40"
-              onChange={(event) => change({ to: event.target.value })}
-              type="date"
-              value={filters.to}
-            />
-          </label>
-          {active ? (
-            <Button
-              onClick={() => {
-                setFilters(EMPTY_FILTERS)
-                setSearch("")
-              }}
-              type="button"
-              variant="ghost"
-            >
-              Clear filters
-            </Button>
-          ) : null}
-        </div>
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        {venuePending || (query.isPending && !data) ? (
-          <div className="space-y-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-48 w-full" />
-          </div>
-        ) : query.isError && !data ? (
-          <div className="flex flex-wrap items-center gap-3" role="alert">
+            <div className="flex items-center gap-3 px-3">
+              <UnderlineTabs
+                label="Booking status"
+                onChange={(status) => change({ status })}
+                tabs={tabs}
+                value={filters.status}
+              />
+            </div>
+          </>
+        }
+        label="All bookings"
+      >
+        {query.isError && !data ? (
+          <div
+            className="flex flex-wrap items-center gap-3 px-5 py-6"
+            role="alert"
+          >
             <p className="text-sm text-muted-foreground">
               {getApiErrorMessage(query.error, "Couldn’t load bookings.")}
             </p>
@@ -266,36 +183,19 @@ function BookingsPage() {
             </Button>
           </div>
         ) : (
-          <DataTable
-            columns={columns}
-            data={data?.reservations ?? []}
-            isFetching={query.isFetching}
-            manualPagination={{
-              pageIndex: filters.page - 1,
-              pageSize,
-              rowCount: data?.total ?? 0,
-              onPaginationChange: (next) => {
-                if (next.pageSize !== pageSize) {
-                  setPageSize(next.pageSize)
-                  setFilters((prev) => ({ ...prev, page: 1 }))
-                } else {
-                  setFilters((prev) => ({ ...prev, page: next.pageIndex + 1 }))
-                }
-              },
-            }}
-            noResultsMessage={
+          <BookingsTable
+            emptyMessage={
               active
                 ? "No bookings match these filters."
                 : "No bookings yet. They appear here as players reserve."
             }
-            pageSizeOptions={PAGE_SIZES}
-            popoverClassName="site-theme font-workspace"
-            summary={
-              data ? rangeLabel(data.total, data.page, data.pageSize) : null
-            }
+            isLoading={isLoading}
+            onOpen={setSelected}
+            reservations={data?.reservations ?? []}
+            today={today}
           />
         )}
-      </section>
+      </TableCard>
 
       {venue ? (
         <ReservationReviewDialog
@@ -304,7 +204,7 @@ function BookingsPage() {
           venueId={venue.id}
         />
       ) : null}
-    </div>
+    </>
   )
 }
 

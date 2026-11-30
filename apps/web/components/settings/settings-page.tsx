@@ -2,46 +2,50 @@
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { VenueDetailsForm } from "./venue-details-form"
-import { VenuePhotos } from "./venue-photos"
 
-function SettingsPage() {
+import { SettingsWorkspace } from "@/components/settings/settings-workspace"
+import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { PageHeader } from "@/components/venue-admin/ui"
+
+function SettingsPage(): React.JSX.Element {
   const { venue, isPending, isError } = useSelectedVenue()
 
-  return (
-    <div className="flex flex-col gap-7 p-4 md:p-8">
-      <header className="space-y-2">
-        <h1 className="font-heading text-3xl font-semibold tracking-normal md:text-4xl">
-          Venue settings
-        </h1>
-        <p className="max-w-prose text-muted-foreground">
-          Manage the details and photos players see when they find your venue.
-        </p>
-      </header>
-      {isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-2xl" />
-      ) : isError ? (
+  if (isPending)
+    return (
+      <>
+        <PageHeader eyebrow="Configuration" title="Venue settings" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </>
+    )
+
+  if (isError)
+    return (
+      <>
+        <PageHeader eyebrow="Configuration" title="Venue settings" />
         <div className="space-y-3" role="alert">
           <p>Couldn&apos;t load your venues.</p>
-          <Button onClick={() => window.location.reload()} variant="outline">
+          <Button
+            className="rounded-lg"
+            onClick={() => window.location.reload()}
+            variant="outline"
+          >
             Try again
           </Button>
         </div>
-      ) : venue ? (
-        <div className="max-w-6xl">
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
-            <VenueDetailsForm key={venue.id} venueId={venue.id} />
-            <VenuePhotos key={`${venue.id}-photos`} venueId={venue.id} />
-          </div>
-        </div>
-      ) : (
+      </>
+    )
+
+  if (!venue)
+    return (
+      <>
+        <PageHeader eyebrow="Configuration" title="Venue settings" />
         <p className="text-muted-foreground">
           No venue is available for this workspace.
         </p>
-      )}
-    </div>
-  )
+      </>
+    )
+
+  return <SettingsWorkspace key={venue.id} venueId={venue.id} />
 }
 
 export { SettingsPage }

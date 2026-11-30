@@ -26,3 +26,7 @@ export async function putBookingSettings(
   )
   return data
 }
+
+export async function deleteBookingSettings(venueId: string): Promise<void> {
+  await apiClient.delete(path(venueId))
+}

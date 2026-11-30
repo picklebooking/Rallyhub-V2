@@ -1,177 +1,195 @@
 "use client"
 
-import { useMemo } from "react"
-import Link from "next/link"
+import { useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { Link as LinkIcon, Plus } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import type { ColumnDef } from "@tanstack/react-table"
-import type { VenueOpenPlayGame } from "@workspace/shared"
-import { DataTable } from "@workspace/ui/components/data-table"
-import { cn } from "@workspace/ui/lib/utils"
 
-import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { useNow } from "@/hooks/venue-admin/use-now"
-import { useVenueOpenPlay } from "@/hooks/venue-admin/use-venue-open-play"
-import { getApiErrorMessage } from "@/lib/api/api-error"
-import { weekLabel, weekRange } from "@/lib/venue-admin/calendar-view"
+import { OpenPlayKpis } from "@/components/venue-admin/open-play/open-play-kpis"
 import {
-  formatClock,
-  formatLongDate,
-  localDate,
-  shiftDate,
-} from "@/lib/venue-admin/dashboard-view"
-import { fillPercent, seatsLeftLabel } from "@/lib/venue-admin/open-play-view"
+  inTab,
+  matchesSearch,
+  matchesVisibility,
+  openSeats,
+  seatsFilledPercent,
+  tabCounts,
+  weekHeading,
+  type GameTab,
+  type VisibilityFilter,
+} from "@/components/venue-admin/open-play/open-play-model"
+import { OpenPlayTable } from "@/components/venue-admin/open-play/open-play-table"
+import { OpenPlayToolbar } from "@/components/venue-admin/open-play/open-play-toolbar"
+import { OpenPlayWeekNav } from "@/components/venue-admin/open-play/open-play-week-nav"
+import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import {
+  ComingSoonBadge,
+  PageHeader,
+  PaginationBar,
+  TableCard,
+  UnderlineTabs,
+} from "@/components/venue-admin/ui"
+import { useNow } from "@/hooks/venue-admin/use-now"
+import {
+  useSetOpenPlayVisibility,
+  useVenueOpenPlay,
+} from "@/hooks/venue-admin/use-venue-open-play"
+import { getApiErrorMessage } from "@/lib/api/api-error"
+import { weekRange } from "@/lib/venue-admin/calendar-view"
+import { shiftDate } from "@/lib/venue-admin/dashboard-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
 const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/
 
-function OpenPlayPage() {
-  const { venue, venues, isPending } = useSelectedVenue()
+async function copyPublicLink(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(`${window.location.origin}/open-play`)
+    toast.success("Public games link copied")
+  } catch {
+    toast.error("Couldn’t copy the link.")
+  }
+}
+
+function OpenPlayPage(): React.JSX.Element {
+  const { venue, venues, isPending: venuePending } = useSelectedVenue()
   const params = useSearchParams()
   const now = useNow()
   const requested = params.get("week")
   const anchor = requested && DATE_PARAM.test(requested) ? requested : null
   const range = weekRange(anchor ?? new Date().toISOString().slice(0, 10))
   const query = useVenueOpenPlay(venue?.id, range.from, range.to)
+  const previous = useVenueOpenPlay(
+    venue?.id,
+    shiftDate(range.from, -7),
+    shiftDate(range.to, -7)
+  )
+  const visibility = useSetOpenPlayVisibility(venue?.id)
   const data = query.data
 
-  const today = data && now ? localDate(now, data.timezone) : null
-  const thisWeekShown = today !== null && range.days.includes(today)
-  const link = (week: string | undefined) =>
+  const [search, setSearch] = useState("")
+  const [visibilityFilter, setVisibilityFilter] =
+    useState<VisibilityFilter>("all")
+  const [tab, setTab] = useState<GameTab>("upcoming")
+
+  const link = (week: string): string =>
     withVenueParam(
-      week ? `/venue-admin/open-play?week=${week}` : "/venue-admin/open-play",
+      `/venue-admin/open-play?week=${week}`,
       venue?.id,
       venues.length
     )
-  const timezone = data?.timezone
-  const columns = useMemo<ColumnDef<VenueOpenPlayGame>[]>(
-    () => [
-      {
-        id: "date",
-        header: "Date",
-        cell: ({ row }) =>
-          timezone
-            ? formatLongDate(localDate(new Date(row.original.start), timezone))
-            : null,
-      },
-      {
-        id: "when",
-        header: "Time",
-        cell: ({ row }) =>
-          timezone ? (
-            <span className="font-medium tabular-nums">
-              {formatClock(row.original.start, timezone)} to{" "}
-              {formatClock(row.original.end, timezone)}
-            </span>
-          ) : null,
-      },
-      {
-        id: "court",
-        header: "Court",
-        cell: ({ row }) => row.original.court.name,
-      },
-      {
-        id: "host",
-        header: "Host",
-        cell: ({ row }) => row.original.hostName ?? "Player",
-      },
-      {
-        id: "seats",
-        header: "Seats",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            <div
-              aria-label={`${row.original.confirmedSeats} of ${row.original.capacity} seats filled`}
-              className="h-2 w-24 overflow-hidden rounded-full bg-blue-soft"
-              role="img"
-            >
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{
-                  width: `${fillPercent(row.original.confirmedSeats, row.original.capacity)}%`,
-                }}
-              />
-            </div>
-            <span className="tabular-nums">
-              {row.original.confirmedSeats} of {row.original.capacity}
-            </span>
-            <span className="text-muted-foreground">
-              {seatsLeftLabel(row.original.confirmedSeats, row.original.capacity)}
-            </span>
-          </div>
-        ),
-      },
-      {
-        id: "listing",
-        header: "Listing",
-        cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-block rounded-full px-2.5 py-1 text-xs font-medium",
-              row.original.isPublic
-                ? "bg-success-soft text-success-soft-foreground"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {row.original.isPublic ? "Public" : "Private"}
-          </span>
-        ),
-      },
-    ],
-    [timezone]
+  const games = data?.games ?? []
+  const counts = tabCounts(games, now)
+  const upcoming = games.filter((game) => inTab(game, "upcoming", now))
+  const visible = games.filter(
+    (game) =>
+      inTab(game, tab, now) &&
+      matchesSearch(game, search) &&
+      matchesVisibility(game, visibilityFilter)
   )
+  const filtered = search.trim() !== "" || visibilityFilter !== "all"
+  const taken = games.reduce((sum, game) => sum + game.confirmedSeats, 0)
+  const total = games.reduce((sum, game) => sum + game.capacity, 0)
+  const isLoading = venuePending || (query.isPending && !data)
+
+  const tabs = [
+    { value: "upcoming", label: "Upcoming", count: data ? counts.upcoming : undefined },
+    { value: "needs", label: "Needs players", count: data ? counts.needs : undefined },
+    { value: "past", label: "Past", count: data ? counts.past : undefined },
+    {
+      value: "cancelled",
+      label: "Cancelled",
+      disabled: true,
+      addon: <ComingSoonBadge />,
+    },
+  ] as const
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
-          <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">
-            Open Play
-          </h1>
-          <p className="max-w-prose text-muted-foreground">
-            Games where players have opened their spare seats.{" "}
-            {weekLabel(range.from, range.to)}
-            {data ? ` · times in ${data.timezone}` : ""}
-          </p>
-        </div>
-        <nav aria-label="Change week" className="flex items-center gap-2">
-          <Button asChild className="min-h-11 min-w-11 rounded-full" size="icon" variant="outline">
-            <Link aria-label="Previous week" href={link(shiftDate(range.from, -7))}>
-              <ChevronLeftIcon />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            className="min-h-11 rounded-full px-5"
-            variant={thisWeekShown ? "default" : "outline"}
-          >
-            <Link href={link(undefined)}>This week</Link>
-          </Button>
-          <Button asChild className="min-h-11 min-w-11 rounded-full" size="icon" variant="outline">
-            <Link aria-label="Next week" href={link(shiftDate(range.from, 7))}>
-              <ChevronRightIcon />
-            </Link>
-          </Button>
-        </nav>
-      </header>
+    <>
+      <PageHeader
+        actions={
+          <>
+            <OpenPlayWeekNav
+              heading={weekHeading(range.from, range.to)}
+              nextHref={link(shiftDate(range.from, 7))}
+              previousHref={link(shiftDate(range.from, -7))}
+            />
+            <Button
+              aria-disabled="true"
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled
+              type="button"
+            >
+              <Plus className="size-4" />
+              Create game
+              <ComingSoonBadge />
+            </Button>
+          </>
+        }
+        description="Games where players join individual seats. Fill them and the court pays for itself."
+        eyebrow="Operate"
+        title="Open Play"
+      />
 
-      <section aria-label="Open Play games">
-        {isPending || (query.isPending && !data) ? (
-          <div className="space-y-3" role="status">
-            <span className="sr-only">Loading games…</span>
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-12 w-full rounded-xl" />
-          </div>
-        ) : query.isError && !data ? (
-          <div className="flex flex-wrap items-center gap-3" role="alert">
+      <OpenPlayKpis
+        filledPercent={data ? seatsFilledPercent(games) : undefined}
+        games={data ? games.length : undefined}
+        openSeats={data ? openSeats(upcoming) : undefined}
+        previousGames={previous.data?.games.length}
+        takenSeats={data ? taken : undefined}
+        totalSeats={data ? total : undefined}
+        upcomingGames={data ? upcoming.length : undefined}
+      />
+
+      <TableCard
+        footer={
+          data ? (
+            <PaginationBar
+              summary={`${counts.upcoming} upcoming ${counts.upcoming === 1 ? "game" : "games"} this week`}
+            >
+              <Button
+                className="h-[30px] gap-2 rounded-lg px-2.5 text-xs font-medium"
+                onClick={() => void copyPublicLink()}
+                type="button"
+                variant="outline"
+              >
+                <LinkIcon className="size-[15px]" />
+                Copy public games link
+              </Button>
+            </PaginationBar>
+          ) : null
+        }
+        header={
+          <>
+            <OpenPlayToolbar
+              onSearchChange={setSearch}
+              onVisibilityChange={setVisibilityFilter}
+              search={search}
+              visibility={visibilityFilter}
+            />
+            <div className="px-3">
+              <UnderlineTabs
+                label="Game status"
+                onChange={(value) => {
+                  if (value !== "cancelled") setTab(value)
+                }}
+                tabs={tabs}
+                value={tab}
+              />
+            </div>
+          </>
+        }
+        label="Open Play games"
+      >
+        {query.isError && !data ? (
+          <div
+            className="flex flex-wrap items-center gap-3 px-5 py-6"
+            role="alert"
+          >
             <p className="text-sm text-muted-foreground">
               {getApiErrorMessage(query.error, "Couldn’t load Open Play games.")}
             </p>
             <Button
-              className="min-h-11 rounded-full"
               onClick={() => void query.refetch()}
               type="button"
               variant="outline"
@@ -179,18 +197,29 @@ function OpenPlayPage() {
               Try again
             </Button>
           </div>
-        ) : !data ? null : (
-          <DataTable
-            columns={columns}
-            data={data.games}
-            isFetching={query.isFetching}
-            noResultsMessage="No Open Play games this week. They show up here when a player opens seats on a confirmed booking."
-            pageSizeOptions={[10, 25, 50]}
-            popoverClassName="site-theme font-workspace"
+        ) : (
+          <OpenPlayTable
+            emptyMessage={
+              filtered
+                ? "No games match these filters."
+                : games.length === 0
+                  ? "No Open Play games this week. They show up here when a player opens seats on a confirmed booking."
+                  : "No games in this tab."
+            }
+            games={visible}
+            isLoading={isLoading}
+            now={now}
+            onSetVisibility={(bookingId, isPublic) =>
+              visibility.mutate({ bookingId, isPublic })
+            }
+            pendingBookingId={
+              visibility.isPending ? visibility.variables?.bookingId : undefined
+            }
+            timezone={data?.timezone}
           />
         )}
-      </section>
-    </div>
+      </TableCard>
+    </>
   )
 }
 

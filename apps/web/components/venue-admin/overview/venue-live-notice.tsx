@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { CircleCheckIcon, XIcon } from "lucide-react"
+import { CircleCheckBigIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
+import { BTN } from "@/components/venue-admin/overview/button-styles"
+import { Banner } from "@/components/venue-admin/ui"
 import {
   showLiveNotice,
   type LiveState,
@@ -56,44 +58,32 @@ function VenueLiveNotice({
   if (!showLiveNotice(venue.status, state)) return null
 
   return (
-    <div
-      className="flex items-start gap-3 rounded-[24px] border border-border bg-card p-5"
-      role="status"
-    >
-      <CircleCheckIcon
-        aria-hidden="true"
-        className="mt-0.5 size-6 shrink-0 text-success-soft-foreground"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="font-semibold">You&apos;re live</p>
-        <p className="text-sm text-muted-foreground">
-          {venue.name} is public. Players can find it and book courts now.
-        </p>
-        <div>
-          <Button
-            asChild
-            className="min-h-11 rounded-full px-5"
-            variant="outline"
-          >
+    <Banner
+      actions={
+        <>
+          <Button asChild className={BTN}>
             <Link href={`/venues/${venue.slug}`}>See your public page</Link>
           </Button>
-        </div>
-      </div>
-      <Button
-        aria-label="Dismiss"
-        className="min-h-11 min-w-11 rounded-full"
-        onClick={() => {
-          const next = { ...state, dismissed: true }
-          write(venue.id, next)
-          setState(next)
-        }}
-        size="icon"
-        type="button"
-        variant="ghost"
-      >
-        <XIcon />
-      </Button>
-    </div>
+          <Button
+            aria-label="Dismiss"
+            className="size-9 rounded-lg border-0 bg-transparent shadow-none hover:bg-card/60"
+            onClick={() => {
+              const next = { ...state, dismissed: true }
+              write(venue.id, next)
+              setState(next)
+            }}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        </>
+      }
+      description={`${venue.name} is public. Players can find it and book courts now.`}
+      icon={<CircleCheckBigIcon />}
+      title="You're live"
+    />
   )
 }
 

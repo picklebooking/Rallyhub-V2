@@ -1,11 +1,13 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { PutVenueBookingSettingsRequest } from "@workspace/shared"
-import { toast } from "sonner"
+import type {
+  PutVenueBookingSettingsRequest,
+  VenueBookingSettingsResponse,
+} from "@workspace/shared"
 
-import { getApiErrorMessage } from "@/lib/api/api-error"
 import {
+  deleteBookingSettings,
   getBookingSettings,
   putBookingSettings,
 } from "@/lib/api/venue-booking-settings"
@@ -23,6 +25,7 @@ function useBookingSettings(venueId: string | undefined) {
   })
 }
 
+/** Silent: the Rates and hours page reports the outcome of its two saves. */
 function useSaveBookingSettings(venueId: string) {
   const client = useQueryClient()
   return useMutation({
@@ -33,10 +36,24 @@ function useSaveBookingSettings(venueId: string) {
       client.setQueryData(bookingSettingsKey(venueId), data)
       // Opening hours drive the dashboard timeline and utilization.
       void client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] })
-      toast.success("Booking hours saved")
     },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 }
 
-export { useBookingSettings, useSaveBookingSettings }
+/** Deletes the venue's custom settings, then reads back the defaults. */
+function useResetBookingSettings(venueId: string) {
+  const client = useQueryClient()
+  return useMutation<VenueBookingSettingsResponse, Error, void>({
+    mutationFn: async () => {
+      await deleteBookingSettings(venueId)
+      return getBookingSettings(venueId)
+    },
+    retry: false,
+    onSuccess: (data) => {
+      client.setQueryData(bookingSettingsKey(venueId), data)
+      void client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] })
+    },
+  })
+}
+
+export { useBookingSettings, useResetBookingSettings, useSaveBookingSettings }

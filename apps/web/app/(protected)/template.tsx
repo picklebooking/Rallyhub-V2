@@ -3,5 +3,5 @@ export default function ProtectedTemplate({
 }: {
   children: React.ReactNode
 }) {
-  return <div className="min-w-0 overflow-x-hidden">{children}</div>
+  return <div className="flex min-w-0 flex-col gap-5 overflow-x-hidden">{children}</div>
 }

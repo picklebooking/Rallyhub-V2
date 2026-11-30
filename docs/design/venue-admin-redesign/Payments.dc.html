@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payments</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rh {{cls}}">
+<aside class="side" aria-label="Venue workspace">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <button class="vsw"><span class="vav">BP</span><span class="grow"><b>Banilad Pickleball Club</b><span>4 courts · Cebu City</span></span><i class="ic s i-chd"></i></button>
+  <div class="grp">Operate</div>
+  <a class="nav" href="Main.dc.html"><i class="ic i-dash"></i>Overview</a>
+  <a class="nav" href="Calendar.dc.html"><i class="ic i-cal"></i>Calendar</a>
+  <a class="nav" href="Bookings.dc.html"><i class="ic i-list"></i>Bookings</a>
+  <a class="nav" href="OpenPlay.dc.html"><i class="ic i-users"></i>Open Play</a>
+  <div class="grp">Manage</div>
+  <a class="nav" href="Courts.dc.html"><i class="ic i-grid"></i>Courts</a>
+  <a class="nav" href="Rates.dc.html"><i class="ic i-tag"></i>Rates and hours</a>
+  <a class="nav" href="Team.dc.html"><i class="ic i-uplus"></i>Team</a>
+  <div class="grp">Money</div>
+  <a class="nav on" href="Payments.dc.html"><i class="ic i-card"></i>Payments<span class="cnt">3</span></a>
+  <div class="sp"></div>
+  <a class="nav" href="Settings.dc.html"><i class="ic i-cog"></i>Settings</a>
+  <a class="nav" href="Main.dc.html"><i class="ic i-help"></i>Help center</a>
+  <div class="live"><span class="pulse"></span><div><b>Venue is live</b><a href="Main.dc.html">View public page <i class="ic s i-arrow"></i></a></div></div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn" aria-label="Collapse sidebar"><i class="ic i-panel"></i></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Banilad Pickleball Club</span><i class="ic s i-chr"></i><b>Payments</b></nav>
+    <div class="search"><i class="ic s i-search"></i><input aria-label="Search" placeholder="Search bookings, players, courts"><span class="kbd">⌘K</span></div>
+    <button class="iconbtn" aria-label="Notifications, 2 unread"><i class="ic i-bell"></i><span class="pip"></span></button>
+    <div class="acct"><span class="av a2">PM</span><div><b>Patrick M.</b><span>Owner</span></div></div>
+  </header>
+  <main class="page">
+    <div class="ph">
+      <div>
+        <div class="eyebrow">Money</div>
+        <h1>Payments</h1>
+        <p>Players pay by QR and upload proof. Check each one and confirm the booking.</p>
+      </div>
+      <div class="acts">
+        <button class="btn"><i class="ic i-dl"></i>Export</button>
+        <a class="btn" href="PaymentSettings.dc.html"><i class="ic i-cog"></i>Payment settings</a>
+      </div>
+    </div>
+
+    <section class="kpis" aria-label="Payments at a glance">
+      <div class="card kpi"><div class="l">Collected this month<span class="ico ok"><i class="ic s i-cash"></i></span></div><div class="v">₱214,000</div><div class="s"><span class="up">+9.1%</span> vs last month</div></div>
+      <div class="card kpi"><div class="l">Awaiting review<span class="ico warn"><i class="ic s i-clock"></i></span></div><div class="v">₱4,200</div><div class="s">3 proofs, oldest 2 hours</div></div>
+      <div class="card kpi"><div class="l">Verified today<span class="ico info"><i class="ic s i-okc"></i></span></div><div class="v">11</div><div class="s">₱11,900 confirmed</div></div>
+      <div class="card kpi"><div class="l">Refunded<span class="ico bad"><i class="ic s i-trend"></i></span></div><div class="v">₱1,800</div><div class="s">2 cancellations this month</div></div>
+    </section>
+
+    <div class="split h">
+      <section class="card" aria-label="Payment proofs">
+        <div class="tabs" style="padding:0 12px">
+          <button class="tab on">Needs review<span class="n">3</span></button>
+          <button class="tab">Verified<span class="n">96</span></button>
+          <button class="tab">Rejected<span class="n">2</span></button>
+          <button class="tab">All<span class="n">101</span></button>
+        </div>
+        <div class="tw">
+          <table class="tbl" style="min-width:700px">
+            <thead><tr><th>Player</th><th>Booking</th><th>Method</th><th class="r">Amount</th><th>Uploaded</th><th style="width:230px"></th></tr></thead>
+            <tbody>
+              <tr><td><div class="who"><span class="av a3">AL</span><div><b>Andrea Lim</b><span>RH-20482</span></div></div></td><td>Court 2<div class="sm mut">Today, 10:00 AM</div></td><td><span class="chip info nd">GCash</span></td><td class="r tnum"><b>₱900</b></td><td class="mut">2 hours ago</td><td><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s"><i class="ic s i-photo"></i>Proof</button><button class="btn s bad">Reject</button><button class="btn s pri"><i class="ic s i-check"></i>Verify</button></div></td></tr>
+              <tr><td><div class="who"><span class="av a2">PR</span><div><b>Paolo Reyes</b><span>RH-20490</span></div></div></td><td>Court 2<div class="sm mut">Today, 6:00 PM</div></td><td><span class="chip pri nd">Maya</span></td><td class="r tnum"><b>₱2,400</b></td><td class="mut">48 min ago</td><td><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s"><i class="ic s i-photo"></i>Proof</button><button class="btn s bad">Reject</button><button class="btn s pri"><i class="ic s i-check"></i>Verify</button></div></td></tr>
+              <tr><td><div class="who"><span class="av a4">NG</span><div><b>Nina Go</b><span>RH-20494</span></div></div></td><td>Court 4<div class="sm mut">Tomorrow, 7:00 PM</div></td><td><span class="chip info nd">GCash</span></td><td class="r tnum"><b>₱900</b></td><td class="mut">12 min ago</td><td><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s"><i class="ic s i-photo"></i>Proof</button><button class="btn s bad">Reject</button><button class="btn s pri"><i class="ic s i-check"></i>Verify</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pg"><span>3 proofs need review</span><button class="btn s pri"><i class="ic s i-check"></i>Verify all 3</button></div>
+      </section>
+
+      <div class="col" style="gap:20px">
+        <section class="card" aria-labelledby="pm-h">
+          <div class="ch"><h2 id="pm-h">Payment methods</h2><a class="btn s" href="PaymentSettings.dc.html">Manage</a></div>
+          <div class="cb col" style="gap:14px;align-items:center;text-align:center">
+            <div style="width:148px;height:148px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;color:var(--fg)"><i class="ic i-qr" style="width:96px;height:96px"></i></div>
+            <div><b>GCash · Banilad Pickleball</b><div class="sm mut">Players see this QR at checkout</div></div>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="nx-h">
+          <div class="ch"><h2 id="nx-h">Next remittance</h2><span class="chip warn">Dec 5</span></div>
+          <div class="li"><div class="t"><b>Verified, unpaid out</b></div><span class="tnum">₱41,200</span></div>
+          <div class="li"><div class="t"><b>Platform fees</b></div><span class="tnum mut">−₱3,000</span></div>
+          <div class="li" style="background:var(--surface-2);border-radius:0 0 12px 12px"><div class="t"><b>You receive</b></div><b class="tnum">₱38,200</b></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

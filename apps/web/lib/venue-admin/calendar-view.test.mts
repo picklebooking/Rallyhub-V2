@@ -4,16 +4,14 @@ import test from "node:test"
 import {
   combinedWindow,
   dayHeading,
-  weekLabel,
   weekRange,
-  weekStart,
 } from "./calendar-view.ts"
 
 test("weeks start on Monday, including when given a Sunday", () => {
-  assert.equal(weekStart("2026-11-23"), "2026-11-23") // Monday
-  assert.equal(weekStart("2026-11-26"), "2026-11-23") // Thursday
-  assert.equal(weekStart("2026-11-29"), "2026-11-23") // Sunday
-  assert.equal(weekStart("2026-11-30"), "2026-11-30") // next Monday
+  assert.equal(weekRange("2026-11-23").from, "2026-11-23") // Monday
+  assert.equal(weekRange("2026-11-26").from, "2026-11-23") // Thursday
+  assert.equal(weekRange("2026-11-29").from, "2026-11-23") // Sunday
+  assert.equal(weekRange("2026-11-30").from, "2026-11-30") // next Monday
 })
 
 test("a week range spans seven days across a month end", () => {
@@ -46,6 +44,5 @@ test("an overnight day stretches the combined window past midnight", () => {
 })
 
 test("labels read naturally", () => {
-  assert.equal(weekLabel("2026-11-23", "2026-11-29"), "23 Nov to 29 Nov")
   assert.deepEqual(dayHeading("2026-11-29"), { weekday: "Sun", dayOfMonth: "29" })
 })

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bookings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rh {{cls}}">
+<aside class="side" aria-label="Venue workspace">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <button class="vsw"><span class="vav">BP</span><span class="grow"><b>Banilad Pickleball Club</b><span>4 courts · Cebu City</span></span><i class="ic s i-chd"></i></button>
+  <div class="grp">Operate</div>
+  <a class="nav" href="Main.dc.html"><i class="ic i-dash"></i>Overview</a>
+  <a class="nav" href="Calendar.dc.html"><i class="ic i-cal"></i>Calendar</a>
+  <a class="nav on" href="Bookings.dc.html"><i class="ic i-list"></i>Bookings</a>
+  <a class="nav" href="OpenPlay.dc.html"><i class="ic i-users"></i>Open Play</a>
+  <div class="grp">Manage</div>
+  <a class="nav" href="Courts.dc.html"><i class="ic i-grid"></i>Courts</a>
+  <a class="nav" href="Rates.dc.html"><i class="ic i-tag"></i>Rates and hours</a>
+  <a class="nav" href="Team.dc.html"><i class="ic i-uplus"></i>Team</a>
+  <div class="grp">Money</div>
+  <a class="nav" href="Payments.dc.html"><i class="ic i-card"></i>Payments<span class="cnt">3</span></a>
+  <div class="sp"></div>
+  <a class="nav" href="Settings.dc.html"><i class="ic i-cog"></i>Settings</a>
+  <a class="nav" href="Main.dc.html"><i class="ic i-help"></i>Help center</a>
+  <div class="live"><span class="pulse"></span><div><b>Venue is live</b><a href="Main.dc.html">View public page <i class="ic s i-arrow"></i></a></div></div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn" aria-label="Collapse sidebar"><i class="ic i-panel"></i></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Banilad Pickleball Club</span><i class="ic s i-chr"></i><b>Bookings</b></nav>
+    <div class="search"><i class="ic s i-search"></i><input aria-label="Search" placeholder="Search bookings, players, courts"><span class="kbd">⌘K</span></div>
+    <button class="iconbtn" aria-label="Notifications, 2 unread"><i class="ic i-bell"></i><span class="pip"></span></button>
+    <div class="acct"><span class="av a2">PM</span><div><b>Patrick M.</b><span>Owner</span></div></div>
+  </header>
+  <main class="page">
+    <div class="ph">
+      <div>
+        <div class="eyebrow">Operate</div>
+        <h1>Bookings</h1>
+        <p>Review, confirm and manage every reservation at this venue.</p>
+      </div>
+      <div class="acts">
+        <button class="btn"><i class="ic i-dl"></i>Export CSV</button>
+        <button class="btn pri"><i class="ic i-plus"></i>Manual booking</button>
+      </div>
+    </div>
+
+    <section class="kpis" aria-label="Booking totals">
+      <div class="card kpi"><div class="l">Confirmed<span class="ico ok"><i class="ic s i-okc"></i></span></div><div class="v">86</div><div class="s">This month</div></div>
+      <div class="card kpi"><div class="l">Today<span class="ico"><i class="ic s i-cal"></i></span></div><div class="v">14</div><div class="s">1 pending confirmation</div></div>
+      <div class="card kpi"><div class="l">Awaiting payment<span class="ico warn"><i class="ic s i-clock"></i></span></div><div class="v">3</div><div class="s">Slots held until proof is reviewed</div></div>
+      <div class="card kpi"><div class="l">Completed<span class="ico info"><i class="ic s i-check"></i></span></div><div class="v">62</div><div class="s">Slot already ended</div></div>
+    </section>
+
+    <section class="card" aria-label="All bookings">
+      <div class="cb row wrap" style="gap:12px;padding:16px 20px">
+        <div class="sf grow" style="min-width:240px"><i class="ic s i-search"></i><input aria-label="Search bookings" placeholder="Search player, court or booking ID"></div>
+        <button class="btn"><i class="ic i-filt"></i>Date range</button>
+        <select class="in" aria-label="Court" style="width:150px"><option>All courts</option><option>Court 1</option><option>Court 2</option><option>Court 3</option><option>Court 4</option></select>
+        <div class="seg" role="group" aria-label="View"><button class="on">List</button><button>Cards</button><button>Calendar</button></div>
+      </div>
+      <div class="tabs" style="padding:0 12px">
+        <button class="tab on">All<span class="n">104</span></button>
+        <button class="tab">Pending<span class="n">3</span></button>
+        <button class="tab">Confirmed<span class="n">86</span></button>
+        <button class="tab">Completed<span class="n">62</span></button>
+        <button class="tab">Cancelled<span class="n">7</span></button>
+      </div>
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th style="width:44px"><input class="chk" type="checkbox" aria-label="Select all"></th><th>Player</th><th>Court</th><th>Date and time</th><th>Type</th><th class="r">Amount</th><th>Payment</th><th>Status</th><th style="width:48px"></th></tr></thead>
+          <tbody>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av">MS</span><div><b>Mika Santos</b><span>RH-20481</span></div></div></td><td>Court 1</td><td><b style="font-weight:500">Today, 7:00 – 8:00 AM</b></td><td>Player</td><td class="r tnum">₱900</td><td><span class="chip ok">Paid</span></td><td><span class="chip ok">Confirmed</span></td><td><button class="iconbtn" aria-label="Actions for RH-20481" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a3">AL</span><div><b>Andrea Lim</b><span>RH-20482</span></div></div></td><td>Court 2</td><td><b style="font-weight:500">Today, 10:00 – 11:00 AM</b></td><td>Player</td><td class="r tnum">₱900</td><td><span class="chip warn">Proof uploaded</span></td><td><span class="chip warn">Pending</span></td><td><button class="btn s">Review</button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a4">JD</span><div><b>Jomar Dela Cruz</b><span>RH-20476</span></div></div></td><td>Court 3</td><td><b style="font-weight:500">Today, 2:00 – 3:00 PM</b></td><td>Player</td><td class="r tnum">₱1,100</td><td><span class="chip ok">Paid</span></td><td><span class="chip info">In progress</span></td><td><button class="iconbtn" aria-label="Actions for RH-20476" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a2">PR</span><div><b>Paolo Reyes</b><span>RH-20490</span></div></div></td><td>Court 2</td><td><b style="font-weight:500">Today, 6:00 – 8:00 PM</b></td><td>Player</td><td class="r tnum">₱2,400</td><td><span class="chip warn">Awaiting proof</span></td><td><span class="chip warn">Pending</span></td><td><button class="btn s">Review</button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a5">CU</span><div><b>Carlo Uy</b><span>RH-20471</span></div></div></td><td>Court 4</td><td><b style="font-weight:500">Tomorrow, 12:00 – 1:00 PM</b></td><td>Player</td><td class="r tnum">₱900</td><td><span class="chip ok">Paid</span></td><td><span class="chip ok">Confirmed</span></td><td><button class="iconbtn" aria-label="Actions for RH-20471" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a3">BT</span><div><b>Bea Tan</b><span>RH-20468</span></div></div></td><td>Court 1</td><td><b style="font-weight:500">Tomorrow, 9:00 – 11:00 AM</b></td><td>Open Play</td><td class="r tnum">₱3,200</td><td><span class="chip ok">Paid</span></td><td><span class="chip ok">Confirmed</span></td><td><button class="iconbtn" aria-label="Actions for RH-20468" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av a4">RV</span><div><b>Rico Villanueva</b><span>RH-20455</span></div></div></td><td>Court 3</td><td><b style="font-weight:500">Mon, Nov 30, 5:00 – 6:00 PM</b></td><td>Player</td><td class="r tnum">₱1,100</td><td><span class="chip ok">Paid</span></td><td><span class="chip">Completed</span></td><td><button class="iconbtn" aria-label="Actions for RH-20455" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+            <tr><td><input class="chk" type="checkbox" aria-label="Select booking"></td><td><div class="who"><span class="av">NG</span><div><b>Nina Go</b><span>RH-20450</span></div></div></td><td>Court 2</td><td><b style="font-weight:500">Mon, Nov 30, 4:00 – 5:00 PM</b></td><td>Player</td><td class="r tnum">₱900</td><td><span class="chip">Refunded</span></td><td><span class="chip bad">Cancelled</span></td><td><button class="iconbtn" aria-label="Actions for RH-20450" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pg"><span>Showing 1 to 8 of 104 bookings</span><div class="row" style="gap:8px"><button class="btn s" aria-label="Previous page"><i class="ic s i-chl"></i></button><span class="chip pri nd">1</span><button class="btn s ghost">2</button><button class="btn s ghost">3</button><span>…</span><button class="btn s ghost">13</button><button class="btn s" aria-label="Next page"><i class="ic s i-chr"></i></button></div></div>
+    </section>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

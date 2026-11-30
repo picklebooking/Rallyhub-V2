@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { setupSteps, setupSummary, showLiveNotice } from "./setup-checklist.ts"
+import {
+  profileProgress,
+  setupSteps,
+  setupSummary,
+  showLiveNotice,
+} from "./setup-checklist.ts"
 
 test("a brand new venue has all three steps open, each linking to its page", () => {
   const steps = setupSteps({ activeCourts: 0, hourlyRate: null, hasQr: false })
@@ -71,4 +76,18 @@ test("the live notice shows once, only after watching the venue wait", () => {
       false,
       status
     )
+})
+
+test("profile progress counts the cover photo and names the first open step", () => {
+  const base = { activeCourts: 2, hourlyRate: "300", hasQr: true }
+  assert.deepEqual(profileProgress({ ...base, hasCover: false }), {
+    done: 3,
+    total: 4,
+    next: "add venue photos to your public page",
+  })
+  assert.deepEqual(profileProgress({ ...base, hasCover: true }), {
+    done: 4,
+    total: 4,
+    next: null,
+  })
 })

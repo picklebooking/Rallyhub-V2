@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="rh {{cls}}">
+<aside class="side" aria-label="Venue workspace">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <button class="vsw"><span class="vav">BP</span><span class="grow"><b>Banilad Pickleball Club</b><span>4 courts · Cebu City</span></span><i class="ic s i-chd"></i></button>
+  <div class="grp">Operate</div>
+  <a class="nav" href="Main.dc.html"><i class="ic i-dash"></i>Overview</a>
+  <a class="nav on" href="Calendar.dc.html"><i class="ic i-cal"></i>Calendar</a>
+  <a class="nav" href="Bookings.dc.html"><i class="ic i-list"></i>Bookings</a>
+  <a class="nav" href="OpenPlay.dc.html"><i class="ic i-users"></i>Open Play</a>
+  <div class="grp">Manage</div>
+  <a class="nav" href="Courts.dc.html"><i class="ic i-grid"></i>Courts</a>
+  <a class="nav" href="Rates.dc.html"><i class="ic i-tag"></i>Rates and hours</a>
+  <a class="nav" href="Team.dc.html"><i class="ic i-uplus"></i>Team</a>
+  <div class="grp">Money</div>
+  <a class="nav" href="Payments.dc.html"><i class="ic i-card"></i>Payments<span class="cnt">3</span></a>
+  <div class="sp"></div>
+  <a class="nav" href="Settings.dc.html"><i class="ic i-cog"></i>Settings</a>
+  <a class="nav" href="Main.dc.html"><i class="ic i-help"></i>Help center</a>
+  <div class="live"><span class="pulse"></span><div><b>Venue is live</b><a href="Main.dc.html">View public page <i class="ic s i-arrow"></i></a></div></div>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn" aria-label="Collapse sidebar"><i class="ic i-panel"></i></button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Banilad Pickleball Club</span><i class="ic s i-chr"></i><b>Calendar</b></nav>
+    <div class="search"><i class="ic s i-search"></i><input aria-label="Search" placeholder="Search bookings, players, courts"><span class="kbd">⌘K</span></div>
+    <button class="iconbtn" aria-label="Notifications, 2 unread"><i class="ic i-bell"></i><span class="pip"></span></button>
+    <div class="acct"><span class="av a2">PM</span><div><b>Patrick M.</b><span>Owner</span></div></div>
+  </header>
+  <main class="page">
+    <div class="ph">
+      <div>
+        <div class="eyebrow">Operate</div>
+        <h1>Calendar</h1>
+        <p>Every court, every booking, one day at a time.</p>
+      </div>
+      <div class="acts">
+        <button class="btn"><i class="ic i-link"></i>Share</button>
+        <button class="btn pri"><i class="ic i-plus"></i>Add booking</button>
+        <button class="btn bad"><i class="ic i-ban"></i>Block court</button>
+      </div>
+    </div>
+
+    <div class="split h">
+      <section class="card" aria-label="Day schedule" style="overflow:hidden">
+        <div class="ch" style="gap:16px">
+          <div class="row wrap" style="gap:14px">
+            <div class="seg" role="group" aria-label="View"><button class="on">Day</button><button>Week</button><button>Month</button></div>
+            <label class="row sm" style="gap:10px;font-weight:500"><button class="tg" role="switch" aria-checked="false" aria-label="Show cancelled bookings"></button>Show cancelled</label>
+          </div>
+          <div class="row" style="gap:8px">
+            <button class="iconbtn" aria-label="Previous day"><i class="ic i-chl"></i></button>
+            <div class="btn" style="min-width:218px;pointer-events:none"><i class="ic i-cal"></i>Tuesday, December 1, 2026</div>
+            <button class="iconbtn" aria-label="Next day"><i class="ic i-chr"></i></button>
+            <button class="btn">Today</button>
+          </div>
+        </div>
+        <div class="tw">
+          <div class="cal">
+            <div>
+              <div class="hh"><span>Time</span></div>
+              <div class="tc"><div>6 AM</div><div>7 AM</div><div>8 AM</div><div>9 AM</div><div>10 AM</div><div>11 AM</div><div>12 PM</div><div>1 PM</div><div>2 PM</div><div>3 PM</div></div>
+            </div>
+            <div>
+              <div class="hh"><b>Court 1</b><span>Indoor</span></div>
+              <div class="cc">
+                <div class="evt pl" style="top:66px;height:60px"><b>Mika Santos</b>7:00 – 8:00 AM · Paid</div>
+                <div class="evt op" style="top:194px;height:124px"><b>Open Play · Intermediate</b>9:00 – 11:00 AM · 6 of 8 seats</div>
+                <div class="evt in" style="top:450px;height:60px"><b>Coaching clinic</b>1:00 – 2:00 PM · Internal</div>
+              </div>
+            </div>
+            <div>
+              <div class="hh"><b>Court 2</b><span>Indoor</span></div>
+              <div class="cc">
+                <div class="evt pl" style="top:2px;height:60px"><b>Paolo Reyes</b>6:00 – 7:00 AM · Paid</div>
+                <div class="evt pl" style="top:258px;height:60px"><b>Andrea Lim</b>10:00 – 11:00 AM · Awaiting proof</div>
+              </div>
+            </div>
+            <div>
+              <div class="hh"><b>Court 3</b><span>Indoor</span></div>
+              <div class="cc">
+                <div class="evt un" style="top:130px;height:252px"><b>Resurfacing</b>8:00 AM – 12:00 PM · Court closed</div>
+                <div class="evt pl" style="top:514px;height:60px"><b>Jomar Dela Cruz</b>2:00 – 3:00 PM · In progress</div>
+              </div>
+            </div>
+            <div>
+              <div class="hh"><b>Court 4</b><span>Indoor</span></div>
+              <div class="cc">
+                <div class="evt op" style="top:2px;height:124px"><b>Open Play · Beginner</b>6:00 – 8:00 AM · 4 of 8 seats</div>
+                <div class="evt pl" style="top:322px;height:60px"><b>Bea Tan</b>11:00 AM – 12:00 PM · Paid</div>
+                <div class="evt pl" style="top:386px;height:60px"><b>Carlo Uy</b>12:00 – 1:00 PM · Paid</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="col" style="gap:20px">
+        <section class="card" aria-labelledby="lg-h">
+          <div class="ch"><h2 id="lg-h">Legend</h2></div>
+          <div class="li"><span class="sw pl"></span><div class="t"><b>Player</b><span class="s">Standard reservations</span></div></div>
+          <div class="li"><span class="sw op"></span><div class="t"><b>Open Play</b><span class="s">Multi-player sessions</span></div></div>
+          <div class="li"><span class="sw in"></span><div class="t"><b>Internal</b><span class="s">Coaching and events</span></div></div>
+          <div class="li"><span class="sw un"></span><div class="t"><b>Unavailable</b><span class="s">Blocked or under maintenance</span></div></div>
+        </section>
+        <section class="card" aria-labelledby="cl-h">
+          <div class="ch"><div><h2 id="cl-h">Closures</h2><p>Courts or the whole venue</p></div><button class="btn s"><i class="ic i-plus"></i>Add</button></div>
+          <div class="li"><span class="ico bad"><i class="ic s i-caloff"></i></span><div class="t"><b>Court 3 · Resurfacing</b><span class="s">Today, 8 AM to 12 PM</span></div><span class="chip bad">Now</span></div>
+          <div class="li"><span class="ico warn"><i class="ic s i-caloff"></i></span><div class="t"><b>Court 1 · Net replacement</b><span class="s">Dec 9 to Dec 10</span></div><button class="iconbtn" aria-label="More options for Court 1 closure" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></div>
+          <div class="li"><span class="ico"><i class="ic s i-caloff"></i></span><div class="t"><b>Whole venue · Christmas Day</b><span class="s">Dec 25, all day</span></div><button class="iconbtn" aria-label="More options for Christmas closure" style="border:0;width:28px;height:28px"><i class="ic s i-more"></i></button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>
