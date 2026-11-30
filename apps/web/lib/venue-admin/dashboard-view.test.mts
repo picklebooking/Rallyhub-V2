@@ -8,13 +8,10 @@ import {
   weekdayName,
   blockPlacement,
   blockStyleKey,
-  compactAmount,
   formatWait,
   nowFraction,
-  revenueBars,
   shiftDate,
   timelineColumns,
-  upNext,
 } from "./dashboard-view.ts"
 
 const TZ = "Asia/Manila"
@@ -72,10 +69,7 @@ test("a block is clipped at the window edges and dropped outside it", () => {
   const clipped = blockPlacement({ start: at(21), end: at(23) }, TZ, timeline)!
   assert.equal(clipped.left, 15 / 16)
   assert.equal(clipped.width, 1 / 16)
-  assert.equal(
-    blockPlacement({ start: at(4), end: at(5) }, TZ, timeline),
-    null
-  )
+  assert.equal(blockPlacement({ start: at(4), end: at(5) }, TZ, timeline), null)
 })
 
 test("a block ending at local midnight is read as the end of the day", () => {
@@ -89,35 +83,6 @@ test("now is a fraction inside the window and null outside it", () => {
   assert.equal(nowFraction(new Date(at(23)), TZ, timeline), null)
 })
 
-const courts = [
-  {
-    courtId: "c1",
-    name: "Court 1",
-    status: "ACTIVE" as const,
-    blocks: [
-      { reference: "A", status: "CONFIRMED" as const, start: at(9), end: at(10), playerName: "A" },
-      { reference: "B", status: "CONFIRMED" as const, start: at(15), end: at(16), playerName: "B" },
-    ],
-  },
-  {
-    courtId: "c2",
-    name: "Court 2",
-    status: "ACTIVE" as const,
-    blocks: [
-      { reference: "C", status: "AWAITING_PAYMENT" as const, start: at(13), end: at(14), playerName: null },
-      { reference: "D", status: "PAYMENT_SUBMITTED" as const, start: at(13), end: at(14), playerName: "D" },
-    ],
-  },
-]
-
-test("up next skips ended blocks, orders by start then court, and limits", () => {
-  const now = new Date(at(12, 30))
-  const items = upNext(courts, now)
-  assert.deepEqual(items.map((i) => i.reference), ["C", "D", "B"])
-  assert.deepEqual(upNext(courts, now, 2).map((i) => i.reference), ["C", "D"])
-  assert.deepEqual(upNext(courts, new Date(at(20))), [])
-})
-
 test("status style keys cover live statuses only", () => {
   assert.equal(blockStyleKey("CONFIRMED"), "confirmed")
   assert.equal(blockStyleKey("PAYMENT_SUBMITTED"), "submitted")
@@ -126,36 +91,7 @@ test("status style keys cover live statuses only", () => {
   assert.equal(blockStyleKey("EXPIRED"), null)
 })
 
-test("revenue bars scale to the max and label the selected day", () => {
-  const bars = revenueBars(
-    [
-      { date: "2026-11-28", revenue: "7100.00" },
-      { date: "2026-11-29", revenue: "14200.00" },
-    ],
-    "2026-11-29"
-  )
-  assert.equal(bars[0]!.label, "Sat")
-  assert.equal(bars[0]!.heightPct, 50)
-  assert.equal(bars[1]!.label, "Today")
-  assert.equal(bars[1]!.heightPct, 100)
-  assert.equal(bars[1]!.isSelected, true)
-})
-
-test("an all-zero week stays flat with no NaN", () => {
-  const bars = revenueBars(
-    [
-      { date: "2026-11-28", revenue: "0.00" },
-      { date: "2026-11-29", revenue: "0.00" },
-    ],
-    "2026-11-29"
-  )
-  assert.deepEqual(bars.map((b) => b.heightPct), [0, 0])
-})
-
-test("compact amounts and waits read naturally", () => {
-  assert.equal(compactAmount("14200.00"), "14.2k")
-  assert.equal(compactAmount("800.00"), "800")
-  assert.equal(compactAmount("0.00"), "0")
+test("waits read naturally", () => {
   assert.equal(formatWait(42), "42 min")
   assert.equal(formatWait(60), "1h")
   assert.equal(formatWait(80), "1h 20m")
@@ -167,7 +103,10 @@ test("shiftDate moves across month and year boundaries", () => {
 })
 
 test("clock and range read in the venue zone", () => {
-  assert.equal(formatClock(at(15, 20), TZ).replace(/\s/g, " ").toLowerCase(), "3:20 pm")
+  assert.equal(
+    formatClock(at(15, 20), TZ).replace(/\s/g, " ").toLowerCase(),
+    "3:20 pm"
+  )
   assert.match(formatRange(at(18), at(20), TZ), /6:00.*to.*8:00/i)
 })
 

@@ -132,6 +132,7 @@ function useResolveReservation(venueId: string) {
       return Promise.all([
         invalidateVenueReservations(client, venueId),
         client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+        client.invalidateQueries({ queryKey: ["venue-pulse", venueId] }),
         client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
       ])
     },
