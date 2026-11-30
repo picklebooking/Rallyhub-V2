@@ -11,6 +11,7 @@ import type { UpdateCourtDto } from './dto/update-court.dto';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { VenuesRepository } from '../venues/venues.repository';
 import { CourtsRepository } from './courts.repository';
+import { VenueActivationService } from '../venues/venue-activation.service';
 
 /** Postgres foreign-key-violation code, surfaced by Prisma as `P2003`. */
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -26,6 +27,7 @@ export class CourtsService {
     private readonly courtsRepository: CourtsRepository,
     private readonly venuesRepository: VenuesRepository,
     private readonly authorizationService: AuthorizationService,
+    private readonly venueActivation: VenueActivationService,
   ) {}
 
   /**
@@ -72,6 +74,7 @@ export class CourtsService {
   ): Promise<CourtResponse> {
     await this.assertCanManageVenue(actorId, venueId);
     const court = await this.courtsRepository.create(venueId, dto);
+    await this.venueActivation.activateIfReady(venueId);
     return this.toCourtResponse(court);
   }
 
@@ -96,6 +99,7 @@ export class CourtsService {
 
     await this.assertCanManageVenue(actorId, existing.venueId);
     const court = await this.courtsRepository.update(id, existing.venueId, dto);
+    await this.venueActivation.activateIfReady(existing.venueId);
     return this.toCourtResponse(court);
   }
 

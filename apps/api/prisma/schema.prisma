@@ -29,13 +29,15 @@ model User {
   updatedAt       DateTime @updatedAt
 
   // Relations
-  accounts       Account[]
-  sessions       Session[]
-  tenantMembers  TenantMember[]
-  courtBookings  CourtBooking[]
-  courtSchedules CourtSchedule[]
-  openPlaySeats  OpenPlaySeat[]
-  reservations   Reservation[]
+  accounts             Account[]
+  sessions             Session[]
+  tenantMembers        TenantMember[]
+  createdOwnerInvites OwnerInvite[] @relation("OwnerInviteCreator")
+  redeemedOwnerInvites OwnerInvite[] @relation("OwnerInviteRedeemer")
+  courtBookings        CourtBooking[]
+  courtSchedules       CourtSchedule[]
+  openPlaySeats        OpenPlaySeat[]
+  reservations         Reservation[]
 
   @@index([email])
 }
@@ -108,8 +110,9 @@ model Tenant {
   updatedAt DateTime @updatedAt
 
   // Relations
-  members TenantMember[]
-  venues  Venue[]
+  members     TenantMember[]
+  venues      Venue[]
+  ownerInvite OwnerInvite?
 
   @@index([status])
 }
@@ -119,6 +122,28 @@ enum TenantStatus {
   ACTIVE // At least one venue is live
   SUSPENDED // Temporarily disabled (billing, ToS)
   INACTIVE // Permanently closed
+}
+
+// A one-time capability minted by a platform admin to create a tenant and its
+// first venue. Only the token hash is persisted.
+model OwnerInvite {
+  id           String   @id @default(uuid())
+  tokenHash    String   @unique
+  email        String?
+  note         String?
+  createdById  String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  redeemedAt   DateTime?
+  redeemedById String?
+  tenantId     String?  @unique
+  createdAt    DateTime @default(now())
+
+  createdBy  User    @relation("OwnerInviteCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  redeemedBy User?   @relation("OwnerInviteRedeemer", fields: [redeemedById], references: [id], onDelete: SetNull)
+  tenant     Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([expiresAt])
 }
 
 // ============================================================================

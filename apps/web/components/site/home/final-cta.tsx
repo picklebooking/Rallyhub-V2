@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { RiArrowRightLine } from "@remixicon/react"
 
+import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
+
 function FinalCta() {
   return (
     <section className="mx-auto max-w-[1280px] px-4 pt-20 pb-16 md:px-8 md:pt-28">
@@ -26,12 +28,14 @@ function FinalCta() {
             Book a court
             <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
-          <Link
-            className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/35 px-6 text-[15px] font-semibold outline-none transition-colors hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60"
-            href="/sign-up"
-          >
-            List your venue
-          </Link>
+          {REQUEST_ACCESS_HREF ? (
+            <a
+              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/35 px-6 text-[15px] font-semibold outline-none transition-colors hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60"
+              href={REQUEST_ACCESS_HREF}
+            >
+              Request access
+            </a>
+          ) : null}
         </div>
       </div>
     </section>

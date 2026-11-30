@@ -1,5 +1,6 @@
 import { PillLink } from "@/components/site/shell/pill-link"
 import { HOME_CONTENT } from "@/lib/site/home-content"
+import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
 
 const CELL: Record<string, string> = {
   b: "bg-hero",
@@ -54,22 +55,17 @@ function Facilities() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-3.5 md:mt-2 md:flex-row md:flex-wrap md:gap-2.5">
-            <PillLink
-              className="max-md:min-h-[52px]"
-              href="/sign-up?role=venue"
-              tone="ball"
-            >
-              List your venue
-            </PillLink>
-            <PillLink
-              className="border-hero-foreground max-md:min-h-[52px]"
-              href="/sign-up?role=venue"
-              tone="ghost-on-hero"
-            >
-              Talk to us
-            </PillLink>
-          </div>
+          {REQUEST_ACCESS_HREF ? (
+            <div className="flex flex-col gap-3.5 md:mt-2 md:flex-row md:flex-wrap md:gap-2.5">
+              <PillLink
+                className="max-md:min-h-[52px]"
+                href={REQUEST_ACCESS_HREF}
+                tone="ball"
+              >
+                Request access
+              </PillLink>
+            </div>
+          ) : null}
         </div>
         <div
           aria-hidden="true"

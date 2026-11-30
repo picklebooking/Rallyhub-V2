@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "6f0d3a52-5b2e-4c1e-9a77-2f6b8c1d4e01",
     "name": "RallyHub API",
-    "description": "RallyHub API (apps/api, NestJS). Generated from the controllers, DTOs, services and *.http.spec.ts suites on branch chore/api-dev-tooling.\n\n## Setup\n- Use the Postman desktop app (or the web app with the Desktop Agent) so the cookie jar works. Auth is cookie-based: Better Auth sets the session cookie and Postman sends it back automatically. Its name is `better-auth.session_token` over http (Local) and `__Secure-better-auth.session_token` when the API is served over https (e.g. a deployed Dev API), so look for that name in Postman's cookie manager. Cookies for the API host (e.g. `localhost`) must be allowed: in Postman open Cookies (under the Send button) and make sure the API domain is not blocked; if you use pm.cookies in scripts, add the domain to the allowlist there too.\n- Pick an environment: **RallyHub Local** (API on http://localhost:3001, web origin http://localhost:3000) or **RallyHub Dev** (fill in every REPLACE_ME value).\n- Credentials: both environments ship with empty `userPassword` and `secondPassword`. Set your own (8+ characters) before signing up; never commit them. In RallyHub Dev also replace `ownerEmail` / `secondEmail` with addresses only you use: the Dev database is shared, so a fixed address would collide with (or sign you in as) another developer. The Auth requests stop with a clear error while any of these are empty or still REPLACE_ME.\n- API port: the API listens on `PORT` from apps/api/.env, which is 3001 in apps/api/.env.example; Docker Compose also publishes the API on host port 3001. If `PORT` is unset, apps/api/src/main.ts falls back to 3000, which collides with the web app (requests would reach Next.js), so keep `PORT=3001` or change `baseUrl` to match.\n- Better Auth calls send `Origin: {{webOrigin}}`; the API must list that origin in BETTER_AUTH_TRUSTED_ORIGINS.\n- Routes: Tenant, Tenant members, Court booking and Open play are URI-versioned (`/v1/...`). Health, Users, Venues and Courts are not versioned. There is no global prefix. Every route needs a session unless its description says Public.\n- Context headers: `X-Tenant-Id: {{tenantId}}` (tenant members, venue create) and `X-Venue-Id: {{venueId}}` (court list/create, booking). Unknown ids are ignored, which gives 400 \"... context required\".\n- Chained ids: requests that put an id in the path or a context header stop in their pre-request script when that id is empty (for example, Open play > Manage view with no `bookingId` would otherwise call `/v1/open-play/`, the public list, and return 200). Run the request named in the error first.\n- Rate limits: sign-in and sign-up allow 5 attempts per 60 s per client IP (Better Auth, keyed on x-forwarded-for), then 429. Tenant create, status and delete share one budget of 5 requests per 60 s per signed-in user, then 429 for 60 s. Every other route allows 100 requests per 60 s per client IP and route, then 429 for 60 s. Limits are kept in memory per API instance.\n- If the API runs with AUTH_DEV_BYPASS_EMAIL set, every request is treated as that user and the cookie is irrelevant; leave it unset to test permissions.\n\n## Suggested run order\n1. Auth > Sign up (owner) (or Sign in (owner) if the user exists). Saves `userId`.\n2. In a terminal at the repo root: `npm run dev:make-admin -w api -- <your ownerEmail>` (`--revoke` undoes it). When the API's DATABASE_URL is not on localhost (e.g. the shared dev DB), the command refuses and names the host it found; re-run with `--remote=<that host>`. It refuses if `--remote` names a different host, so it cannot silently write to another database. Admin status is read from the database on each request, so no new sign-in is needed.\n3. Users > Get current user (sanity check).\n4. Tenant > Create tenant (saves `tenantId`), then Tenant > Update tenant status (ACTIVE).\n5. Tenant members > Add member: adds you as tenant-wide OWNER. A platform admin can already manage everything else, but Open Play > Enable needs a real staff membership. (First-owner claim: a non-admin can add themselves as the first OWNER only when their email equals the tenant's email, is verified, and the tenant has no members yet; email/password sign-up is unverified, so locally the admin adds the first owner.)\n6. Venues > Create venue (saves `venueId`, `venueSlug`), Venues > Update venue (status ACTIVE), Venues > Replace booking settings.\n7. Courts > Create court (saves `courtId`).\n8. Court booking > Create booking: a public Open Play game 3 days ahead at 18:00 Asia/Manila (saves `bookingId`, `openPlayJoinToken`, `bookingReferenceId`).\n9. Open play > List public games, View game by join link, Manage view, Set visibility.\n10. Auth > Sign up (second user) (this switches the session). Run the **Expected refusals > As the second user** requests to see the 403s: Create tenant, Update tenant details, Find tenant, List members, Update venue, Create court, Manage view. Then Open play > Join via public listing (201), Expected refusals > Join via link while already seated (409), Open play > Leave game (204), and Expected refusals > Cancel game as second user (403, not the booker).\n11. Auth > Sign in (owner), then Open play > Cancel game (204).\n12. Cleanup / destructive last, as the owner: Expected refusals > As the owner (cleanup) shows the 409s (Update / Remove member on the last owner, Delete court / Delete venue once bookings exist). For the success paths: Tenant members > Add member with `{ \"email\": \"{{secondEmail}}\", \"role\": \"STAFF\" }`, then Update member and Remove member; Courts > Create court again, then Delete court (204); Tenant > Delete tenant (soft) last (then Expected refusals > Delete tenant again gives 400).\n\n## Tests and coverage\n- Every request in the resource folders (Health to Open play) asserts its success status, and every route in apps/api/src/*/*.controller.ts appears there exactly once, plus 6 Better Auth requests.\n- Expected refusals repeats 15 of those routes on purpose. Each copy asserts the refusal status the run order expects and saves no variables, so the refusal steps are green too. If a main request shows red, the call really did not succeed (often because the session or a chained id is not what the run order assumes).\n- The Postman Runner runs requests top to bottom, which is grouped by resource, not the run order above. Follow the run order by hand, or run one folder at a time in the session it needs.\n\n## Chaining variables (set by test scripts)\nuserId, secondUserId (sign up / sign in); tenantId (Create tenant); memberId (Add member); venueId, venueSlug (Create venue; `newVenueSlug` is the generated candidate); courtId (Create court); bookingId, openPlayJoinToken, bookingReferenceId, bookingStart (Create booking). privateBookingId is manual (see Enable Open Play).",
+    "description": "RallyHub API (apps/api, NestJS). Generated from the controllers, DTOs, services and *.http.spec.ts suites on branch chore/api-dev-tooling.\n\n## Setup\n- Use the Postman desktop app (or the web app with the Desktop Agent) so the cookie jar works. Auth is cookie-based: Better Auth sets the session cookie and Postman sends it back automatically. Its name is `better-auth.session_token` over http (Local) and `__Secure-better-auth.session_token` when the API is served over https (e.g. a deployed Dev API), so look for that name in Postman's cookie manager. Cookies for the API host (e.g. `localhost`) must be allowed: in Postman open Cookies (under the Send button) and make sure the API domain is not blocked; if you use pm.cookies in scripts, add the domain to the allowlist there too.\n- Pick an environment: **RallyHub Local** (API on http://localhost:3001, web origin http://localhost:3000) or **RallyHub Dev** (fill in every REPLACE_ME value).\n- Credentials: both environments ship with empty `userPassword` and `secondPassword`. Set your own (8+ characters) before signing up; never commit them. In RallyHub Dev also replace `ownerEmail` / `secondEmail` with addresses only you use: the Dev database is shared, so a fixed address would collide with (or sign you in as) another developer. The Auth requests stop with a clear error while any of these are empty or still REPLACE_ME.\n- API port: the API listens on `PORT` from apps/api/.env, which is 3001 in apps/api/.env.example; Docker Compose also publishes the API on host port 3001. If `PORT` is unset, apps/api/src/main.ts falls back to 3000, which collides with the web app (requests would reach Next.js), so keep `PORT=3001` or change `baseUrl` to match.\n- Better Auth calls send `Origin: {{webOrigin}}`; the API must list that origin in BETTER_AUTH_TRUSTED_ORIGINS.\n- Routes: Tenant, Tenant members, Court booking and Open play are URI-versioned (`/v1/...`). Health, Users, Venues and Courts are not versioned. There is no global prefix. Every route needs a session unless its description says Public.\n- Context headers: `X-Tenant-Id: {{tenantId}}` (tenant members, venue create) and `X-Venue-Id: {{venueId}}` (court list/create, booking). Unknown ids are ignored, which gives 400 \"... context required\".\n- Chained ids: requests that put an id in the path or a context header stop in their pre-request script when that id is empty (for example, Open play > Manage view with no `bookingId` would otherwise call `/v1/open-play/`, the public list, and return 200). Run the request named in the error first.\n- Rate limits: sign-in and sign-up allow 5 attempts per 60 s per client IP (Better Auth, keyed on x-forwarded-for), then 429. Tenant create, status and delete share one budget of 5 requests per 60 s per signed-in user, then 429 for 60 s. Every other route allows 100 requests per 60 s per client IP and route, then 429 for 60 s. Limits are kept in memory per API instance.\n- If the API runs with AUTH_DEV_BYPASS_EMAIL set, every request is treated as that user and the cookie is irrelevant; leave it unset to test permissions.\n\n## Suggested run order\n1. Auth > Sign up (owner) (or Sign in (owner) if the user exists). Saves `userId`.\n2. In a terminal at the repo root: `npm run dev:make-admin -w api -- <your ownerEmail>` (`--revoke` undoes it). When the API's DATABASE_URL is not on localhost (e.g. the shared dev DB), the command refuses and names the host it found; re-run with `--remote=<that host>`. It refuses if `--remote` names a different host, so it cannot silently write to another database. Admin status is read from the database on each request, so no new sign-in is needed.\n3. Users > Get current user (sanity check).\n4. Tenant > Create tenant (saves `tenantId`), then Tenant > Update tenant status (ACTIVE).\n5. Tenant members > Add member: adds you as tenant-wide OWNER. A platform admin can already manage everything else, but Open Play > Enable needs a real staff membership. (First-owner claim: a non-admin can add themselves as the first OWNER only when their email equals the tenant's email, is verified, and the tenant has no members yet; email/password sign-up is unverified, so locally the admin adds the first owner.)\n6. Venues > Create venue (saves `venueId`, `venueSlug`), Venues > Update venue (status ACTIVE), Venues > Replace booking settings.\n7. Courts > Create court (saves `courtId`).\n8. Court booking > Create booking: a public Open Play game 3 days ahead at 18:00 Asia/Manila (saves `bookingId`, `openPlayJoinToken`, `bookingReferenceId`).\n9. Open play > List public games, View game by join link, Manage view, Set visibility.\n10. Auth > Sign up (second user) (this switches the session). Run the **Expected refusals > As the second user** requests to see the 403s: Create tenant, Update tenant details, Find tenant, List members, Update venue, Create court, Manage view. Then Open play > Join via public listing (201), Expected refusals > Join via link while already seated (409), Open play > Leave game (204), and Expected refusals > Cancel game as second user (403, not the booker).\n11. Auth > Sign in (owner), then Open play > Cancel game (204).\n12. Cleanup / destructive last, as the owner: Expected refusals > As the owner (cleanup) shows the 409s (Update / Remove member on the last owner, Delete court / Delete venue once bookings exist). For the success paths: Tenant members > Add member with `{ \"email\": \"{{secondEmail}}\", \"role\": \"STAFF\" }`, then Update member and Remove member; Courts > Create court again, then Delete court (204); Tenant > Delete tenant (soft) last (then Expected refusals > Delete tenant again gives 400).\n\n## Tests and coverage\n- Every request in the resource folders (Health to Open play) asserts its success status, and every route in apps/api/src/*/*.controller.ts appears there exactly once, plus 6 Better Auth requests.\n- Expected refusals repeats 15 of those routes on purpose. Each copy asserts the refusal status the run order expects and saves no variables, so the refusal steps are green too. If a main request shows red, the call really did not succeed (often because the session or a chained id is not what the run order assumes).\n- The Postman Runner runs requests top to bottom, which is grouped by resource, not the run order above. Follow the run order by hand, or run one folder at a time in the session it needs.\n\n## Chaining variables (set by test scripts)\nuserId, secondUserId (sign up / sign in); tenantId (Create tenant); memberId (Add member); venueId, venueSlug (Create venue; `newVenueSlug` is the generated candidate); courtId (Create court); bookingId, openPlayJoinToken, bookingReferenceId, bookingStart (Create booking). privateBookingId is manual (see Enable Open Play). inviteId, inviteToken, inviteLink (Mint invite; the token is shown once).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -477,6 +477,329 @@
               ]
             },
             "description": "**Who may call:** Any signed-in user.\n\n**Success:** 200 with the caller's user record (internal flags such as `isPlatformAdmin` are not included).\n\n**Common refusals:**\n- 401 when not signed in (no session cookie).\n- 404 \"Authenticated user was not found\" if the session's user row no longer exists.\n\n**Notes:**\n- Not versioned (`/users/me`, no `/v1`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Owner invites",
+      "description": "Manual access gate for creating a venue business. Mint as a platform admin, send the link privately, redeem as the owner. See docs/OWNER-INVITES.md.\n\nRun order: Auth > Sign in (owner, a platform admin) > Mint invite > List invites. Then sign in as the second user > Preview invite > Redeem invite.",
+      "item": [
+        {
+          "name": "Mint invite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json && json.token) {",
+                  "  pm.environment.set('inviteId', json.id);",
+                  "  pm.environment.set('inviteToken', json.token);",
+                  "  pm.environment.set('inviteLink', pm.environment.get('webOrigin') + json.path);",
+                  "  console.log('Invite link:', pm.environment.get('inviteLink'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/owner-invites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "owner-invites"
+              ]
+            },
+            "description": "**Who may call:** Platform admin only. Sign in first (Auth > Sign in (owner)) with an account promoted via `npm run dev:make-admin -w api -- <email>`.\n\n**Success:** 201 `{ id, token, path, expiresAt }`. The raw `token` is returned ONCE; only its SHA-256 hash is stored. Saves `inviteId`, `inviteToken`, and `inviteLink` (web origin + `path`) so you can copy the link from the environment.\n\n**Common refusals:**\n- 401 not signed in.\n- 403 signed in but not a platform admin.\n- 400 bad `email`, `note` too long, or `expiresInDays` outside 1-60.\n\n**Notes:**\n- Body fields are all optional. `email` binds the invite to that account email (case-insensitive); omit it to let any signed-in account redeem. `expiresInDays` defaults to 14.\n- Send the link privately to the owner. It is a single-use gift code.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inviteEmail}}\",\n  \"note\": \"offline payment reference 1234\",\n  \"expiresInDays\": 14\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mint invite (any account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json && json.token) {",
+                  "  pm.environment.set('inviteId', json.id);",
+                  "  pm.environment.set('inviteToken', json.token);",
+                  "  pm.environment.set('inviteLink', pm.environment.get('webOrigin') + json.path);",
+                  "  console.log('Invite link:', pm.environment.get('inviteLink'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/owner-invites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "owner-invites"
+              ]
+            },
+            "description": "Same as Mint invite but with no `email`, so any signed-in account can redeem it. Use this to test redemption with a second account. Saves the same variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"open invite for testing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List invites",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/owner-invites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "owner-invites"
+              ]
+            },
+            "description": "**Who may call:** Platform admin only.\n\n**Success:** 200 array of invites with `status` (`UNUSED`, `EXPIRED`, `REVOKED`, `REDEEMED`) and creator/tenant details. Never includes the raw token or its hash."
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke invite",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guard: stop before sending when a variable this request needs is empty.",
+                  "['inviteId'].forEach(function (key) {",
+                  "  if (!pm.environment.get(key)) {",
+                  "    throw new Error(key + ' is not set. Run Mint invite first (or set it by hand).');",
+                  "  }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/admin/owner-invites/{{inviteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "owner-invites",
+                "{{inviteId}}"
+              ]
+            },
+            "description": "**Who may call:** Platform admin only.\n\n**Success:** 204, no body. Takes effect immediately; later preview/redeem return `INVITE_REVOKED`.\n\n**Common refusals:**\n- 409 already revoked or redeemed.\n- 404 unknown id."
+          },
+          "response": []
+        },
+        {
+          "name": "Preview invite",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guard: stop before sending when a variable this request needs is empty.",
+                  "['inviteToken'].forEach(function (key) {",
+                  "  if (!pm.environment.get(key)) {",
+                  "    throw new Error(key + ' is not set. Run Mint invite first (or set it by hand).');",
+                  "  }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/owner-invites/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "owner-invites",
+                "preview"
+              ]
+            },
+            "description": "**Who may call:** Public (anonymous, throttled to 10 requests / 60 s).\n\n**Success:** 200 `{ emailLocked }`, true when the invite is bound to an email. Never returns the token.\n\n**Common refusals:**\n- 404 `INVITE_INVALID` for an unknown token.\n- 410 `INVITE_EXPIRED`, `INVITE_REVOKED` or `INVITE_USED`.\n- 429 after 10 requests in 60 s.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redeem invite (as the signed-in user)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guard: stop before sending when a variable this request needs is empty.",
+                  "['inviteToken'].forEach(function (key) {",
+                  "  if (!pm.environment.get(key)) {",
+                  "    throw new Error(key + ' is not set. Run Mint invite first (or set it by hand).');",
+                  "  }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json && json.tenantId) pm.environment.set('tenantId', json.tenantId);",
+                  "if (json && json.venue && json.venue.id) {",
+                  "  pm.environment.set('venueId', json.venue.id);",
+                  "  pm.environment.set('venueSlug', json.venue.slug);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/owner-invites/redeem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "owner-invites",
+                "redeem"
+              ]
+            },
+            "description": "**Who may call:** Any signed-in session (not anonymous). Sign in as the account that should own the business, e.g. Auth > Sign in (second user).\n\n**Success:** 201 `{ tenantId, venue: { id, slug, name } }`. Creates an ACTIVE tenant, a tenant-wide OWNER membership for you, and a PENDING venue. The invite is consumed in the same transaction. Saves `tenantId` and `venueId`.\n\n**Common refusals:**\n- 401 not signed in.\n- 400 `INVALID_INPUT` for bad business/venue/slug values.\n- 404 `INVITE_INVALID`; 410 `INVITE_EXPIRED`, `INVITE_REVOKED`, `INVITE_USED`.\n- 403 `INVITE_EMAIL_MISMATCH` when the invite is bound to a different email.\n- 409 `SLUG_TAKEN`; the transaction rolls back and the invite stays unused.\n- 429 after 10 requests in 60 s.\n\n**Notes:**\n- Change `slug` between attempts if it is taken.\n- Normally the web page `/onboard?invite=<token>` does this for you.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\",\n  \"businessName\": \"Test Pickleball Club\",\n  \"venueName\": \"Test Pickleball Club Cebu\",\n  \"slug\": \"test-pickleball-club-cebu\",\n  \"city\": \"Cebu City\",\n  \"timezone\": \"Asia/Manila\",\n  \"phone\": \"+639171234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }

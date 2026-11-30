@@ -3,13 +3,8 @@ import { safeReturnTo } from "@/lib/auth/safe-return-to"
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string; returnTo?: string }>
+  searchParams: Promise<{ returnTo?: string }>
 }) {
-  const { role, returnTo } = await searchParams
-  return (
-    <SignUpPage
-      initialRole={role === "venue" ? "venue" : "player"}
-      returnTo={safeReturnTo(returnTo)}
-    />
-  )
+  const { returnTo } = await searchParams
+  return <SignUpPage returnTo={safeReturnTo(returnTo)} />
 }

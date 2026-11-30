@@ -8,18 +8,22 @@ import { VenueBookingSettingsService } from './venue-booking-settings.service';
 import { VenuesController } from './venues.controller';
 import { VenuesRepository } from './venues.repository';
 import { VenuesService } from './venues.service';
+import { VenueActivationService } from './venue-activation.service';
+import { VenueActivationRepository } from './venue-activation.repository';
 
 @Module({
   imports: [AuthorizationModule, StorageModule],
   controllers: [VenuesController],
   providers: [
     VenuePaymentSettingsService,
+    VenueActivationService,
+    VenueActivationRepository,
     VenuePaymentSettingsRepository,
     VenuesRepository,
     VenuesService,
     VenueBookingSettingsRepository,
     VenueBookingSettingsService,
   ],
-  exports: [VenuesRepository, VenuesService],
+  exports: [VenuesRepository, VenuesService, VenueActivationService],
 })
 export class VenuesModule {}

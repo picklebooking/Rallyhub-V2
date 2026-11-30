@@ -27,6 +27,7 @@ import { TenantModule } from './tenant/tenant.module';
 import { TenantMemberModule } from './tenant-member/tenant-member.module';
 import { MailModule } from './mail/mail.module';
 import { MailService } from './mail/mail.service';
+import { OwnerInvitesModule } from './owner-invites/owner-invites.module';
 
 const devAuthBypassEnabled = Boolean(process.env.AUTH_DEV_BYPASS_EMAIL);
 
@@ -67,6 +68,7 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
     OpenPlayModule,
     TenantModule,
     TenantMemberModule,
+    OwnerInvitesModule,
   ],
   controllers: [AppController],
   providers: [

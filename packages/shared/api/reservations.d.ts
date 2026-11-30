@@ -1,3 +1,5 @@
+import type { VenueStatus } from "./venues"
+
 export type ReservationStatus =
   | "AWAITING_PAYMENT"
   | "PAYMENT_SUBMITTED"
@@ -94,6 +96,7 @@ export type ManagedVenue = {
   slug: string
   name: string
   tenantId: string
+  status: VenueStatus
 }
 export type ManagedVenuesResponse = { venues: ManagedVenue[] }
 export type ListVenueReservationsQuery = {
