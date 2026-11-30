@@ -1,22 +1,17 @@
 "use client"
 
-import { useMemo } from "react"
 import Link from "next/link"
 import { RiArrowRightLine } from "@remixicon/react"
 
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
-import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
+import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
 
 import { OpenPlayGridSkeleton } from "@/components/open-play/open-play-card-skeleton"
 import { sampleListings } from "./sample-games"
 import { SampleTag } from "./sample-tag"
 
 function GamesSection() {
-  const query = useMemo(
-    () => ({ from: new Date().toISOString(), pageSize: 3 }),
-    []
-  )
-  const { data, isPending } = useOpenPlayListings(query)
+  const { data, isPending } = useHomeOpenPlay()
   const real = data?.items ?? []
   const sample = !isPending && real.length === 0
   const items = sample ? sampleListings() : real.slice(0, 3)

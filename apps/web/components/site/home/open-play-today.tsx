@@ -1,11 +1,11 @@
 "use client"
 
-import { useMemo } from "react"
 import Link from "next/link"
 
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
+import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
+import { startsWithinWeek } from "@/lib/open-play/home-query"
 
 import { sampleListings } from "./sample-games"
 
@@ -48,14 +48,10 @@ function OpenPlayTodaySkeleton() {
 }
 
 function OpenPlayToday() {
-  const query = useMemo(() => {
-    const from = new Date()
-    const to = new Date(from)
-    to.setDate(to.getDate() + 7)
-    return { from: from.toISOString(), to: to.toISOString(), pageSize: 5 }
-  }, [])
-  const { data, isPending } = useOpenPlayListings(query)
-  const real = data?.items ?? []
+  const { data, isPending, from } = useHomeOpenPlay()
+  const real = (data?.items ?? []).filter((game) =>
+    startsWithinWeek(game.startsAt, from)
+  )
   const sample = !isPending && real.length === 0
   const items = sample ? sampleListings() : real
   if (isPending) return <OpenPlayTodaySkeleton />
