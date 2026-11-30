@@ -1,39 +1,12 @@
-import { CircleAlertIcon, InfoIcon } from "lucide-react"
+import { CircleAlertIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { cn } from "@workspace/ui/lib/utils"
 
+import { BTN_OUTLINE } from "@/components/venue-admin/overview/button-styles"
+import { SectionCard } from "@/components/venue-admin/ui"
 import { getApiErrorMessage } from "@/lib/api/api-error"
-
-/** The heading every overview section shares. */
-function SectionHeading({
-  id,
-  title,
-  note,
-  action,
-}: {
-  id: string
-  title: string
-  note?: React.ReactNode
-  action?: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <h2
-          className="font-heading text-xl font-semibold tracking-[-0.02em]"
-          id={id}
-        >
-          {title}
-        </h2>
-        {note ? (
-          <span className="text-sm text-muted-foreground">{note}</span>
-        ) : null}
-      </div>
-      {action}
-    </div>
-  )
-}
 
 function SectionError({
   title,
@@ -43,50 +16,33 @@ function SectionError({
   title: string
   error: unknown
   onRetry: () => void
-}) {
+}): React.JSX.Element {
   return (
-    <div
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[24px] border border-border bg-card p-5 md:p-6"
+    <SectionCard
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4"
       role="alert"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-closed/10 text-closed">
-        <CircleAlertIcon aria-hidden="true" className="size-5" />
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-bad-soft text-bad"
+      >
+        <CircleAlertIcon className="size-[18px]" />
       </span>
       <div className="min-w-0 flex-[1_1_16rem]">
         <p className="font-semibold">{title}</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {getApiErrorMessage(error, "Try again in a moment.")}
         </p>
       </div>
       <Button
-        className="min-h-11 rounded-full px-5"
+        className={BTN_OUTLINE}
         onClick={onRetry}
         type="button"
         variant="outline"
       >
         Try again
       </Button>
-    </div>
-  )
-}
-
-function SectionNote({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-[24px] border border-border bg-card p-5 md:p-6">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-soft text-blue-soft-foreground">
-        <InfoIcon aria-hidden="true" className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="font-semibold">{title}</p>
-        <p className="text-sm text-muted-foreground">{children}</p>
-      </div>
-    </div>
+    </SectionCard>
   )
 }
 
@@ -95,15 +51,15 @@ function SectionSkeleton({
   className,
 }: {
   label: string
-  className: string
-}) {
+  className?: string
+}): React.JSX.Element {
   return (
     <Skeleton
       aria-label={label}
-      className={`w-full rounded-[24px] ${className}`}
+      className={cn("w-full rounded-xl", className)}
       role="status"
     />
   )
 }
 
-export { SectionError, SectionHeading, SectionNote, SectionSkeleton }
+export { SectionError, SectionSkeleton }

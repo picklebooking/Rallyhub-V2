@@ -123,6 +123,21 @@
     --color-disabled-foreground: var(--disabled-foreground);
     --color-closed: var(--closed);
     --color-closed-border: var(--closed-border);
+    --color-surface-2: var(--surface-2);
+    --color-tray: var(--tray);
+    --color-on-bad: var(--on-bad);
+    --color-warn-bar: var(--warn-bar);
+    --color-subtle: var(--subtle);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-soft-foreground: var(--primary-soft-foreground);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-bad: var(--bad);
+    --color-bad-soft: var(--bad-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
     --color-court-1: var(--court-1);
     --color-court-2: var(--court-2);
     --color-court-3: var(--court-3);
@@ -221,6 +236,21 @@
   --court-3: #C2502A;
   --court-4: #5B3FA0;
   --court-5: #0F766E;
+  --surface-2: #F9FAFD;
+  --tray: #F5F6FB;
+  --on-bad: #FFFFFF;
+  --warn-bar: #D9962B;
+  --subtle: #646C86;
+  --primary-soft: #EEF2FF;
+  --primary-soft-foreground: #1F3FBF;
+  --ok: #136B42;
+  --ok-soft: #E7F6EE;
+  --warn: #8A5A00;
+  --warn-soft: #FFF5DB;
+  --bad: #B4231F;
+  --bad-soft: #FDECEB;
+  --info: #0B5CAD;
+  --info-soft: #E6F2FD;
   --font-heading: var(--font-sans);
   /* The boards never set line-height on running text, so it renders at the
      font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
@@ -281,6 +311,21 @@
   --court-3: #C2502A;
   --court-4: #5B3FA0;
   --court-5: #0F766E;
+  --surface-2: #1B2140;
+  --tray: #0D1124;
+  --on-bad: #3A1614;
+  --warn-bar: #D9962B;
+  --subtle: #98A0C0;
+  --primary-soft: #1B2550;
+  --primary-soft-foreground: #AEBBFF;
+  --ok: #5FD39A;
+  --ok-soft: #10301F;
+  --warn: #F2C25E;
+  --warn-soft: #33270A;
+  --bad: #FF8A84;
+  --bad-soft: #3A1614;
+  --info: #7DB9F5;
+  --info-soft: #0F2A47;
 }
 
 /* Site routes: paint the canvas (overscroll, short pages) with the site
@@ -359,9 +404,15 @@ body:has(.site-theme) {
 ::view-transition-new(root) { z-index: 2 }
 
 /* The venue workspace is data-dense product UI: Inter, not the storefront's Poppins.
-   Portals (dialogs, menus) add this class too, since they render outside the shell. */
+   Headings keep Poppins (per the venue-admin design). Portals (dialogs, menus) add this
+   class too, since they render outside the shell. */
 .font-workspace {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
+}
+/* `font-heading` compiles to var(--font-sans) (inline theme), so point it at Poppins here. */
+.font-workspace .font-heading,
+.font-workspace.font-heading {
+  font-family: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }

@@ -1,57 +1,59 @@
 "use client"
 
 import { useState } from "react"
-import { MenuIcon, XIcon } from "lucide-react"
 
-import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
-import {
-  BrandMark,
-  SidebarBody,
-} from "@/components/venue-admin/shell/venue-sidebar"
+import { SidebarBody } from "@/components/venue-admin/shell/venue-sidebar"
+import { VenueTopbar } from "@/components/venue-admin/shell/venue-topbar"
 
-function VenueWorkspaceShell({ children }: { children: React.ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false)
+/**
+ * Sidebar (248px) + top bar (60px) + page container (max 1400px, 28px padding).
+ * The sidebar is open by default on desktop and closed on phones; the top-bar
+ * toggle collapses or reveals it.
+ */
+function VenueWorkspaceShell({ children }: { children: React.ReactNode }): React.JSX.Element {
+  // Separate state per breakpoint so phones start closed without an effect.
+  const [desktopOpen, setDesktopOpen] = useState(true)
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const isPhone = (): boolean => window.matchMedia("(max-width: 767px)").matches
+
+  const toggle = (): void => {
+    if (isPhone()) setPhoneOpen((v) => !v)
+    else setDesktopOpen((v) => !v)
+  }
+  const closeOnPhone = (): void => {
+    if (isPhone()) setPhoneOpen(false)
+  }
 
   return (
-    <div className="site-theme flex min-h-svh flex-col bg-surface-soft font-workspace text-foreground md:flex-row">
+    <div className="site-theme flex min-h-svh flex-wrap items-stretch content-start bg-tray! font-workspace text-sm leading-[1.45] text-foreground antialiased">
       <a
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ball focus:px-4 focus:py-2 focus:text-ball-foreground"
         href="#workspace-main"
       >
         Skip to content
       </a>
-
-      <div className="bg-ink-band md:hidden">
-        <div className="flex min-h-16 items-center justify-between px-4">
-          <BrandMark />
-          <Button
-            aria-controls="workspace-menu"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="min-h-11 min-w-11 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground"
-            onClick={() => setMenuOpen((open) => !open)}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            {menuOpen ? <XIcon /> : <MenuIcon />}
-          </Button>
-        </div>
-        {menuOpen ? (
-          <div className="px-4 pb-5" id="workspace-menu">
-            <SidebarBody onNavigate={() => setMenuOpen(false)} />
-          </div>
-        ) : null}
-      </div>
-
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 overflow-y-auto bg-ink-band p-4 md:block">
-        <SidebarBody />
+      <aside
+        aria-label="Venue workspace"
+        className={cn(
+          "w-full shrink-0 flex-col border-r border-border bg-card px-3 py-4 md:sticky md:top-0 md:h-svh md:w-[248px] md:overflow-y-auto",
+          phoneOpen ? "flex" : "max-md:hidden",
+          desktopOpen ? "md:flex" : "md:hidden"
+        )}
+        id="workspace-sidebar"
+      >
+        <SidebarBody onNavigate={closeOnPhone} />
       </aside>
-
-      <main className="min-w-0 flex-1" id="workspace-main">
-        {children}
-      </main>
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col">
+        <VenueTopbar menuOpen={desktopOpen || phoneOpen} onToggleMenu={toggle} />
+        <main
+          className="flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:p-7"
+          id="workspace-main"
+        >
+          {children}
+        </main>
+      </div>
     </div>
   )
 }

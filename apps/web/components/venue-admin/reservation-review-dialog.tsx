@@ -33,10 +33,13 @@ function ReservationReviewDialog({
   venueId,
   reservation,
   onClose,
+  startRejecting = false,
 }: {
   venueId: string
   reservation: AdminReservation | null
   onClose: () => void
+  /** Open straight on the reject form (used by the Payments Reject button). */
+  startRejecting?: boolean
 }) {
   return (
     <Dialog
@@ -52,6 +55,7 @@ function ReservationReviewDialog({
             key={reservation.reference}
             onClose={onClose}
             reservation={reservation}
+            startRejecting={startRejecting}
             venueId={venueId}
           />
         ) : null}
@@ -64,14 +68,16 @@ function ReviewBody({
   venueId,
   reservation,
   onClose,
+  startRejecting,
 }: {
   venueId: string
   reservation: AdminReservation
   onClose: () => void
+  startRejecting: boolean
 }) {
   const resolve = useResolveReservation(venueId)
   const receipt = useOpenReceipt()
-  const [rejecting, setRejecting] = useState(false)
+  const [rejecting, setRejecting] = useState(startRejecting)
   const [reason, setReason] = useState("")
 
   const timezone = reservation.venue.timezone

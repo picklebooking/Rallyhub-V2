@@ -7,7 +7,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { formatPrice } from "@/lib/booking/money"
 import { pulsePeriods, pulseSeries } from "@/lib/venue-admin/overview-view"
 
-const HEIGHT = 196
+const HEIGHT = 230
 const MARGIN = { left: 48, right: 14, top: 12, bottom: 26 }
 
 function niceMax(value: number): number {
@@ -49,7 +49,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
 
   if (n < 3)
     return (
-      <p className="rounded-2xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+      <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
         The trend appears after the third day of the month.
       </p>
     )
@@ -104,24 +104,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
   const money = (v: number) => formatPrice(v.toFixed(2))
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <i
-            aria-hidden="true"
-            className="h-0 w-5 rounded-full border-t-[3px] border-primary"
-          />
-          {periods.thisMonth}
-        </span>
-        <span className="flex items-center gap-2">
-          <i
-            aria-hidden="true"
-            className="h-0 w-5 border-t-2 border-dashed border-faint-foreground"
-          />
-          {periods.lastMonth}
-        </span>
-        <span className="sm:ml-auto">Cumulative revenue</span>
-      </div>
+    <div>
       <div
         aria-label={`Cumulative revenue. ${periods.thisMonth} so far ${money(last.thisMonth)}, ${periods.lastMonth} over the same days ${money(lastPrev)}. Use the arrow keys to read a day.`}
         className="relative touch-pan-y rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -150,14 +133,14 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
           {ticks.map((t) => (
             <g key={t}>
               <line
-                stroke="var(--line-soft)"
+                stroke="var(--border)"
                 x1={MARGIN.left}
                 x2={width - MARGIN.right}
                 y1={y(t)}
                 y2={y(t)}
               />
               <text
-                fill="var(--faint-foreground)"
+                fill="var(--subtle)"
                 fontSize="11"
                 textAnchor="end"
                 x={MARGIN.left - 8}
@@ -169,7 +152,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
           ))}
           {dayTicks.map((d) => (
             <text
-              fill="var(--faint-foreground)"
+              fill="var(--subtle)"
               fontSize="11"
               key={d}
               textAnchor={d === n ? "end" : d === 1 ? "start" : "middle"}
@@ -197,7 +180,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
             <path
               d={lastPath}
               fill="none"
-              stroke="var(--faint-foreground)"
+              stroke="var(--subtle)"
               strokeDasharray="5 5"
               strokeLinecap="round"
               strokeWidth="1.8"
@@ -245,7 +228,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
           {selected && active !== null ? (
             <g>
               <line
-                stroke="var(--faint-foreground)"
+                stroke="var(--subtle)"
                 strokeDasharray="3 3"
                 x1={x(active)}
                 x2={x(active)}
@@ -256,7 +239,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
                 <circle
                   cx={x(active)}
                   cy={y(selected.lastMonth)}
-                  fill="var(--faint-foreground)"
+                  fill="var(--subtle)"
                   r="4"
                   stroke="var(--card)"
                   strokeWidth="2"

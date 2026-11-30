@@ -1,8 +1,7 @@
 "use client"
 
-import { CheckIcon, ChevronsUpDownIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon } from "lucide-react"
 
-import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,51 +11,56 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { initialsOf } from "@/components/venue-admin/ui/avatar-initials"
 
 const BOX =
-  "flex min-h-14 w-full items-center justify-between gap-2 rounded-[14px] border border-hero-foreground/15 bg-hero-foreground/5 px-3.5 py-2 text-left text-hero-foreground"
+  "mb-2 flex w-full items-center gap-2.5 rounded-[10px] border border-border bg-surface-2 px-2.5 py-[9px] text-left"
 
-function VenueName({ name }: { name: string }) {
+function VenueLabel({ name }: { name: string }): React.JSX.Element {
   return (
-    <span className="flex min-w-0 flex-col">
-      <span className="text-xs font-medium tracking-wide text-hero-muted">
-        Venue
+    <>
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary font-heading text-[13px] font-semibold text-primary-foreground"
+      >
+        {initialsOf(name)}
       </span>
-      <span className="truncate text-[15px] font-semibold">{name}</span>
-    </span>
+      <span className="min-w-0 flex-1">
+        <b className="block truncate text-[13px] leading-[1.2] font-semibold">
+          {name}
+        </b>
+      </span>
+    </>
   )
 }
 
-function VenueSwitcher() {
+function VenueSwitcher(): React.JSX.Element | null {
   const { venues, venue, setVenueId, isPending } = useSelectedVenue()
 
-  if (isPending) return <Skeleton className="h-14 w-full rounded-[14px] bg-hero-foreground/10" />
+  if (isPending) return <Skeleton className="mb-2 h-[52px] w-full rounded-[10px]" />
   if (!venue) return null
   if (venues.length < 2)
     return (
       <div className={BOX}>
-        <VenueName name={venue.name} />
+        <VenueLabel name={venue.name} />
       </div>
     )
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={`Venue: ${venue.name}. Change venue`}
-          className={`${BOX} h-auto hover:bg-hero-foreground/10 hover:text-hero-foreground`}
-          type="button"
-          variant="ghost"
-        >
-          <VenueName name={venue.name} />
-          <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0 text-hero-muted" />
-        </Button>
+      <DropdownMenuTrigger
+        aria-label={`Venue: ${venue.name}. Change venue`}
+        className={`${BOX} cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/40`}
+        type="button"
+      >
+        <VenueLabel name={venue.name} />
+        <ChevronDownIcon aria-hidden="true" className="size-[15px] shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="site-theme w-64 font-workspace">
         {venues.map((v) => (
           <DropdownMenuItem key={v.id} onSelect={() => setVenueId(v.id)}>
             <span className="min-w-0 flex-1 truncate">{v.name}</span>
-            {v.id === venue.id ? <CheckIcon aria-hidden="true" /> : null}
+            {v.id === venue.id ? <CheckIcon aria-label="Selected" /> : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

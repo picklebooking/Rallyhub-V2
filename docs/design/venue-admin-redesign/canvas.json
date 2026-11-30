@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T09:00:00Z" },
+  "title": "RallyHub Venue Admin Redesign",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1640, "title": "Overview", "expand": "fill" },
+    "Calendar.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1080, "title": "Calendar", "expand": "fill" },
+    "Bookings.dc.html": { "x": 0, "y": 1760, "w": 1440, "h": 1160, "title": "Bookings", "expand": "fill" },
+    "OpenPlay.dc.html": { "x": 1520, "y": 1760, "w": 1440, "h": 1160, "title": "Open Play", "expand": "fill" },
+    "Courts.dc.html": { "x": 0, "y": 3040, "w": 1440, "h": 1160, "title": "Courts", "expand": "fill" },
+    "Rates.dc.html": { "x": 1520, "y": 3040, "w": 1440, "h": 1560, "title": "Rates and hours", "expand": "fill" },
+    "Team.dc.html": { "x": 0, "y": 4720, "w": 1440, "h": 1060, "title": "Team", "expand": "fill" },
+    "Settings.dc.html": { "x": 1520, "y": 4720, "w": 1440, "h": 1360, "title": "Venue settings", "expand": "fill" },
+    "Payments.dc.html": { "x": 0, "y": 6200, "w": 1440, "h": 1240, "title": "Payments", "expand": "fill" },
+    "PaymentSettings.dc.html": { "x": 1520, "y": 6200, "w": 1440, "h": 1080, "title": "Payment settings", "expand": "fill" }
+  },
+  "order": [
+    "Main.dc.html",
+    "Calendar.dc.html",
+    "Bookings.dc.html",
+    "OpenPlay.dc.html",
+    "Courts.dc.html",
+    "Rates.dc.html",
+    "Team.dc.html",
+    "Settings.dc.html",
+    "Payments.dc.html",
+    "PaymentSettings.dc.html"
+  ],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "RallyHub venue admin, redesigned", "kind": "title1", "maxW": 2960 }
+  },
+  "designSystems": []
+}

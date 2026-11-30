@@ -2,213 +2,154 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  CalendarIcon,
-  CreditCardIcon,
-  LayoutDashboardIcon,
-  LayoutGridIcon,
-  ListIcon,
-  SettingsIcon,
-  TagIcon,
-  UserIcon,
-  UsersIcon,
-} from "lucide-react"
+import { ArrowUpRightIcon, CircleHelpIcon } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-import { AccountMenu } from "@/components/auth/account-menu"
-import { useDashboardUser } from "@/components/dashboard/dashboard-user-provider"
-import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import { RallyHubLogo } from "@/components/site/shell/logo"
+import {
+  NAV_GROUPS,
+  PAYMENTS_PATH,
+  SETTINGS_ITEM,
+  isActivePath,
+  type NavItem,
+} from "@/components/venue-admin/shell/nav-config"
+import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import { VenueSwitcher } from "@/components/venue-admin/shell/venue-switcher"
+import { ComingSoonBadge } from "@/components/venue-admin/ui/coming-soon-badge"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
-function BrandMark() {
+const NAV_CLASS =
+  "flex h-[38px] whitespace-nowrap items-center gap-[11px] rounded-lg px-2.5 font-medium text-muted-foreground outline-none transition-colors hover:bg-tray hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+
+function BrandMark({ href }: { href: string }): React.JSX.Element {
   return (
     <Link
       aria-label="RallyHub dashboard home"
-      className="flex items-center rounded-lg px-2 text-hero-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      href="/venue-admin"
+      className="flex items-center rounded-lg px-2 pb-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+      href={href}
     >
-      <RallyHubLogo className="text-lg md:text-lg" size={32} />
+      <RallyHubLogo
+        className="gap-[9px] text-[20px] font-bold tracking-[-0.02em] md:gap-[9px] md:text-[20px]"
+        size={22}
+      />
     </Link>
   )
 }
 
 function NavLink({
+  item,
   active,
-  badge,
-  children,
   href,
-  icon: Icon,
+  count,
   onNavigate,
 }: {
+  item: NavItem
   active: boolean
-  badge?: number
-  children: string
   href: string
-  icon: typeof LayoutDashboardIcon
+  count?: number
   onNavigate?: () => void
-}) {
+}): React.JSX.Element {
+  const Icon = item.icon
   return (
     <Link
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted transition-colors outline-none hover:bg-hero-foreground/10 hover:text-hero-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-        active && "bg-hero-foreground/10 text-hero-foreground"
+        NAV_CLASS,
+        active &&
+          "bg-primary-soft font-semibold text-primary-soft-foreground hover:bg-primary-soft hover:text-primary-soft-foreground"
       )}
       href={href}
       onClick={onNavigate}
     >
       <Icon aria-hidden="true" className="size-[18px]" />
-      <span className="flex-1">{children}</span>
-      {badge ? (
+      {item.label}
+      {count ? (
         <span
-          aria-label={`${badge} payments to verify`}
-          className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-ball px-1.5 text-xs font-semibold text-ball-foreground tabular-nums"
+          className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-on-bad tabular-nums"
         >
-          {badge}
+          <span aria-hidden="true">{count}</span>
+          <span className="sr-only">{count} payments to verify</span>
         </span>
       ) : null}
     </Link>
   )
 }
 
-type NavItem = {
-  label: string
-  path: string
-  icon: typeof LayoutDashboardIcon
-  exact?: boolean
-  /** False until the page ships; shown disabled rather than as a dead link. */
-  ready: boolean
-}
-
-const NAV: NavItem[] = [
-  {
-    label: "Overview",
-    path: "/venue-admin",
-    icon: LayoutDashboardIcon,
-    exact: true,
-    ready: true,
-  },
-  {
-    label: "Calendar",
-    path: "/venue-admin/calendar",
-    icon: CalendarIcon,
-    ready: true,
-  },
-  {
-    label: "Bookings",
-    path: "/venue-admin/bookings",
-    icon: ListIcon,
-    ready: true,
-  },
-  {
-    label: "Payments",
-    path: "/venue-admin/payments",
-    icon: CreditCardIcon,
-    ready: true,
-  },
-  {
-    label: "Courts",
-    path: "/venue-admin/courts",
-    icon: LayoutGridIcon,
-    ready: true,
-  },
-  {
-    label: "Rates and hours",
-    path: "/venue-admin/rates",
-    icon: TagIcon,
-    ready: true,
-  },
-  {
-    label: "Open Play",
-    path: "/venue-admin/open-play",
-    icon: UsersIcon,
-    ready: true,
-  },
-  { label: "Team", path: "/venue-admin/team", icon: UserIcon, ready: true },
-  { label: "Settings", path: "/settings", icon: SettingsIcon, ready: true },
-]
-
-function SoonItem({
-  children,
-  icon: Icon,
-}: {
-  children: string
-  icon: typeof LayoutDashboardIcon
-}) {
+function LiveCard(): React.JSX.Element | null {
+  const { venue } = useSelectedVenue()
+  if (!venue || venue.status === "PENDING") return null
   return (
-    <div
-      aria-disabled="true"
-      className="flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm font-medium text-hero-muted/60"
-    >
-      <Icon aria-hidden="true" className="size-[18px]" />
-      <span className="flex-1">{children}</span>
-      <span className="rounded-full border border-hero-foreground/20 px-2 py-0.5 text-[11px] font-medium text-hero-muted/70">
-        Soon
-      </span>
-    </div>
-  )
-}
-
-/** Shared by the desktop sidebar and the mobile menu. */
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname()
-  const user = useDashboardUser()
-  const { venue, venues } = useSelectedVenue()
-  const dashboard = useVenueDashboard(venue?.id)
-  const toVerify = dashboard.data?.kpis.paymentsToVerify.count ?? 0
-  const href = (path: string) => withVenueParam(path, venue?.id, venues.length)
-
-  return (
-    <div className="flex h-full flex-col gap-6">
-      <BrandMark />
-      <VenueSwitcher />
-      <nav aria-label="Venue workspace" className="flex flex-1 flex-col gap-1">
-        {NAV.map((item) =>
-          item.ready ? (
-            <NavLink
-              active={
-                item.exact
-                  ? pathname === item.path
-                  : pathname.startsWith(item.path)
-              }
-              badge={
-                item.path === "/venue-admin/payments" ? toVerify : undefined
-              }
-              href={href(item.path)}
-              icon={item.icon}
-              key={item.path}
-              onNavigate={onNavigate}
-            >
-              {item.label}
-            </NavLink>
-          ) : (
-            <SoonItem icon={item.icon} key={item.path}>
-              {item.label}
-            </SoonItem>
-          )
-        )}
-      </nav>
-      <div className="flex items-center gap-3 border-t border-hero-foreground/15 px-1 pt-4">
-        <AccountMenu
-          contentClassName="site-theme font-workspace"
-          email={user.email}
-          imageUrl={user.imageUrl}
-          name={user.name}
-          settingsHref={href("/settings")}
-        />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-hero-foreground">
-            {user.name}
-          </p>
-          <p className="truncate text-xs text-hero-muted">{user.email}</p>
-        </div>
+    <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-surface-2 p-3 text-[12.5px]">
+      <span
+        aria-hidden="true"
+        className="mt-[5px] size-2 shrink-0 rounded-full bg-ok shadow-[0_0_0_4px_var(--ok-soft)]"
+      />
+      <div>
+        <b className="block font-semibold">Venue is live</b>
+        <Link
+          className="inline-flex items-center gap-1 font-medium text-primary-soft-foreground"
+          href={`/venues/${venue.slug}`}
+        >
+          View public page
+          <ArrowUpRightIcon aria-hidden="true" className="size-[15px]" />
+        </Link>
       </div>
     </div>
   )
 }
 
-export { BrandMark, SidebarBody }
+/** Shared by the desktop sidebar and the mobile menu. */
+function SidebarBody({ onNavigate }: { onNavigate?: () => void }): React.JSX.Element {
+  const pathname = usePathname()
+  const { venue, venues } = useSelectedVenue()
+  const dashboard = useVenueDashboard(venue?.id)
+  const toVerify = dashboard.data?.kpis.paymentsToVerify.count ?? 0
+  const href = (path: string): string =>
+    withVenueParam(path, venue?.id, venues.length)
+
+  return (
+    <div className="flex h-full flex-col gap-0.5">
+      <BrandMark href={href("/venue-admin")} />
+      <VenueSwitcher />
+      <nav aria-label="Venue workspace" className="flex flex-col gap-0.5">
+        {NAV_GROUPS.map((group) => (
+          <div className="flex flex-col gap-0.5" key={group.heading}>
+            <div className="px-2.5 pt-4 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
+              {group.heading}
+            </div>
+            {group.items.map((item) => (
+              <NavLink
+                active={isActivePath(item, pathname)}
+                count={item.path === PAYMENTS_PATH ? toVerify : undefined}
+                href={href(item.path)}
+                item={item}
+                key={item.path}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="min-h-6 flex-1" />
+      <NavLink
+        active={isActivePath(SETTINGS_ITEM, pathname)}
+        href={href(SETTINGS_ITEM.path)}
+        item={SETTINGS_ITEM}
+        onNavigate={onNavigate}
+      />
+      <div
+        className={cn(NAV_CLASS, "cursor-not-allowed hover:bg-transparent hover:text-muted-foreground")}
+      >
+        <CircleHelpIcon aria-hidden="true" className="size-[18px]" />
+        <span className="sr-only">Help center, coming soon</span>
+        <span aria-hidden="true">Help center</span>
+        <ComingSoonBadge className="ml-auto" />
+      </div>
+      <LiveCard />
+    </div>
+  )
+}
+
+export { SidebarBody }

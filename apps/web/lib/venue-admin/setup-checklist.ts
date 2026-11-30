@@ -54,6 +54,37 @@ function setupSummary(steps: readonly SetupStep[]): {
   return { done, total: steps.length, complete: done === steps.length }
 }
 
+const NEXT_TEXT: Record<SetupStep["id"] | "photos", string> = {
+  courts: "add a court",
+  rates: "set your hourly rate",
+  qr: "upload your payment QR",
+  photos: "add venue photos to your public page",
+}
+
+/**
+ * Progress for a live venue: the three required steps plus a cover photo,
+ * which the API does not require but a public page needs. `next` is the
+ * first open step, phrased for "Next: ...".
+ */
+function profileProgress(inputs: SetupInputs & { hasCover: boolean }): {
+  done: number
+  total: number
+  next: string | null
+} {
+  const steps = [
+    ...setupSteps(inputs).map((step) => ({
+      done: step.done,
+      next: NEXT_TEXT[step.id],
+    })),
+    { done: inputs.hasCover, next: NEXT_TEXT.photos },
+  ]
+  return {
+    done: steps.filter((step) => step.done).length,
+    total: steps.length,
+    next: steps.find((step) => !step.done)?.next ?? null,
+  }
+}
+
 type LiveState = { sawPending: boolean; dismissed: boolean }
 
 /**
@@ -64,5 +95,5 @@ function showLiveNotice(status: string, state: LiveState): boolean {
   return status === "ACTIVE" && state.sawPending && !state.dismissed
 }
 
-export { setupSteps, setupSummary, showLiveNotice }
+export { profileProgress, setupSteps, setupSummary, showLiveNotice }
 export type { LiveState, SetupInputs, SetupStep }

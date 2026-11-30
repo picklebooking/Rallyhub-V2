@@ -44,17 +44,6 @@ function combinedWindow(
   }
 }
 
-/** "23 Nov to 29 Nov" for the week heading. */
-function weekLabel(from: string, to: string): string {
-  const fmt = (date: string) =>
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "UTC",
-      day: "numeric",
-      month: "short",
-    }).format(new Date(`${date}T00:00:00Z`))
-  return `${fmt(from)} to ${fmt(to)}`
-}
-
 function dayHeading(date: string): { weekday: string; dayOfMonth: string } {
   const d = new Date(`${date}T00:00:00Z`)
   return {
@@ -66,4 +55,4 @@ function dayHeading(date: string): { weekday: string; dayOfMonth: string } {
   }
 }
 
-export { combinedWindow, dayHeading, weekLabel, weekRange, weekStart }
+export { combinedWindow, dayHeading, weekRange }

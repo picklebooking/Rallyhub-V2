@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   ProofUploadUrlRequest,
+  PutVenuePaymentSettingsRequest,
   UpdateVenueRequest,
 } from "@workspace/shared"
 import { toast } from "sonner"
@@ -12,6 +13,7 @@ import {
   getVenue,
   getVenueImages,
   getVenueImageUploadUrl,
+  putPaymentSettings,
   removeVenueImage,
   saveVenueImage,
   updateVenue,
@@ -71,5 +73,21 @@ export function useChangeVenueImage(id: string, kind: VenueImageKind) {
       toast.success(kind === "cover" ? "Cover photo updated" : "Logo updated")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+/** Rates save without its own toast; the Rates and hours page reports both saves. */
+export function useSaveRates(venueId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: PutVenuePaymentSettingsRequest) =>
+      putPaymentSettings(venueId, body),
+    retry: false,
+    onSuccess: (data) => {
+      // Same key as usePaymentSettings in use-venue-admin.ts.
+      client.setQueryData(["payment-settings", venueId], data)
+      // Saving rates can complete setup, which activates the venue server-side.
+      void client.invalidateQueries({ queryKey: ["managed-venues"] })
+    },
   })
 }
