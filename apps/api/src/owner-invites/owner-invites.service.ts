@@ -122,7 +122,12 @@ export class OwnerInvitesService {
         actor: { ...actor, email },
         input: normalized.value,
       });
-      if (outcome.kind === 'REDEEMED') return outcome.response;
+      if (outcome.kind === 'REDEEMED') {
+        this.logger.log(
+          `Owner invite ${invite.id} redeemed by actor ${actor.id} for tenant ${outcome.response.tenantId}.`,
+        );
+        return outcome.response;
+      }
 
       const current = await this.repository.findByTokenHash(tokenHash);
       if (!current)

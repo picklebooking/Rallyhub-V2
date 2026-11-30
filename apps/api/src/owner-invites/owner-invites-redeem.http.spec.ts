@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
+import { jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
 import type {
   CreateOwnerInviteResponse,
@@ -144,11 +146,19 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
 
   it('redeems into an active tenant, a tenant-wide owner and a pending venue', async () => {
     const invite = await mint();
+    const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     const created = await redeem(
       owner,
       invite.token,
       `north-${randomUUID().slice(0, 8)}`,
     );
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `Owner invite ${invite.id} redeemed by actor ${owner.userId} for tenant ${created.tenantId}.`,
+      ),
+    );
+    expect(log.mock.calls.flat().join(' ')).not.toContain(invite.token);
+    log.mockRestore();
     expect(created.venue).toMatchObject({ name: 'Northside Club' });
     const tenant = await fixtures.db.tenant.findUniqueOrThrow({
       where: { id: created.tenantId },
