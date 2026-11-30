@@ -192,7 +192,7 @@ function OnboardForm({ token }: { token: string }) {
             {formError}
           </p>
         ) : null}
-        <Button className={PRIMARY} disabled={redeem.isPending} type="submit">
+        <Button className={PRIMARY} isLoading={redeem.isPending} type="submit">
           {redeem.isPending ? "Setting up…" : "Set up my venue"}
         </Button>
       </FieldGroup>

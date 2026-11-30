@@ -27,6 +27,7 @@ import { usePublicVenues } from "@/hooks/public/use-public-venues"
 
 import { SoloCard } from "./filter-panel"
 import { VenueGridCard } from "./venue-grid-card"
+import { VenueGridSkeleton } from "./venue-grid-skeleton"
 
 const PAGE_SIZE = 12
 
@@ -45,7 +46,7 @@ function AreaChips({
     <button
       aria-pressed={area === value}
       className={cn(
-        "shrink-0 rounded-full border px-4 py-2.5 text-sm font-medium whitespace-nowrap outline-none transition-[transform,background-color,color] duration-300 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
+        "shrink-0 rounded-full border px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-[transform,background-color,color] duration-300 outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
         area === value
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-card text-foreground"
@@ -93,15 +94,21 @@ function MarketplacePage() {
 
   const [sort, setSort] = useState<Sort>("rec")
   const [maxPrice, setMaxPrice] = useState<number | null>(null)
-  const rates = venues.flatMap((v) => (v.hourlyRate !== null ? [Number(v.hourlyRate)] : []))
+  const rates = venues.flatMap((v) =>
+    v.hourlyRate !== null ? [Number(v.hourlyRate)] : []
+  )
   const rateMin = rates.length ? Math.floor(Math.min(...rates) / 10) * 10 : 0
   const rateMax = rates.length ? Math.ceil(Math.max(...rates) / 10) * 10 : 0
   const priceCap = maxPrice ?? rateMax
   const results = filterVenues(venues, filters)
     .filter((v) => v.hourlyRate === null || Number(v.hourlyRate) <= priceCap)
     .sort((a, b) => {
-      if (sort === "lo") return Number(a.hourlyRate ?? Infinity) - Number(b.hourlyRate ?? Infinity)
-      if (sort === "hi") return Number(b.hourlyRate ?? -1) - Number(a.hourlyRate ?? -1)
+      if (sort === "lo")
+        return (
+          Number(a.hourlyRate ?? Infinity) - Number(b.hourlyRate ?? Infinity)
+        )
+      if (sort === "hi")
+        return Number(b.hourlyRate ?? -1) - Number(a.hourlyRate ?? -1)
       if (sort === "ct") return b.courtCount - a.courtCount
       return 0
     })
@@ -156,7 +163,10 @@ function MarketplacePage() {
             }}
             role="search"
           >
-            <RiSearchLine aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+            <RiSearchLine
+              aria-hidden="true"
+              className="size-5 shrink-0 text-muted-foreground"
+            />
             <input
               aria-label="Search venues or areas"
               className="min-w-0 flex-1 bg-transparent py-3 text-base font-medium outline-none placeholder:text-muted-foreground"
@@ -166,7 +176,7 @@ function MarketplacePage() {
               value={draftQuery}
             />
             <button
-              className="min-h-11 shrink-0 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="min-h-11 shrink-0 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
               type="submit"
             >
               Search
@@ -201,7 +211,9 @@ function MarketplacePage() {
                   type="range"
                   value={priceCap}
                 />
-                <output className="min-w-12 text-right tabular-nums">₱{priceCap}</output>
+                <output className="min-w-12 text-right tabular-nums">
+                  ₱{priceCap}
+                </output>
               </label>
             ) : null}
             <select
@@ -220,7 +232,10 @@ function MarketplacePage() {
 
         <section className="mt-8 flex min-w-0 flex-col gap-5">
           {venuesQuery.isPending ? (
-            <p role="status">Loading venues…</p>
+            <VenueGridSkeleton
+              className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]"
+              count={6}
+            />
           ) : venuesQuery.isError ? (
             <div role="alert" className="flex flex-col items-start gap-3">
               <p>Couldn&apos;t load venues.</p>

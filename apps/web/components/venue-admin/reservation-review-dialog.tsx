@@ -76,8 +76,7 @@ function ReviewBody({
 
   const timezone = reservation.venue.timezone
   const held = reservation.status === "AWAITING_PAYMENT"
-  const canResolve =
-    reservation.status === "PAYMENT_SUBMITTED" || held
+  const canResolve = reservation.status === "PAYMENT_SUBMITTED" || held
   const slotTaken =
     resolve.error instanceof ReservationApiError &&
     isSlotTakenError(resolve.error.code)
@@ -111,7 +110,7 @@ function ReviewBody({
       <div className="space-y-4 text-sm">
         <section aria-label="Booked slots">
           <h3 className="mb-1.5 font-medium">Slots</h3>
-          <ul className="divide-border divide-y rounded-lg border">
+          <ul className="divide-y divide-border rounded-lg border">
             {reservation.items.map((item) => (
               <li
                 className="flex items-center justify-between gap-3 px-3 py-2"
@@ -119,7 +118,7 @@ function ReviewBody({
               >
                 <span className="min-w-0">
                   <span className="block font-medium">{item.courtName}</span>
-                  <span className="text-muted-foreground block">
+                  <span className="block text-muted-foreground">
                     {formatReservationTime(item.start, timezone)} ·{" "}
                     {item.durationHours} hr
                   </span>
@@ -144,7 +143,7 @@ function ReviewBody({
           {reservation.proof.hasReceipt ? (
             <Button
               className="mt-2"
-              disabled={receipt.isPending}
+              isLoading={receipt.isPending}
               onClick={() => receipt.mutate(reservation.reference)}
               size="sm"
               type="button"
@@ -203,7 +202,7 @@ function ReviewBody({
                 Back
               </Button>
               <Button
-                disabled={resolve.isPending}
+                isLoading={resolve.isPending}
                 onClick={() => run("reject")}
                 type="button"
                 variant="destructive"
@@ -223,7 +222,8 @@ function ReviewBody({
                 Reject
               </Button>
               <Button
-                disabled={resolve.isPending || slotTaken}
+                disabled={slotTaken}
+                isLoading={resolve.isPending}
                 onClick={() => run("confirm")}
                 type="button"
               >

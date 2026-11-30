@@ -2,7 +2,11 @@
 
 import Link from "next/link"
 import type { ListOpenPlayQuery } from "@workspace/shared"
-import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import {
   Empty,
@@ -11,9 +15,9 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
+import { OpenPlayGridSkeleton } from "@/components/open-play/open-play-card-skeleton"
 import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
 import { useJoinOpenPlay } from "@/hooks/open-play/use-open-play-mutations"
 import { authClient } from "@/lib/auth/auth-client"
@@ -24,19 +28,17 @@ type OpenPlayListProps = {
   onPageChange: (page: number) => void
 }
 
-function OpenPlayList({ query, onVenueClick, onPageChange }: OpenPlayListProps) {
+function OpenPlayList({
+  query,
+  onVenueClick,
+  onPageChange,
+}: OpenPlayListProps) {
   const { data, isPending, isError, refetch } = useOpenPlayListings(query)
   const { data: session } = authClient.useSession()
   const join = useJoinOpenPlay()
 
   if (isPending) {
-    return (
-      <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]" aria-busy="true">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-56 w-full rounded-[26px]" />
-        ))}
-      </div>
-    )
+    return <OpenPlayGridSkeleton count={4} />
   }
 
   if (isError) {
@@ -79,40 +81,50 @@ function OpenPlayList({ query, onVenueClick, onPageChange }: OpenPlayListProps) 
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-      {data.items.map((listing) => (
-        <OpenPlayCard
-          key={listing.id}
-          listing={listing}
-          onVenueClick={onVenueClick}
-          action={
-            listing.isFull ? (
-              <Button disabled>Full</Button>
-            ) : session ? (
-              <Button
-                disabled={join.isPending && join.variables === listing.id}
-                onClick={() => join.mutate(listing.id)}
-              >
-                Join
-              </Button>
-            ) : (
-              <Button asChild variant="outline">
-                <Link href="/sign-in">Sign in to join</Link>
-              </Button>
-            )
-          }
-        />
-      ))}
+      <div className="grid [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))] gap-5">
+        {data.items.map((listing) => (
+          <OpenPlayCard
+            key={listing.id}
+            listing={listing}
+            onVenueClick={onVenueClick}
+            action={
+              listing.isFull ? (
+                <Button disabled>Full</Button>
+              ) : session ? (
+                <Button
+                  isLoading={join.isPending && join.variables === listing.id}
+                  onClick={() => join.mutate(listing.id)}
+                >
+                  Join
+                </Button>
+              ) : (
+                <Button asChild variant="outline">
+                  <Link href="/sign-in">Sign in to join</Link>
+                </Button>
+              )
+            }
+          />
+        ))}
       </div>
       <div className="flex items-center justify-between pt-2">
-        <span className="text-muted-foreground text-sm">
+        <span className="text-sm text-muted-foreground">
           Page {data.page} of {lastPage}
         </span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={data.page <= 1} onClick={() => onPageChange(data.page - 1)}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={data.page <= 1}
+            onClick={() => onPageChange(data.page - 1)}
+          >
             Previous
           </Button>
-          <Button variant="outline" size="sm" disabled={data.page >= lastPage} onClick={() => onPageChange(data.page + 1)}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={data.page >= lastPage}
+            onClick={() => onPageChange(data.page + 1)}
+          >
             Next
           </Button>
         </div>

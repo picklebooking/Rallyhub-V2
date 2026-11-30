@@ -149,12 +149,13 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
     >
       <Button
         className="h-[54px] w-full gap-2.5 rounded-2xl border-input bg-background text-[15px] font-semibold text-foreground hover:bg-muted min-[860px]:h-[52px] min-[860px]:rounded-[14px]"
-        disabled={form.formState.isSubmitting || googleIsPending}
+        disabled={form.formState.isSubmitting}
+        isLoading={googleIsPending}
         onClick={handleGoogleSignIn}
         type="button"
         variant="outline"
       >
-        <GoogleIcon className="size-[18px]" />
+        {googleIsPending ? null : <GoogleIcon className="size-[18px]" />}
         {googleIsPending
           ? "Connecting to Google…"
           : isSignUp
@@ -255,7 +256,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
             ? "bg-ball text-ball-foreground hover:bg-ball/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90"
         }`}
-        disabled={form.formState.isSubmitting}
+        isLoading={form.formState.isSubmitting}
         type="submit"
       >
         {form.formState.isSubmitting
