@@ -3,7 +3,6 @@
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { BrandThemeSettings } from "@/components/dashboard/brand-theme-settings"
 import { VenueDetailsForm } from "./venue-details-form"
 import { VenuePhotos } from "./venue-photos"
 
@@ -30,25 +29,11 @@ function SettingsPage() {
           </Button>
         </div>
       ) : venue ? (
-        <div className="max-w-6xl space-y-10">
+        <div className="max-w-6xl">
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
             <VenueDetailsForm key={venue.id} venueId={venue.id} />
             <VenuePhotos key={`${venue.id}-photos`} venueId={venue.id} />
           </div>
-          <section aria-labelledby="appearance-heading" className="space-y-3">
-            <div>
-              <h2
-                className="font-heading text-xl font-semibold"
-                id="appearance-heading"
-              >
-                Dashboard appearance
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Choose the colors shown in this browser.
-              </p>
-            </div>
-            <BrandThemeSettings />
-          </section>
         </div>
       ) : (
         <p className="text-muted-foreground">
