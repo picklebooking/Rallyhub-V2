@@ -73,6 +73,25 @@ describe('computeDayAvailability', () => {
       'available',
     );
   });
+  it('marks only the overlapping court hour closed for a timed closure', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      occupied: [
+        {
+          courtId: 'court',
+          start: new Date('2026-12-01T02:30:00Z'),
+          end: new Date('2026-12-01T03:00:00Z'),
+          kind: 'closed',
+        },
+      ],
+    });
+    expect(court.slots.find((slot) => slot.startMinute === 600)?.state).toBe(
+      'closed',
+    );
+    expect(court.slots.find((slot) => slot.startMinute === 660)?.state).toBe(
+      'available',
+    );
+  });
   it('opening at 06:30 yields 07:00 as first slot', () => {
     expect(
       computeDayAvailability({ ...args, rules: rulesWithWindow(390, 0) })[0]

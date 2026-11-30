@@ -39,12 +39,15 @@ export class VenueScheduleService {
     const range = resolveVenueDateRange(from, to, venue.timezone);
     const now = new Date();
     // Load all requested days in one venue-scoped schedule query.
-    const schedules = await this.repository.listDashboardSchedules(
-      venueId,
-      range.start,
-      range.end,
-      now,
-    );
+    const [schedules, closures] = await Promise.all([
+      this.repository.listDashboardSchedules(
+        venueId,
+        range.start,
+        range.end,
+        now,
+      ),
+      this.repository.listClosures(venueId, range.start, range.end),
+    ]);
     const items = dashboardItemsFromSchedules(schedules);
 
     return {
@@ -60,15 +63,32 @@ export class VenueScheduleService {
               endMinute: venueWindow.closesAtMinute,
             }
           : null;
+        const window = dayWindow(date, venue.timezone);
         return {
           date: formatDate(date),
           openWindow,
-          courts: buildCourtBlocks(
-            items,
-            venue.courts,
-            dayWindow(date, venue.timezone),
-            now,
-          ),
+          closures: closures
+            .filter(
+              (closure) =>
+                closure.startsAt < window.end && closure.endsAt > window.start,
+            )
+            .map((closure) => ({
+              id: closure.id,
+              venueId: closure.venueId,
+              scope: closure.scope,
+              courtIds: closure.courtIds,
+              reason: closure.reason,
+              note: closure.note,
+              localDate: closure.localDate,
+              allDay: closure.allDay,
+              startsAt: closure.startsAt.toISOString(),
+              endsAt: closure.endsAt.toISOString(),
+              createdById: closure.createdById,
+              updatedById: closure.updatedById,
+              createdAt: closure.createdAt.toISOString(),
+              updatedAt: closure.updatedAt.toISOString(),
+            })),
+          courts: buildCourtBlocks(items, venue.courts, window, now),
         };
       }),
     };

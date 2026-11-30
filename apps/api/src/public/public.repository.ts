@@ -97,7 +97,33 @@ export class PublicRepository {
     const publicGames = new Set(
       games.map((g) => `${g.courtId}:${g.referenceId}`),
     );
-    return schedules.map((s) => ({
+    const closures = await this.prisma.db.venueClosure.findMany({
+      where: {
+        venueId,
+        removedAt: null,
+        startsAt: { lt: end },
+        endsAt: { gt: start },
+      },
+      select: { scope: true, courtIds: true, startsAt: true, endsAt: true },
+    });
+    const courts = closures.some((closure) => closure.scope === 'VENUE')
+      ? await this.prisma.db.court.findMany({
+          where: { venueId },
+          select: { id: true },
+        })
+      : [];
+    const closed = closures.flatMap((closure) =>
+      (closure.scope === 'VENUE'
+        ? courts.map((court) => court.id)
+        : closure.courtIds
+      ).map((courtId) => ({
+        courtId,
+        start: closure.startsAt,
+        end: closure.endsAt,
+        kind: 'closed' as const,
+      })),
+    );
+    const booked: OccupiedRange[] = schedules.map((s) => ({
       courtId: s.courtId,
       start: s.bookedDate,
       end: s.dateTimeVacant,
@@ -107,5 +133,6 @@ export class PublicRepository {
           ? 'held'
           : 'booked',
     }));
+    return [...booked, ...closed];
   }
 }

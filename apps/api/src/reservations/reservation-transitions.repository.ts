@@ -247,6 +247,21 @@ export class ReservationTransitionsRepository {
         })
       )
         throw new TransitionRejected({ kind: 'SLOT_TAKEN_AFTER_EXPIRY' });
+      if (
+        await tx.venueClosure.count({
+          where: {
+            venueId: current.venueId,
+            removedAt: null,
+            startsAt: { lt: schedule.dateTimeVacant },
+            endsAt: { gt: schedule.bookedDate },
+            OR: [
+              { scope: 'VENUE' },
+              { scope: 'COURTS', courtIds: { has: schedule.courtId } },
+            ],
+          },
+        })
+      )
+        throw new TransitionRejected({ kind: 'NOT_BOOKABLE' });
     }
   }
 }
