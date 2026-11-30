@@ -27,7 +27,7 @@ function SetupChecklist({
   // Setup progress is a nicety; if either read fails, stay out of the way.
   if (courts.isError || payment.isError) return null
 
-  if (!courts.data || !payment.data) {
+  if (courts.isPending || payment.isPending || !courts.data || !payment.data) {
     return (
       <Skeleton
         aria-label="Loading setup steps"

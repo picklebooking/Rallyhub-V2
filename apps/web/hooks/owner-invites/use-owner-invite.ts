@@ -1,7 +1,8 @@
 "use client"
 
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { RedeemOwnerInviteRequest } from "@workspace/shared"
+import { managedVenuesKey } from "@/hooks/venue-admin/use-venue-admin"
 import {
   OwnerInviteApiError,
   previewOwnerInvite,
@@ -21,9 +22,14 @@ function useInvitePreview(token: string | null) {
 }
 
 function useRedeemInvite() {
+  const client = useQueryClient()
   return useMutation({
     mutationFn: (body: RedeemOwnerInviteRequest) => redeemOwnerInvite(body),
     retry: false,
+    // The new business must show up in the workspace on arrival. The list is
+    // cached for minutes (possibly as an empty list), so refetch before the
+    // caller navigates; mutateAsync waits for this to settle.
+    onSuccess: () => client.invalidateQueries({ queryKey: managedVenuesKey }),
   })
 }
 

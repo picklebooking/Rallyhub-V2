@@ -67,8 +67,11 @@ function OnboardForm({ token }: { token: string }) {
   async function onSubmit(values: OnboardValues) {
     setFormError(null)
     try {
-      await redeem.mutateAsync(toRedeemRequest(token, values))
-      router.replace("/venue-admin")
+      const created = await redeem.mutateAsync(toRedeemRequest(token, values))
+      // Select the new venue; an existing owner would otherwise land on their first one.
+      router.replace(
+        `/venue-admin?venue=${encodeURIComponent(created.venue.id)}`
+      )
       router.refresh()
     } catch (failure: unknown) {
       const code = failure instanceof OwnerInviteApiError ? failure.code : null
