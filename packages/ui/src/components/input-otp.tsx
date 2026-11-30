@@ -4,7 +4,7 @@ import * as React from "react"
 import { OTPInput, OTPInputContext } from "input-otp"
 
 import { cn } from "@workspace/ui/lib/utils"
-import { RiSubtractLine } from "@remixicon/react"
+import { MinusIcon } from "lucide-react"
 
 function InputOTP({
   className,
@@ -78,7 +78,7 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
       role="separator"
       {...props}
     >
-      <RiSubtractLine
+      <MinusIcon
       />
     </div>
   )

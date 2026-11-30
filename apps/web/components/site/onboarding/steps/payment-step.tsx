@@ -1,11 +1,7 @@
 "use client"
 
 import { motion, useReducedMotion } from "framer-motion"
-import {
-  RiBankCardLine,
-  RiQrCodeLine,
-  type RemixiconComponentType,
-} from "@remixicon/react"
+import { CreditCardIcon, QrCodeIcon, type LucideIcon } from "lucide-react"
 import { Controller, useFormContext } from "react-hook-form"
 import type { VenuePaymentMode } from "@workspace/shared"
 
@@ -28,7 +24,7 @@ type PaymentOption = {
   value: VenuePaymentMode
   title: string
   description: string
-  icon: RemixiconComponentType
+  icon: LucideIcon
   available: boolean
 }
 
@@ -38,7 +34,7 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     title: "Manual QR",
     description:
       "Upload your own payment QR. Players scan it to pay, then upload their proof of payment for you to confirm.",
-    icon: RiQrCodeLine,
+    icon: QrCodeIcon,
     available: true,
   },
   {
@@ -46,7 +42,7 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     title: "PayMongo",
     description:
       "Players pay with GCash, Maya and QR Ph. You create your own PayMongo account and add your API keys later in venue settings.",
-    icon: RiBankCardLine,
+    icon: CreditCardIcon,
     available: PAYMONGO_AVAILABLE,
   },
 ]

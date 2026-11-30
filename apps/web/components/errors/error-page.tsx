@@ -2,7 +2,7 @@ import React, { useEffect } from "react"
 import { motion } from "framer-motion"
 import { fadeUp, staggerContainer } from "@/components/site/shell/motion-presets"
 import { Button } from "@workspace/ui/components/button"
-import { RiArrowLeftLine, RiRefreshLine } from "@remixicon/react"
+import { ArrowLeftIcon, RefreshCwIcon } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -53,7 +53,7 @@ const ErrorPage = ({
                   onClick={() => reset()}
                   className="h-11 gap-2 rounded-2xl px-6"
                 >
-                  <RiRefreshLine className="size-4" />
+                  <RefreshCwIcon className="size-4" />
                   Try again
                 </Button>
                 <Button
@@ -62,7 +62,7 @@ const ErrorPage = ({
                   className="h-11 rounded-2xl px-6"
                 >
                   <Link href="/" className="flex items-center gap-2">
-                    <RiArrowLeftLine className="size-4" />
+                    <ArrowLeftIcon className="size-4" />
                     Back to Home
                   </Link>
                 </Button>

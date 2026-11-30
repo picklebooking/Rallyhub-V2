@@ -1,6 +1,6 @@
 "use client"
 
-import { RiMailSendLine } from "@remixicon/react"
+import { MailCheckIcon } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -26,7 +26,7 @@ function CheckInbox({
           aria-hidden="true"
           className="flex size-14 items-center justify-center rounded-full bg-muted"
         >
-          <RiMailSendLine className="size-7" />
+          <MailCheckIcon className="size-7" />
         </span>
         <h1 className="font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] text-balance">
           Check your inbox

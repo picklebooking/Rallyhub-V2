@@ -3,11 +3,11 @@
 import type * as React from "react"
 import type { Table } from "@tanstack/react-table"
 import {
-  RiArrowLeftSLine,
-  RiArrowRightSLine,
-  RiSkipLeftLine,
-  RiSkipRightLine,
-} from "@remixicon/react"
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SkipBackIcon,
+  SkipForwardIcon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -77,7 +77,7 @@ function DataTablePagination<TData>({
             disabled={!table.getCanPreviousPage()}
           >
             <span className="sr-only">Go to first page</span>
-            <RiSkipLeftLine className="size-4" />
+            <SkipBackIcon className="size-4" />
           </Button>
           <Button
             variant="outline"
@@ -86,7 +86,7 @@ function DataTablePagination<TData>({
             disabled={!table.getCanPreviousPage()}
           >
             <span className="sr-only">Go to previous page</span>
-            <RiArrowLeftSLine className="size-4" />
+            <ChevronLeftIcon className="size-4" />
           </Button>
           <Button
             variant="outline"
@@ -95,7 +95,7 @@ function DataTablePagination<TData>({
             disabled={!table.getCanNextPage()}
           >
             <span className="sr-only">Go to next page</span>
-            <RiArrowRightSLine className="size-4" />
+            <ChevronRightIcon className="size-4" />
           </Button>
           <Button
             variant="outline"
@@ -105,7 +105,7 @@ function DataTablePagination<TData>({
             disabled={!table.getCanNextPage()}
           >
             <span className="sr-only">Go to last page</span>
-            <RiSkipRightLine className="size-4" />
+            <SkipForwardIcon className="size-4" />
           </Button>
         </div>
       </div>

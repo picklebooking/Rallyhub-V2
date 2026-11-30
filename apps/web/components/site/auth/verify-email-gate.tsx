@@ -1,6 +1,6 @@
 "use client"
 
-import { RiMailLine } from "@remixicon/react"
+import { MailIcon } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -27,7 +27,7 @@ function VerifyEmailGate({ backHref }: { backHref: string | null }) {
     return (
       <AuthStatusPage
         description="One moment while we check your account."
-        icon={<RiMailLine className="size-7" />}
+        icon={<MailIcon className="size-7" />}
         title="Checking your email"
       >
         {null}
@@ -39,7 +39,7 @@ function VerifyEmailGate({ backHref }: { backHref: string | null }) {
     return (
       <AuthStatusPage
         description="Sign in to continue your booking. We'll pick up where you left off."
-        icon={<RiMailLine className="size-7" />}
+        icon={<MailIcon className="size-7" />}
         title="Sign in first"
       >
         <Button asChild className={PRIMARY}>
@@ -61,7 +61,7 @@ function VerifyEmailGate({ backHref }: { backHref: string | null }) {
     return (
       <AuthStatusPage
         description="Your email is already verified. Head back and reserve your slots."
-        icon={<RiMailLine className="size-7" />}
+        icon={<MailIcon className="size-7" />}
         title="You're all set"
       >
         <Button asChild className={PRIMARY}>
@@ -74,7 +74,7 @@ function VerifyEmailGate({ backHref }: { backHref: string | null }) {
   return (
     <AuthStatusPage
       description={`Before you can reserve a court, confirm ${user.email}. Open the link we emailed you, then come back. Your selected slots are saved.`}
-      icon={<RiMailLine className="size-7" />}
+      icon={<MailIcon className="size-7" />}
       title="Verify your email first"
     >
       <ResendVerificationButton email={user.email} returnTo={backHref} />

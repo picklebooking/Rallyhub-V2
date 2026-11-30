@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { RiImageAddLine } from "@remixicon/react"
+import { ImagePlusIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -73,7 +73,7 @@ function ImageSlot({
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <RiImageAddLine aria-hidden="true" className="size-7" />
+            <ImagePlusIcon aria-hidden="true" className="size-7" />
             <span className="text-sm">
               {url ? "Preview unavailable" : `No ${title.toLowerCase()} yet`}
             </span>

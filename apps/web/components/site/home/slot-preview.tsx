@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -177,7 +177,7 @@ function SlotPreview() {
             tabIndex={picked.size === 0 ? -1 : 0}
           >
             Continue
-            <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </aside>
       </div>

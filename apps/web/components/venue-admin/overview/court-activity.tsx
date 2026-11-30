@@ -2,7 +2,7 @@
 
 import type { UseQueryResult } from "@tanstack/react-query"
 import Link from "next/link"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 import type { VenueDashboardResponse } from "@workspace/shared"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -74,7 +74,7 @@ function CourtActivity({
       href={calendarHref}
     >
       Full schedule in Calendar
-      <RiArrowRightLine aria-hidden="true" className="size-4" />
+      <ArrowRightIcon aria-hidden="true" className="size-4" />
     </Link>
   )
   const head = (note?: React.ReactNode) => (

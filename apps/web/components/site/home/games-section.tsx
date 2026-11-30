@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
 import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
@@ -55,7 +55,7 @@ function GamesSection() {
           href="/open-play"
         >
           Browse all games
-          <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
     </section>

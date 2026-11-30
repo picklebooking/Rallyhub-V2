@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { FormProvider, useForm, type FieldPath } from "react-hook-form"
 import { toast } from "sonner"
@@ -298,7 +298,7 @@ function OnboardWizard({ token }: { token: string }) {
                   type="submit"
                 >
                   {step === LAST ? "Create my venue" : "Continue"}
-                  <RiArrowRightLine
+                  <ArrowRightIcon
                     className="size-[18px] transition-transform duration-300 group-hover/next:translate-x-[3px]"
                     data-icon="inline-end"
                   />

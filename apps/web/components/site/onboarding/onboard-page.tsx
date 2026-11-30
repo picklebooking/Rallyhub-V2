@@ -1,6 +1,6 @@
 "use client"
 
-import { RiErrorWarningLine, RiStore2Line } from "@remixicon/react"
+import { CircleAlertIcon, StoreIcon } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -22,8 +22,8 @@ const SECONDARY =
 function OnboardPage({ token }: { token: string | null }) {
   const session = authClient.useSession()
   const preview = useInvitePreview(token)
-  const store = <RiStore2Line className="size-7" />
-  const warning = <RiErrorWarningLine className="size-7" />
+  const store = <StoreIcon className="size-7" />
+  const warning = <CircleAlertIcon className="size-7" />
 
   if (!token) {
     const problem = inviteProblem("INVITE_INVALID")

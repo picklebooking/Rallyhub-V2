@@ -1,4 +1,4 @@
-import { RiErrorWarningLine } from "@remixicon/react"
+import { CircleAlertIcon } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -12,7 +12,7 @@ function AuthErrorPage({ code }: { code?: string | null }) {
   return (
     <AuthStatusPage
       description={copy.description}
-      icon={<RiErrorWarningLine className="size-7" />}
+      icon={<CircleAlertIcon className="size-7" />}
       title={copy.title}
     >
       <Button

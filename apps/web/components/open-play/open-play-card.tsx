@@ -1,4 +1,4 @@
-import { RiUserLine } from "@remixicon/react"
+import { UserIcon } from "lucide-react"
 import type { OpenPlayListing } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -73,7 +73,7 @@ function OpenPlayCard({ listing, action, onVenueClick }: OpenPlayCardProps) {
             )}
             key={i}
           >
-            {filled ? <RiUserLine className="size-4" /> : "+"}
+            {filled ? <UserIcon className="size-4" /> : "+"}
           </span>
         ))}
         {listing.capacity > MAX_SEATS ? (

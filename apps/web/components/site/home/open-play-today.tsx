@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
 
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -71,10 +72,11 @@ function OpenPlayToday() {
             ) : null}
           </span>
           <Link
-            className="opacity-80 transition-opacity hover:opacity-100"
+            className="inline-flex items-center gap-1 opacity-80 transition-opacity hover:opacity-100"
             href="/open-play"
           >
-            See all →
+            See all
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
           </Link>
         </div>
         <div className="mt-4 flex overflow-x-auto [scrollbar-width:none]">

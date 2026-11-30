@@ -304,6 +304,13 @@ body:has(.site-theme) {
     @apply min-h-svh overflow-x-clip bg-background text-foreground;
     font-size: calc(1rem * var(--app-density-scale, 1));
     }
+  /* Lucide icons default to 24px; size them to the surrounding text unless a
+     size utility (size-4, h-5 w-5, ...) says otherwise. Utilities sit in a
+     later layer, so they still win. */
+  svg.lucide {
+    width: 1em;
+    height: 1em;
+    }
   /* Radix's react-remove-scroll-bar injects padding-right on body to
      compensate for a scrollbar it assumes body itself owns. Here `html`
      is the actual scrolling element, so that compensation is always

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
 
 function SoloCard() {
   return (
@@ -8,10 +9,11 @@ function SoloCard() {
         Join an Open Play session instead of booking a whole court.
       </span>
       <Link
-        className="inline-flex min-h-11 items-center text-sm font-bold text-primary outline-none focus-visible:underline"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-primary outline-none focus-visible:underline"
         href="/open-play"
       >
-        Browse Open Play →
+        Browse Open Play
+        <ArrowRightIcon aria-hidden="true" className="size-4" />
       </Link>
     </div>
   )

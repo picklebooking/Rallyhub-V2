@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RiCheckLine, RiCloseLine, RiExternalLinkLine } from "@remixicon/react"
+import { CheckIcon, ExternalLinkIcon, XIcon } from "lucide-react"
 import type { ListVenueReservationsResponse } from "@workspace/shared"
 
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
@@ -149,7 +149,7 @@ function ReviewBody({
               type="button"
               variant="outline"
             >
-              <RiExternalLinkLine data-icon="inline-start" />
+              <ExternalLinkIcon data-icon="inline-start" />
               {receipt.isPending ? "Opening…" : "View receipt"}
             </Button>
           ) : null}
@@ -207,7 +207,7 @@ function ReviewBody({
                 type="button"
                 variant="destructive"
               >
-                <RiCloseLine data-icon="inline-start" />
+                <XIcon data-icon="inline-start" />
                 {resolve.isPending ? "Rejecting…" : "Reject reservation"}
               </Button>
             </>
@@ -227,7 +227,7 @@ function ReviewBody({
                 onClick={() => run("confirm")}
                 type="button"
               >
-                <RiCheckLine data-icon="inline-start" />
+                <CheckIcon data-icon="inline-start" />
                 {resolve.isPending
                   ? "Confirming…"
                   : held

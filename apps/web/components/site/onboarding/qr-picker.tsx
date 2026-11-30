@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { RiQrCodeLine, RiUploadLine } from "@remixicon/react"
+import { QrCodeIcon, UploadIcon } from "lucide-react"
 import { useFormContext, useWatch } from "react-hook-form"
 
 import { Button } from "@workspace/ui/components/button"
@@ -63,7 +63,7 @@ function QrPicker() {
             ref={image}
           />
         ) : (
-          <RiQrCodeLine
+          <QrCodeIcon
             aria-hidden="true"
             className="size-9 text-muted-foreground"
           />
@@ -95,7 +95,7 @@ function QrPicker() {
             type="button"
             variant="outline"
           >
-            <RiUploadLine data-icon="inline-start" />
+            <UploadIcon data-icon="inline-start" />
             {file ? "Replace image" : "Choose QR image"}
           </Button>
           {file ? (

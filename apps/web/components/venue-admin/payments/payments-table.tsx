@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { RiRefreshLine, RiSettings3Line } from "@remixicon/react"
+import { RefreshCwIcon, SettingsIcon } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import type { ReservationStatus } from "@workspace/shared"
 
@@ -245,12 +245,12 @@ function PaymentsTable({
             type="button"
             variant="outline"
           >
-            <RiRefreshLine data-icon="inline-start" />
+            <RefreshCwIcon data-icon="inline-start" />
             {refreshing ? "Refreshing…" : "Refresh"}
           </Button>
           <Button asChild variant="outline">
             <Link href={settingsHref}>
-              <RiSettings3Line data-icon="inline-start" />
+              <SettingsIcon data-icon="inline-start" />
               Payment settings
             </Link>
           </Button>

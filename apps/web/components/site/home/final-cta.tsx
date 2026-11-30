@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 
 import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
 
@@ -26,7 +26,7 @@ function FinalCta() {
             href="/venues"
           >
             Book a court
-            <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
           {REQUEST_ACCESS_HREF ? (
             <a

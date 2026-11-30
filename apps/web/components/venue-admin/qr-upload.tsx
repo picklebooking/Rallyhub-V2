@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { RiUploadLine } from "@remixicon/react"
+import { UploadIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -90,7 +90,7 @@ function QrUpload({ venueId }: { venueId: string }) {
             type="button"
             variant="outline"
           >
-            <RiUploadLine data-icon="inline-start" />
+            <UploadIcon data-icon="inline-start" />
             {upload.isPending
               ? "Uploading…"
               : settings.data?.hasQr

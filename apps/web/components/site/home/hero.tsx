@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 
-import { RiArrowRightLine, RiSearchLine } from "@remixicon/react"
+import { ArrowRightIcon, SearchIcon } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -103,7 +103,7 @@ function Hero() {
           role="search"
           style={{ animationDelay: ".4s" }}
         >
-          <RiSearchLine aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           <input
             aria-label="Search city or venue"
             className="min-w-0 flex-1 bg-transparent py-3 text-base font-medium text-foreground outline-none placeholder:text-muted-foreground"
@@ -119,7 +119,7 @@ function Hero() {
           >
             <span className="hidden sm:inline">Find pickleball courts</span>
             <span className="sm:hidden">Find</span>
-            <RiArrowRightLine className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </form>
         <div

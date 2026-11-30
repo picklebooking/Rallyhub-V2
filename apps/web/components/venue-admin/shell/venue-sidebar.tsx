@@ -3,16 +3,16 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  RiBankCardLine,
-  RiCalendarLine,
-  RiGroupLine,
-  RiLayoutGridLine,
-  RiListUnordered,
-  RiPriceTag3Line,
-  RiUserLine,
-  RiDashboardLine,
-  RiSettings3Line,
-} from "@remixicon/react"
+  CalendarIcon,
+  CreditCardIcon,
+  LayoutDashboardIcon,
+  LayoutGridIcon,
+  ListIcon,
+  SettingsIcon,
+  TagIcon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -48,7 +48,7 @@ function NavLink({
   badge?: number
   children: string
   href: string
-  icon: typeof RiDashboardLine
+  icon: typeof LayoutDashboardIcon
   onNavigate?: () => void
 }) {
   return (
@@ -78,7 +78,7 @@ function NavLink({
 type NavItem = {
   label: string
   path: string
-  icon: typeof RiDashboardLine
+  icon: typeof LayoutDashboardIcon
   exact?: boolean
   /** False until the page ships; shown disabled rather than as a dead link. */
   ready: boolean
@@ -88,48 +88,48 @@ const NAV: NavItem[] = [
   {
     label: "Overview",
     path: "/venue-admin",
-    icon: RiDashboardLine,
+    icon: LayoutDashboardIcon,
     exact: true,
     ready: true,
   },
   {
     label: "Calendar",
     path: "/venue-admin/calendar",
-    icon: RiCalendarLine,
+    icon: CalendarIcon,
     ready: true,
   },
   {
     label: "Bookings",
     path: "/venue-admin/bookings",
-    icon: RiListUnordered,
+    icon: ListIcon,
     ready: true,
   },
   {
     label: "Payments",
     path: "/venue-admin/payments",
-    icon: RiBankCardLine,
+    icon: CreditCardIcon,
     ready: true,
   },
   {
     label: "Courts",
     path: "/venue-admin/courts",
-    icon: RiLayoutGridLine,
+    icon: LayoutGridIcon,
     ready: true,
   },
   {
     label: "Rates and hours",
     path: "/venue-admin/rates",
-    icon: RiPriceTag3Line,
+    icon: TagIcon,
     ready: true,
   },
   {
     label: "Open Play",
     path: "/venue-admin/open-play",
-    icon: RiGroupLine,
+    icon: UsersIcon,
     ready: true,
   },
-  { label: "Team", path: "/venue-admin/team", icon: RiUserLine, ready: true },
-  { label: "Settings", path: "/settings", icon: RiSettings3Line, ready: true },
+  { label: "Team", path: "/venue-admin/team", icon: UserIcon, ready: true },
+  { label: "Settings", path: "/settings", icon: SettingsIcon, ready: true },
 ]
 
 function SoonItem({
@@ -137,7 +137,7 @@ function SoonItem({
   icon: Icon,
 }: {
   children: string
-  icon: typeof RiDashboardLine
+  icon: typeof LayoutDashboardIcon
 }) {
   return (
     <div

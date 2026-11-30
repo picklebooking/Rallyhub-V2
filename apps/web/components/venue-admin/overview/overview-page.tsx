@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowRightLine } from "@remixicon/react"
+import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -66,7 +66,7 @@ function OverviewPage() {
           >
             <Link href={calendarHref}>
               Open full Calendar
-              <RiArrowRightLine aria-hidden="true" />
+              <ArrowRightIcon aria-hidden="true" />
             </Link>
           </Button>
         ) : null}

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react"
 import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
 
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -67,9 +68,10 @@ function Directory() {
               <span className="text-sm text-muted-foreground">
                 {count} {count === 1 ? "venue" : "venues"}
               </span>
-              <i className="text-primary not-italic transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </i>
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           ))}
         </div>

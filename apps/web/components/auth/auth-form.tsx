@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RiEyeLine, RiEyeOffLine } from "@remixicon/react"
+import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useForm } from "react-hook-form"
 import { useRouter } from "next/navigation"
@@ -211,9 +211,9 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
                     className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {showPassword ? (
-                      <RiEyeOffLine className="size-4" />
+                      <EyeOffIcon className="size-4" />
                     ) : (
-                      <RiEyeLine className="size-4" />
+                      <EyeIcon className="size-4" />
                     )}
                   </button>
                 ) : null}

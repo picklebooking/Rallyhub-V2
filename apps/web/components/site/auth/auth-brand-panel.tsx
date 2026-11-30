@@ -1,4 +1,4 @@
-import { RiCheckLine } from "@remixicon/react"
+import { CheckIcon } from "lucide-react"
 import Link from "next/link"
 
 import { RallyHubLogo } from "@/components/site/shell/logo"
@@ -71,7 +71,7 @@ function AuthBrandPanel() {
         <div className="flex max-w-[380px] flex-col gap-3">
           <div className="flex -rotate-2 items-center gap-3 rounded-[20px] bg-card px-4 py-3.5 text-card-foreground shadow-[0_16px_32px] shadow-ink/20">
             <span className="flex size-10 items-center justify-center rounded-full bg-success text-hero-foreground">
-              <RiCheckLine aria-hidden="true" className="size-[18px]" />
+              <CheckIcon aria-hidden="true" className="size-[18px]" />
             </span>
             <span className="flex flex-col">
               <span className="text-[15px] font-bold">Find a court</span>

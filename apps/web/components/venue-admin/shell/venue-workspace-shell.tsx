@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { RiCloseLine, RiMenuLine } from "@remixicon/react"
+import { MenuIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
@@ -35,7 +35,7 @@ function VenueWorkspaceShell({ children }: { children: React.ReactNode }) {
             type="button"
             variant="ghost"
           >
-            {menuOpen ? <RiCloseLine /> : <RiMenuLine />}
+            {menuOpen ? <XIcon /> : <MenuIcon />}
           </Button>
         </div>
         {menuOpen ? (

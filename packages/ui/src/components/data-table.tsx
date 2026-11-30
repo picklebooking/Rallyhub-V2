@@ -16,7 +16,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { RiSettings4Line } from "@remixicon/react"
+import { Settings2Icon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { DataTablePagination } from "@workspace/ui/components/data-table-pagination"
@@ -157,7 +157,7 @@ function DataTable<TData, TValue>({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="sm:ml-auto">
-                <RiSettings4Line className="size-4" />
+                <Settings2Icon className="size-4" />
                 Columns
               </Button>
             </DropdownMenuTrigger>

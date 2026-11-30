@@ -1,6 +1,6 @@
 "use client"
 
-import { RiCloseLine } from "@remixicon/react"
+import { XIcon } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -40,7 +40,7 @@ function OpenPlayFilters({ date, venueName, onDateChange, onClearVenue }: OpenPl
             aria-label="Clear venue filter"
             onClick={onClearVenue}
           >
-            <RiCloseLine />
+            <XIcon />
           </Button>
         </Badge>
       ) : null}

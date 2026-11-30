@@ -1,10 +1,6 @@
 "use client"
 
-import {
-  RiArrowDownLine,
-  RiArrowUpLine,
-  RiSubtractLine,
-} from "@remixicon/react"
+import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -33,10 +29,10 @@ const DELTA_STYLE: Record<DeltaKind, string> = {
   none: "bg-surface-soft text-muted-foreground",
 }
 const DELTA_ICON = {
-  up: RiArrowUpLine,
-  down: RiArrowDownLine,
-  flat: RiSubtractLine,
-  none: RiSubtractLine,
+  up: ArrowUpIcon,
+  down: ArrowDownIcon,
+  flat: MinusIcon,
+  none: MinusIcon,
 }
 
 function BusinessPulse({

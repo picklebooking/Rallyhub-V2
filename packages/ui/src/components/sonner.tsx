@@ -1,7 +1,13 @@
 "use client"
 
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { RiCheckboxCircleLine, RiInformationLine, RiErrorWarningLine, RiCloseCircleLine, RiLoaderLine } from "@remixicon/react"
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  InfoIcon,
+  LoaderIcon,
+} from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
@@ -10,19 +16,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <RiCheckboxCircleLine className="size-4" />
+          <CircleCheckIcon className="size-4" />
         ),
         info: (
-          <RiInformationLine className="size-4" />
+          <InfoIcon className="size-4" />
         ),
         warning: (
-          <RiErrorWarningLine className="size-4" />
+          <CircleAlertIcon className="size-4" />
         ),
         error: (
-          <RiCloseCircleLine className="size-4" />
+          <CircleXIcon className="size-4" />
         ),
         loading: (
-          <RiLoaderLine className="size-4 animate-spin" />
+          <LoaderIcon className="size-4 animate-spin" />
         ),
       }}
       style={

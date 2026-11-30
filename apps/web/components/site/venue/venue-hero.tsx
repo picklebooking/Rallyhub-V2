@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowLeftSLine, RiShareLine } from "@remixicon/react"
+import { ChevronLeftIcon, Share2Icon } from "lucide-react"
 
 import { toast } from "sonner"
 
@@ -37,7 +37,7 @@ function ShareButton({ className }: { className?: string }) {
       onClick={share}
       type="button"
     >
-      <RiShareLine aria-hidden="true" className="size-[18px]" />
+      <Share2Icon aria-hidden="true" className="size-[18px]" />
     </button>
   )
 }
@@ -110,7 +110,7 @@ function VenueHeroPhone({
           )}
           href="/venues"
         >
-          <RiArrowLeftSLine aria-hidden="true" className="size-6" />
+          <ChevronLeftIcon aria-hidden="true" className="size-6" />
         </Link>
         <div className="absolute top-3.5 right-3.5 flex gap-2">
           <ShareButton className="size-11 bg-card text-foreground" />

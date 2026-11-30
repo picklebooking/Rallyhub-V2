@@ -1,4 +1,4 @@
-import { RiCheckLine, RiMailCloseLine } from "@remixicon/react"
+import { CheckIcon, MailXIcon } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
@@ -26,7 +26,7 @@ function EmailVerifiedPage({
     return (
       <AuthStatusPage
         description="This verification link is invalid or has expired. Sign in and we'll send you a new one."
-        icon={<RiMailCloseLine className="size-7" />}
+        icon={<MailXIcon className="size-7" />}
         title="That link didn't work"
       >
         <Button asChild className={PRIMARY}>
@@ -42,7 +42,7 @@ function EmailVerifiedPage({
   return (
     <AuthStatusPage
       description="Your email is confirmed and you're signed in. You can book courts and join games now."
-      icon={<RiCheckLine className="size-7" />}
+      icon={<CheckIcon className="size-7" />}
       title="You're verified"
     >
       <Button asChild className={PRIMARY}>

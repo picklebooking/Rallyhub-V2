@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { RiCloseLine, RiCheckboxCircleLine } from "@remixicon/react"
+import { CircleCheckIcon, XIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
@@ -60,7 +60,7 @@ function VenueLiveNotice({
       className="flex items-start gap-3 rounded-[24px] border border-border bg-card p-5"
       role="status"
     >
-      <RiCheckboxCircleLine
+      <CircleCheckIcon
         aria-hidden="true"
         className="mt-0.5 size-6 shrink-0 text-success-soft-foreground"
       />
@@ -91,7 +91,7 @@ function VenueLiveNotice({
         type="button"
         variant="ghost"
       >
-        <RiCloseLine />
+        <XIcon />
       </Button>
     </div>
   )

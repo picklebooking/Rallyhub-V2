@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ArrowUpRightIcon } from "lucide-react"
 import type { PlayerReservationSummary } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -149,7 +150,7 @@ function ReservationCard({
           >
             <Link href={href}>
               {needsPayment ? "Pay now" : "View booking"}{" "}
-              <span aria-hidden="true">↗</span>
+              <ArrowUpRightIcon aria-hidden="true" className="size-4" data-icon="inline-end" />
             </Link>
           </Button>
         </div>
@@ -230,7 +231,7 @@ function MyBookingsPage() {
             </p>
             <Button asChild className="min-h-11 rounded-full px-5">
               <Link href="/venues">
-                Find a court <span aria-hidden="true">↗</span>
+                Find a court <ArrowUpRightIcon aria-hidden="true" className="size-4" data-icon="inline-end" />
               </Link>
             </Button>
           </section>

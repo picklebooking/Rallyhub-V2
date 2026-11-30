@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -89,7 +89,7 @@ function CalendarPage() {
         <nav aria-label="Change week" className="flex items-center gap-2">
           <Button asChild className="min-h-11 min-w-11 rounded-full" size="icon" variant="outline">
             <Link aria-label="Previous week" href={link(shiftDate(range.from, -7))}>
-              <RiArrowLeftSLine />
+              <ChevronLeftIcon />
             </Link>
           </Button>
           <Button
@@ -101,7 +101,7 @@ function CalendarPage() {
           </Button>
           <Button asChild className="min-h-11 min-w-11 rounded-full" size="icon" variant="outline">
             <Link aria-label="Next week" href={link(shiftDate(range.from, 7))}>
-              <RiArrowRightSLine />
+              <ChevronRightIcon />
             </Link>
           </Button>
         </nav>

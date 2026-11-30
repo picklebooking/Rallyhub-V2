@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
 
 import { HOME_CONTENT } from "@/lib/site/home-content"
 
@@ -46,14 +47,14 @@ function Features() {
             </span>
             <span className="mt-auto flex items-center justify-between text-sm font-bold text-primary md:text-[15px] md:text-foreground">
               <span>
-                <span className="md:hidden">{f.cta} →</span>
+                <span className="md:hidden">{f.cta} <ArrowRightIcon aria-hidden="true" className="inline size-4 align-[-0.15em]" /></span>
                 <span className="hidden md:inline">{f.cta}</span>
               </span>
               <span
                 aria-hidden="true"
                 className="hidden size-10 items-center justify-center rounded-full bg-ink text-ink-foreground transition-transform group-hover:translate-x-0.5 md:flex"
               >
-                →
+                <ArrowRightIcon className="size-4" />
               </span>
             </span>
           </Link>

@@ -1,11 +1,11 @@
 "use client"
 
 import {
-  RiBuilding2Line,
-  RiCalendarEventLine,
-  RiLogoutBoxRLine,
-  RiSettings3Line,
-} from "@remixicon/react"
+  Building2Icon,
+  CalendarDaysIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
@@ -85,14 +85,14 @@ function AccountMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/bookings">
-            <RiCalendarEventLine />
+            <CalendarDaysIcon />
             My bookings
           </Link>
         </DropdownMenuItem>
         {managed.data?.venues.length ? (
           <DropdownMenuItem asChild>
             <Link href="/venue-admin">
-              <RiBuilding2Line />
+              <Building2Icon />
               Venue workspace
             </Link>
           </DropdownMenuItem>
@@ -100,14 +100,14 @@ function AccountMenu({
         {managed.data?.venues.length ? (
           <DropdownMenuItem asChild>
             <Link href={settingsHref}>
-              <RiSettings3Line />
+              <SettingsIcon />
               Settings
             </Link>
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}>
-          <RiLogoutBoxRLine />
+          <LogOutIcon />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

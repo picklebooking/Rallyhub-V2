@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { RiSearchLine } from "@remixicon/react"
+import { ArrowRightIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -140,8 +140,8 @@ function MarketplacePage() {
     <div className="site-theme min-h-svh bg-background font-sans text-foreground">
       <SiteHeader
         announcement={{
-          text: "Open Play join links make it easy to invite players →",
-          shortText: "Invite players to Open Play →",
+          text: "Open Play join links make it easy to invite players",
+          shortText: "Invite players to Open Play",
           href: "/open-play",
         }}
       />
@@ -163,7 +163,7 @@ function MarketplacePage() {
             }}
             role="search"
           >
-            <RiSearchLine
+            <SearchIcon
               aria-hidden="true"
               className="size-5 shrink-0 text-muted-foreground"
             />
@@ -279,7 +279,7 @@ function MarketplacePage() {
                       onClick={() => navigate(filters, currentPage + 1)}
                       type="button"
                     >
-                      Next →
+                      Next <ArrowRightIcon aria-hidden="true" className="inline size-4 align-[-0.15em]" />
                     </button>
                   ) : null}
                 </nav>

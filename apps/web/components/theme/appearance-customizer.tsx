@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  RiArrowDownSLine,
-  RiCheckLine,
-  RiForbidLine,
-  RiPaletteLine,
-} from "@remixicon/react"
+import { BanIcon, CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react"
 
 import { useBrandTheme } from "@/components/theme/brand-theme-provider"
 import { Button } from "@workspace/ui/components/button"
@@ -45,7 +40,7 @@ function AppearanceCustomizer() {
           aria-label="Customize appearance"
           className="border-foreground/15 bg-background text-foreground hover:bg-muted shadow-sm"
         >
-          <RiPaletteLine />
+          <PaletteIcon />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -63,7 +58,7 @@ function AppearanceCustomizer() {
               style={{ backgroundColor: activeTheme.swatch }}
             />
             <span className="min-w-0 flex-1 truncate">{activeTheme.label}</span>
-            <RiArrowDownSLine className="text-muted-foreground size-4" />
+            <ChevronDownIcon className="text-muted-foreground size-4" />
           </button>
 
           <div className="grid grid-cols-6 gap-2 pt-2">
@@ -88,7 +83,7 @@ function AppearanceCustomizer() {
                   />
                   {isActive ? (
                     <span className="bg-foreground text-background absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full">
-                      <RiCheckLine className="size-3" />
+                      <CheckIcon className="size-3" />
                     </span>
                   ) : null}
                 </button>
@@ -105,7 +100,7 @@ function AppearanceCustomizer() {
           options={scaleOptions}
           renderLabel={(option) =>
             option.value === "none" ? (
-              <RiForbidLine className="size-4" />
+              <BanIcon className="size-4" />
             ) : (
               option.label
             )
@@ -119,7 +114,7 @@ function AppearanceCustomizer() {
           options={radiusOptions}
           renderLabel={(option) =>
             option.value === "none" ? (
-              <RiForbidLine className="size-4" />
+              <BanIcon className="size-4" />
             ) : (
               option.label
             )

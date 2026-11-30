@@ -3,11 +3,11 @@
 import * as React from "react"
 import type { Column } from "@tanstack/react-table"
 import {
-  RiArrowDownSLine,
-  RiArrowUpSLine,
-  RiEyeOffLine,
-  RiExpandUpDownLine,
-} from "@remixicon/react"
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ChevronsUpDownIcon,
+  EyeOffIcon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -45,11 +45,11 @@ function DataTableColumnHeader<TData, TValue>({
           >
             <span>{title}</span>
             {column.getIsSorted() === "desc" ? (
-              <RiArrowDownSLine className="size-4" />
+              <ChevronDownIcon className="size-4" />
             ) : column.getIsSorted() === "asc" ? (
-              <RiArrowUpSLine className="size-4" />
+              <ChevronUpIcon className="size-4" />
             ) : (
-              <RiExpandUpDownLine className="size-4" />
+              <ChevronsUpDownIcon className="size-4" />
             )}
           </Button>
         </DropdownMenuTrigger>
@@ -57,11 +57,11 @@ function DataTableColumnHeader<TData, TValue>({
           {column.getCanSort() ? (
             <>
               <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-                <RiArrowUpSLine className="size-4" />
+                <ChevronUpIcon className="size-4" />
                 Asc
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-                <RiArrowDownSLine className="size-4" />
+                <ChevronDownIcon className="size-4" />
                 Desc
               </DropdownMenuItem>
             </>
@@ -71,7 +71,7 @@ function DataTableColumnHeader<TData, TValue>({
           ) : null}
           {column.getCanHide() ? (
             <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-              <RiEyeOffLine className="size-4" />
+              <EyeOffIcon className="size-4" />
               Hide
             </DropdownMenuItem>
           ) : null}

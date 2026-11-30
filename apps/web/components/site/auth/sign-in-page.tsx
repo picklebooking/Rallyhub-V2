@@ -1,4 +1,4 @@
-import { RiArrowLeftSLine } from "@remixicon/react"
+import { ChevronLeftIcon } from "lucide-react"
 import Link from "next/link"
 
 import { AuthForm } from "@/components/auth/auth-form"
@@ -42,7 +42,7 @@ function SignInPage({ returnTo }: { returnTo?: string | null }) {
             className={`flex size-11 items-center justify-center rounded-xl bg-hero-foreground/15 ${FOCUS}`}
             href="/"
           >
-            <RiArrowLeftSLine aria-hidden="true" className="size-6" />
+            <ChevronLeftIcon aria-hidden="true" className="size-6" />
           </Link>
           <span className="font-heading text-xl font-extrabold">RallyHub</span>
           <span className="w-11" />

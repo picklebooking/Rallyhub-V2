@@ -1,6 +1,6 @@
 "use client"
 
-import { RiCheckLine, RiExpandUpDownLine } from "@remixicon/react"
+import { CheckIcon, ChevronsUpDownIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -49,14 +49,14 @@ function VenueSwitcher() {
           variant="ghost"
         >
           <VenueName name={venue.name} />
-          <RiExpandUpDownLine aria-hidden="true" className="size-4 shrink-0 text-hero-muted" />
+          <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0 text-hero-muted" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="site-theme w-64 font-workspace">
         {venues.map((v) => (
           <DropdownMenuItem key={v.id} onSelect={() => setVenueId(v.id)}>
             <span className="min-w-0 flex-1 truncate">{v.name}</span>
-            {v.id === venue.id ? <RiCheckLine aria-hidden="true" /> : null}
+            {v.id === venue.id ? <CheckIcon aria-hidden="true" /> : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

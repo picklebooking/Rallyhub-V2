@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { RiCheckLine } from "@remixicon/react"
+import { CheckIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@workspace/ui/components/button"
@@ -129,7 +129,7 @@ function PaymentSettingsForm({ venueId }: { venueId: string }) {
               </FieldDescription>
               <div>
                 <Button isLoading={save.isPending} type="submit">
-                  <RiCheckLine data-icon="inline-start" />
+                  <CheckIcon data-icon="inline-start" />
                   {save.isPending ? "Saving…" : "Save rates"}
                 </Button>
               </div>

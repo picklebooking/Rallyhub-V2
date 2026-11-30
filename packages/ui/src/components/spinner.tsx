@@ -1,12 +1,12 @@
-import { RiLoader3Fill, RiLoaderLine } from "@remixicon/react"
+import { LoaderCircleIcon, LoaderIcon } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 
 function Spinner({
   className,
   ...props
-}: Omit<React.ComponentProps<typeof RiLoaderLine>, "children">) {
+}: Omit<React.ComponentProps<typeof LoaderIcon>, "children">) {
   return (
-    <RiLoader3Fill
+    <LoaderCircleIcon
       role="status"
       aria-label="Loading"
       className={cn("size-4 animate-spin", className)}

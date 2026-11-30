@@ -1,5 +1,6 @@
 "use client"
 import Link from "next/link"
+import { ArrowUpRightIcon } from "lucide-react"
 import type { PublicVenueListItem } from "@workspace/shared"
 import { VenueCover } from "@/components/site/venue/venue-cover"
 import { formatPrice } from "@/lib/booking/money"
@@ -74,7 +75,7 @@ function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
           </span>
           <span className="rounded-full border border-border px-3.5 py-2 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
             {venue.bookingReady ? "Book now" : "View venue"}{" "}
-            <span aria-hidden="true">↗</span>
+            <ArrowUpRightIcon aria-hidden="true" className="ml-0.5 inline size-4 align-[-0.15em]" />
           </span>
         </div>
       </div>

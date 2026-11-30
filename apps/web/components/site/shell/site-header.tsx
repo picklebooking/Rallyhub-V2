@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { RiMenuLine } from "@remixicon/react"
+import { ArrowRightIcon, MenuIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@workspace/ui/components/sheet"
@@ -104,10 +104,11 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
     <div className="site-theme bg-background text-foreground font-sans">
       {announcement ? (
         <Link
-          className="bg-ball text-ball-foreground block px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
+          className="bg-ball text-ball-foreground flex items-center justify-center gap-1.5 px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
           href={announcement.href}
         >
           {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
+          <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       ) : null}
       <header
@@ -180,7 +181,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <Sheet onOpenChange={setOpen} open={open}>
             <SheetTrigger asChild>
               <Button aria-label="Open menu" className="size-11 rounded-xl md:hidden" size="icon" variant="outline">
-                <RiMenuLine className="size-5" />
+                <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
             <SheetContent className="site-theme font-sans" side="right">

@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import {
-  RiArrowRightLine,
-  RiCheckLine,
-  RiErrorWarningLine,
-  RiTimeLine,
-} from "@remixicon/react"
+  ArrowRightIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  ClockIcon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -68,7 +68,7 @@ function WaitChip({ minutes }: { minutes: number | null }) {
         CHIP[waitSeverity(minutes)]
       )}
     >
-      <RiTimeLine aria-hidden="true" className="size-3.5" />
+      <ClockIcon aria-hidden="true" className="size-3.5" />
       {formatWait(minutes)}
     </span>
   )
@@ -169,7 +169,7 @@ function NeedsAttention({
         role="alert"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-closed/10 text-closed">
-          <RiErrorWarningLine aria-hidden="true" className="size-5" />
+          <CircleAlertIcon aria-hidden="true" className="size-5" />
         </span>
         <div className="min-w-0 flex-[1_1_16rem]">
           <h2 className="font-semibold" id="attention-heading">
@@ -245,7 +245,7 @@ function NeedsAttention({
             >
               <Link href={paymentsHref}>
                 Review all payments
-                <RiArrowRightLine aria-hidden="true" />
+                <ArrowRightIcon aria-hidden="true" />
               </Link>
             </Button>
           </div>
@@ -280,7 +280,7 @@ function NeedsAttention({
             aria-hidden="true"
             className="grid size-11 shrink-0 place-items-center rounded-full bg-success-soft text-success-soft-foreground"
           >
-            <RiCheckLine className="size-6" />
+            <CheckIcon className="size-6" />
           </span>
           <div className="min-w-0">
             <h2

@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { RiAddLine, RiSubtractLine } from "@remixicon/react"
+import { MinusIcon, PlusIcon } from "lucide-react"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import { Button } from "@workspace/ui/components/button"
@@ -58,7 +58,7 @@ function CourtCounter() {
         type="button"
         variant="outline"
       >
-        <RiSubtractLine />
+        <MinusIcon />
       </Button>
       <output
         aria-live="polite"
@@ -86,7 +86,7 @@ function CourtCounter() {
         type="button"
         variant="outline"
       >
-        <RiAddLine />
+        <PlusIcon />
       </Button>
       <span aria-hidden="true" className="font-medium text-muted-foreground">
         {count === 1 ? "court" : "courts"}

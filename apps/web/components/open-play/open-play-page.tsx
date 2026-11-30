@@ -43,8 +43,8 @@ function OpenPlayPage() {
     <>
       <SiteHeader
         announcement={{
-          text: "Open Play join links make it easy to invite players →",
-          shortText: "Invite players to Open Play →",
+          text: "Open Play join links make it easy to invite players",
+          shortText: "Invite players to Open Play",
           href: "/open-play",
         }}
       />

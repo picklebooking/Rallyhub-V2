@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import {
-  RiMore2Line,
-  RiShareLine,
-  RiStarLine,
-  RiDeleteBinLine,
-} from "@remixicon/react"
+  EllipsisVerticalIcon,
+  Share2Icon,
+  StarIcon,
+  Trash2Icon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -25,7 +25,7 @@ function DropdownMenuDemo() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <RiMore2Line className="size-4" />
+          <EllipsisVerticalIcon className="size-4" />
           Open menu
         </Button>
       </DropdownMenuTrigger>
@@ -35,16 +35,16 @@ function DropdownMenuDemo() {
           Copy project ID
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setStarred((value) => !value)}>
-          <RiStarLine className="size-4" />
+          <StarIcon className="size-4" />
           {starred ? "Remove star" : "Add star"}
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <RiShareLine className="size-4" />
+          <Share2Icon className="size-4" />
           Share workspace
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">
-          <RiDeleteBinLine className="size-4" />
+          <Trash2Icon className="size-4" />
           Archive project
         </DropdownMenuItem>
       </DropdownMenuContent>

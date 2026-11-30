@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowLeftLine } from "@remixicon/react"
+import { ArrowLeftIcon } from "lucide-react"
 
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -21,7 +21,7 @@ function PaymentSettingsPage() {
           className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           href={back}
         >
-          <RiArrowLeftLine aria-hidden="true" className="size-4" />
+          <ArrowLeftIcon aria-hidden="true" className="size-4" />
           Back to payments
         </Link>
         <h1 className="font-heading text-[clamp(26px,3vw,34px)] leading-[1.1] font-semibold tracking-[-0.02em]">

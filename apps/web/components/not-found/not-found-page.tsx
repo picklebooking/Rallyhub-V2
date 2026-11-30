@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowLeftLine } from "@remixicon/react"
+import { ArrowLeftIcon } from "lucide-react"
 import { motion } from "framer-motion"
 
 import { Button } from "@workspace/ui/components/button"
@@ -32,7 +32,7 @@ const NotFoundPage = () => {
         <motion.div variants={fadeUp}>
           <Button asChild variant="outline" className="h-11 rounded-2xl px-6">
             <Link href="/" className="flex items-center gap-2">
-              <RiArrowLeftLine className="size-4" />
+              <ArrowLeftIcon className="size-4" />
               Back to Home
             </Link>
           </Button>

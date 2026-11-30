@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { RiArrowRightSLine, RiCheckLine } from "@remixicon/react"
+import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -71,7 +71,7 @@ function SetupChecklist({
                   aria-hidden="true"
                   className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success-soft text-success-soft-foreground"
                 >
-                  <RiCheckLine className="size-4" />
+                  <CheckIcon className="size-4" />
                 </span>
                 <span className="text-sm text-muted-foreground line-through">
                   {step.label}
@@ -93,7 +93,7 @@ function SetupChecklist({
                     {step.hint}
                   </span>
                 </span>
-                <RiArrowRightSLine
+                <ChevronRightIcon
                   aria-hidden="true"
                   className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
                 />

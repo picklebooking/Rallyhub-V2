@@ -2,11 +2,7 @@
 
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import {
-  RiArrowRightLine,
-  RiMore2Line,
-  RiUserLine,
-} from "@remixicon/react"
+import { ArrowRightIcon, EllipsisVerticalIcon, UserIcon } from "lucide-react"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -139,7 +135,7 @@ const columns: ColumnDef<Payment>[] = [
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon-sm" className="ml-auto">
             <span className="sr-only">Open menu</span>
-            <RiMore2Line className="size-4" />
+            <EllipsisVerticalIcon className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -151,11 +147,11 @@ const columns: ColumnDef<Payment>[] = [
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <RiUserLine className="size-4" />
+            <UserIcon className="size-4" />
             View customer
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <RiArrowRightLine className="size-4" />
+            <ArrowRightIcon className="size-4" />
             View payment details
           </DropdownMenuItem>
         </DropdownMenuContent>
