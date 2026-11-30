@@ -13,7 +13,6 @@ import type {
   ListOwnerInvitesResponse,
   OwnerInviteErrorCode,
   PreviewOwnerInviteResponse,
-  RedeemOwnerInviteRequest,
   RedeemOwnerInviteResponse,
 } from '@workspace/shared';
 import { AuthorizationService } from '../authorization/authorization.service';
@@ -23,6 +22,7 @@ import {
   hashInviteToken,
   inviteStatus,
   normalizeRedeemInput,
+  type RedeemInput,
 } from './owner-invite.rules';
 import {
   OwnerInvitesRepository,
@@ -89,7 +89,9 @@ export class OwnerInvitesService {
 
   async redeem(
     actor: { id: string; email: string; name: string },
-    request: RedeemOwnerInviteRequest,
+    // Wider than RedeemOwnerInviteRequest: the DTO only checks types, so
+    // paymentMode arrives as any string until normalizeRedeemInput narrows it.
+    request: RedeemInput & { token: string },
   ): Promise<RedeemOwnerInviteResponse> {
     const normalized = normalizeRedeemInput(request);
     if (!normalized.ok)
@@ -248,8 +250,9 @@ export class OwnerInvitesService {
     };
     if (prismaError.code !== 'P2002') return false;
     const target = prismaError.meta?.target;
-    // The redeem transaction only creates one unique venue slug; map any
-    // P2002 from that transaction to the owner-facing slug conflict.
+    // The redeem transaction also writes booking settings and opening hours,
+    // but those rows are new and cannot collide, so any P2002 here is the
+    // venue slug. Revisit this if the transaction gains other unique writes.
     if (target === undefined) return true;
     if (typeof target === 'string')
       return target.toLowerCase().includes('slug');

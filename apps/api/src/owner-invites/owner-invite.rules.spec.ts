@@ -4,7 +4,9 @@ import {
   generateInviteToken,
   hashInviteToken,
   normalizeRedeemInput,
+  onboardingCourtNames,
 } from './owner-invite.rules';
+import { DEFAULT_VENUE_BOOKING_SETTINGS } from '../court-book/booking-rules';
 
 describe('owner invite rules', () => {
   it('generates unique 32-byte base64url tokens and their stable SHA-256 hashes', () => {
@@ -125,5 +127,146 @@ describe('owner invite rules', () => {
         timezone: 'Asia/Singapore',
       },
     });
+  });
+
+  it('leaves every onboarding field undefined when the request omits them', () => {
+    const result = normalizeRedeemInput(validInput);
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value.courtCount).toBeUndefined();
+    expect(result.value.bookingRules).toBeUndefined();
+    expect(result.value.rates).toBeUndefined();
+    expect(result.value.paymentMode).toBeUndefined();
+  });
+
+  it('treats null onboarding fields like omitted ones', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      courtCount: null,
+      hours: null,
+      rates: null,
+      paymentMode: null,
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        courtCount: undefined,
+        bookingRules: undefined,
+        rates: undefined,
+        paymentMode: undefined,
+      },
+    });
+  });
+
+  it('normalizes court count, hours for every weekday, rates and payment mode', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      courtCount: 4,
+      hours: { opensAt: '06:30', closesAt: '22:00' },
+      rates: {
+        hourlyRate: '350.50',
+        eveningRate: '450',
+        eveningStartsAtMinute: 1080,
+      },
+      paymentMode: 'MANUAL_QR',
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value.courtCount).toBe(4);
+    expect(result.value.rates).toEqual({
+      hourlyRate: '350.50',
+      eveningRate: '450',
+      eveningStartsAtMinute: 1080,
+    });
+    expect(result.value.paymentMode).toBe('MANUAL_QR');
+    expect(result.value.bookingRules).toMatchObject({
+      minDurationHours: DEFAULT_VENUE_BOOKING_SETTINGS.minDurationHours,
+      maxDurationHours: DEFAULT_VENUE_BOOKING_SETTINGS.maxDurationHours,
+      horizonDays: DEFAULT_VENUE_BOOKING_SETTINGS.horizonDays,
+      startAlignment: DEFAULT_VENUE_BOOKING_SETTINGS.startAlignment,
+    });
+    const windows = Object.values(result.value.bookingRules!.weeklyWindows);
+    expect(windows).toHaveLength(7);
+    for (const window of windows)
+      expect(window).toEqual({ opensAtMinute: 390, closesAtMinute: 1320 });
+  });
+
+  it('accepts a midnight close as closesAtMinute 0', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      hours: { opensAt: '06:00', closesAt: '00:00' },
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value.bookingRules!.weeklyWindows.sunday).toEqual({
+      opensAtMinute: 360,
+      closesAtMinute: 0,
+    });
+  });
+
+  it('keeps an omitted evening rate null and an omitted evening start undefined', () => {
+    expect(
+      normalizeRedeemInput({ ...validInput, rates: { hourlyRate: '500' } }),
+    ).toMatchObject({
+      ok: true,
+      value: {
+        rates: {
+          hourlyRate: '500',
+          eveningRate: null,
+          eveningStartsAtMinute: undefined,
+        },
+      },
+    });
+  });
+
+  it.each([1, 12])('accepts a court count of %i', (courtCount) => {
+    expect(normalizeRedeemInput({ ...validInput, courtCount })).toMatchObject({
+      ok: true,
+      value: { courtCount },
+    });
+  });
+
+  const hours = { opensAt: '08:00', closesAt: '20:00' };
+  it.each([
+    [{ courtCount: 0 }, 'court count'],
+    [{ courtCount: 13 }, 'court count'],
+    [{ courtCount: 2.5 }, 'court count'],
+    [{ hours: { ...hours, opensAt: '8:00' } }, 'opening time'],
+    [{ hours: { ...hours, opensAt: '08:15' } }, 'opening time'],
+    [{ hours: { ...hours, closesAt: '24:00' } }, 'closing time'],
+    [{ hours: { ...hours, closesAt: '20:45' } }, 'closing time'],
+    [{ hours: { opensAt: '20:00', closesAt: '08:00' } }, 'after opening'],
+    [{ hours: { opensAt: '10:00', closesAt: '10:00' } }, 'after opening'],
+    [{ hours: { opensAt: '10:00', closesAt: '10:30' } }, 'at least 1 hour'],
+    [{ hours: { opensAt: '23:30', closesAt: '00:00' } }, 'at least 1 hour'],
+    [{ rates: { hourlyRate: '0' } }, 'hourly rate'],
+    [{ rates: { hourlyRate: '-1' } }, 'hourly rate'],
+    [{ rates: { hourlyRate: '1.001' } }, 'hourly rate'],
+    [{ rates: { hourlyRate: 'free' } }, 'hourly rate'],
+    [{ rates: { hourlyRate: '100000000.00' } }, 'hourly rate'],
+    [{ rates: { hourlyRate: '500', eveningRate: '0.00' } }, 'evening rate'],
+    [
+      { rates: { hourlyRate: '500', eveningStartsAtMinute: -1 } },
+      'evening start',
+    ],
+    [
+      { rates: { hourlyRate: '500', eveningStartsAtMinute: 1440 } },
+      'evening start',
+    ],
+    [
+      { rates: { hourlyRate: '500', eveningStartsAtMinute: 60.5 } },
+      'evening start',
+    ],
+    [{ paymentMode: 'CASH' }, 'payment mode'],
+    [{ paymentMode: 'PAYMONGO' }, 'paymongo is not available yet'],
+    [{ paymentMode: 'manual_qr' }, 'payment mode'],
+  ])('rejects invalid onboarding input %j', (extra, message) => {
+    const result = normalizeRedeemInput({ ...validInput, ...extra });
+    expect(result).toMatchObject({ ok: false });
+    if (!result.ok) expect(result.error.toLowerCase()).toContain(message);
+  });
+
+  it('names onboarding courts Court 1 through Court N', () => {
+    expect(onboardingCourtNames(3)).toEqual(['Court 1', 'Court 2', 'Court 3']);
   });
 });

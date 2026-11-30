@@ -5,6 +5,12 @@ export const RECEIPT_IMAGE_TYPES = [
   "image/png",
   "image/webp",
 ] as const
+/** Narrows a browser File type to one the upload-url endpoints accept. */
+export function isReceiptImageType(
+  type: string
+): type is (typeof RECEIPT_IMAGE_TYPES)[number] {
+  return (RECEIPT_IMAGE_TYPES as readonly string[]).includes(type)
+}
 export const reservationProofSchema = z
   .object({
     referenceNumber: z

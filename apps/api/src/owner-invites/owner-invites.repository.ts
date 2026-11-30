@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
+import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
+import { weeklyWindowsToRows } from '../court-book/booking-rules';
 import { PrismaService } from '../prisma/prisma.service';
-import type { NormalizedRedeemInput } from './owner-invite.rules';
+import {
+  onboardingCourtNames,
+  type NormalizedRedeemInput,
+} from './owner-invite.rules';
 
 const OWNER_INVITE_LIST_SELECT = {
   id: true,
@@ -142,9 +147,34 @@ export class OwnerInvitesRepository {
           country: 'PH',
           phone: args.input.phone,
           status: 'PENDING',
+          // Decimal columns take the validated strings; money never passes
+          // through floating point.
+          hourlyRate: args.input.rates?.hourlyRate,
+          eveningRate: args.input.rates?.eveningRate,
+          eveningStartsAtMinute: args.input.rates?.eveningStartsAtMinute,
+          paymentMode: args.input.paymentMode,
         },
         select: { id: true, slug: true, name: true },
       });
+      if (args.input.courtCount !== undefined) {
+        await tx.court.createMany({
+          data: onboardingCourtNames(args.input.courtCount).map((name) => ({
+            venueId: venue.id,
+            name,
+            status: 'ACTIVE',
+          })),
+        });
+      }
+      if (args.input.bookingRules !== undefined) {
+        const { weeklyWindows, ...scalars } = args.input.bookingRules;
+        await tx.venueBookingSettings.create({
+          data: {
+            venueId: venue.id,
+            ...scalars,
+            openingHours: { create: weeklyWindowsToRows(weeklyWindows) },
+          },
+        });
+      }
       await tx.ownerInvite.update({
         where: { tokenHash: args.tokenHash },
         data: { tenantId: tenant.id },
@@ -154,7 +184,7 @@ export class OwnerInvitesRepository {
         kind: 'REDEEMED',
         response: { tenantId: tenant.id, venue },
       };
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   revoke(id: string, now: Date): Promise<number> {

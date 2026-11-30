@@ -1,3 +1,5 @@
+import type { VenuePaymentMode } from "./owner-invites"
+
 export type VenueStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "INACTIVE"
 
 export type VenueResponse = {
@@ -103,6 +105,7 @@ export type VenuePaymentSettingsResponse = {
   hourlyRate: string | null
   eveningRate: string | null
   eveningStartsAtMinute: number
+  paymentMode: VenuePaymentMode
   hasQr: boolean
   qrUrl: string | null
 }

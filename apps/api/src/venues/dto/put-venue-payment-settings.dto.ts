@@ -11,15 +11,15 @@ import {
 import type { PutVenuePaymentSettingsRequest } from '@workspace/shared';
 
 // Decimal(10,2), positive; never coerce money through floating-point numbers.
-const RATE = /^(?=.*[1-9])\d{1,8}(?:\.\d{1,2})?$/;
+export const VENUE_RATE_PATTERN = /^(?=.*[1-9])\d{1,8}(?:\.\d{1,2})?$/;
 export class PutVenuePaymentSettingsDto implements PutVenuePaymentSettingsRequest {
   @IsString()
-  @Matches(RATE)
+  @Matches(VENUE_RATE_PATTERN)
   hourlyRate!: string;
 
   @IsOptional()
   @IsString()
-  @Matches(RATE)
+  @Matches(VENUE_RATE_PATTERN)
   eveningRate?: string | null;
 
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)

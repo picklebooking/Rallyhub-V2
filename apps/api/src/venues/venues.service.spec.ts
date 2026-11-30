@@ -28,6 +28,7 @@ function createMockVenue(overrides: Partial<Venue> = {}): Venue {
     eveningRate: null,
     eveningStartsAtMinute: 1020,
     paymentQrKey: null,
+    paymentMode: 'MANUAL_QR',
     phone: '032-555-0100',
     email: 'info@cebuclub.com',
     website: 'https://cebuclub.com',

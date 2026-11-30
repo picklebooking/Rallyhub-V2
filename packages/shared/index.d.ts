@@ -107,4 +107,5 @@ export type {
   RedeemOwnerInviteRequest,
   RedeemOwnerInviteResponse,
   OwnerInviteErrorCode,
+  VenuePaymentMode,
 } from "./api/owner-invites"

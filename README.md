@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/rallyhub-logo-dark.png">
+  <img src="apps/web/public/brand/rallyhub-logo-light.png" alt="RallyHub" width="312" height="80">
+</picture>
+
 # RallyHub Monorepo
 
 RallyHub is an npm-workspaces monorepo with a Next.js frontend, a NestJS backend, and shared shadcn/ui workspace packages.

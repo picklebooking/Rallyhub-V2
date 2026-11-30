@@ -180,6 +180,7 @@ model Venue {
   eveningRate           Decimal? @db.Decimal(10, 2)
   eveningStartsAtMinute Int      @default(1020)
   paymentQrKey          String?
+  paymentMode           PaymentMode @default(MANUAL_QR)
 
   // Metadata
   createdAt DateTime @default(now())
@@ -216,6 +217,11 @@ enum Weekday {
   FRIDAY
   SATURDAY
   SUNDAY
+}
+
+enum PaymentMode {
+  MANUAL_QR // Owner uploads a QR; players pay it and upload proof
+  PAYMONGO // PayMongo (GCash, Maya, QR Ph); owner adds API keys later in settings
 }
 
 model VenueBookingSettings {

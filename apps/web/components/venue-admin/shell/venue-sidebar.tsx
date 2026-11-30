@@ -18,6 +18,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { useDashboardUser } from "@/components/dashboard/dashboard-user-provider"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { RallyHubLogo } from "@/components/site/shell/logo"
 import { VenueSwitcher } from "@/components/venue-admin/shell/venue-switcher"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
@@ -25,24 +26,11 @@ import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 function BrandMark() {
   return (
     <Link
-      className="flex items-center gap-2.5 rounded-lg px-2 text-hero-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      aria-label="RallyHub dashboard home"
+      className="flex items-center rounded-lg px-2 text-hero-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       href="/venue-admin"
     >
-      <span className="grid size-8 place-items-center rounded-[10px] bg-ball text-ball-foreground">
-        <svg
-          aria-hidden="true"
-          className="size-[18px] fill-none stroke-current"
-          strokeLinecap="round"
-          strokeWidth="2.2"
-          viewBox="0 0 24 24"
-        >
-          <circle cx="12" cy="12" r="8" />
-          <path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0" />
-        </svg>
-      </span>
-      <span className="font-heading text-lg font-semibold tracking-[-0.02em]">
-        RallyHub
-      </span>
+      <RallyHubLogo className="text-lg md:text-lg" size={32} />
     </Link>
   )
 }

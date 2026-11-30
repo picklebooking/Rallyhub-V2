@@ -5,7 +5,8 @@ import Link from "next/link"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { OnboardForm } from "@/components/site/onboarding/onboard-form"
+import { OnboardShell } from "@/components/site/onboarding/onboard-shell"
+import { OnboardWizard } from "@/components/site/onboarding/onboard-wizard"
 import { AuthStatusPage } from "@/components/site/auth/auth-status-page"
 import { useInvitePreview } from "@/hooks/owner-invites/use-owner-invite"
 import { OwnerInviteApiError } from "@/lib/api/owner-invites"
@@ -96,13 +97,9 @@ function OnboardPage({ token }: { token: string | null }) {
   }
 
   return (
-    <AuthStatusPage
-      description="Tell us about your business and first venue. You can change the details later, and the venue goes public once courts, rates and a payment QR are set."
-      icon={store}
-      title="Set up your venue"
-    >
-      <OnboardForm token={token} />
-    </AuthStatusPage>
+    <OnboardShell>
+      <OnboardWizard token={token} />
+    </OnboardShell>
   )
 }
 
