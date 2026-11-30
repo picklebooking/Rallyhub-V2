@@ -72,6 +72,11 @@ curl -i -X DELETE "$API_ORIGIN/v1/admin/owner-invites/<invite-id>" \
   -H "Cookie: better-auth.session_token=$SESSION_COOKIE"
 ```
 
+In Postman, import `docs/api/postman/RallyHub API.postman_collection.json` and
+the matching environment, run **Auth > Sign in (owner)** as a platform admin,
+then use the **Owner invites** folder. **Mint invite** saves `inviteId`,
+`inviteToken`, and `inviteLink` (the full onboarding URL) to the environment.
+
 All three admin endpoints require the platform-admin role. A non-admin receives
 403. The list reports `UNUSED`, `EXPIRED`, `REVOKED`, or `REDEEMED`; it does not
 include the raw token or its hash.
