@@ -135,6 +135,33 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
       .expect(200, { emailLocked: true });
   });
 
+  it.each(['preview', 'redeem'] as const)(
+    'returns 429 after the per-client limit for %s',
+    async (endpoint) => {
+      const ip = nextClientIp();
+      const send = () => {
+        const call = agent()
+          .post(endpoint === 'preview' ? previewPath : redeemPath)
+          .set('X-Forwarded-For', ip);
+        if (endpoint === 'redeem') {
+          return call
+            .set('Cookie', owner.cookie)
+            .send(
+              redeemBody(randomUUID(), `limit-${randomUUID().slice(0, 8)}`),
+            );
+        }
+        return call.send({ token: randomUUID() });
+      };
+
+      const statuses: number[] = [];
+      for (let attempt = 0; attempt < 11; attempt += 1) {
+        statuses.push((await send()).status);
+      }
+      expect(statuses.slice(0, 10)).toEqual(Array(10).fill(404));
+      expect(statuses[10]).toBe(429);
+    },
+  );
+
   it('requires a session to redeem', async () => {
     const invite = await mint();
     await agent()
@@ -146,7 +173,9 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
 
   it('redeems into an active tenant, a tenant-wide owner and a pending venue', async () => {
     const invite = await mint();
-    const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
+    const log = jest
+      .spyOn(Logger.prototype, 'log')
+      .mockImplementation(() => {});
     const created = await redeem(
       owner,
       invite.token,

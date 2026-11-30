@@ -8,6 +8,7 @@ import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
 import type { HttpTestSession } from '../test-support/auth-session';
 import { StorageService } from '../storage/storage.service';
 import { qrKey } from '../storage/storage.rules';
+import { VenueActivationRepository } from './venue-activation.repository';
 
 const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
@@ -30,7 +31,7 @@ describeIfDb(
 
     async function pendingVenue(
       opts: {
-        tenantStatus?: 'ACTIVE' | 'PENDING';
+        tenantStatus?: 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'INACTIVE';
         venueStatus?: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
       } = {},
     ): Promise<{ tenantId: string; venueId: string }> {
@@ -153,6 +154,49 @@ describeIfDb(
       expect(await status(venueId)).toBe('ACTIVE');
     });
 
+    it('does not fail court creation when activation persistence fails', async () => {
+      const { venueId } = await pendingVenue();
+      await fixtures.db.venue.update({
+        where: { id: venueId },
+        data: {
+          hourlyRate: '800.00',
+          paymentQrKey: qrKey(venueId, 'png'),
+        },
+      });
+      const activation = jest
+        .spyOn(app.get(VenueActivationRepository), 'activateIfReady')
+        .mockRejectedValue(new Error('database unavailable'));
+      try {
+        await createCourt(venueId, 'Court survives activation failure');
+        expect(await status(venueId)).toBe('PENDING');
+      } finally {
+        activation.mockRestore();
+      }
+    });
+
+    it('does not fail payment-settings save when activation persistence fails', async () => {
+      const { venueId } = await pendingVenue();
+      await fixtures.createCourt(venueId);
+      await fixtures.db.venue.update({
+        where: { id: venueId },
+        data: { paymentQrKey: qrKey(venueId, 'png') },
+      });
+      const activation = jest
+        .spyOn(app.get(VenueActivationRepository), 'activateIfReady')
+        .mockRejectedValue(new Error('database unavailable'));
+      try {
+        await setRates(venueId);
+        expect(await status(venueId)).toBe('PENDING');
+        const venue = await fixtures.db.venue.findUniqueOrThrow({
+          where: { id: venueId },
+          select: { hourlyRate: true },
+        });
+        expect(venue.hourlyRate?.toFixed(2)).toBe('800.00');
+      } finally {
+        activation.mockRestore();
+      }
+    });
+
     it.each(['rate', 'QR', 'active court'] as const)(
       'stays pending while %s is missing',
       async (missing) => {
@@ -176,6 +220,10 @@ describeIfDb(
     it.each([
       ['SUSPENDED', 'ACTIVE'],
       ['INACTIVE', 'ACTIVE'],
+      ['PENDING', 'SUSPENDED'],
+      ['PENDING', 'INACTIVE'],
+      ['SUSPENDED', 'SUSPENDED'],
+      ['INACTIVE', 'INACTIVE'],
       ['ACTIVE', 'ACTIVE'],
       ['PENDING', 'PENDING'],
     ] as const)(
