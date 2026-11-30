@@ -8,6 +8,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { Button } from "@workspace/ui/components/button"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import Link from "next/link"
 import { SiteHeader } from "@/components/site/shell/site-header"
 import { usePublicVenue } from "@/hooks/public/use-public-venue"
@@ -39,12 +40,7 @@ function VenuePage({
   resume,
 }: VenuePageProps) {
   const query = usePublicVenue(slug, initialVenue)
-  if (query.isPending)
-    return (
-      <p role="status" className="p-8">
-        Loading venue…
-      </p>
-    )
+  if (query.isPending) return <VenuePageSkeleton />
   if (query.isError)
     return (
       <div role="alert" className="p-8">
@@ -64,6 +60,46 @@ function VenuePage({
     />
   )
 }
+function SlotGridSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading court times"
+      className="space-y-5 px-4 py-6"
+      role="status"
+    >
+      <div className="flex gap-2 overflow-hidden">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton className="h-14 w-16 shrink-0 rounded-2xl" key={i} />
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+        {Array.from({ length: 18 }, (_, i) => (
+          <Skeleton className="h-11 rounded-xl" key={i} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function VenuePageSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading venue"
+      className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 md:px-8"
+      role="status"
+    >
+      <Skeleton className="h-[260px] w-full rounded-3xl md:h-[340px]" />
+      <div className="space-y-3">
+        <Skeleton className="h-9 w-2/3 max-w-md rounded-lg" />
+        <Skeleton className="h-4 w-1/3 max-w-xs rounded-lg" />
+      </div>
+      <SlotGridSkeleton />
+    </div>
+  )
+}
+
 function VenueContent({
   venue,
   nowMs,
@@ -103,9 +139,7 @@ function VenueContent({
       !flow.isSubmitting,
   }
   const stateMessage = availability.isPending ? (
-    <p aria-live="polite" role="status" className="px-4 py-8">
-      Loading court times…
-    </p>
+    <SlotGridSkeleton />
   ) : availability.isError ? (
     <div role="alert" className="flex flex-col items-start gap-3 px-4 py-8">
       <p>Couldn&apos;t load court times.</p>
@@ -155,8 +189,14 @@ function VenueContent({
         </p>
       ) : null}
       <div className="mx-auto hidden max-w-[1280px] px-8 pb-24 md:block">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 pt-7 pb-2 text-sm text-muted-foreground">
-          <Link className="outline-none hover:text-foreground focus-visible:underline" href="/venues">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-2.5 pt-7 pb-2 text-sm text-muted-foreground"
+        >
+          <Link
+            className="outline-none hover:text-foreground focus-visible:underline"
+            href="/venues"
+          >
             Courts
           </Link>
           <span aria-hidden="true">/</span>
@@ -165,15 +205,15 @@ function VenueContent({
         <div className="mt-4 grid items-start gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
           <div className="min-w-0">
             <VenueHero
-                    facts={[
-                      { k: "Courts", v: String(venue.courtCount) },
-                      { k: "Time zone", v: venue.timezone },
-                      ...(venue.hourlyRate === null
-                        ? []
-                        : [{ k: "Hourly rate", v: formatPrice(venue.hourlyRate) }]),
-                    ]}
-                    venue={venue}
-                  />
+              facts={[
+                { k: "Courts", v: String(venue.courtCount) },
+                { k: "Time zone", v: venue.timezone },
+                ...(venue.hourlyRate === null
+                  ? []
+                  : [{ k: "Hourly rate", v: formatPrice(venue.hourlyRate) }]),
+              ]}
+              venue={venue}
+            />
             <nav
               aria-label="On this page"
               className="sticky top-0 z-10 mt-6 flex gap-1 border-b border-border bg-background"
@@ -185,7 +225,7 @@ function VenueContent({
                 ["Location", "location"],
               ].map(([label, id]) => (
                 <a
-                  className="min-h-12 content-center px-4 py-4 text-[15px] font-semibold text-muted-foreground outline-none transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="min-h-12 content-center px-4 py-4 text-[15px] font-semibold text-muted-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
                   href={`#${id}`}
                   key={id}
                 >
@@ -193,7 +233,10 @@ function VenueContent({
                 </a>
               ))}
             </nav>
-            <section className="flex scroll-mt-16 flex-col gap-4 pt-8" id="availability">
+            <section
+              className="flex scroll-mt-16 flex-col gap-4 pt-8"
+              id="availability"
+            >
               <h2 className="font-heading text-3xl font-bold tracking-[-0.02em]">
                 Pick your court time
               </h2>
@@ -211,7 +254,11 @@ function VenueContent({
                 <AvailabilityGrid {...gridProps} dayLabel={day.longLabel} />
               )}
               {converted.errors.map((error) => (
-                <p className="text-sm text-destructive" key={error} role="alert">
+                <p
+                  className="text-sm text-destructive"
+                  key={error}
+                  role="alert"
+                >
                   {error}
                 </p>
               ))}

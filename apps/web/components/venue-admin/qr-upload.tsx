@@ -85,7 +85,7 @@ function QrUpload({ venueId }: { venueId: string }) {
           />
           <Button
             className="min-h-11 rounded-full px-5"
-            disabled={upload.isPending}
+            isLoading={upload.isPending}
             onClick={() => input.current?.click()}
             type="button"
             variant="outline"

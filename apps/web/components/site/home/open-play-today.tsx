@@ -3,6 +3,8 @@
 import { useMemo } from "react"
 import Link from "next/link"
 
+import { Skeleton } from "@workspace/ui/components/skeleton"
+
 import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
 
 import { sampleListings } from "./sample-games"
@@ -21,6 +23,30 @@ function spotsLeft(n: number) {
 }
 
 /** Dark strip of the next Open Play games. Real listings when there are any, otherwise labeled samples. */
+function OpenPlayTodaySkeleton() {
+  return (
+    <section
+      aria-busy="true"
+      aria-label="Loading open play games"
+      className="mx-auto max-w-[1280px] px-4 pt-6 md:px-8"
+      role="status"
+    >
+      <div className="rounded-[28px] bg-ink-band px-[clamp(18px,3vw,32px)] pt-[22px] pb-6 text-hero-foreground">
+        <Skeleton className="h-4 w-44 rounded-lg bg-hero-foreground/15" />
+        <div className="mt-6 flex gap-6 overflow-hidden">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div className="grid min-w-[170px] flex-1 gap-2" key={i}>
+              <Skeleton className="h-7 w-20 rounded-lg bg-hero-foreground/15" />
+              <Skeleton className="h-4 w-32 rounded-lg bg-hero-foreground/15" />
+              <Skeleton className="h-3.5 w-24 rounded-lg bg-hero-foreground/15" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function OpenPlayToday() {
   const query = useMemo(() => {
     const from = new Date()
@@ -32,6 +58,7 @@ function OpenPlayToday() {
   const real = data?.items ?? []
   const sample = !isPending && real.length === 0
   const items = sample ? sampleListings() : real
+  if (isPending) return <OpenPlayTodaySkeleton />
   if (items.length === 0) return null
 
   return (
@@ -47,7 +74,10 @@ function OpenPlayToday() {
               </span>
             ) : null}
           </span>
-          <Link className="opacity-80 transition-opacity hover:opacity-100" href="/open-play">
+          <Link
+            className="opacity-80 transition-opacity hover:opacity-100"
+            href="/open-play"
+          >
             See all →
           </Link>
         </div>
@@ -63,7 +93,12 @@ function OpenPlayToday() {
               </b>
               <span className="truncate font-semibold">{g.venue.name}</span>
               <small className="text-[13px] opacity-65">
-                {[g.venue.city, g.isFull ? "Full" : spotsLeft(g.capacity - g.confirmedSeats)].filter(Boolean).join(" · ")}
+                {[
+                  g.venue.city,
+                  g.isFull ? "Full" : spotsLeft(g.capacity - g.confirmedSeats),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </small>
             </Link>
           ))}
