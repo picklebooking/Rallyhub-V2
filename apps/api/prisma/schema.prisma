@@ -191,6 +191,7 @@ model Venue {
   courts          Court[]
   bookingSettings VenueBookingSettings?
   reservations    Reservation[]
+  closures        VenueClosure[]
 
   @@index([tenantId])
   @@index([slug])
@@ -305,6 +306,42 @@ enum CourtStatus {
   ACTIVE // Available for booking
   MAINTENANCE // Temporarily unavailable
   INACTIVE // Permanently unavailable
+}
+
+enum ClosureScope {
+  VENUE
+  COURTS
+}
+
+enum ClosureReason {
+  MAINTENANCE
+  WEATHER
+  PRIVATE_EVENT
+  HOLIDAY
+  OTHER
+}
+
+model VenueClosure {
+  id          String        @id @default(uuid())
+  venueId     String
+  scope       ClosureScope
+  courtIds    String[]      @default([])
+  reason      ClosureReason
+  note        String?       @db.Text
+  localDate   String
+  allDay      Boolean
+  startsAt    DateTime
+  endsAt      DateTime
+  createdById String
+  updatedById String
+  removedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, startsAt, endsAt])
+  @@index([venueId, removedAt])
 }
 
 enum ReservationStatus {

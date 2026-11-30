@@ -85,6 +85,13 @@ export type {
   VenueScheduleDay,
   VenueScheduleResponse,
 } from "./api/venue-schedule"
+export type {
+  SaveVenueClosureRequest,
+  VenueClosure,
+  VenueClosureConflict,
+  VenueClosureReason,
+  VenueClosureScope,
+} from "./api/venue-closures"
 
 export type {
   VenueOpenPlayQuery,

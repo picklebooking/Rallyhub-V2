@@ -117,6 +117,25 @@ export async function lockAndReserveCourts(
         courtId: item.courtId,
         start: item.start,
       });
+    if (
+      await tx.venueClosure.count({
+        where: {
+          venueId,
+          removedAt: null,
+          startsAt: { lt: end },
+          endsAt: { gt: start },
+          OR: [
+            { scope: 'VENUE' },
+            { scope: 'COURTS', courtIds: { has: item.courtId } },
+          ],
+        },
+      })
+    )
+      throw new ReservationRejected({
+        kind: 'SLOT_TAKEN',
+        courtId: item.courtId,
+        start: item.start,
+      });
     const local = localParts(start, venue.timezone);
     prices.push(
       priceBooking({

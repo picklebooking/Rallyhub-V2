@@ -17,7 +17,7 @@ export type OccupiedRange = {
   courtId: string;
   start: Date;
   end: Date;
-  kind: 'booked' | 'held' | 'openplay';
+  kind: 'booked' | 'held' | 'openplay' | 'closed';
 };
 
 /** Keep venue wall time and its offset in the contract, including midnight tails. */

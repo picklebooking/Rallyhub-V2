@@ -1,4 +1,5 @@
 import type { VenueDashboardCourt } from "./venue-dashboard"
+import type { VenueClosure } from "./venue-closures"
 
 export type VenueScheduleQuery = {
   /** Inclusive venue-local calendar date, YYYY-MM-DD. */
@@ -11,6 +12,7 @@ export type VenueScheduleDay = {
   date: string
   openWindow: { startMinute: number; endMinute: number } | null
   courts: VenueDashboardCourt[]
+  closures: VenueClosure[]
 }
 
 export type VenueScheduleResponse = {

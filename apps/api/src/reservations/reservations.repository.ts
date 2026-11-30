@@ -84,6 +84,18 @@ export type ReservationRecord = Prisma.ReservationGetPayload<{
 export class ReservationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  listClosures(venueId: string, start: Date, end: Date) {
+    return this.prisma.db.venueClosure.findMany({
+      where: {
+        venueId,
+        removedAt: null,
+        startsAt: { lt: end },
+        endsAt: { gt: start },
+      },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   async createWithBookings(
     args: CreateReservationArgs,
   ): Promise<CreateReservationOutcome> {
