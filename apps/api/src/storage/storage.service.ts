@@ -7,6 +7,11 @@ export abstract class StorageService {
   abstract createDownloadUrl(
     key: string,
   ): Promise<{ url: string; expiresInSeconds: number }>;
+  /**
+   * A link for media that anyone may view (venue photos). It is permanent when
+   * public media hosting is configured, and a short-lived signed link otherwise.
+   */
+  abstract publicUrl(key: string): Promise<string>;
   abstract headObject(
     key: string,
   ): Promise<{ sizeBytes: number; contentType: string } | null>;

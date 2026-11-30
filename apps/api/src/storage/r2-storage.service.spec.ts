@@ -8,6 +8,7 @@ describe('R2 signed URLs', () => {
       accessKeyId: 'test-access',
       secretAccessKey: 'test-secret',
       bucket: 'private-test',
+      publicMedia: null,
     });
     const response = await storage.createUploadUrl(
       qrKey('venue', 'png'),

@@ -48,3 +48,7 @@ export function validateUpload(contentType: string, sizeBytes: number): void {
   )
     throw new BadRequestException('Images must be between 1 byte and 5 MB');
 }
+
+export function isPublicMediaKey(key: string): boolean {
+  return key.startsWith('venues/');
+}

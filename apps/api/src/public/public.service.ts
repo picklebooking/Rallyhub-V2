@@ -57,7 +57,12 @@ export class PublicService {
 
   private async coverUrl(value: string | null): Promise<string | null> {
     if (!value?.startsWith('venues/')) return value;
-    return (await this.storage.createDownloadUrl(value)).url;
+    try {
+      return await this.storage.publicUrl(value);
+    } catch {
+      // A missing photo must never take the marketplace down.
+      return null;
+    }
   }
 
   async list(): Promise<ListPublicVenuesResponse> {

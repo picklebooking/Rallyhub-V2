@@ -116,7 +116,7 @@ export class VenueImagesService {
 
   private async url(value: string | null): Promise<string | null> {
     if (!value?.startsWith('venues/')) return value;
-    return (await this.storage.createDownloadUrl(value)).url;
+    return this.storage.publicUrl(value);
   }
 
   private async managed(actorId: string, venueId: string) {

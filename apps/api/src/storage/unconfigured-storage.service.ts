@@ -12,6 +12,11 @@ export class UnconfiguredStorageService extends StorageService {
       new ServiceUnavailableException('Uploads are not configured'),
     );
   }
+  publicUrl(): Promise<never> {
+    return Promise.reject(
+      new ServiceUnavailableException('Uploads are not configured'),
+    );
+  }
   headObject(): Promise<never> {
     return Promise.reject(
       new ServiceUnavailableException('Uploads are not configured'),

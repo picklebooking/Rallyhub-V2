@@ -29,6 +29,7 @@ describe('VenueImagesService', () => {
     storage = {
       createUploadUrl: jest.fn(),
       createDownloadUrl: jest.fn(),
+      publicUrl: jest.fn(),
       headObject: jest.fn(),
       deleteObject: jest.fn(),
     } as unknown as jest.Mocked<StorageService>;
