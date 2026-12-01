@@ -1,5 +1,7 @@
 "use client"
 
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { getVenueSchedule } from "@/lib/api/venue-schedule"
@@ -10,7 +12,7 @@ function useVenueSchedule(
   to: string
 ) {
   return useQuery({
-    queryKey: ["venue-schedule", venueId ?? "", from, to] as const,
+    queryKey: [...venueKeys.schedule(venueId ?? ""), from, to] as const,
     queryFn: () => getVenueSchedule(venueId as string, from, to),
     enabled: !!venueId,
     placeholderData: keepPreviousData,

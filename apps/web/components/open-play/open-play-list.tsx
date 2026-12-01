@@ -25,20 +25,22 @@ import { authClient } from "@/lib/auth/auth-client"
 type OpenPlayListProps = {
   query: ListOpenPlayQuery
   onVenueClick: (venueId: string, venueName: string) => void
-  onPageChange: (page: number) => void
+  onPageChange?: (page: number) => void
+  viewAllHref?: string
 }
 
 function OpenPlayList({
   query,
   onVenueClick,
   onPageChange,
+  viewAllHref,
 }: OpenPlayListProps) {
   const { data, isPending, isError, refetch } = useOpenPlayListings(query)
   const { data: session } = authClient.useSession()
   const join = useJoinOpenPlay()
 
   if (isPending) {
-    return <OpenPlayGridSkeleton count={4} />
+    return <OpenPlayGridSkeleton count={Math.min(query.pageSize ?? 4, 4)} />
   }
 
   if (isError) {
@@ -66,7 +68,7 @@ function OpenPlayList({
               : "Try another date or clear the venue filter."}
           </EmptyDescription>
         </EmptyHeader>
-        {overshotPage ? (
+        {overshotPage && onPageChange ? (
           <EmptyContent>
             <Button variant="outline" size="sm" onClick={() => onPageChange(1)}>
               Go to page 1
@@ -106,29 +108,35 @@ function OpenPlayList({
           />
         ))}
       </div>
-      <div className="flex items-center justify-between pt-2">
-        <span className="text-sm text-muted-foreground">
-          Page {data.page} of {lastPage}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={data.page <= 1}
-            onClick={() => onPageChange(data.page - 1)}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={data.page >= lastPage}
-            onClick={() => onPageChange(data.page + 1)}
-          >
-            Next
-          </Button>
+      {viewAllHref ? (
+        <Button asChild variant="outline">
+          <Link href={viewAllHref}>Show all Open Plays</Link>
+        </Button>
+      ) : onPageChange ? (
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-sm text-muted-foreground">
+            Page {data.page} of {lastPage}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={data.page <= 1}
+              onClick={() => onPageChange(data.page - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={data.page >= lastPage}
+              onClick={() => onPageChange(data.page + 1)}
+            >
+              Next
+            </Button>
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   )
 }

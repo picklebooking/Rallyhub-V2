@@ -10,7 +10,7 @@
   "devDependencies": {
     "@workspace/typescript-config": "*",
     "typescript": "^5.9.3"
-  },  
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -19,6 +19,10 @@
     "./model": {
       "types": "./model/index.d.ts",
       "default": "./model/index.js"
+    },
+    "./slug.cjs": {
+      "types": "./slug.d.cts",
+      "default": "./slug.cjs"
     }
   }
 }

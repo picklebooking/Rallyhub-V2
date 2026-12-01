@@ -1,4 +1,6 @@
 "use client"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
 import { useQuery } from "@tanstack/react-query"
 import type { PublicVenueResponse } from "@workspace/shared"
 import { getPublicVenue } from "@/lib/api/public-venues"
@@ -7,7 +9,7 @@ export function usePublicVenue(
   initialData?: PublicVenueResponse
 ) {
   return useQuery({
-    queryKey: ["public-venue", slug],
+    queryKey: [...venueKeys.publicDetail, slug],
     queryFn: () => getPublicVenue(slug),
     initialData,
     staleTime: 60_000,

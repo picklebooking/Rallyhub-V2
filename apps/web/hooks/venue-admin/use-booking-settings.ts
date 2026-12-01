@@ -1,5 +1,9 @@
 "use client"
 
+import { invalidateVenueSchedule } from "@/lib/queries/invalidate-venue"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   PutVenueBookingSettingsRequest,
@@ -13,7 +17,7 @@ import {
 } from "@/lib/api/venue-booking-settings"
 
 const bookingSettingsKey = (venueId: string) =>
-  ["booking-settings", venueId] as const
+  venueKeys.bookingSettings(venueId)
 
 function useBookingSettings(venueId: string | undefined) {
   return useQuery({
@@ -35,7 +39,7 @@ function useSaveBookingSettings(venueId: string) {
     onSuccess: (data) => {
       client.setQueryData(bookingSettingsKey(venueId), data)
       // Opening hours drive the dashboard timeline and utilization.
-      void client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] })
+      return invalidateVenueSchedule(client, venueId)
     },
   })
 }
@@ -51,7 +55,7 @@ function useResetBookingSettings(venueId: string) {
     retry: false,
     onSuccess: (data) => {
       client.setQueryData(bookingSettingsKey(venueId), data)
-      void client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] })
+      return invalidateVenueSchedule(client, venueId)
     },
   })
 }

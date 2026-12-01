@@ -11,6 +11,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { BookingWaiverCard } from "@/components/settings/booking-waiver-card"
+import { AmenitiesCard } from "@/components/settings/amenities-card"
 import { BusinessInfoCard } from "@/components/settings/business-info-card"
 import { DangerZoneCard } from "@/components/settings/danger-zone-card"
 import { FeaturesCard } from "@/components/settings/features-card"
@@ -40,6 +41,7 @@ import {
 
 type SettingsTab =
   | "profile"
+  | "amenities"
   | "photos"
   | "location"
   | "business"
@@ -49,6 +51,7 @@ type SettingsTab =
 
 const TABS: readonly UnderlineTab<SettingsTab>[] = [
   { value: "profile", label: "Profile" },
+  { value: "amenities", label: "Amenities" },
   { value: "photos", label: "Photos" },
   { value: "location", label: "Location" },
   { value: "business", label: "Business" },
@@ -59,6 +62,9 @@ const TABS: readonly UnderlineTab<SettingsTab>[] = [
 
 const empty: VenueSettingsValues = {
   name: "",
+  amenities: [],
+  latitude: null,
+  longitude: null,
   description: "",
   address: "",
   city: "",
@@ -70,6 +76,9 @@ const empty: VenueSettingsValues = {
 function toValues(venue: VenueResponse): VenueSettingsValues {
   return {
     name: venue.name,
+    amenities: venue.amenities,
+    latitude: venue.latitude,
+    longitude: venue.longitude,
     description: venue.description ?? "",
     address: venue.address ?? "",
     city: venue.city ?? "",
@@ -172,6 +181,7 @@ function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element 
               onSubmit={form.handleSubmit((values) => save.mutate(values))}
             >
               <ProfileCard form={form} slug={venue.slug} />
+              <AmenitiesCard form={form} disabled={save.isPending} />
               <PhotosCard venueId={venueId} />
               <LocationCard form={form} timezone={venue.timezone} />
             </form>

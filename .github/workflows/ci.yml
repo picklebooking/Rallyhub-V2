@@ -34,7 +34,7 @@ jobs:
       - run: npx turbo lint
       - run: npx turbo typecheck
       - run: npx turbo build
-      - run: npm run test:google-oauth -w web
+      - run: npm run test -w web
 
   api-tests:
     runs-on: ubuntu-latest

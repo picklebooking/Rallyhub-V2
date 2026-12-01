@@ -1,5 +1,9 @@
 "use client"
 
+import { invalidateVenueSchedule } from "@/lib/queries/invalidate-venue"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import {
   keepPreviousData,
   useMutation,
@@ -17,14 +21,13 @@ import {
   updateVenueClosure,
 } from "@/lib/api/venue-closures"
 
-const closuresKey = (venueId: string) => ["venue-closures", venueId] as const
+const closuresKey = (venueId: string) => venueKeys.closures(venueId)
 
 /** A closure changes the schedule grid, the dashboard and public availability. */
 function refresh(client: QueryClient, venueId: string): Promise<unknown> {
   return Promise.all([
     client.invalidateQueries({ queryKey: closuresKey(venueId) }),
-    client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
-    client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+    invalidateVenueSchedule(client, venueId),
   ])
 }
 
