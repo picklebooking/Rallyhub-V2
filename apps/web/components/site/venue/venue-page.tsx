@@ -15,7 +15,7 @@ import { useVenueSelection } from "@/hooks/booking/use-venue-selection"
 import { useReserveFlow } from "@/hooks/booking/use-reserve-flow"
 import { OpenPlayChoice } from "./open-play-choice"
 import { formatPrice } from "@/lib/booking/money"
-import { AvailabilityGrid } from "./availability-grid"
+import { CourtSlotPicker } from "./court-slot-picker"
 import { DateRail } from "./date-rail"
 import { MobileBooking } from "./mobile-booking"
 import { BookingSummary } from "./booking-summary"
@@ -162,18 +162,18 @@ function VenueContent({
           <span aria-hidden="true">/</span>
           <b className="font-semibold text-foreground">{venue.name}</b>
         </nav>
-        <div className="mt-4 grid items-start gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
+        <VenueHero
+          facts={[
+            { k: "Courts", v: String(venue.courtCount) },
+            { k: "Time zone", v: venue.timezone },
+            ...(venue.hourlyRate === null
+              ? []
+              : [{ k: "Hourly rate", v: formatPrice(venue.hourlyRate) }]),
+          ]}
+          venue={venue}
+        />
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0">
-            <VenueHero
-              facts={[
-                { k: "Courts", v: String(venue.courtCount) },
-                { k: "Time zone", v: venue.timezone },
-                ...(venue.hourlyRate === null
-                  ? []
-                  : [{ k: "Hourly rate", v: formatPrice(venue.hourlyRate) }]),
-              ]}
-              venue={venue}
-            />
             <nav
               aria-label="On this page"
               className="sticky top-0 z-10 mt-6 flex gap-1 border-b border-border bg-background"
@@ -210,9 +210,7 @@ function VenueContent({
                 openCounts={openCounts}
                 value={dayIndex}
               />
-              {stateMessage ?? (
-                <AvailabilityGrid {...gridProps} dayLabel={day.longLabel} />
-              )}
+              {stateMessage ?? <CourtSlotPicker {...gridProps} />}
               {converted.errors.map((error) => (
                 <p
                   className="text-sm text-destructive"

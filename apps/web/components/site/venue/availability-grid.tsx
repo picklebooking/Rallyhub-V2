@@ -1,17 +1,10 @@
 "use client"
-import type { AvailabilitySlot, CourtAvailability } from "@workspace/shared"
+import type { AvailabilitySlot } from "@workspace/shared"
 import { cn } from "@workspace/ui/lib/utils"
 import { formatHour, type CellState } from "@/lib/booking/availability-grid"
 import { cellKey, type SelectedCell } from "@/lib/booking/selection"
 import { formatPrice } from "@/lib/booking/money"
 
-type AvailabilityGridProps = {
-  courts: CourtAvailability[]
-  dayLabel: string
-  selected: SelectedCell[]
-  onToggle: (cell: SelectedCell) => void
-  bookingReady: boolean
-}
 function cellClass(state: CellState, selected: boolean): string {
   if (selected) return "bg-primary text-primary-foreground"
   switch (state) {
@@ -88,81 +81,4 @@ function SlotButton({
     </button>
   )
 }
-function AvailabilityGrid({
-  courts,
-  dayLabel,
-  selected,
-  onToggle,
-  bookingReady,
-}: AvailabilityGridProps) {
-  const minutes = [
-    ...new Set(courts.flatMap((c) => c.slots.map((s) => s.startMinute))),
-  ].sort((a, b) => a - b)
-  if (!courts.length || !minutes.length)
-    return (
-      <p className="py-6 text-muted-foreground">
-        No court times are available for this date.
-      </p>
-    )
-  const columns = {
-    gridTemplateColumns: `140px repeat(${courts.length}, minmax(108px, 1fr))`,
-  }
-  return (
-    <div className="overflow-hidden rounded-[20px] border border-border">
-      <div className="max-h-[620px] overflow-auto">
-        <div style={{ minWidth: 140 + courts.length * 108 }}>
-          <div
-            className="sticky top-0 z-10 grid bg-ink-band text-hero-foreground"
-            style={columns}
-          >
-            <span className="sticky left-0 bg-ink-band px-3 py-4 text-[13px] font-bold">
-              {dayLabel}
-            </span>
-            {courts.map((c) => (
-              <span
-                className="flex items-center justify-center px-2 py-4 text-center text-sm font-bold"
-                key={c.courtId}
-              >
-                {c.name}
-              </span>
-            ))}
-          </div>
-          {minutes.map((minute) => (
-            <div
-              className="grid border-b border-line-soft last:border-b-0"
-              key={minute}
-              style={columns}
-            >
-              <span className="sticky left-0 z-[1] flex items-center border-r border-line-soft bg-card px-3 py-2 text-[13px] font-bold">
-                {timeLabel(minute)}
-              </span>
-              {courts.map((c) => {
-                const slot = c.slots.find((s) => s.startMinute === minute)
-                return (
-                  <span className="p-1" key={c.courtId}>
-                    {slot ? (
-                      <SlotButton
-                        bookingReady={bookingReady}
-                        courtId={c.courtId}
-                        courtName={c.name}
-                        onToggle={onToggle}
-                        selected={selected}
-                        slot={slot}
-                      />
-                    ) : (
-                      <span className="flex min-h-12 items-center justify-center text-xs text-muted-foreground">
-                        Closed
-                      </span>
-                    )}
-                  </span>
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-export { AvailabilityGrid, SlotButton, cellClass, stateWord, timeLabel }
-export type { AvailabilityGridProps }
+export { SlotButton, cellClass, stateWord, timeLabel }

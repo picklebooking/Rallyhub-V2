@@ -2,11 +2,26 @@
 
 import { useState } from "react"
 
-function VenueLogo({ src, name }: { src: string | null; name: string }) {
+import { cn } from "@workspace/ui/lib/utils"
+
+function VenueLogo({
+  src,
+  name,
+  className,
+}: {
+  src: string | null
+  name: string
+  className?: string
+}) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   if (!src || failedSrc === src) return null
   return (
-    <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-soft">
+    <span
+      className={cn(
+        "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-soft",
+        className
+      )}
+    >
       {/* Signed venue media may be hosted by R2 or the local upload proxy. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

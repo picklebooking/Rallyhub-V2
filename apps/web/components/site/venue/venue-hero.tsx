@@ -44,42 +44,44 @@ function ShareButton({ className }: { className?: string }) {
 
 function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
   return (
-    <section className="hidden overflow-hidden rounded-[28px] border border-border bg-card md:block">
+    <section className="mt-4 hidden md:block">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <VenueLogo
+            className="size-[68px] rounded-[20px] border border-border bg-card"
+            name={venue.name}
+            src={venue.logo}
+          />
+          <div className="grid min-w-0 gap-1.5">
+            <h1 className="font-heading text-[clamp(30px,3.6vw,44px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+              {venue.name}
+            </h1>
+            <span className="text-[15px] text-muted-foreground">
+              {[venue.address, venue.city].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+        </div>
+        <ShareButton className="size-11 shrink-0 border border-border bg-card text-foreground transition-colors hover:bg-muted" />
+      </div>
       <VenueCover
-        className="aspect-[16/10] w-full"
+        className="mt-6 h-[320px] w-full rounded-[28px] border border-border"
         name={venue.name}
         src={venue.coverImage}
         variant="venue"
       />
-      <div className="grid gap-4 p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <VenueLogo name={venue.name} src={venue.logo} />
-            <div className="grid min-w-0 gap-1.5">
-              <h1 className="font-heading text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-                {venue.name}
-              </h1>
-              <span className="text-[15px] text-muted-foreground">
-                {[venue.address, venue.city].filter(Boolean).join(" · ")}
-              </span>
+      {facts.length > 0 ? (
+        <dl className="mt-5 flex flex-wrap gap-2">
+          {facts.map((f) => (
+            <div
+              className="flex items-baseline gap-2 rounded-full bg-muted px-3.5 py-2 text-sm"
+              key={f.k}
+            >
+              <dt className="text-muted-foreground">{f.k}</dt>
+              <dd className="font-semibold">{f.v}</dd>
             </div>
-          </div>
-          <ShareButton className="size-11 shrink-0 border border-border bg-card text-foreground transition-colors hover:bg-muted" />
-        </div>
-        {facts.length > 0 ? (
-          <dl className="flex flex-wrap gap-2">
-            {facts.map((f) => (
-              <div
-                className="flex items-baseline gap-2 rounded-full bg-muted px-3.5 py-2 text-sm"
-                key={f.k}
-              >
-                <dt className="text-muted-foreground">{f.k}</dt>
-                <dd className="font-semibold">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-      </div>
+          ))}
+        </dl>
+      ) : null}
     </section>
   )
 }
