@@ -61,7 +61,7 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
   });
   it('omits legacy venues with invalid timezones without breaking the list', async () => {
     const invalid = await fixtures.createBookingReadyVenue(tenantId);
-    await fixtures.db.venue.update({
+    const invalidVenue = await fixtures.db.venue.update({
       where: { id: invalid.id },
       data: { timezone: 'Not/AZone' },
     });
@@ -72,7 +72,7 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
       );
       expect(ids).toContain(venueId);
       expect(ids).not.toContain(invalid.id);
-      await get(`/v1/public/venues/${invalid.slug}`).expect(404);
+      await get(`/v1/public/venues/${invalidVenue.slug}`).expect(404);
     } finally {
       await fixtures.db.venue.update({
         where: { id: invalid.id },
