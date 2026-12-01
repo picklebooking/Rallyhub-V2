@@ -8,7 +8,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   SectionBody,
   SectionCard,
   SectionHeader,
@@ -129,16 +129,17 @@ function ImageTile({ venueId, kind, url }: ImageTileProps): React.JSX.Element {
 
 function AddPhotoTile(): React.JSX.Element {
   return (
-    <button
-      aria-disabled="true"
-      className="flex aspect-square cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-border bg-surface-2 font-medium text-muted-foreground opacity-80"
-      disabled
-      type="button"
-    >
-      <Plus aria-hidden="true" className="size-[22px]" />
-      Add photo
-      <ComingSoonBadge />
-    </button>
+    <ComingSoon block className="rounded-xl">
+      <button
+        aria-disabled="true"
+        className="flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-border bg-surface-2 font-medium text-muted-foreground opacity-80"
+        disabled
+        type="button"
+      >
+        <Plus aria-hidden="true" className="size-[22px]" />
+        Add photo
+      </button>
+    </ComingSoon>
   )
 }
 

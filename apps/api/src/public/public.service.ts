@@ -66,7 +66,10 @@ export class PublicService {
 
   async list(): Promise<ListPublicVenuesResponse> {
     const now = new Date();
-    const venues = await this.repository.listVenues();
+    // Match detail(): legacy invalid timezones must not break the marketplace.
+    const venues = (await this.repository.listVenues()).filter((venue) =>
+      isValidTimeZone(venue.timezone),
+    );
     return {
       venues: await Promise.all(
         venues.map(async (venue) => ({

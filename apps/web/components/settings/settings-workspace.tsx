@@ -10,7 +10,10 @@ import type { VenueResponse } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { BookingWaiverCard } from "@/components/settings/booking-waiver-card"
+import { BusinessInfoCard } from "@/components/settings/business-info-card"
 import { DangerZoneCard } from "@/components/settings/danger-zone-card"
+import { FeaturesCard } from "@/components/settings/features-card"
 import { LocationCard } from "@/components/settings/location-card"
 import { PhotosCard } from "@/components/settings/photos-card"
 import { ProfileCard } from "@/components/settings/profile-card"
@@ -21,7 +24,6 @@ import {
 } from "@/components/settings/settings-model"
 import { VisibilityCard } from "@/components/settings/visibility-card"
 import {
-  ComingSoonBadge,
   PageHeader,
   UnderlineTabs,
   type UnderlineTab,
@@ -36,18 +38,22 @@ import {
   type VenueSettingsValues,
 } from "@/lib/validations/venue-settings"
 
-type SettingsTab = "profile" | "photos" | "location" | "notifications" | "danger"
+type SettingsTab =
+  | "profile"
+  | "photos"
+  | "location"
+  | "business"
+  | "features"
+  | "notifications"
+  | "danger"
 
 const TABS: readonly UnderlineTab<SettingsTab>[] = [
   { value: "profile", label: "Profile" },
   { value: "photos", label: "Photos" },
   { value: "location", label: "Location" },
-  {
-    value: "notifications",
-    label: "Notifications",
-    disabled: true,
-    addon: <ComingSoonBadge />,
-  },
+  { value: "business", label: "Business" },
+  { value: "features", label: "Features" },
+  { value: "notifications", label: "Notifications", disabled: true },
   { value: "danger", label: "Danger zone" },
 ]
 
@@ -158,16 +164,21 @@ function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element 
         </div>
       ) : (
         <div className="grid items-start gap-5 min-[901px]:grid-cols-[minmax(0,1fr)_320px]">
-          <form
-            className="flex min-w-0 flex-col gap-5"
-            id={FORM_ID}
-            noValidate
-            onSubmit={form.handleSubmit((values) => save.mutate(values))}
-          >
-            <ProfileCard form={form} slug={venue.slug} />
-            <PhotosCard venueId={venueId} />
-            <LocationCard form={form} timezone={venue.timezone} />
-          </form>
+          <div className="flex min-w-0 flex-col gap-5">
+            <form
+              className="flex min-w-0 flex-col gap-5"
+              id={FORM_ID}
+              noValidate
+              onSubmit={form.handleSubmit((values) => save.mutate(values))}
+            >
+              <ProfileCard form={form} slug={venue.slug} />
+              <PhotosCard venueId={venueId} />
+              <LocationCard form={form} timezone={venue.timezone} />
+            </form>
+            <BookingWaiverCard />
+            <BusinessInfoCard />
+            <FeaturesCard />
+          </div>
           <div className="flex min-w-0 flex-col gap-5">
             <VisibilityCard slug={venue.slug} status={venue.status} />
             <ProfileStrengthCard {...strength} />

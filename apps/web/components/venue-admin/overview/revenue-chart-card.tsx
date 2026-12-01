@@ -1,8 +1,9 @@
+import { LightbulbIcon } from "lucide-react"
 import type { VenuePulseResponse } from "@workspace/shared"
 
 import { PulseChart } from "@/components/venue-admin/overview/pulse-chart"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   SectionBody,
   SectionCard,
   SectionHeader,
@@ -43,8 +44,7 @@ function RevenueChartCard({
     <SectionCard aria-labelledby="rev-h">
       <SectionHeader
         actions={
-          <div className="flex items-center gap-2">
-            <ComingSoonBadge />
+          <ComingSoon>
             <SegmentedControl
               disabled
               label="Range"
@@ -52,7 +52,7 @@ function RevenueChartCard({
               options={RANGES}
               value="28d"
             />
-          </div>
+          </ComingSoon>
         }
         description="Confirmed bookings, month to date"
         id="rev-h"
@@ -82,6 +82,20 @@ function RevenueChartCard({
           </div>
         </div>
         <PulseChart pulse={pulse} />
+        <div className="mt-3.5 flex items-start gap-2.5 rounded-[10px] border border-border bg-surface-2 p-3 text-[13px]">
+          <LightbulbIcon
+            aria-hidden="true"
+            className="mt-px size-[15px] shrink-0 text-muted-foreground"
+          />
+          <div>
+            <b className="mb-0.5 block text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
+              Insight
+            </b>
+            <span className="text-muted-foreground">
+              Insights appear once revenue reports are available.
+            </span>
+          </div>
+        </div>
       </SectionBody>
     </SectionCard>
   )

@@ -8,6 +8,7 @@ import {
   SectionBody,
   SectionCard,
   SectionHeader,
+  ToggleRow,
 } from "@/components/venue-admin/ui"
 import type { VenueSettingsValues } from "@/lib/validations/venue-settings"
 
@@ -56,6 +57,14 @@ function LocationCard({ form, timezone }: LocationCardProps): React.JSX.Element 
             />
           </FormField>
         </div>
+        <ToggleRow
+          checked={false}
+          className="items-start py-0"
+          comingSoon
+          description="For a place name or code you do not want shown to players."
+          onCheckedChange={() => undefined}
+          title="Use a different Google Maps address"
+        />
       </SectionBody>
     </SectionCard>
   )

@@ -59,6 +59,27 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
     expect(ids).not.toContain(pending.id);
     expect(ids).not.toContain(suspended.id);
   });
+  it('omits legacy venues with invalid timezones without breaking the list', async () => {
+    const invalid = await fixtures.createBookingReadyVenue(tenantId);
+    const invalidVenue = await fixtures.db.venue.update({
+      where: { id: invalid.id },
+      data: { timezone: 'Not/AZone' },
+    });
+    try {
+      const response = await get('/v1/public/venues').expect(200);
+      const ids = (response.body as ListPublicVenuesResponse).venues.map(
+        (venue) => venue.id,
+      );
+      expect(ids).toContain(venueId);
+      expect(ids).not.toContain(invalid.id);
+      await get(`/v1/public/venues/${invalidVenue.slug}`).expect(404);
+    } finally {
+      await fixtures.db.venue.update({
+        where: { id: invalid.id },
+        data: { timezone: 'Asia/Manila' },
+      });
+    }
+  });
   it('includes today open-slot count and first starts in the venue list response', async () => {
     const listed = (await get('/v1/public/venues').expect(200))
       .body as ListPublicVenuesResponse;

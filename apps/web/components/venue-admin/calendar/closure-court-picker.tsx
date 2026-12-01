@@ -21,7 +21,7 @@ function ClosureCourtPicker({
   return (
     <div
       aria-label="Courts"
-      className="grid grid-cols-1 gap-2 rounded-lg border border-border p-3 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-border bg-card px-4 py-3.5 sm:grid-cols-2"
       role="group"
     >
       {courts.map((court) => {

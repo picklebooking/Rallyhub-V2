@@ -5,6 +5,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { OpenPlayRowActions } from "@/components/venue-admin/open-play/open-play-row-actions"
 import {
+  fillNudge,
   formatGameDay,
   formatGameTimes,
   gameStatus,
@@ -12,8 +13,8 @@ import {
   STATUS_CHIP,
 } from "@/components/venue-admin/open-play/open-play-model"
 import {
+  ComingSoon,
   AvatarInitials,
-  ComingSoonBadge,
   ProgressBar,
   StatusChip,
   TD_CLASS,
@@ -54,6 +55,7 @@ function GameRow({
   const times = formatGameTimes(game.start, game.end, timezone)
   const host = game.hostName ?? "Unknown host"
   const percent = fillPercent(game.confirmedSeats, game.capacity)
+  const nudge = fillNudge(game, now)
   return (
     <tr className={TR_CLASS}>
       <td className={TD_CLASS}>
@@ -83,6 +85,13 @@ function GameRow({
             {game.confirmedSeats} / {game.capacity}
           </b>
         </div>
+        {nudge ? (
+          <span
+            className={`mt-1 block text-xs font-medium ${nudge.tone === "warn" ? "text-warn" : "text-ok"}`}
+          >
+            {nudge.text}
+          </span>
+        ) : null}
       </td>
       <td className={`${TD_CLASS} text-right text-muted-foreground`}>—</td>
       <td className={TD_CLASS}>
@@ -129,17 +138,11 @@ function OpenPlayTable({
           <th className={TH_CLASS}>Game</th>
           <th className={TH_CLASS}>Host</th>
           <th className={TH_CLASS}>
-            <span className="flex items-center gap-2">
-              Level
-              <ComingSoonBadge />
-            </span>
+            <ComingSoon>Level</ComingSoon>
           </th>
-          <th className={`${TH_CLASS} w-[200px]`}>Seats</th>
+          <th className={`${TH_CLASS} w-[240px]`}>Seats</th>
           <th className={`${TH_CLASS} text-right`}>
-            <span className="flex items-center justify-end gap-2">
-              Per player
-              <ComingSoonBadge />
-            </span>
+            <ComingSoon>Per player</ComingSoon>
           </th>
           <th className={TH_CLASS}>Visibility</th>
           <th className={TH_CLASS}>Status</th>

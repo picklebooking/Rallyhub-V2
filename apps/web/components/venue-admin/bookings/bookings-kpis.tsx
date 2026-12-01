@@ -1,7 +1,7 @@
 import { Calendar, Check, CircleCheckBig, Clock } from "lucide-react"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   StatCard,
   StatGrid,
 } from "@/components/venue-admin/ui"
@@ -44,14 +44,15 @@ function BookingsKpis({
         tone="warn"
         value={fmt(toVerify)}
       />
-      <StatCard
-        badge={<ComingSoonBadge />}
-        footnote="Slot already ended"
-        icon={<Check />}
-        label="Completed"
-        tone="info"
-        value="—"
-      />
+      <ComingSoon block className="[&>*]:flex-1">
+        <StatCard
+          footnote="Slot already ended"
+          icon={<Check />}
+          label="Completed"
+          tone="info"
+          value="—"
+        />
+      </ComingSoon>
     </StatGrid>
   )
 }

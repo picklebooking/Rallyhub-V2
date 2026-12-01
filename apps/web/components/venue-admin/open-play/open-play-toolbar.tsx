@@ -1,6 +1,6 @@
 import { Search } from "lucide-react"
 
-import { ComingSoonBadge } from "@/components/venue-admin/ui"
+import { ComingSoon } from "@/components/venue-admin/ui"
 import type { VisibilityFilter } from "@/components/venue-admin/open-play/open-play-model"
 
 type OpenPlayToolbarProps = {
@@ -32,7 +32,7 @@ function OpenPlayToolbar({
           value={search}
         />
       </label>
-      <div className="flex items-center gap-2">
+      <ComingSoon>
         <select
           aria-disabled="true"
           aria-label="Skill level"
@@ -41,8 +41,7 @@ function OpenPlayToolbar({
         >
           <option>All levels</option>
         </select>
-        <ComingSoonBadge />
-      </div>
+      </ComingSoon>
       <select
         aria-label="Visibility"
         className={SELECT_CLASS}

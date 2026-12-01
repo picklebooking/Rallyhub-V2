@@ -2,12 +2,13 @@ import { ClockIcon } from "lucide-react"
 import type { VenuePulseResponse } from "@workspace/shared"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   ListRow,
   SectionBody,
   SectionCard,
   SectionHeader,
 } from "@/components/venue-admin/ui"
+import { RevenueMetricsGrid } from "@/components/venue-admin/overview/revenue-metrics-grid"
 import { formatPrice } from "@/lib/booking/money"
 import { plural } from "@/lib/venue-admin/overview-attention"
 import { deltaView, pulsePeriods } from "@/lib/venue-admin/overview-view"
@@ -22,16 +23,15 @@ function Amount({
 
 function Unavailable(): React.JSX.Element {
   return (
-    <span className="flex items-center gap-2">
-      <ComingSoonBadge />
+    <ComingSoon>
       <span className="text-muted-foreground tabular-nums">—</span>
-    </span>
+    </ComingSoon>
   )
 }
 
 /**
  * Month-to-date totals. Platform fees, net revenue and remittance have no
- * backend yet, so those rows keep their place with a badge and a dash.
+ * backend yet, so those rows keep their place with a dash marked coming soon.
  */
 function RevenueBreakdownCard({
   pulse,
@@ -93,10 +93,11 @@ function RevenueBreakdownCard({
             className="size-[15px] text-muted-foreground"
           />
           <span className="text-muted-foreground">Next remittance</span>
-          <span className="ml-auto flex items-center gap-2 font-semibold">
-            <ComingSoonBadge />—
+          <span className="ml-auto font-semibold text-muted-foreground">
+            <Unavailable />
           </span>
         </div>
+        <RevenueMetricsGrid />
       </SectionBody>
     </SectionCard>
   )

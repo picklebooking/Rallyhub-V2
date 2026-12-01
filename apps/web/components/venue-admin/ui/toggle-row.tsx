@@ -6,13 +6,17 @@ import { useId } from "react"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { ComingSoon } from "@/components/venue-admin/ui/coming-soon"
+
 type ToggleRowProps = {
   title: string
   description?: ReactNode
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   disabled?: boolean
-  /** e.g. a ComingSoonBadge next to the title. */
+  /** Unbacked switch: shows "Coming soon" on hover or click. Implies disabled. */
+  comingSoon?: boolean
+  /** Optional chip next to the title. */
   titleAddon?: ReactNode
   className?: string
 }
@@ -24,6 +28,7 @@ function ToggleRow({
   checked,
   onCheckedChange,
   disabled = false,
+  comingSoon = false,
   titleAddon,
   className,
 }: ToggleRowProps): React.JSX.Element {
@@ -41,12 +46,24 @@ function ToggleRow({
           <p className="text-[12.5px] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      <Switch
-        checked={checked}
-        disabled={disabled}
-        id={id}
-        onCheckedChange={onCheckedChange}
-      />
+      {comingSoon ? (
+        <ComingSoon>
+          <Switch
+            aria-disabled="true"
+            checked={checked}
+            disabled
+            id={id}
+            onCheckedChange={onCheckedChange}
+          />
+        </ComingSoon>
+      ) : (
+        <Switch
+          checked={checked}
+          disabled={disabled}
+          id={id}
+          onCheckedChange={onCheckedChange}
+        />
+      )}
     </div>
   )
 }

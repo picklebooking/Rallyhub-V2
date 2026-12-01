@@ -10,6 +10,8 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 
+import { DIALOG_CONTENT } from "@/components/venue-admin/ui/dialog-styles"
+
 import type { CourtOption } from "./calendar-toolbar"
 import { ClosureForm } from "./closure-form"
 
@@ -37,7 +39,7 @@ function ClosureDialog({
 }: ClosureDialogProps): React.JSX.Element {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="site-theme font-workspace max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
           <DialogTitle>{closure ? "Edit closure" : "Block court"}</DialogTitle>
           <DialogDescription>

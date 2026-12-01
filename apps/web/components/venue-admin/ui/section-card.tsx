@@ -21,7 +21,7 @@ function SectionCard({
 type SectionHeaderProps = {
   title: string
   description?: ReactNode
-  /** Right-aligned slot: a control, a link, or a ComingSoonBadge. */
+  /** Right-aligned slot: a control or a link; wrap unbacked ones in ComingSoon. */
   actions?: ReactNode
   /** Badge or chip placed right after the title. */
   titleAddon?: ReactNode

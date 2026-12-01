@@ -6,7 +6,7 @@ import { DownloadIcon, PlusIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   PageHeader,
   SegmentedControl,
 } from "@/components/venue-admin/ui"
@@ -39,30 +39,33 @@ function OverviewHeader({
     <PageHeader
       actions={
         <>
-          <SegmentedControl
-            disabled
-            label="Period"
-            onChange={() => undefined}
-            options={PERIODS}
-            value={period}
-          />
-          <ComingSoonBadge />
-          <Button
-            aria-disabled="true"
-            className={BTN_OUTLINE}
-            disabled
-            type="button"
-            variant="outline"
-          >
-            <DownloadIcon aria-hidden="true" />
-            Export
-            <ComingSoonBadge />
-          </Button>
-          <Button aria-disabled="true" className={BTN} disabled type="button">
-            <PlusIcon aria-hidden="true" />
-            Add booking
-            <ComingSoonBadge />
-          </Button>
+          <ComingSoon>
+            <SegmentedControl
+              disabled
+              label="Period"
+              onChange={() => undefined}
+              options={PERIODS}
+              value={period}
+            />
+          </ComingSoon>
+          <ComingSoon>
+            <Button
+              aria-disabled="true"
+              className={BTN_OUTLINE}
+              disabled
+              type="button"
+              variant="outline"
+            >
+              <DownloadIcon aria-hidden="true" />
+              Export
+            </Button>
+          </ComingSoon>
+          <ComingSoon>
+            <Button aria-disabled="true" className={BTN} disabled type="button">
+              <PlusIcon aria-hidden="true" />
+              Add booking
+            </Button>
+          </ComingSoon>
         </>
       }
       description={`How ${venueName ?? "your venue"} is doing today.`}

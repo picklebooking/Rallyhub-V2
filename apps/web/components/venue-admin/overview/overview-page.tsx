@@ -1,6 +1,7 @@
 "use client"
 
 import { SectionBody, SectionCard } from "@/components/venue-admin/ui"
+import { BookingFunnelCard } from "@/components/venue-admin/overview/booking-funnel-card"
 import { CourtsToday } from "@/components/venue-admin/overview/courts-today"
 import { KpiRow } from "@/components/venue-admin/overview/kpi-row"
 import { NeedsAttention } from "@/components/venue-admin/overview/needs-attention"
@@ -13,6 +14,7 @@ import { SectionError } from "@/components/venue-admin/overview/section-state"
 import { SetupChecklist } from "@/components/venue-admin/overview/setup-checklist"
 import { TopPlayersCard } from "@/components/venue-admin/overview/top-players-card"
 import { UpcomingOpenPlay } from "@/components/venue-admin/overview/upcoming-open-play"
+import { VenueVisitorsCard } from "@/components/venue-admin/overview/venue-visitors-card"
 import { VenueLiveNotice } from "@/components/venue-admin/overview/venue-live-notice"
 import { SPLIT, THREE } from "@/components/venue-admin/overview/layout"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
@@ -125,9 +127,13 @@ function OverviewPage(): React.JSX.Element {
                   venueId={venue.id}
                 />
               </div>
-              <div className={THREE}>
+              <div className={SPLIT}>
                 <PeakHoursCard />
                 <TopPlayersCard />
+              </div>
+              <div className={THREE}>
+                <VenueVisitorsCard />
+                <BookingFunnelCard />
                 <UpcomingOpenPlay
                   href={href("/venue-admin/open-play")}
                   now={now}

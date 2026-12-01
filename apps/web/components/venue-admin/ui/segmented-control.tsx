@@ -1,16 +1,14 @@
 "use client"
 
-import type { ReactNode } from "react"
-
 import { cn } from "@workspace/ui/lib/utils"
+
+import { ComingSoon } from "@/components/venue-admin/ui/coming-soon"
 
 type SegmentedOption<T extends string> = {
   value: T
   label: string
-  /** Unbacked option: rendered but not selectable. */
+  /** Unbacked option: rendered but not selectable; hover or click shows "Coming soon". */
   disabled?: boolean
-  /** Shown after the label, e.g. a ComingSoonBadge. */
-  addon?: ReactNode
 }
 
 type SegmentedControlProps<T extends string> = {
@@ -37,21 +35,25 @@ function SegmentedControl<T extends string>({
     >
       {options.map((option) => {
         const on = option.value === value
-        return (
+        const control = (
           <button
+            key={option.value}
             aria-pressed={on}
             className={cn(
               "inline-flex h-[30px] items-center gap-1.5 rounded-[7px] px-[13px] text-[13px] font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-70",
               on && "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/14%)]"
             )}
             disabled={disabled || option.disabled}
-            key={option.value}
             onClick={() => onChange(option.value)}
             type="button"
           >
             {option.label}
-            {option.addon}
           </button>
+        )
+        return option.disabled ? (
+          <ComingSoon key={option.value}>{control}</ComingSoon>
+        ) : (
+          control
         )
       })}
     </div>

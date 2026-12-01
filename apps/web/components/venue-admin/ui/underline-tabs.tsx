@@ -1,17 +1,15 @@
 "use client"
 
-import type { ReactNode } from "react"
-
 import { cn } from "@workspace/ui/lib/utils"
+
+import { ComingSoon } from "@/components/venue-admin/ui/coming-soon"
 
 type UnderlineTab<T extends string> = {
   value: T
   label: string
   count?: number
-  /** Unbacked tab: rendered but not selectable. */
+  /** Unbacked tab: rendered but not selectable; hover or click shows "Coming soon". */
   disabled?: boolean
-  /** Shown after the label, e.g. a ComingSoonBadge. */
-  addon?: ReactNode
 }
 
 type UnderlineTabsProps<T extends string> = {
@@ -36,8 +34,9 @@ function UnderlineTabs<T extends string>({
     >
       {tabs.map((tab) => {
         const on = tab.value === value
-        return (
+        const control = (
           <button
+            key={tab.value}
             aria-pressed={on}
             className={cn(
               "flex items-center gap-2 border-b-2 border-transparent px-3.5 py-2.5 font-medium whitespace-nowrap text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
@@ -46,12 +45,10 @@ function UnderlineTabs<T extends string>({
                 "border-primary font-semibold text-primary-soft-foreground"
             )}
             disabled={tab.disabled}
-            key={tab.value}
             onClick={() => onChange(tab.value)}
             type="button"
           >
             {tab.label}
-            {tab.addon}
             {tab.count === undefined ? null : (
               <span
                 className={cn(
@@ -63,6 +60,11 @@ function UnderlineTabs<T extends string>({
               </span>
             )}
           </button>
+        )
+        return tab.disabled ? (
+          <ComingSoon key={tab.value}>{control}</ComingSoon>
+        ) : (
+          control
         )
       })}
     </div>
