@@ -53,7 +53,10 @@ function ratesHoursDefaults(
 function dayChanged(a: DayForm, b: DayForm): boolean {
   return (
     a.open !== b.open ||
-    (b.open && (a.opensAt !== b.opensAt || a.closesAt !== b.closesAt))
+    (b.open &&
+      (a.isOpen24Hours !== b.isOpen24Hours ||
+        a.opensAt !== b.opensAt ||
+        a.closesAt !== b.closesAt))
   )
 }
 

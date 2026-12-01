@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, all set</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></div></li>
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></div></li>
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></div></li>
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></div></li>
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp done"><div><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><span></span><span class="chip nd">Venue owner setup</span></div>
+  <main class="center" role="status">
+    <div class="col" style="align-items:center;text-align:center;gap:10px;max-width:520px;width:100%">
+      <span class="okbig" style="margin-bottom:22px"><i class="ic i-check"></i></span>
+      <h1 style="margin:0;font:600 34px/1.15 Poppins,Inter,sans-serif;letter-spacing:-.02em">You&rsquo;re all set</h1>
+      <p style="margin:0;font-size:16px;color:var(--fg-2)">Banilad Pickleball Club is set up.</p>
+      <p class="row" style="margin:14px 0 0;gap:10px;font-size:14px;font-weight:600;color:var(--fg-2)"><span class="spin" aria-hidden="true"></span>Opening your dashboard&hellip;</p>
+      <div class="col" style="gap:10px;width:100%;margin-top:30px;text-align:left">
+        <div class="eyebrow" style="text-align:center">Next up in your dashboard</div>
+        <div class="nx"><span class="ico warn"><i class="ic s i-qr"></i></span><div class="grow"><b>Upload your payment QR</b><span class="d">Players can book once they have a QR to scan.</span></div><i class="ic s i-chr" style="color:var(--fg-3)"></i></div>
+        <div class="nx"><span class="ico info"><i class="ic s i-photo"></i></span><div class="grow"><b>Add photos</b><span class="d">Venues with photos get more bookings.</span></div><i class="ic s i-chr" style="color:var(--fg-3)"></i></div>
+        <div class="nx"><span class="ico ok"><i class="ic s i-link"></i></span><div class="grow"><b>Share your booking link</b><span class="d">/venues/banilad-pickleball-club</span></div><i class="ic s i-chr" style="color:var(--fg-3)"></i></div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

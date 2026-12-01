@@ -2,7 +2,7 @@ import {
   DEFAULT_VENUE_BOOKING_SETTINGS,
   type BookingRules,
 } from '../court-book/booking-rules';
-import { computeDayAvailability } from './availability';
+import { availabilityWindow, computeDayAvailability } from './availability';
 
 const args = {
   date: { year: 2026, month: 12, day: 1 },
@@ -30,6 +30,46 @@ function rulesWithWindow(
   };
 }
 describe('computeDayAvailability', () => {
+  it('includes next-day slots up to the duration limit and applies occupancy', () => {
+    const allDay = { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true };
+    const rules: BookingRules = {
+      ...args.rules,
+      maxDurationHours: 3,
+      weeklyWindows: {
+        ...args.rules.weeklyWindows,
+        tuesday: allDay,
+        wednesday: allDay,
+      },
+    };
+    const window = availabilityWindow(args.date, rules, true);
+    expect(window).toEqual({ startMinute: 0, endMinute: 1560 });
+    expect(availabilityWindow(args.date, rules)?.endMinute).toBe(1440);
+    const [court] = computeDayAvailability({
+      ...args,
+      rules,
+      window,
+      occupied: [
+        {
+          courtId: 'court',
+          start: new Date('2026-12-01T17:00:00Z'),
+          end: new Date('2026-12-01T18:00:00Z'),
+          kind: 'closed',
+        },
+      ],
+    });
+    expect(court.slots.slice(-3)).toMatchObject([
+      { startMinute: 1380, state: 'available', price: '1000.00' },
+      {
+        startMinute: 1440,
+        start: '2026-12-02T00:00:00+08:00',
+        state: 'available',
+        price: '800.00',
+      },
+      { startMinute: 1500, state: 'closed' },
+    ]);
+    rules.weeklyWindows.wednesday = args.rules.weeklyWindows.wednesday!;
+    expect(availabilityWindow(args.date, rules, true)?.endMinute).toBe(1440);
+  });
   it('marks hours before now as past', () => {
     const [court] = computeDayAvailability({
       ...args,

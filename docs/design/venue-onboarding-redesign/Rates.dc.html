@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, rates</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><a href="Venue.dc.html" aria-label="Venue, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></a></li>
+      <li class="stp done"><a href="Details.dc.html" aria-label="Details, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></a></li>
+      <li class="stp done"><a href="Courts.dc.html" aria-label="Courts, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></a></li>
+      <li class="stp on" aria-current="step"><div><span class="dot">4</span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">5</span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><a class="back" href="Courts.dc.html"><i class="ic s i-arl"></i>Back</a><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 4 of 6</div>
+      <h1>What do you charge per hour?</h1>
+      <p>Set one price per court. Add an evening rate if evenings fill up faster.</p>
+    </div>
+    <div class="obgrid">
+      <form class="oc" aria-label="Rates">
+        <label class="ofl">Standard rate<span class="req" aria-hidden="true">*</span>
+          <span class="fi"><span class="pre sep">&#8369;</span><input value="300.00" inputmode="decimal"><span class="suf">per court, per hour</span></span>
+        </label>
+        <div class="tgrow on">
+          <div class="tx" style="display:flex;flex-direction:column;gap:2px">
+            <b>Charge an evening rate</b>
+            <span>A different price from a set time until closing.</span>
+          </div>
+          <button class="tg on" role="switch" aria-checked="true" aria-label="Charge an evening rate" type="button" style="margin-top:2px"></button>
+        </div>
+        <div class="of2" style="margin-top:-4px">
+          <label class="ofl">Evening rate<span class="req" aria-hidden="true">*</span>
+            <span class="fi"><i class="ic i-moon"></i><span class="pre sep">&#8369;</span><input value="400.00" inputmode="decimal"><span class="suf">per hour</span></span>
+          </label>
+          <label class="ofl">Evening rate starts at
+            <span class="fi"><i class="ic i-clock"></i><select><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option></select><i class="ic s i-chd chev"></i></span>
+            <span class="hint">Between 6:00 AM and 10:00 PM.</span>
+          </label>
+        </div>
+      </form>
+      <aside class="rail" aria-label="Price preview">
+        <div class="pv">
+          <div class="cap">What players pay<span class="chip nd">Preview</span></div>
+          <div class="pb">
+            <div class="kv"><span class="k">One court, one standard hour</span><b class="tnum">&#8369;300</b></div>
+            <div class="kv"><span class="k">One court, one evening hour</span><b class="tnum">&#8369;400</b></div>
+            <div class="kv tot"><span>4 to 6 PM, one court</span><span class="tnum">&#8369;700</span></div>
+            <span class="hint" style="font-size:12.5px;color:var(--fg-2)">4 PM is standard. 5 PM onward is the evening rate.</span>
+          </div>
+        </div>
+        <div class="tip"><i class="ic s i-info"></i><span>Prices are per court, per hour. You can change rates any time from Rates and hours.</span></div>
+      </aside>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 4 of 6</span>
+    <div class="acts"><a class="btn bt" href="Courts.dc.html"><i class="ic i-arl"></i>Back</a><a class="btn pri bt" href="Payments.dc.html">Continue<i class="ic i-arr"></i></a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+import type { CourtSetting, VenuePaymentMode, Weekday } from "./venues"
+
 export type OwnerInviteStatus = "UNUSED" | "EXPIRED" | "REVOKED" | "REDEEMED"
 
 export type CreateOwnerInviteRequest = {
@@ -30,17 +32,25 @@ export type ListOwnerInvitesResponse = { invites: OwnerInviteSummary[] }
 export type PreviewOwnerInviteRequest = { token: string }
 export type PreviewOwnerInviteResponse = { emailLocked: boolean }
 
-/** How a venue collects payment. PAYMONGO keys are added later in venue settings. */
-export type VenuePaymentMode = "MANUAL_QR" | "PAYMONGO"
-
 export type RedeemOwnerInviteRequest = {
   token: string
   businessName: string
   venueName: string
   slug: string
   city?: string
+  address?: string
+  email?: string
+  description?: string
   timezone?: string
   phone?: string
+  courtSetting?: CourtSetting
+  amenities?: string[]
+  latitude?: number
+  longitude?: number
+  facebookUrl?: string
+  instagramUrl?: string
+  termsAccepted?: boolean
+  operatingDays?: Weekday[]
   /** Optional so older clients keep working; the onboarding form always sends them. */
   courtCount?: number
   /** "HH:MM" on :00 or :30. closesAt "00:00" means midnight. Applied to every weekday. */

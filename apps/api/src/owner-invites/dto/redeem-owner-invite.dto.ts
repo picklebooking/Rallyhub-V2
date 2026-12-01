@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  Allow,
   IsInt,
   IsNotEmpty,
   IsObject,
@@ -51,6 +52,41 @@ export class RedeemOwnerInviteDto {
   @IsOptional()
   @IsString()
   city?: string;
+
+  // These values are validated together by normalizeRedeemInput to preserve
+  // the endpoint's stable INVALID_INPUT response envelope.
+  @Allow()
+  address?: unknown;
+
+  @Allow()
+  email?: unknown;
+
+  @Allow()
+  description?: unknown;
+
+  @Allow()
+  courtSetting?: unknown;
+
+  @Allow()
+  amenities?: unknown;
+
+  @Allow()
+  latitude?: unknown;
+
+  @Allow()
+  longitude?: unknown;
+
+  @Allow()
+  facebookUrl?: unknown;
+
+  @Allow()
+  instagramUrl?: unknown;
+
+  @Allow()
+  termsAccepted?: unknown;
+
+  @Allow()
+  operatingDays?: unknown;
 
   @IsOptional()
   @IsString()

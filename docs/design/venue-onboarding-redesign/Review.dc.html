@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, review</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><a href="Venue.dc.html" aria-label="Venue, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></a></li>
+      <li class="stp done"><a href="Details.dc.html" aria-label="Details, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></a></li>
+      <li class="stp done"><a href="Courts.dc.html" aria-label="Courts, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></a></li>
+      <li class="stp done"><a href="Rates.dc.html" aria-label="Rates, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></a></li>
+      <li class="stp done"><a href="Payments.dc.html" aria-label="Payments, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Payments</b><span>How players pay you</span></span></a></li>
+      <li class="stp on" aria-current="step"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><a class="back" href="Payments.dc.html"><i class="ic s i-arl"></i>Back</a><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 6 of 6</div>
+      <h1>Check everything, then create your venue</h1>
+      <p>You can edit all of this later from your dashboard.</p>
+    </div>
+    <div class="rv">
+      <section class="rvc" aria-labelledby="rv-v">
+        <header><h2 id="rv-v"><span class="ico"><i class="ic s i-store"></i></span>Venue</h2><a class="editlink" href="Venue.dc.html" aria-label="Edit venue">Edit</a></header>
+        <dl>
+          <div><dt>Venue</dt><dd>Banilad Pickleball Club</dd></div>
+          <div><dt>Business</dt><dd>Banilad Sports Ventures</dd></div>
+          <div><dt>Booking link</dt><dd>/venues/banilad-pickleball-club</dd></div>
+          <div><dt>City</dt><dd>Cebu City</dd></div>
+          <div><dt>Phone</dt><dd style="color:var(--fg-2);font-weight:400">Not set</dd></div>
+          <div><dt>Timezone</dt><dd>Philippines (Asia/Manila)</dd></div>
+          <div><dt>Courts are</dt><dd>Indoor</dd></div>
+          <div><dt>Amenities</dt><dd>Parking, Restrooms, Water refill</dd></div>
+        </dl>
+      </section>
+      <section class="rvc" aria-labelledby="rv-d">
+        <header><h2 id="rv-d"><span class="ico info"><i class="ic s i-photo"></i></span>Details</h2><a class="editlink" href="Details.dc.html" aria-label="Edit details">Edit</a></header>
+        <dl>
+          <div><dt>Logo</dt><dd style="color:var(--fg-2);font-weight:400">Not added yet</dd></div>
+          <div><dt>Photos</dt><dd style="color:var(--fg-2);font-weight:400">Not added yet</dd></div>
+          <div><dt>Description</dt><dd style="color:var(--fg-2);font-weight:400">Not added yet</dd></div>
+          <div><dt>Address</dt><dd>12 Example Street, Banilad</dd></div>
+          <div><dt>Map pin</dt><dd>Set</dd></div>
+          <div><dt>Contact email</dt><dd style="color:var(--fg-2);font-weight:400">Not set</dd></div>
+          <div><dt>Social</dt><dd style="color:var(--fg-2);font-weight:400">Not set</dd></div>
+        </dl>
+      </section>
+      <section class="rvc" aria-labelledby="rv-c">
+        <header><h2 id="rv-c"><span class="ico info"><i class="ic s i-grid"></i></span>Courts</h2><a class="editlink" href="Courts.dc.html" aria-label="Edit courts">Edit</a></header>
+        <dl>
+          <div><dt>Courts</dt><dd>4</dd></div>
+          <div><dt>Open</dt><dd>6:00 AM to 10:00 PM</dd></div>
+          <div><dt>Days</dt><dd>Every day</dd></div>
+        </dl>
+      </section>
+      <section class="rvc" aria-labelledby="rv-r">
+        <header><h2 id="rv-r"><span class="ico warn"><i class="ic s i-tag"></i></span>Rates</h2><a class="editlink" href="Rates.dc.html" aria-label="Edit rates">Edit</a></header>
+        <dl>
+          <div><dt>Standard</dt><dd class="tnum">&#8369;300.00 / hr</dd></div>
+          <div><dt>Evening</dt><dd class="tnum">&#8369;400.00 / hr from 5:00 PM</dd></div>
+        </dl>
+      </section>
+      <section class="rvc" aria-labelledby="rv-p">
+        <header><h2 id="rv-p"><span class="ico ok"><i class="ic s i-card"></i></span>Payments</h2><a class="editlink" href="Payments.dc.html" aria-label="Edit payments">Edit</a></header>
+        <dl>
+          <div><dt>Method</dt><dd>Manual QR</dd></div>
+          <div><dt>Payment QR</dt><dd style="color:var(--fg-2);font-weight:400">Not added yet</dd></div>
+        </dl>
+      </section>
+      <section class="rvc" aria-labelledby="rv-a">
+        <header><h2 id="rv-a"><span class="ico"><i class="ic s i-shield"></i></span>Agreement</h2></header>
+        <label class="cbrow" style="border:0;padding:0;cursor:pointer">
+          <span class="cbx on"><i class="ic i-check"></i></span>
+          <span>I agree to the RallyHub Venue Terms, and that RallyHub may contact me about my venue.<span style="color:var(--bad);margin-left:2px" aria-hidden="true">*</span></span>
+        </label>
+        <button type="button" class="lnk" style="margin-top:2px">Read the Venue Terms</button>
+      </section>
+      <div class="warnbn" style="grid-column:1/-1"><i class="ic i-warn" style="margin-top:1px"></i><span>Players can book once your payment QR is uploaded. You can add it from payment settings after setup.</span></div>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 6 of 6</span>
+    <div class="acts"><a class="btn bt" href="Payments.dc.html"><i class="ic i-arl"></i>Back</a><a class="btn pri bt" href="Done.dc.html"><i class="ic i-check"></i>Create venue</a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

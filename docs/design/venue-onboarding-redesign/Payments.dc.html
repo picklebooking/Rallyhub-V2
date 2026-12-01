@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, payments</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><a href="Venue.dc.html" aria-label="Venue, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></a></li>
+      <li class="stp done"><a href="Details.dc.html" aria-label="Details, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></a></li>
+      <li class="stp done"><a href="Courts.dc.html" aria-label="Courts, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></a></li>
+      <li class="stp done"><a href="Rates.dc.html" aria-label="Rates, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></a></li>
+      <li class="stp on" aria-current="step"><div><span class="dot">5</span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><a class="back" href="Rates.dc.html"><i class="ic s i-arl"></i>Back</a><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 5 of 6</div>
+      <h1>How do you get paid?</h1>
+      <p>Players pay you directly. Choose how they send their payment.</p>
+    </div>
+    <div class="obgrid">
+      <form class="col" style="gap:14px" aria-label="Payment method">
+        <div class="opt-card sel">
+          <div class="opt-h">
+            <span class="ico"><i class="ic i-qr"></i></span>
+            <div class="tx"><b>Manual QR</b><span>Upload your own payment QR. Players scan it to pay, then upload their proof of payment for you to confirm.</span></div>
+            <span class="rdo on" role="radio" aria-checked="true" aria-label="Manual QR"></span>
+          </div>
+          <div class="opt-b">
+            <div class="qrbox"><i class="ic i-qr" style="width:64px;height:64px"></i></div>
+            <div class="col" style="gap:10px;align-items:flex-start">
+              <b style="font-size:14px">Payment QR image</b>
+              <span class="hint" style="font-size:12.5px;color:var(--fg-2)">JPEG, PNG or WebP, up to 5 MB. You can also add it later from payment settings.</span>
+              <button type="button" class="btn"><i class="ic i-up"></i>Choose QR image</button>
+            </div>
+          </div>
+        </div>
+        <div class="opt-card off">
+          <div class="opt-h">
+            <span class="ico info"><i class="ic i-card"></i></span>
+            <div class="tx"><b>PayMongo<span class="soon">Coming soon</span></b><span>Players pay with GCash, Maya and QR Ph. You create your own PayMongo account and add your API keys later in venue settings.</span></div>
+            <span class="rdo dis" role="radio" aria-checked="false" aria-disabled="true" aria-label="PayMongo, coming soon"></span>
+          </div>
+        </div>
+      </form>
+      <aside class="rail" aria-label="Checkout preview">
+        <div class="pv">
+          <div class="cap">What players see<span class="chip nd">Preview</span></div>
+          <div class="pb" style="align-items:center;text-align:center">
+            <div class="kv" style="width:100%"><span class="k">Court 2, today 10 AM</span><b class="tnum">&#8369;300</b></div>
+            <div class="qrbox" style="width:148px;height:148px;color:var(--fg)"><i class="ic i-qr" style="width:96px;height:96px"></i></div>
+            <b style="font-size:14px">Scan to pay, then upload your screenshot</b>
+            <span class="hint" style="font-size:12.5px;color:var(--fg-2)">You review each proof and confirm the booking.</span>
+          </div>
+        </div>
+        <div class="tip"><i class="ic s i-info"></i><span>Players can book once your payment QR is uploaded. Skip it now and add it from payment settings after setup.</span></div>
+      </aside>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 5 of 6</span>
+    <div class="acts"><a class="btn bt" href="Rates.dc.html"><i class="ic i-arl"></i>Back</a><a class="btn pri bt" href="Review.dc.html">Continue<i class="ic i-arr"></i></a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

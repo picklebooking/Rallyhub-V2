@@ -21,12 +21,16 @@ import {
 
 import { CourtTiles } from "@/components/site/onboarding/court-tiles"
 import { EASE_OUT } from "@/components/site/onboarding/onboard-motion"
-import { SELECT_TRIGGER_CLASS } from "@/components/site/onboarding/onboard-steps"
+import {
+  SELECT_TRIGGER_CLASS,
+  WEEKDAY_LABELS,
+} from "@/components/site/onboarding/onboard-steps"
 import { Rise, StepIntro } from "@/components/site/onboarding/step-parts"
 import {
   hourLabel,
   MAX_COURTS,
   MIN_COURTS,
+  WEEKDAYS,
   type OnboardValues,
 } from "@/lib/validations/onboard"
 
@@ -137,6 +141,52 @@ function HourSelect({
   )
 }
 
+function OperatingDays() {
+  const form = useFormContext<OnboardValues>()
+  const days = useWatch({
+    control: form.control,
+    name: "courts.operatingDays",
+  })
+  const error = form.formState.errors.courts?.operatingDays
+  const toggle = (day: (typeof WEEKDAYS)[number]) =>
+    form.setValue(
+      "courts.operatingDays",
+      days.includes(day) ? days.filter((d) => d !== day) : [...days, day],
+      { shouldDirty: true }
+    )
+  return (
+    <Field data-invalid={!!error}>
+      <FieldLabel id="onboard-days-label">Days you are open</FieldLabel>
+      <div
+        aria-labelledby="onboard-days-label"
+        className="flex flex-wrap gap-2"
+        role="group"
+      >
+        {WEEKDAYS.map((day) => {
+          const on = days.includes(day)
+          return (
+            <Button
+              aria-label={WEEKDAY_LABELS[day].long}
+              aria-pressed={on}
+              className="h-10 min-w-14 rounded-full px-3.5"
+              key={day}
+              onClick={() => toggle(day)}
+              type="button"
+              variant={on ? "default" : "outline"}
+            >
+              {WEEKDAY_LABELS[day].short}
+            </Button>
+          )
+        })}
+      </div>
+      <FieldDescription>
+        Days you leave off are closed, and players can&apos;t book them.
+      </FieldDescription>
+      <FieldError errors={[error]} />
+    </Field>
+  )
+}
+
 function CourtsStep() {
   const form = useFormContext<OnboardValues>()
   const errors = form.formState.errors.courts
@@ -176,8 +226,12 @@ function CourtsStep() {
             </Field>
           </div>
           <FieldDescription className="mt-2">
-            Used for every day of the week. You can change them later.
+            The same hours apply to every day you are open. You can change them
+            later.
           </FieldDescription>
+        </Rise>
+        <Rise>
+          <OperatingDays />
         </Rise>
       </div>
     </>

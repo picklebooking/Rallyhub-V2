@@ -6,6 +6,7 @@ import {
   formatHhMm,
   WEEKDAY_KEYS,
   validateBookingSettings,
+  weeklyWindowsToRows,
 } from '../court-book/booking-rules';
 import { VenuesRepository } from './venues.repository';
 import { VenueBookingSettingsRepository } from './venue-booking-settings.repository';
@@ -83,6 +84,67 @@ describe('VenueBookingSettingsService', () => {
       new BadRequestException(message!),
     );
     expect(records.replace).not.toHaveBeenCalled();
+  });
+  it('saves a 24-hour day as an explicit all-day window and returns the flag', async () => {
+    const body = settingsBody();
+    body.weeklyHours.monday = {
+      opensAt: '06:30',
+      closesAt: '22:00',
+      isOpen24Hours: true,
+    };
+    records.replace.mockImplementation((_venueId, rules) =>
+      Promise.resolve({
+        ...rules,
+        openingHours: weeklyWindowsToRows(rules.weeklyWindows),
+      }),
+    );
+    const result = await service.put('actor', 'venue', body);
+    const [, savedRules] = records.replace.mock.calls[0];
+    expect(savedRules.weeklyWindows.monday).toEqual({
+      opensAtMinute: 0,
+      closesAtMinute: 0,
+      isOpen24Hours: true,
+    });
+    expect(result.weeklyHours.monday).toEqual({
+      opensAt: '00:00',
+      closesAt: '00:00',
+      isOpen24Hours: true,
+    });
+  });
+  it('rejects equal opening and closing times without the 24-hour flag', async () => {
+    const body = settingsBody();
+    body.weeklyHours.monday = { opensAt: '08:00', closesAt: '08:00' };
+    await expect(service.put('actor', 'venue', body)).rejects.toThrow(
+      new BadRequestException(
+        "monday's opening and closing times must be different",
+      ),
+    );
+    expect(records.replace).not.toHaveBeenCalled();
+  });
+  it('preserves the saved opening time when resaving a legacy 24-hour window', async () => {
+    const body = settingsBody();
+    records.findByVenueId.mockResolvedValue({
+      minDurationHours: body.minDurationHours,
+      maxDurationHours: body.maxDurationHours,
+      horizonDays: body.horizonDays,
+      startAlignment: body.startAlignment,
+      openingHours: [
+        { weekday: 'MONDAY', opensAtMinute: 360, closesAtMinute: 360 },
+      ],
+    });
+    records.replace.mockImplementation((_venueId, rules) =>
+      Promise.resolve({
+        ...rules,
+        openingHours: weeklyWindowsToRows(rules.weeklyWindows),
+      }),
+    );
+    const saved = await service.get('venue');
+    const result = await service.put('actor', 'venue', saved);
+    expect(result.weeklyHours.monday).toEqual({
+      opensAt: '06:00',
+      closesAt: '06:00',
+      isOpen24Hours: true,
+    });
   });
   it('authorizes deletion using persisted tenant and venue scope', async () => {
     await service.remove('actor', 'venue');

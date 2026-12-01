@@ -1,4 +1,5 @@
 import {
+  Allow,
   IsEnum,
   IsOptional,
   IsString,
@@ -6,6 +7,7 @@ import {
   IsUrl,
 } from 'class-validator';
 import { VenueStatus } from '../../generated/prisma/client';
+import type { CourtSetting } from '../../generated/prisma/client';
 
 export class UpdateVenueDto {
   @IsOptional()
@@ -20,9 +22,8 @@ export class UpdateVenueDto {
   @IsEnum(VenueStatus)
   status?: VenueStatus;
 
-  @IsOptional()
-  @IsString()
-  address?: string;
+  @Allow()
+  address?: string | null;
 
   @IsOptional()
   @IsString()
@@ -49,9 +50,8 @@ export class UpdateVenueDto {
   @IsString()
   phone?: string;
 
-  @IsOptional()
-  @IsString()
-  email?: string;
+  @Allow()
+  email?: string | null;
 
   @IsOptional()
   @IsString()
@@ -69,7 +69,24 @@ export class UpdateVenueDto {
   @IsUrl({ protocols: ['https'], require_protocol: true })
   coverImage?: string | null;
 
-  @IsOptional()
-  @IsString()
-  description?: string;
+  @Allow()
+  description?: string | null;
+
+  @Allow()
+  courtSetting?: CourtSetting | null;
+
+  @Allow()
+  amenities?: string[];
+
+  @Allow()
+  latitude?: number | null;
+
+  @Allow()
+  longitude?: number | null;
+
+  @Allow()
+  facebookUrl?: string | null;
+
+  @Allow()
+  instagramUrl?: string | null;
 }

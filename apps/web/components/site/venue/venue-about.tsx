@@ -1,6 +1,18 @@
+import dynamic from "next/dynamic"
 import type { PublicVenue } from "@workspace/shared"
-import { mapsSearchUrl } from "@/lib/venues/maps"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { mapsDirectionsUrl, mapsSearchUrl } from "@/lib/venues/maps"
 import { PillLink } from "@/components/site/shell/pill-link"
+
+// Leaflet reads `window` on import, so the map never renders on the server.
+const VenueMap = dynamic(
+  () =>
+    import("@/components/site/map/venue-map").then((module) => module.VenueMap),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-56 rounded-2xl sm:h-64" />,
+  }
+)
 
 function VenueAbout({ venue }: { venue: PublicVenue }) {
   return (
@@ -22,6 +34,8 @@ function VenueAbout({ venue }: { venue: PublicVenue }) {
   )
 }
 function VenueLocation({ venue }: { venue: PublicVenue }) {
+  const { latitude, longitude } = venue
+  const hasPin = latitude !== null && longitude !== null
   return (
     <aside
       aria-label="Location and contact"
@@ -31,17 +45,24 @@ function VenueLocation({ venue }: { venue: PublicVenue }) {
         Location and contact
       </h2>
       {venue.address ? (
-        <>
-          <p>{[venue.address, venue.city].filter(Boolean).join(", ")}</p>
-          <PillLink
-            href={mapsSearchUrl(venue.name, venue.address)}
-            rel="noopener noreferrer"
-            target="_blank"
-            tone="ink"
-          >
-            Get directions
-          </PillLink>
-        </>
+        <p>{[venue.address, venue.city].filter(Boolean).join(", ")}</p>
+      ) : null}
+      {hasPin ? (
+        <VenueMap latitude={latitude} longitude={longitude} name={venue.name} />
+      ) : null}
+      {venue.address || hasPin ? (
+        <PillLink
+          href={
+            hasPin
+              ? mapsDirectionsUrl(latitude, longitude)
+              : mapsSearchUrl(venue.name, venue.address ?? "")
+          }
+          rel="noopener noreferrer"
+          target="_blank"
+          tone="ink"
+        >
+          Get directions
+        </PillLink>
       ) : (
         <p className="text-sm text-muted-foreground">Address not provided.</p>
       )}
@@ -51,14 +72,6 @@ function VenueLocation({ venue }: { venue: PublicVenue }) {
           href={`tel:${venue.phone.replace(/[^+\d]/g, "")}`}
         >
           {venue.phone}
-        </a>
-      ) : null}
-      {venue.email ? (
-        <a
-          className="min-h-11 content-center rounded-md font-semibold break-all text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-          href={`mailto:${venue.email}`}
-        >
-          {venue.email}
         </a>
       ) : null}
     </aside>

@@ -286,7 +286,11 @@ describe('validateBookingSettings', () => {
         rulesWith({
           weeklyWindows: {
             ...allDays(null),
-            saturday: { opensAtMinute: 360, closesAtMinute: 360 },
+            saturday: {
+              opensAtMinute: 360,
+              closesAtMinute: 360,
+              isOpen24Hours: true,
+            },
             sunday: { opensAtMinute: 360, closesAtMinute: 0 },
           },
         }),
@@ -294,6 +298,48 @@ describe('validateBookingSettings', () => {
     ).toBeNull();
     expect(
       validateBookingSettings(rulesWith({ weeklyWindows: allDays(null) })),
+    ).toBeNull();
+  });
+  it('rejects equal opening and closing times unless the day is 24 hours', () => {
+    expect(
+      validateBookingSettings(
+        rulesWith({
+          weeklyWindows: {
+            ...allDays(null),
+            saturday: { opensAtMinute: 360, closesAtMinute: 360 },
+          },
+        }),
+      ),
+    ).toBe("saturday's opening and closing times must be different");
+  });
+  it('lets a 24-hour day follow a window that runs past midnight', () => {
+    const windows = {
+      ...allDays(null),
+      sunday: { opensAtMinute: 1320, closesAtMinute: 120 },
+    };
+    expect(
+      validateBookingSettings(
+        rulesWith({
+          weeklyWindows: {
+            ...windows,
+            monday: { opensAtMinute: 0, closesAtMinute: 0 },
+          },
+        }),
+      ),
+    ).toBe("monday's opening and closing times must be different");
+    expect(
+      validateBookingSettings(
+        rulesWith({
+          weeklyWindows: {
+            ...windows,
+            monday: {
+              opensAtMinute: 0,
+              closesAtMinute: 0,
+              isOpen24Hours: true,
+            },
+          },
+        }),
+      ),
     ).toBeNull();
   });
   it('checks min/max before window length', () => {
@@ -373,7 +419,125 @@ describe('formats and mapping', () => {
       maxDurationHours: 4,
       horizonDays: 7,
       startAlignment: 'HALF_HOUR',
-      weeklyWindows: windows,
+      // Every stored window carries the flag once it is read back.
+      weeklyWindows: {
+        ...windows,
+        monday: { ...windows.monday, isOpen24Hours: false },
+        sunday: { ...windows.sunday, isOpen24Hours: false },
+      },
     });
+  });
+  it('reads equal-time rows as all-day and keeps the explicit flag', () => {
+    const record: BookingSettingsRecord = {
+      minDurationHours: 1,
+      maxDurationHours: 4,
+      horizonDays: 7,
+      startAlignment: 'HOUR',
+      openingHours: [
+        { weekday: 'MONDAY', opensAtMinute: 360, closesAtMinute: 360 },
+        {
+          weekday: 'TUESDAY',
+          opensAtMinute: 0,
+          closesAtMinute: 0,
+          isOpen24Hours: true,
+        },
+        { weekday: 'WEDNESDAY', opensAtMinute: 360, closesAtMinute: 0 },
+      ],
+    };
+    const mapped = bookingRulesFromRecord(record);
+    const { weeklyWindows } = mapped;
+    expect(weeklyWindows.monday?.isOpen24Hours).toBe(true);
+    expect(weeklyWindows.tuesday?.isOpen24Hours).toBe(true);
+    expect(weeklyWindows.wednesday?.isOpen24Hours).toBe(false);
+    expect(evaluate('2026-11-08T21:00Z', 1, mapped)).toBe(
+      'OUTSIDE_OPENING_HOURS',
+    ); // Monday 05:00 in Manila, before the saved 06:00 opening.
+    expect(evaluate('2026-11-08T22:00Z', 1, mapped)).toBeNull();
+    const legacyOnly = {
+      ...mapped,
+      weeklyWindows: { ...weeklyWindows, tuesday: null },
+    };
+    expect(evaluate('2026-11-09T21:00Z', 1, legacyOnly)).toBeNull();
+    expect(evaluate('2026-11-09T22:00Z', 1, legacyOnly)).toBe(
+      'OUTSIDE_OPENING_HOURS',
+    );
+  });
+  it('writes the 24-hour flag back to rows', () => {
+    expect(
+      weeklyWindowsToRows({
+        ...allDays(null),
+        monday: { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true },
+      }),
+    ).toEqual([
+      {
+        weekday: 'MONDAY',
+        opensAtMinute: 0,
+        closesAtMinute: 0,
+        isOpen24Hours: true,
+      },
+    ]);
+  });
+});
+
+describe('24-hour days', () => {
+  const day24 = { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true };
+  const ordinary = { opensAtMinute: 360, closesAtMinute: 1320 };
+  const rules = (windows: Partial<WeeklyWindows>) =>
+    rulesWith({
+      minDurationHours: 1,
+      maxDurationHours: 4,
+      weeklyWindows: { ...allDays(null), ...windows },
+    });
+  // Monday 9 Nov 2026 in Manila: 00:00 is 16:00Z on Sunday 8th.
+  const MON_0000 = '2026-11-08T16:00Z';
+  const MON_0300 = '2026-11-08T19:00Z';
+  const MON_2300 = '2026-11-09T15:00Z';
+
+  it('accepts any hour of a 24-hour day, including the first', () => {
+    expect(evaluate(MON_0000, 1, rules({ monday: day24 }))).toBeNull();
+    expect(evaluate(MON_0300, 2, rules({ monday: day24 }))).toBeNull();
+    expect(evaluate(MON_2300, 1, rules({ monday: day24 }))).toBeNull();
+  });
+  it('stops at midnight when the next day is closed', () => {
+    expect(evaluate(MON_2300, 2, rules({ monday: day24 }))).toBe(
+      'OUTSIDE_OPENING_HOURS',
+    );
+  });
+  it('runs through midnight into the next 24-hour day', () => {
+    expect(
+      evaluate(MON_2300, 2, rules({ monday: day24, tuesday: day24 })),
+    ).toBeNull();
+    expect(
+      evaluate(
+        MON_2300,
+        4,
+        rules({ monday: day24, tuesday: day24, wednesday: day24 }),
+      ),
+    ).toBeNull();
+  });
+  it('accepts a midnight crossing when the entire week is open', () => {
+    expect(
+      evaluate(MON_2300, 2, rulesWith({ weeklyWindows: allDays(day24) })),
+    ).toBeNull();
+  });
+  it('does not run into the next day when that day has ordinary hours', () => {
+    expect(
+      evaluate(MON_2300, 2, rules({ monday: day24, tuesday: ordinary })),
+    ).toBe('OUTSIDE_OPENING_HOURS');
+  });
+  it('does not open the following day when only the day before is 24 hours', () => {
+    // Tuesday 00:00 to 06:00 is outside Tuesday's 06:00 to 22:00 window.
+    expect(
+      evaluate(
+        '2026-11-09T16:00Z',
+        1,
+        rules({ monday: day24, tuesday: ordinary }),
+      ),
+    ).toBe('OUTSIDE_OPENING_HOURS');
+  });
+  it('still rejects a day that is closed', () => {
+    expect(evaluate(MON_0300, 1, rules({ tuesday: day24 }))).toBe(
+      'OUTSIDE_OPENING_HOURS',
+    );
   });
 });

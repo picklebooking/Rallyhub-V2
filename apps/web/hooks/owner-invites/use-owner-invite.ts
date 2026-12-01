@@ -9,7 +9,13 @@ import {
   redeemOwnerInvite,
 } from "@/lib/api/owner-invites"
 import { uploadFileToUrl } from "@/lib/api/reservations"
-import { getQrUploadUrl, putPaymentQr } from "@/lib/api/venue-admin"
+import {
+  getQrUploadUrl,
+  getVenueImageUploadUrl,
+  putPaymentQr,
+  saveVenueImage,
+  type VenueImageKind,
+} from "@/lib/api/venue-admin"
 import { isReceiptImageType } from "@/lib/validations/reservation-proof"
 
 /** Checks an invite before the visitor signs in. Never retried: a bad invite stays bad. */
@@ -58,4 +64,39 @@ function useOnboardingQrUpload() {
   })
 }
 
-export { useInvitePreview, useOnboardingQrUpload, useRedeemInvite }
+/**
+ * Uploads the logo or cover picked during onboarding, once the venue exists.
+ * Same upload-url, PUT file, save-key sequence as the venue settings page; the
+ * caller owns the messaging so one failed image never blocks the dashboard.
+ */
+function useOnboardingImageUpload() {
+  return useMutation({
+    mutationFn: async ({
+      venueId,
+      kind,
+      file,
+    }: {
+      venueId: string
+      kind: VenueImageKind
+      file: File
+    }) => {
+      const contentType = file.type
+      if (!isReceiptImageType(contentType))
+        throw new Error("Choose a JPEG, PNG or WebP image.")
+      const link = await getVenueImageUploadUrl(venueId, kind, {
+        contentType,
+        sizeBytes: file.size,
+      })
+      await uploadFileToUrl(link.uploadUrl, file)
+      return saveVenueImage(venueId, kind, link.key)
+    },
+    retry: false,
+  })
+}
+
+export {
+  useInvitePreview,
+  useOnboardingImageUpload,
+  useOnboardingQrUpload,
+  useRedeemInvite,
+}

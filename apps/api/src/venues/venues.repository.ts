@@ -87,6 +87,14 @@ export class VenuesRepository {
         logo: data.logo,
         coverImage: data.coverImage,
         description: data.description,
+        courtSetting: data.courtSetting,
+        amenities: data.amenities,
+        latitude:
+          data.latitude == null ? data.latitude : data.latitude.toFixed(6),
+        longitude:
+          data.longitude == null ? data.longitude : data.longitude.toFixed(6),
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
       },
     });
   }

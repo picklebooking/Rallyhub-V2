@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import { CheckIcon, PlusIcon } from "lucide-react"
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
+import { Button } from "@workspace/ui/components/button"
 import {
   Field,
   FieldDescription,
@@ -16,6 +18,10 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
 import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@workspace/ui/components/radio-group"
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -23,13 +29,176 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
+import { cn } from "@workspace/ui/lib/utils"
+
+import { LocationFields } from "@/components/site/onboarding/steps/location-fields"
+import { VenuePreviewRail } from "@/components/site/onboarding/listing-rail"
 import {
+  AMENITY_SUGGESTIONS,
+  COURT_SETTING_OPTIONS,
   INPUT_CLASS,
   SELECT_TRIGGER_CLASS,
   TIMEZONES,
 } from "@/components/site/onboarding/onboard-steps"
-import { Rise, StepIntro } from "@/components/site/onboarding/step-parts"
-import { slugFromName, type OnboardValues } from "@/lib/validations/onboard"
+import {
+  Rise,
+  StepGrid,
+  StepIntro,
+} from "@/components/site/onboarding/step-parts"
+import {
+  MAX_AMENITIES,
+  MAX_AMENITY_LENGTH,
+  slugFromName,
+  type OnboardValues,
+} from "@/lib/validations/onboard"
+
+function CourtSettingField() {
+  const form = useFormContext<OnboardValues>()
+  const error = form.formState.errors.venue?.courtSetting
+  return (
+    <Field data-invalid={!!error}>
+      <FieldLabel id="onboard-setting-label">Indoor or outdoor?</FieldLabel>
+      <Controller
+        control={form.control}
+        name="venue.courtSetting"
+        render={({ field }) => (
+          <RadioGroup
+            aria-labelledby="onboard-setting-label"
+            className="grid gap-2.5 sm:grid-cols-3"
+            onValueChange={field.onChange}
+            value={field.value ?? ""}
+          >
+            {COURT_SETTING_OPTIONS.map((option, index) => {
+              const id = `onboard-setting-${option.value.toLowerCase()}`
+              return (
+                <label
+                  className={cn(
+                    "flex cursor-pointer flex-col gap-2 rounded-2xl border border-input bg-card p-3.5 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
+                    field.value === option.value &&
+                      "border-primary bg-primary/5"
+                  )}
+                  htmlFor={id}
+                  key={option.value}
+                >
+                  <span className="flex items-center justify-between">
+                    <span className="text-[15px] font-semibold">
+                      {option.label}
+                    </span>
+                    <RadioGroupItem
+                      aria-invalid={!!error}
+                      id={id}
+                      ref={index === 0 ? field.ref : undefined}
+                      value={option.value}
+                    />
+                  </span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">
+                    {option.description}
+                  </span>
+                </label>
+              )
+            })}
+          </RadioGroup>
+        )}
+      />
+      <FieldError errors={[error]} />
+    </Field>
+  )
+}
+
+function AmenitiesField() {
+  const form = useFormContext<OnboardValues>()
+  const amenities = useWatch({
+    control: form.control,
+    name: "venue.amenities",
+  })
+  const [draft, setDraft] = useState("")
+  const error = form.formState.errors.venue?.amenities
+  const has = (name: string) =>
+    amenities.some((item) => item.toLowerCase() === name.toLowerCase())
+  const set = (next: string[]) =>
+    form.setValue("venue.amenities", next, { shouldDirty: true })
+  const toggle = (name: string) =>
+    set(
+      has(name)
+        ? amenities.filter((item) => item.toLowerCase() !== name.toLowerCase())
+        : [...amenities, name]
+    )
+  // Anything the owner typed shows as a chip too, so it can be removed again.
+  const options = [
+    ...AMENITY_SUGGESTIONS,
+    ...amenities.filter(
+      (item) =>
+        !AMENITY_SUGGESTIONS.some(
+          (suggestion) => suggestion.toLowerCase() === item.toLowerCase()
+        )
+    ),
+  ]
+
+  function addDraft() {
+    const name = draft.trim()
+    if (!name || has(name) || amenities.length >= MAX_AMENITIES) return
+    set([...amenities, name.slice(0, MAX_AMENITY_LENGTH)])
+    setDraft("")
+  }
+
+  return (
+    <Field data-invalid={!!error}>
+      <FieldLabel id="onboard-amenities-label">
+        Amenities{" "}
+        <span className="font-normal text-muted-foreground">(optional)</span>
+      </FieldLabel>
+      <div
+        aria-labelledby="onboard-amenities-label"
+        className="flex flex-wrap gap-2"
+        role="group"
+      >
+        {options.map((name) => {
+          const on = has(name)
+          return (
+            <Button
+              aria-pressed={on}
+              className="h-9 rounded-full px-3.5 text-sm"
+              key={name}
+              onClick={() => toggle(name)}
+              type="button"
+              variant={on ? "secondary" : "outline"}
+            >
+              {on ? <CheckIcon data-icon="inline-start" /> : null}
+              {name}
+            </Button>
+          )
+        })}
+      </div>
+      <div className="flex gap-2">
+        <Input
+          aria-label="Add an amenity"
+          className="h-11 rounded-2xl border-input bg-background px-4 text-base"
+          maxLength={MAX_AMENITY_LENGTH}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return
+            // Adds the chip instead of submitting the whole step.
+            event.preventDefault()
+            addDraft()
+          }}
+          placeholder="Add your own, e.g. Shower rooms"
+          value={draft}
+        />
+        <Button
+          className="h-11 rounded-2xl px-4"
+          disabled={!draft.trim() || amenities.length >= MAX_AMENITIES}
+          onClick={addDraft}
+          type="button"
+          variant="outline"
+        >
+          <PlusIcon data-icon="inline-start" />
+          Add
+        </Button>
+      </div>
+      <FieldError errors={[error]} />
+    </Field>
+  )
+}
 
 function VenueStep() {
   const form = useFormContext<OnboardValues>()
@@ -45,7 +214,7 @@ function VenueStep() {
   return (
     <>
       <StepIntro step="venue" />
-      <div className="grid gap-5">
+      <StepGrid rail={<VenuePreviewRail />}>
         <Rise className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!errors?.businessName}>
             <FieldLabel htmlFor="onboard-business">Business name</FieldLabel>
@@ -94,23 +263,16 @@ function VenueStep() {
             <FieldError errors={[errors?.slug]} />
           </Field>
         </Rise>
+        <Rise>
+          <LocationFields />
+        </Rise>
         <Rise className="grid gap-4 sm:grid-cols-2">
-          <Field data-invalid={!!errors?.city}>
-            <FieldLabel htmlFor="onboard-city">
-              City <span className="font-normal text-muted-foreground">(optional)</span>
-            </FieldLabel>
-            <Input
-              aria-invalid={!!errors?.city}
-              autoComplete="address-level2"
-              className={INPUT_CLASS}
-              id="onboard-city"
-              {...form.register("venue.city")}
-            />
-            <FieldError errors={[errors?.city]} />
-          </Field>
           <Field data-invalid={!!errors?.phone}>
             <FieldLabel htmlFor="onboard-phone">
-              Phone <span className="font-normal text-muted-foreground">(optional)</span>
+              Phone{" "}
+              <span className="font-normal text-muted-foreground">
+                (optional)
+              </span>
             </FieldLabel>
             <Input
               aria-invalid={!!errors?.phone}
@@ -122,8 +284,6 @@ function VenueStep() {
             />
             <FieldError errors={[errors?.phone]} />
           </Field>
-        </Rise>
-        <Rise>
           <Field>
             <FieldLabel htmlFor="onboard-timezone">Timezone</FieldLabel>
             <Controller
@@ -153,7 +313,13 @@ function VenueStep() {
             </FieldDescription>
           </Field>
         </Rise>
-      </div>
+        <Rise>
+          <CourtSettingField />
+        </Rise>
+        <Rise>
+          <AmenitiesField />
+        </Rise>
+      </StepGrid>
     </>
   )
 }

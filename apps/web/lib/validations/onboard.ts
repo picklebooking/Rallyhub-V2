@@ -1,15 +1,13 @@
 import type { FieldPath } from "react-hook-form"
 import { z } from "zod"
 import type {
+  CourtSetting,
   RedeemOwnerInviteRequest,
   VenuePaymentMode,
+  Weekday,
 } from "@workspace/shared"
 
-import {
-  normalizeRate,
-  RATE,
-  rateMessage,
-} from "./payment-settings.ts"
+import { normalizeRate, RATE, rateMessage } from "./payment-settings.ts"
 import { MAX_RECEIPT_BYTES, RECEIPT_IMAGE_TYPES } from "./reservation-proof.ts"
 
 /**
@@ -62,9 +60,36 @@ const PAYMENT_MODES = [
  */
 const PAYMONGO_AVAILABLE = false
 
-const STEP_KEYS = ["venue", "courts", "rates", "payment", "review"] as const
+const STEP_KEYS = [
+  "venue",
+  "details",
+  "courts",
+  "rates",
+  "payment",
+  "review",
+] as const
 type OnboardStepKey = (typeof STEP_KEYS)[number]
-type OnboardSectionKey = Exclude<OnboardStepKey, "review">
+/** Every step is its own form section, so `trigger("<step>")` checks just that step. */
+type OnboardSectionKey = OnboardStepKey
+
+const COURT_SETTINGS = [
+  "INDOOR",
+  "OUTDOOR",
+  "BOTH",
+] as const satisfies readonly CourtSetting[]
+const MAX_AMENITIES = 20
+const MAX_AMENITY_LENGTH = 40
+const MAX_DESCRIPTION = 500
+/** Monday first, the way owners read a week. */
+const WEEKDAYS = [
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+] as const satisfies readonly Weekday[]
 
 function slugProblem(slug: string): string | null {
   if (slug.length < MIN_SLUG) return "Use at least 3 characters."
@@ -72,7 +97,8 @@ function slugProblem(slug: string): string | null {
   if (!SLUG_PATTERN.test(slug))
     return "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number."
   if (slug.includes("--")) return "Don't use two hyphens in a row."
-  if (RESERVED_SLUGS.has(slug)) return "That booking link is reserved. Try another."
+  if (RESERVED_SLUGS.has(slug))
+    return "That booking link is reserved. Try another."
   return null
 }
 
@@ -88,14 +114,16 @@ function slugFromName(name: string): string {
     .replace(/-+$/g, "")
 }
 
-/** Same type and size rules as the payment settings QR upload. */
-function qrFileProblem(file: File): string | null {
+/** Same type and size rules as the payment settings QR and venue photo uploads. */
+function imageFileProblem(file: File): string | null {
   if (!(RECEIPT_IMAGE_TYPES as readonly string[]).includes(file.type))
     return "Choose a JPEG, PNG or WebP image."
   if (file.size === 0 || file.size > MAX_RECEIPT_BYTES)
     return "Choose an image up to 5 MB."
   return null
 }
+
+const qrFileProblem = imageFileProblem
 
 /** Whole hours only. 24 is midnight at the end of the day, sent as "00:00". */
 function hourToTime(hour: number): string {
@@ -133,9 +161,65 @@ const venueSchema = z.object({
       const problem = slugProblem(value)
       if (problem) ctx.addIssue({ code: "custom", message: problem })
     }),
+  // The codes drive the Region, Province and City selects; the city name is what the API stores.
+  regionCode: z.string(),
+  provinceCode: z.string(),
+  cityCode: z.string(),
   city: z.string().trim().max(80, "Use 80 characters or fewer."),
   phone: z.string().trim().max(32, "Use 32 characters or fewer."),
   timezone: z.string().min(1),
+  // Empty until the owner picks one, so a venue is never labelled by accident.
+  courtSetting: z
+    .enum(COURT_SETTINGS)
+    .nullable()
+    .superRefine((value, ctx) => {
+      if (value === null)
+        ctx.addIssue({
+          code: "custom",
+          message: "Choose indoor, outdoor or both.",
+        })
+    }),
+  amenities: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(MAX_AMENITY_LENGTH, "Use 40 characters or fewer.")
+    )
+    .max(MAX_AMENITIES, `Choose up to ${MAX_AMENITIES} amenities.`),
+})
+
+const imageFile = z
+  .custom<File | null>(
+    (value) =>
+      value === null || (typeof File !== "undefined" && value instanceof File),
+    "Choose an image file."
+  )
+  .superRefine((file, ctx) => {
+    const problem = file ? imageFileProblem(file) : null
+    if (problem) ctx.addIssue({ code: "custom", message: problem })
+  })
+
+const optionalUrl = (label: string) =>
+  z
+    .string()
+    .trim()
+    .max(200, "Use 200 characters or fewer.")
+    .refine((value) => !/\s/.test(value), `Enter a valid ${label} link.`)
+
+const detailsSchema = z.object({
+  logoFile: imageFile,
+  coverFile: imageFile,
+  description: z
+    .string()
+    .trim()
+    .max(MAX_DESCRIPTION, `Use ${MAX_DESCRIPTION} characters or fewer.`),
+  address: z.string().trim().max(200, "Use 200 characters or fewer."),
+  latitude: z.number().min(-90).max(90).nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
+  facebookUrl: optionalUrl("Facebook"),
+  instagramUrl: optionalUrl("Instagram"),
 })
 
 const courtsSchema = z
@@ -147,6 +231,9 @@ const courtsSchema = z
       .max(MAX_COURTS, `Add up to ${MAX_COURTS} courts for now.`),
     opensAt: z.number().int().min(0).max(23),
     closesAt: z.number().int().min(1).max(24),
+    operatingDays: z
+      .array(z.enum(WEEKDAYS))
+      .min(1, "Choose at least one day you are open."),
   })
   .superRefine((value, ctx) => {
     if (value.closesAt <= value.opensAt)
@@ -175,17 +262,13 @@ const ratesSchema = z
 
 const paymentSchema = z.object({
   mode: z.enum(PAYMENT_MODES),
-  qrFile: z
-    .custom<File | null>(
-      (value) =>
-        value === null ||
-        (typeof File !== "undefined" && value instanceof File),
-      "Choose an image file."
-    )
-    .superRefine((file, ctx) => {
-      const problem = file ? qrFileProblem(file) : null
-      if (problem) ctx.addIssue({ code: "custom", message: problem })
-    }),
+  qrFile: imageFile,
+})
+
+const reviewSchema = z.object({
+  termsAccepted: z
+    .boolean()
+    .refine((value) => value, "Agree to the Venue Terms to create your venue."),
 })
 
 /**
@@ -195,9 +278,11 @@ const paymentSchema = z.object({
 const onboardSchema = z
   .object({
     venue: venueSchema,
+    details: detailsSchema,
     courts: courtsSchema,
     rates: ratesSchema,
     payment: paymentSchema,
+    review: reviewSchema,
   })
   .superRefine((value, ctx) => {
     const { opensAt, closesAt } = value.courts
@@ -220,11 +305,31 @@ const onboardDefaults: OnboardValues = {
     businessName: "",
     venueName: "",
     slug: "",
+    regionCode: "",
+    provinceCode: "",
+    cityCode: "",
     city: "",
     phone: "",
     timezone: DEFAULT_TIMEZONE,
+    courtSetting: null,
+    amenities: [],
   },
-  courts: { courtCount: 1, opensAt: 6, closesAt: 22 },
+  details: {
+    logoFile: null,
+    coverFile: null,
+    description: "",
+    address: "",
+    latitude: null,
+    longitude: null,
+    facebookUrl: "",
+    instagramUrl: "",
+  },
+  courts: {
+    courtCount: 1,
+    opensAt: 6,
+    closesAt: 22,
+    operatingDays: [...WEEKDAYS],
+  },
   rates: {
     hourlyRate: "",
     eveningEnabled: false,
@@ -232,6 +337,7 @@ const onboardDefaults: OnboardValues = {
     eveningStartsAtMinute: DEFAULT_EVENING_START_MINUTE,
   },
   payment: { mode: "MANUAL_QR", qrFile: null },
+  review: { termsAccepted: false },
 }
 
 type ApiFieldProblem = {
@@ -252,6 +358,22 @@ const API_MESSAGE_FIELDS: ReadonlyArray<[RegExp, ApiFieldProblem]> = [
   [/^invalid venue slug\b/i, { section: "venue", field: "venue.slug" }],
   [/^".*" is a reserved name\b/i, { section: "venue", field: "venue.slug" }],
   [/^timezone\b/i, { section: "venue" }],
+  [/^court setting\b/i, { section: "venue", field: "venue.courtSetting" }],
+  [/^(each )?amenit/i, { section: "venue", field: "venue.amenities" }],
+  [
+    /^choose no more than \d+ amenities/i,
+    { section: "venue", field: "venue.amenities" },
+  ],
+  [/^address\b/i, { section: "details", field: "details.address" }],
+  [/^description\b/i, { section: "details", field: "details.description" }],
+  [/^(latitude|longitude)\b/i, { section: "details" }],
+  [/^facebook url\b/i, { section: "details", field: "details.facebookUrl" }],
+  [/^instagram url\b/i, { section: "details", field: "details.instagramUrl" }],
+  [/^terms agreement\b/i, { section: "review", field: "review.termsAccepted" }],
+  [
+    /^(operating days|choose at least one operating day)\b/i,
+    { section: "courts", field: "courts.operatingDays" },
+  ],
   [/^court count\b/i, { section: "courts", field: "courts.courtCount" }],
   [/^opening time\b/i, { section: "courts", field: "courts.closesAt" }],
   [/^closing time\b/i, { section: "courts", field: "courts.closesAt" }],
@@ -282,7 +404,12 @@ function toRedeemRequest(
   token: string,
   values: OnboardValues
 ): RedeemOwnerInviteRequest {
-  const { venue, courts, rates, payment } = onboardSchema.parse(values)
+  const { venue, details, courts, rates, payment, review } =
+    onboardSchema.parse(values)
+  const pinned =
+    details.latitude !== null && details.longitude !== null
+      ? { latitude: details.latitude, longitude: details.longitude }
+      : {}
   return {
     token,
     businessName: venue.businessName,
@@ -291,6 +418,16 @@ function toRedeemRequest(
     timezone: venue.timezone,
     ...(venue.city ? { city: venue.city } : {}),
     ...(venue.phone ? { phone: venue.phone } : {}),
+    ...(venue.courtSetting ? { courtSetting: venue.courtSetting } : {}),
+    ...(venue.amenities.length ? { amenities: venue.amenities } : {}),
+    ...(details.description ? { description: details.description } : {}),
+    ...(details.address ? { address: details.address } : {}),
+    ...(details.facebookUrl ? { facebookUrl: details.facebookUrl } : {}),
+    ...(details.instagramUrl ? { instagramUrl: details.instagramUrl } : {}),
+    ...pinned,
+    // Only the flag: the API stamps the time and terms version itself.
+    termsAccepted: review.termsAccepted,
+    operatingDays: WEEKDAYS.filter((day) => courts.operatingDays.includes(day)),
     courtCount: courts.courtCount,
     hours: {
       opensAt: hourToTime(courts.opensAt),
@@ -313,7 +450,12 @@ export {
   eveningStartHours,
   hourLabel,
   hourToTime,
+  imageFileProblem,
+  COURT_SETTINGS,
+  MAX_AMENITIES,
+  MAX_AMENITY_LENGTH,
   MAX_COURTS,
+  MAX_DESCRIPTION,
   MIN_COURTS,
   onboardDefaults,
   onboardSchema,
@@ -324,5 +466,11 @@ export {
   slugProblem,
   STEP_KEYS,
   toRedeemRequest,
+  WEEKDAYS,
 }
-export type { ApiFieldProblem, OnboardSectionKey, OnboardStepKey, OnboardValues }
+export type {
+  ApiFieldProblem,
+  OnboardSectionKey,
+  OnboardStepKey,
+  OnboardValues,
+}

@@ -35,6 +35,14 @@ function createMockVenue(overrides: Partial<Venue> = {}): Venue {
     logo: null,
     coverImage: null,
     description: 'A great pickleball club',
+    courtSetting: null,
+    amenities: [],
+    latitude: null,
+    longitude: null,
+    facebookUrl: null,
+    instagramUrl: null,
+    termsAcceptedAt: null,
+    termsVersion: null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
     ...overrides,
@@ -184,7 +192,10 @@ describe('VenuesService', () => {
 
       expect(result.id).toBe('venue-1');
       expect(result.name).toBe('Cebu Pickleball Club');
-      expect(repository.create).toHaveBeenCalledWith('tenant-1', dto);
+      expect(repository.create).toHaveBeenCalledWith(
+        'tenant-1',
+        expect.objectContaining(dto),
+      );
     });
 
     it('throws BadRequestException for an invalid slug', async () => {
@@ -226,6 +237,64 @@ describe('VenuesService', () => {
   });
 
   describe('update', () => {
+    it('normalizes and persists editable onboarding fields', async () => {
+      const existing = createMockVenue();
+      repository.findById.mockResolvedValue(existing);
+      repository.update.mockResolvedValue(
+        createMockVenue({
+          address: '12 Court Lane',
+          courtSetting: 'INDOOR',
+          amenities: ['Showers', 'Parking'],
+          latitude: new Prisma.Decimal('10.315700'),
+          longitude: new Prisma.Decimal('123.885400'),
+          facebookUrl: 'https://facebook.com/northside',
+        }),
+      );
+      const input = {
+        address: ' 12 Court Lane ',
+        courtSetting: 'INDOOR' as const,
+        amenities: [' Showers ', 'SHOWERS', 'Parking'],
+        latitude: 10.3157,
+        longitude: 123.8854,
+        facebookUrl: 'facebook.com/northside',
+      };
+
+      const result = await service.update('actor-1', 'venue-1', input);
+
+      expect(result.address).toBe('12 Court Lane');
+      expect(result.amenities).toEqual(['Showers', 'Parking']);
+      expect(result.facebookUrl).toBe('https://facebook.com/northside');
+      expect(repository.update).toHaveBeenCalledWith(
+        'venue-1',
+        'tenant-1',
+        expect.objectContaining({
+          address: '12 Court Lane',
+          amenities: ['Showers', 'Parking'],
+          facebookUrl: 'https://facebook.com/northside',
+        }),
+      );
+    });
+
+    it('returns the INVALID_INPUT envelope for invalid editable fields', async () => {
+      repository.findById.mockResolvedValue(createMockVenue());
+
+      try {
+        await service.update('actor-1', 'venue-1', {
+          latitude: 91,
+          longitude: 0,
+        });
+        throw new Error('Expected update to reject');
+      } catch (error: unknown) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        expect((error as BadRequestException).getResponse()).toMatchObject({
+          statusCode: 400,
+          code: 'INVALID_INPUT',
+          message: 'Latitude must be between -90 and 90.',
+        });
+      }
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
     it('authorizes using the stored tenant and venue before validating or writing', async () => {
       repository.findById.mockResolvedValue(createMockVenue());
       authorization.assertCanManageVenue.mockRejectedValue(

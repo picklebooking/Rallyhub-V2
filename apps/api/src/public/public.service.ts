@@ -15,10 +15,9 @@ import {
   localParts,
   shiftDate,
   toInstant,
-  weekday,
   type LocalDate,
 } from '../court-book/booking-rules';
-import { computeDayAvailability } from './availability';
+import { availabilityWindow, computeDayAvailability } from './availability';
 import { PublicRepository, type PublicVenueRecord } from './public.repository';
 import { toPublicVenue, toPublicVenueListItem } from './public-venue.mapper';
 import { StorageService } from '../storage/storage.service';
@@ -88,25 +87,19 @@ export class PublicService {
   ): Promise<TodayAvailabilitySummary> {
     const today = localParts(now, venue.timezone);
     const rules = bookingRulesFromRecord(venue.bookingSettings);
-    const window = rules.weeklyWindows[weekday(today)];
+    const window = availabilityWindow(today, rules);
     const occupied = window
       ? await this.repository.occupancy(
           venue.id,
-          toInstant(today, window.opensAtMinute, venue.timezone),
-          toInstant(
-            shiftDate(
-              today,
-              window.closesAtMinute <= window.opensAtMinute ? 1 : 0,
-            ),
-            window.closesAtMinute,
-            venue.timezone,
-          ),
+          toInstant(today, window.startMinute, venue.timezone),
+          toInstant(today, window.endMinute, venue.timezone),
           now,
         )
       : [];
     const slots = computeDayAvailability({
       date: today,
       timezone: venue.timezone,
+      window,
       now,
       rules,
       courts: venue.courts,
@@ -142,19 +135,12 @@ export class PublicService {
     const rules = bookingRulesFromRecord(venue.bookingSettings);
     if (dateValue(date) > dateValue(shiftDate(today, rules.horizonDays + 1)))
       throw new BadRequestException('Date is outside the booking horizon');
-    const window = rules.weeklyWindows[weekday(date)];
+    const window = availabilityWindow(date, rules, true);
     const occupied = window
       ? await this.repository.occupancy(
           venue.id,
-          toInstant(date, window.opensAtMinute, venue.timezone),
-          toInstant(
-            shiftDate(
-              date,
-              window.closesAtMinute <= window.opensAtMinute ? 1 : 0,
-            ),
-            window.closesAtMinute,
-            venue.timezone,
-          ),
+          toInstant(date, window.startMinute, venue.timezone),
+          toInstant(date, window.endMinute, venue.timezone),
           now,
         )
       : [];
@@ -168,6 +154,7 @@ export class PublicService {
       courts: computeDayAvailability({
         date,
         timezone: venue.timezone,
+        window,
         now,
         rules,
         courts: venue.courts,

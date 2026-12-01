@@ -4,6 +4,7 @@ import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
 import { weeklyWindowsToRows } from '../court-book/booking-rules';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  VENUE_TERMS_VERSION,
   onboardingCourtNames,
   type NormalizedRedeemInput,
 } from './owner-invite.rules';
@@ -142,10 +143,29 @@ export class OwnerInvitesRepository {
           tenantId: tenant.id,
           name: args.input.venueName,
           slug: args.input.slug,
+          address: args.input.address,
           city: args.input.city,
+          email: args.input.email,
+          description: args.input.description,
           timezone: args.input.timezone,
           country: 'PH',
           phone: args.input.phone,
+          courtSetting: args.input.courtSetting,
+          amenities: args.input.amenities,
+          latitude:
+            args.input.latitude == null
+              ? args.input.latitude
+              : args.input.latitude.toFixed(6),
+          longitude:
+            args.input.longitude == null
+              ? args.input.longitude
+              : args.input.longitude.toFixed(6),
+          facebookUrl: args.input.facebookUrl,
+          instagramUrl: args.input.instagramUrl,
+          termsAcceptedAt: args.input.termsAccepted ? args.now : undefined,
+          termsVersion: args.input.termsAccepted
+            ? VENUE_TERMS_VERSION
+            : undefined,
           status: 'PENDING',
           // Decimal columns take the validated strings; money never passes
           // through floating point.
