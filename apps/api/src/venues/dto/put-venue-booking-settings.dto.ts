@@ -4,6 +4,7 @@ import {
   IsIn,
   IsInt,
   IsObject,
+  IsBoolean,
   Matches,
   Max,
   Min,
@@ -28,6 +29,10 @@ export class DayHoursDto implements DayHours {
 
   @Matches(HH_MM_PATTERN)
   closesAt!: string;
+
+  @ValidateIf((_: unknown, value: unknown) => value !== undefined)
+  @IsBoolean()
+  isOpen24Hours?: boolean;
 }
 
 export class WeeklyHoursDto implements WeeklyHours {

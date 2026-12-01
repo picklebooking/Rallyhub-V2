@@ -9,7 +9,10 @@ import {
   collapseTransition,
   riseVariants,
 } from "@/components/site/onboarding/onboard-motion"
-import { headingId, STEP_COPY } from "@/components/site/onboarding/onboard-steps"
+import {
+  headingId,
+  STEP_COPY,
+} from "@/components/site/onboarding/onboard-steps"
 import { STEP_KEYS, type OnboardStepKey } from "@/lib/validations/onboard"
 
 /** One staggered block inside a step panel; rises in after the panel arrives. */
@@ -56,6 +59,31 @@ function StepIntro({ step }: { step: OnboardStepKey }) {
   )
 }
 
+/** Form column plus an optional side rail that only shows on wide screens. */
+function StepGrid({
+  rail,
+  children,
+}: {
+  rail?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        rail &&
+          "min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_260px] min-[1100px]:gap-8"
+      )}
+    >
+      <div className="grid min-w-0 gap-5">{children}</div>
+      {rail ? (
+        <aside className="hidden min-[1100px]:block">
+          <div className="sticky top-6 grid gap-3">{rail}</div>
+        </aside>
+      ) : null}
+    </div>
+  )
+}
+
 /** Height-and-fade reveal for optional sections. Content unmounts when closed. */
 function Collapse({
   open,
@@ -89,4 +117,4 @@ function Collapse({
   )
 }
 
-export { Collapse, Rise, StepIntro }
+export { Collapse, Rise, StepGrid, StepIntro }

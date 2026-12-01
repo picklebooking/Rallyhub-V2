@@ -4,13 +4,21 @@ import type { ReactNode } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
+import { FieldError } from "@workspace/ui/components/field"
 
-import { STEP_COPY, TIMEZONES } from "@/components/site/onboarding/onboard-steps"
+import {
+  COURT_SETTING_OPTIONS,
+  STEP_COPY,
+  TIMEZONES,
+  WEEKDAY_LABELS,
+} from "@/components/site/onboarding/onboard-steps"
 import { Rise, StepIntro } from "@/components/site/onboarding/step-parts"
 import { formatPesoCents, rateToCents } from "@/lib/onboarding/pricing"
 import {
   hourLabel,
   STEP_KEYS,
+  WEEKDAYS,
   type OnboardSectionKey,
   type OnboardValues,
 } from "@/lib/validations/onboard"
@@ -20,12 +28,22 @@ function money(value: string): string {
   return cents === null ? value : `${formatPesoCents(cents)} / hr`
 }
 
+const NOT_SET = "Not set"
+const NOT_ADDED = "Not added yet"
+
+function daysLabel(days: readonly string[]): string {
+  if (days.length === WEEKDAYS.length) return "Every day"
+  return WEEKDAYS.filter((day) => days.includes(day))
+    .map((day) => WEEKDAY_LABELS[day].short)
+    .join(", ")
+}
+
 function Group({
   section,
   onEdit,
   children,
 }: {
-  section: OnboardSectionKey
+  section: Exclude<OnboardSectionKey, "review">
   onEdit: (index: number) => void
   children: ReactNode
 }) {
@@ -72,10 +90,19 @@ function Item({ term, children }: { term: string; children: ReactNode }) {
 
 function ReviewStep({ onEdit }: { onEdit: (index: number) => void }) {
   const form = useFormContext<OnboardValues>()
-  const [venue, courts, rates, payment] = useWatch({
+  const [venue, details, courts, rates, payment] = useWatch({
     control: form.control,
-    name: ["venue", "courts", "rates", "payment"],
+    name: ["venue", "details", "courts", "rates", "payment"],
   })
+  const terms = useWatch({
+    control: form.control,
+    name: "review.termsAccepted",
+  })
+  const termsError = form.formState.errors.review?.termsAccepted
+  const setting = COURT_SETTING_OPTIONS.find(
+    (option) => option.value === venue.courtSetting
+  )
+  const social = [details.facebookUrl, details.instagramUrl].filter(Boolean)
   const timezone =
     TIMEZONES.find((zone) => zone.value === venue.timezone)?.label ??
     venue.timezone
@@ -91,12 +118,37 @@ function ReviewStep({ onEdit }: { onEdit: (index: number) => void }) {
           <Item term="City">{venue.city || "Not set"}</Item>
           <Item term="Phone">{venue.phone || "Not set"}</Item>
           <Item term="Timezone">{timezone}</Item>
+          <Item term="Courts are">{setting?.label ?? NOT_SET}</Item>
+          <Item term="Amenities">
+            {venue.amenities.length ? venue.amenities.join(", ") : NOT_SET}
+          </Item>
+        </Group>
+        <Group onEdit={onEdit} section="details">
+          <Item term="Logo">
+            {details.logoFile ? details.logoFile.name : NOT_ADDED}
+          </Item>
+          <Item term="Cover photo">
+            {details.coverFile ? details.coverFile.name : NOT_ADDED}
+          </Item>
+          <Item term="Description">
+            {details.description ? "Added" : NOT_ADDED}
+          </Item>
+          <Item term="Address">{details.address || NOT_SET}</Item>
+          <Item term="Map pin">
+            {details.latitude !== null && details.longitude !== null
+              ? "Set"
+              : NOT_SET}
+          </Item>
+          <Item term="Social">
+            {social.length ? social.join(", ") : NOT_SET}
+          </Item>
         </Group>
         <Group onEdit={onEdit} section="courts">
           <Item term="Courts">{courts.courtCount}</Item>
           <Item term="Open">
             {hourLabel(courts.opensAt)} to {hourLabel(courts.closesAt)}
           </Item>
+          <Item term="Days">{daysLabel(courts.operatingDays)}</Item>
         </Group>
         <Group onEdit={onEdit} section="rates">
           <Item term="Standard">{money(rates.hourlyRate)}</Item>
@@ -116,6 +168,41 @@ function ReviewStep({ onEdit }: { onEdit: (index: number) => void }) {
             </Item>
           ) : null}
         </Group>
+        <Rise>
+          <section
+            aria-labelledby="onboard-review-agreement"
+            className="grid gap-2 rounded-[18px] border border-input px-[18px] py-4"
+          >
+            <h2
+              className="text-[12.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
+              id="onboard-review-agreement"
+            >
+              Agreement
+            </h2>
+            <label
+              className="flex cursor-pointer items-start gap-3 text-sm leading-snug"
+              htmlFor="onboard-terms"
+            >
+              <Checkbox
+                aria-invalid={!!termsError}
+                checked={terms}
+                className="mt-0.5"
+                id="onboard-terms"
+                onCheckedChange={(value) =>
+                  form.setValue("review.termsAccepted", value === true, {
+                    shouldDirty: true,
+                    shouldValidate: !!termsError,
+                  })
+                }
+              />
+              <span>
+                I agree to the RallyHub Venue Terms, and that RallyHub may
+                contact me about my venue.
+              </span>
+            </label>
+            <FieldError errors={[termsError]} />
+          </section>
+        </Rise>
         {payment.mode === "MANUAL_QR" && !payment.qrFile ? (
           <Rise>
             <p className="px-1 text-sm text-muted-foreground">

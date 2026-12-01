@@ -1,10 +1,12 @@
 import {
+  Allow,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsTimeZone,
   IsUrl,
 } from 'class-validator';
+import type { CourtSetting } from '../../generated/prisma/client';
 
 export class CreateVenueDto {
   @IsString()
@@ -15,9 +17,8 @@ export class CreateVenueDto {
   @IsNotEmpty()
   slug!: string;
 
-  @IsOptional()
-  @IsString()
-  address?: string;
+  @Allow()
+  address?: string | null;
 
   @IsOptional()
   @IsString()
@@ -44,9 +45,8 @@ export class CreateVenueDto {
   @IsString()
   phone?: string;
 
-  @IsOptional()
-  @IsString()
-  email?: string;
+  @Allow()
+  email?: string | null;
 
   @IsOptional()
   @IsString()
@@ -64,7 +64,24 @@ export class CreateVenueDto {
   @IsUrl({ protocols: ['https'], require_protocol: true })
   coverImage?: string;
 
-  @IsOptional()
-  @IsString()
-  description?: string;
+  @Allow()
+  description?: string | null;
+
+  @Allow()
+  courtSetting?: CourtSetting | null;
+
+  @Allow()
+  amenities?: string[];
+
+  @Allow()
+  latitude?: number | null;
+
+  @Allow()
+  longitude?: number | null;
+
+  @Allow()
+  facebookUrl?: string | null;
+
+  @Allow()
+  instagramUrl?: string | null;
 }

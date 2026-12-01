@@ -15,7 +15,10 @@ export type {
   VenueBookingSettingsResponse,
   PutVenuePaymentSettingsRequest,
   VenuePaymentSettingsResponse,
+  VenuePaymentMode,
   VenueStatus,
+  CourtSetting,
+  Weekday,
   VenueResponse,
   CreateVenueRequest,
   UpdateVenueRequest,
@@ -116,5 +119,4 @@ export type {
   RedeemOwnerInviteRequest,
   RedeemOwnerInviteResponse,
   OwnerInviteErrorCode,
-  VenuePaymentMode,
 } from "./api/owner-invites"

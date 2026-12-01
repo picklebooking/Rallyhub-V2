@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, details</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><a href="Venue.dc.html" aria-label="Venue, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></a></li>
+      <li class="stp on" aria-current="step"><div><span class="dot">2</span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">3</span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">4</span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">5</span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><a class="back" href="Venue.dc.html"><i class="ic s i-arl"></i>Back</a><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 2 of 6</div>
+      <h1>Make your listing stand out</h1>
+      <p>Add photos, a description, your exact location and contact details. Everything here is optional, and you can finish it later from your dashboard.</p>
+    </div>
+    <div class="obgrid">
+      <div class="col" style="gap:20px">
+        <form class="oc" aria-label="Branding">
+          <div class="sec-t"><div><h2>Branding</h2><p>The first photo is your cover.</p></div></div>
+          <div class="col" style="gap:10px">
+            <div class="ofl">Club logo</div>
+            <div class="logo-row">
+              <span class="logo-ph"><i class="ic l i-store"></i></span>
+              <div class="col" style="gap:6px;align-items:flex-start">
+                <button type="button" class="btn"><i class="ic i-up"></i>Upload logo</button>
+                <span class="hint" style="font-size:12.5px;color:var(--fg-2)">Square image, JPEG, PNG or WebP, up to 5 MB.</span>
+              </div>
+            </div>
+          </div>
+          <label class="ofl">Description<span class="opt">(optional)</span>
+            <textarea class="in" rows="4" style="font-size:15px;padding:12px 14px;border-radius:12px" placeholder="Tell players about your club and what makes it special"></textarea>
+            <span class="hint">0 of 500 characters</span>
+          </label>
+          <div class="col" style="gap:10px">
+            <div class="ofl">Photos<span class="opt">Add up to 8.</span></div>
+            <div class="gal">
+              <div class="ph cover"><span class="chip pri nd" style="background:var(--surface)">Cover</span></div>
+              <div class="ph"><i class="ic i-photo"></i>Add photo</div>
+              <div class="ph"><i class="ic i-photo"></i>Add photo</div>
+              <div class="ph"><i class="ic i-plus"></i>Add photo</div>
+            </div>
+          </div>
+        </form>
+
+        <form class="oc" aria-label="Location and contact">
+          <div class="sec-t"><div><h2>Location and contact</h2><p>Players use this to find and reach you.</p></div></div>
+          <label class="ofl">Street address
+            <span class="fi"><i class="ic i-pin"></i><input value="12 Example Street, Banilad" autocomplete="street-address"></span>
+          </label>
+          <div class="col" style="gap:10px">
+            <div class="ofl">Pin your exact entrance<span class="opt">Search, click the map, or drag the pin.</span></div>
+            <span class="fi"><i class="ic s i-search"></i><input placeholder="Search for a place or address" aria-label="Search for a place or address"></span>
+            <div class="map" role="img" aria-label="Map with a pin at the venue entrance"><span class="roadh"></span><span class="roadv"></span><span class="pin"><i class="ic i-pin"></i></span><span class="lbl">Banilad, Cebu City</span></div>
+          </div>
+          <div class="of2">
+            <label class="ofl">Contact email<span class="opt">(optional)</span>
+              <span class="fi"><i class="ic i-mail"></i><input type="email" placeholder="club@email.com" autocomplete="email"></span>
+              <span class="hint">Shown publicly to players.</span>
+            </label>
+            <div></div>
+          </div>
+          <div class="col" style="gap:10px">
+            <div class="ofl">Social media<span class="opt">(optional)</span></div>
+            <div class="of2">
+              <label class="ofl" style="font-weight:500">Facebook
+                <span class="fi"><i class="ic i-link"></i><input placeholder="facebook.com/yourclub"></span>
+              </label>
+              <label class="ofl" style="font-weight:500">Instagram
+                <span class="fi"><i class="ic i-link"></i><input placeholder="instagram.com/yourclub"></span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <aside class="rail" aria-label="Listing strength">
+        <div class="pv">
+          <div class="cap">Listing strength<span class="chip warn">Optional</span></div>
+          <div class="pb">
+            <div class="bar"><i style="width:20%"></i></div>
+            <div class="row sm" style="gap:10px"><i class="ic s i-okc up" style="color:var(--ok)"></i>Venue name and link</div>
+            <div class="row sm" style="gap:10px;color:var(--fg-2)"><i class="ic s i-clock"></i>Logo</div>
+            <div class="row sm" style="gap:10px;color:var(--fg-2)"><i class="ic s i-clock"></i>Description</div>
+            <div class="row sm" style="gap:10px;color:var(--fg-2)"><i class="ic s i-clock"></i>At least 3 photos</div>
+            <div class="row sm" style="gap:10px;color:var(--fg-2)"><i class="ic s i-clock"></i>Exact location pin</div>
+          </div>
+        </div>
+        <div class="tip"><i class="ic s i-info"></i><span>Listings with photos and a pinned location get found and booked more. You can skip this step and come back anytime.</span></div>
+      </aside>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 2 of 6</span>
+    <div class="acts"><a class="btn bt" href="Venue.dc.html"><i class="ic i-arl"></i>Back</a><a class="btn bt" href="Courts.dc.html">Skip for now</a><a class="btn pri bt" href="Courts.dc.html">Continue<i class="ic i-arr"></i></a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

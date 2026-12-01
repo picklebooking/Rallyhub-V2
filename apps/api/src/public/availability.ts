@@ -5,7 +5,9 @@ import type {
 } from '@workspace/shared';
 import {
   evaluateBookingRules,
+  isMidnightFullDay,
   localParts,
+  shiftDate,
   toInstant,
   weekday,
   type BookingRules,
@@ -19,6 +21,26 @@ export type OccupiedRange = {
   end: Date;
   kind: 'booked' | 'held' | 'openplay' | 'closed';
 };
+
+export function availabilityWindow(
+  date: LocalDate,
+  rules: BookingRules,
+  includeNextDay = false,
+): { startMinute: number; endMinute: number } | null {
+  const window = rules.weeklyWindows[weekday(date)];
+  if (!window) return null;
+  const { opensAtMinute, closesAtMinute } = window;
+  const endMinute =
+    closesAtMinute + (closesAtMinute <= opensAtMinute ? 1440 : 0);
+  // Enough of the following day to finish a booking that starts at 11 PM.
+  const tailMinutes =
+    includeNextDay &&
+    isMidnightFullDay(window) &&
+    isMidnightFullDay(rules.weeklyWindows[weekday(shiftDate(date, 1))])
+      ? (rules.maxDurationHours - 1) * 60
+      : 0;
+  return { startMinute: opensAtMinute, endMinute: endMinute + tailMinutes };
+}
 
 /** Keep venue wall time and its offset in the contract, including midnight tails. */
 function offsetIso(instant: Date, timezone: string): string {
@@ -44,6 +66,7 @@ export function computeDayAvailability(args: {
   rules: BookingRules;
   courts: PublicCourt[];
   occupied: OccupiedRange[];
+  window?: ReturnType<typeof availabilityWindow>;
   rates: {
     hourlyRate: string | null;
     eveningRate: string | null;
@@ -51,7 +74,8 @@ export function computeDayAvailability(args: {
   };
 }): CourtAvailability[] {
   const { date, timezone, now, rules, courts, occupied, rates } = args;
-  const window = rules.weeklyWindows[weekday(date)];
+  const window =
+    args.window === undefined ? availabilityWindow(date, rules) : args.window;
   return courts.map((court) => {
     const result: CourtAvailability = {
       courtId: court.id,
@@ -59,12 +83,9 @@ export function computeDayAvailability(args: {
       slots: [],
     };
     if (!window) return result;
-    const endMinute =
-      window.closesAtMinute +
-      (window.closesAtMinute <= window.opensAtMinute ? 1440 : 0);
     for (
-      let minute = Math.ceil(window.opensAtMinute / 60) * 60;
-      minute < endMinute;
+      let minute = Math.ceil(window.startMinute / 60) * 60;
+      minute < window.endMinute;
       minute += 60
     ) {
       const start = toInstant(date, minute, timezone);

@@ -470,6 +470,58 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
     ).toBe(0);
   });
 
+  it('persists new onboarding fields, selected weekdays and server-set terms acceptance', async () => {
+    const invite = await mint();
+    const submittedAt = Date.now();
+    const response = await redeemWith(invite.token, {
+      address: '  12 Court Lane ',
+      email: '  owner@northside.example ',
+      description: '  Courts for everyone. ',
+      courtSetting: 'OUTDOOR',
+      amenities: [' Showers ', 'SHOWERS', 'Parking'],
+      latitude: 10.3157,
+      longitude: 123.8854,
+      facebookUrl: 'facebook.com/northside',
+      instagramUrl: 'https://instagram.com/northside',
+      termsAccepted: true,
+      termsAcceptedAt: '2000-01-01T00:00:00.000Z',
+      operatingDays: ['MONDAY', 'WEDNESDAY', 'MONDAY'],
+      hours: { opensAt: '06:00', closesAt: '22:00' },
+    });
+    expect(response.status).toBe(201);
+    const created = response.body as RedeemOwnerInviteResponse;
+    fixtures.trackTenant(created.tenantId);
+    const venue = await fixtures.db.venue.findUniqueOrThrow({
+      where: { id: created.venue.id },
+    });
+    expect(venue).toMatchObject({
+      address: '12 Court Lane',
+      email: 'owner@northside.example',
+      description: 'Courts for everyone.',
+      courtSetting: 'OUTDOOR',
+      amenities: ['Showers', 'Parking'],
+      facebookUrl: 'https://facebook.com/northside',
+      instagramUrl: 'https://instagram.com/northside',
+      termsVersion: 'venue-owner-v1',
+    });
+    expect(venue.latitude?.toFixed(6)).toBe('10.315700');
+    expect(venue.longitude?.toFixed(6)).toBe('123.885400');
+    expect(venue.termsAcceptedAt?.getTime()).toBeGreaterThanOrEqual(
+      submittedAt,
+    );
+    expect(venue.termsAcceptedAt?.toISOString()).not.toBe(
+      '2000-01-01T00:00:00.000Z',
+    );
+    const settings = await fixtures.db.venueBookingSettings.findUniqueOrThrow({
+      where: { venueId: venue.id },
+      include: { openingHours: true },
+    });
+    expect(settings.openingHours.map((row) => row.weekday).sort()).toEqual([
+      'MONDAY',
+      'WEDNESDAY',
+    ]);
+  });
+
   it.each([
     ['courtCount out of range', { courtCount: 13 }, 'Court count'],
     [
@@ -504,6 +556,41 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
       { paymentMode: 'PAYMONGO' },
       'PayMongo is not available yet.',
     ],
+    ['invalid court setting', { courtSetting: 'ROOFTOP' }, 'Court setting'],
+    ['empty amenity', { amenities: ['   '] }, 'cannot be empty'],
+    [
+      'amenity longer than 40 characters',
+      { amenities: ['x'.repeat(41)] },
+      '40 characters',
+    ],
+    [
+      'more than 20 amenities',
+      { amenities: Array.from({ length: 21 }, (_, i) => `Amenity ${i}`) },
+      '20 amenities',
+    ],
+    ['latitude out of range', { latitude: 91, longitude: 0 }, 'Latitude'],
+    ['only one coordinate', { latitude: 0 }, 'provided together'],
+    ['longitude out of range', { latitude: 0, longitude: 181 }, 'Longitude'],
+    [
+      'invalid social protocol',
+      { facebookUrl: 'javascript:alert(1)' },
+      'HTTP or HTTPS',
+    ],
+    [
+      'social URL too long',
+      { instagramUrl: 'i'.repeat(201) },
+      '200 characters',
+    ],
+    ['address too long', { address: 'a'.repeat(201) }, '200 characters'],
+    ['invalid email', { email: 'not-an-email' }, 'valid email'],
+    [
+      'description too long',
+      { description: 'd'.repeat(501) },
+      '500 characters',
+    ],
+    ['non-boolean terms agreement', { termsAccepted: 'yes' }, 'true or false'],
+    ['empty operating days', { operatingDays: [] }, 'at least one'],
+    ['unknown operating day', { operatingDays: ['FUNDAY'] }, 'valid weekdays'],
   ])(
     'rejects %s with INVALID_INPUT and leaves the invite unused',
     async (_case, body, message) => {

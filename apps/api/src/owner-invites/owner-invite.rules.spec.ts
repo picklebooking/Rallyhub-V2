@@ -89,8 +89,23 @@ describe('owner invite rules', () => {
         venueName: 'Northside Club',
         slug: 'northside-club',
         city: undefined,
+        address: undefined,
+        email: undefined,
+        description: undefined,
         timezone: 'Asia/Manila',
         phone: undefined,
+        courtSetting: undefined,
+        amenities: undefined,
+        latitude: undefined,
+        longitude: undefined,
+        facebookUrl: undefined,
+        instagramUrl: undefined,
+        termsAccepted: undefined,
+        operatingDays: undefined,
+        courtCount: undefined,
+        bookingRules: undefined,
+        rates: undefined,
+        paymentMode: undefined,
       },
     });
   });
@@ -191,6 +206,88 @@ describe('owner invite rules', () => {
       expect(window).toEqual({ opensAtMinute: 390, closesAtMinute: 1320 });
   });
 
+  it('normalizes optional venue details and de-duplicates amenities and days', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      address: '  12 Court Lane  ',
+      email: '  hello@example.com ',
+      description: '  Open daily. ',
+      courtSetting: 'BOTH',
+      amenities: [' Showers ', 'SHOWERS', 'Parking'],
+      latitude: 10.3157,
+      longitude: 123.8854,
+      facebookUrl: 'facebook.com/northside',
+      instagramUrl: 'http://instagram.com/northside',
+      termsAccepted: true,
+      hours: { opensAt: '06:00', closesAt: '22:00' },
+      operatingDays: ['MONDAY', 'WEDNESDAY', 'MONDAY'],
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value).toMatchObject({
+      address: '12 Court Lane',
+      email: 'hello@example.com',
+      description: 'Open daily.',
+      courtSetting: 'BOTH',
+      amenities: ['Showers', 'Parking'],
+      latitude: 10.3157,
+      longitude: 123.8854,
+      facebookUrl: 'https://facebook.com/northside',
+      instagramUrl: 'http://instagram.com/northside',
+      termsAccepted: true,
+      operatingDays: ['MONDAY', 'WEDNESDAY'],
+    });
+    expect(result.value.bookingRules?.weeklyWindows).toEqual({
+      monday: { opensAtMinute: 360, closesAtMinute: 1320 },
+      tuesday: null,
+      wednesday: { opensAtMinute: 360, closesAtMinute: 1320 },
+      thursday: null,
+      friday: null,
+      saturday: null,
+      sunday: null,
+    });
+  });
+
+  it('uses default hours only on selected days when hours are omitted', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      operatingDays: ['SATURDAY'],
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value.bookingRules?.weeklyWindows.saturday).toEqual({
+      opensAtMinute: 360,
+      closesAtMinute: 0,
+    });
+    expect(result.value.bookingRules?.weeklyWindows.monday).toBeNull();
+  });
+
+  it.each([
+    [{ address: 'a'.repeat(201) }, 'Address'],
+    [{ email: 'not-an-email' }, 'valid email'],
+    [{ email: 'a'.repeat(116) + '@x.io' }, '120 characters'],
+    [{ description: 'd'.repeat(501) }, '500 characters'],
+    [{ courtSetting: 'ROOFTOP' }, 'Court setting'],
+    [{ amenities: ['   '] }, 'cannot be empty'],
+    [{ amenities: ['x'.repeat(41)] }, '40 characters'],
+    [
+      { amenities: Array.from({ length: 21 }, (_, i) => `Amenity ${i}`) },
+      '20 amenities',
+    ],
+    [{ latitude: 91, longitude: 0 }, 'Latitude'],
+    [{ latitude: 0 }, 'provided together'],
+    [{ latitude: 0, longitude: 181 }, 'Longitude'],
+    [{ facebookUrl: 'javascript:alert(1)' }, 'HTTP or HTTPS'],
+    [{ instagramUrl: 'i'.repeat(201) }, '200 characters'],
+    [{ termsAccepted: 'yes' }, 'true or false'],
+    [{ operatingDays: [] }, 'at least one'],
+    [{ operatingDays: ['FUNDAY'] }, 'valid weekdays'],
+  ])('rejects invalid venue onboarding fields %j', (extra, message) => {
+    const result = normalizeRedeemInput({ ...validInput, ...extra });
+    expect(result).toMatchObject({ ok: false });
+    if (!result.ok) expect(result.error).toContain(message);
+  });
+
   it('accepts a midnight close as closesAtMinute 0', () => {
     const result = normalizeRedeemInput({
       ...validInput,
@@ -201,6 +298,34 @@ describe('owner invite rules', () => {
     expect(result.value.bookingRules!.weeklyWindows.sunday).toEqual({
       opensAtMinute: 360,
       closesAtMinute: 0,
+    });
+  });
+
+  it('stores 00:00 to 00:00 as an explicit all-day window on the chosen days', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      hours: { opensAt: '00:00', closesAt: '00:00' },
+      operatingDays: ['MONDAY', 'SUNDAY'],
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    const { weeklyWindows } = result.value.bookingRules!;
+    const allDay = { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true };
+    expect(weeklyWindows.monday).toEqual(allDay);
+    expect(weeklyWindows.sunday).toEqual(allDay);
+    expect(weeklyWindows.tuesday).toBeNull();
+  });
+
+  it('does not flag ordinary or midnight-closing hours as 24 hours', () => {
+    const result = normalizeRedeemInput({
+      ...validInput,
+      hours: { opensAt: '00:00', closesAt: '02:00' },
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    expect(result.value.bookingRules!.weeklyWindows.monday).toEqual({
+      opensAtMinute: 0,
+      closesAtMinute: 120,
     });
   });
 

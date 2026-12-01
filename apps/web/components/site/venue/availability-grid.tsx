@@ -37,7 +37,7 @@ function stateWord(state: CellState): string {
       : state[0]!.toUpperCase() + state.slice(1)
 }
 function timeLabel(minute: number): string {
-  return `${formatHour(minute / 60)} – ${formatHour(minute / 60 + 1)}${minute >= 1440 ? " (+1 day)" : ""}`
+  return `${formatHour(minute / 60)} – ${formatHour(minute / 60 + 1)}${minute >= 1440 ? " (next day)" : ""}`
 }
 function SlotButton({
   slot,

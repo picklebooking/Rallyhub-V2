@@ -101,6 +101,37 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
       expect(venue).not.toHaveProperty(key);
     expect(JSON.stringify(venue)).not.toContain(userId);
   });
+  it('returns the public venue profile without owner terms metadata', async () => {
+    await fixtures.db.venue.update({
+      where: { id: venueId },
+      data: {
+        address: '12 Court Lane',
+        description: 'Courts for everyone.',
+        courtSetting: 'OUTDOOR',
+        amenities: ['Showers', 'Parking'],
+        latitude: '10.315700',
+        longitude: '123.885400',
+        facebookUrl: 'https://facebook.com/northside',
+        instagramUrl: 'https://instagram.com/northside',
+        termsAcceptedAt: new Date(),
+        termsVersion: 'venue-owner-v1',
+      },
+    });
+    const response = (await get(`/v1/public/venues/${slug}`).expect(200))
+      .body as PublicVenueResponse;
+    expect(response).toMatchObject({
+      address: '12 Court Lane',
+      description: 'Courts for everyone.',
+      courtSetting: 'OUTDOOR',
+      amenities: ['Showers', 'Parking'],
+      latitude: 10.3157,
+      longitude: 123.8854,
+      facebookUrl: 'https://facebook.com/northside',
+      instagramUrl: 'https://instagram.com/northside',
+    });
+    expect(response).not.toHaveProperty('termsAcceptedAt');
+    expect(response).not.toHaveProperty('termsVersion');
+  });
   it('404 for inactive venue slug and unknown slug', async () => {
     const venue = await fixtures.createVenue(tenantId, { status: 'INACTIVE' });
     const row = await fixtures.db.venue.findUniqueOrThrow({

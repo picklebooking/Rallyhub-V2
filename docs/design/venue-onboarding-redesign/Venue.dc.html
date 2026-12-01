@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, venue</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp on" aria-current="step"><div><span class="dot">1</span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">2</span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">3</span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">4</span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">5</span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><span></span><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 1 of 6</div>
+      <h1>Tell us about your venue</h1>
+      <p>This is what players see when they find you. You can change any of it later.</p>
+    </div>
+    <div class="obgrid">
+      <form class="oc" aria-label="Venue details">
+        <div class="of2">
+          <label class="ofl">Business name<span class="req" aria-hidden="true">*</span>
+            <span class="fi"><i class="ic i-bldg"></i><input value="Banilad Sports Ventures" autocomplete="organization"></span>
+          </label>
+          <label class="ofl">Venue name<span class="req" aria-hidden="true">*</span>
+            <span class="fi"><i class="ic i-store"></i><input value="Banilad Pickleball Club"></span>
+          </label>
+        </div>
+        <label class="ofl">Booking link<span class="req" aria-hidden="true">*</span>
+          <span class="fi"><i class="ic i-link"></i><span class="pre sep">/venues/</span><input value="banilad-pickleball-club" spellcheck="false" autocapitalize="none"></span>
+          <span class="hint">Lowercase letters, numbers and hyphens. We suggest one from your venue name.</span>
+        </label>
+        <div class="of2">
+          <label class="ofl">City<span class="opt">(optional)</span>
+            <span class="fi"><i class="ic i-pin"></i><input value="Cebu City" autocomplete="address-level2"></span>
+          </label>
+          <label class="ofl">Phone<span class="opt">(optional)</span>
+            <span class="fi"><i class="ic i-phone"></i><input placeholder="09XX XXX XXXX" inputmode="tel" autocomplete="tel"></span>
+          </label>
+        </div>
+        <label class="ofl">Timezone
+          <span class="fi"><i class="ic i-globe"></i><select><option>Philippines (Asia/Manila)</option><option>Singapore (Asia/Singapore)</option><option>Malaysia (Asia/Kuala_Lumpur)</option></select><i class="ic s i-chd chev"></i></span>
+          <span class="hint">Bookings are checked against your opening hours in this timezone.</span>
+        </label>
+        <div style="border-top:1px solid var(--line)"></div>
+        <div class="col" style="gap:10px">
+          <div class="ofl" id="ct-l">Indoor or outdoor?<span class="req" aria-hidden="true">*</span></div>
+          <div class="optg" role="radiogroup" aria-labelledby="ct-l">
+            <button type="button" class="optc sel" role="radio" aria-checked="true">
+              <span class="top"><span class="ico"><i class="ic s i-house"></i></span><span class="rdo on" aria-hidden="true"></span></span>
+              <span><b>Indoor</b><span class="d">Covered courts, play in any weather.</span></span>
+            </button>
+            <button type="button" class="optc" role="radio" aria-checked="false">
+              <span class="top"><span class="ico warn"><i class="ic s i-sun"></i></span><span class="rdo" aria-hidden="true"></span></span>
+              <span><b>Outdoor</b><span class="d">Open-air courts.</span></span>
+            </button>
+            <button type="button" class="optc" role="radio" aria-checked="false">
+              <span class="top"><span class="ico info"><i class="ic s i-grid"></i></span><span class="rdo" aria-hidden="true"></span></span>
+              <span><b>Both</b><span class="d">A mix of covered and open courts.</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="col" style="gap:10px">
+          <div class="ofl" id="am-l">Amenities<span class="opt">(optional)</span></div>
+          <div class="chips" role="group" aria-labelledby="am-l">
+            <button type="button" class="am on" aria-pressed="true"><i class="ic i-check"></i>Parking</button>
+            <button type="button" class="am on" aria-pressed="true"><i class="ic i-check"></i>Restrooms</button>
+            <button type="button" class="am on" aria-pressed="true"><i class="ic i-check"></i>Water refill</button>
+            <button type="button" class="am">Lockers</button>
+            <button type="button" class="am">Paddle rental</button>
+            <button type="button" class="am">Pro shop</button>
+            <button type="button" class="am">Seating</button>
+            <button type="button" class="am">Cafe</button>
+          </div>
+          <div class="row" style="gap:10px">
+            <span class="fi grow" style="height:44px"><input placeholder="Add your own, e.g. Shower rooms" aria-label="Add an amenity"></span>
+            <button type="button" class="btn" style="height:44px" aria-label="Add amenity"><i class="ic i-plus"></i>Add</button>
+          </div>
+        </div>
+      </form>
+      <aside class="rail" aria-label="Listing preview">
+        <div class="pv">
+          <div class="cap">Players will see<span class="chip nd">Preview</span></div>
+          <div class="pb">
+            <div class="cover"><span class="lg">BP</span></div>
+            <div style="height:10px"></div>
+            <h3>Banilad Pickleball Club</h3>
+            <div class="meta">
+              <div><i class="ic s i-pin"></i>Cebu City</div>
+              <div><i class="ic s i-house"></i>Indoor courts</div>
+              <div><i class="ic s i-link"></i>/venues/banilad-pickleball-club</div>
+            </div>
+            <div class="chips" style="gap:6px"><span class="chip pri nd">Parking</span><span class="chip pri nd">Restrooms</span><span class="chip pri nd">Water refill</span></div>
+          </div>
+        </div>
+        <div class="tip"><i class="ic s i-info"></i><span>Photos, location and contact come next. All of it can be edited later from Venue settings.</span></div>
+      </aside>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 1 of 6</span>
+    <div class="acts"><a class="btn pri bt" href="Details.dc.html">Continue<i class="ic i-arr"></i></a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-01T09:00:00Z"
+  },
+  "title": "RallyHub venue onboarding, redesigned",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1160,
+      "expand": "fill",
+      "title": "1 \u00b7 Invite"
+    },
+    "Venue.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1160,
+      "expand": "fill",
+      "title": "2 \u00b7 Venue"
+    },
+    "Details.dc.html": {
+      "x": 0,
+      "y": 1280,
+      "w": 1440,
+      "h": 1400,
+      "expand": "fill",
+      "title": "3 \u00b7 Details"
+    },
+    "Courts.dc.html": {
+      "x": 1520,
+      "y": 1280,
+      "w": 1440,
+      "h": 1000,
+      "expand": "fill",
+      "title": "4 \u00b7 Courts"
+    },
+    "Rates.dc.html": {
+      "x": 0,
+      "y": 2800,
+      "w": 1440,
+      "h": 880,
+      "expand": "fill",
+      "title": "5 \u00b7 Rates"
+    },
+    "Payments.dc.html": {
+      "x": 1520,
+      "y": 2800,
+      "w": 1440,
+      "h": 900,
+      "expand": "fill",
+      "title": "6 \u00b7 Payments"
+    },
+    "Review.dc.html": {
+      "x": 0,
+      "y": 3820,
+      "w": 1440,
+      "h": 1240,
+      "expand": "fill",
+      "title": "7 \u00b7 Review"
+    },
+    "Done.dc.html": {
+      "x": 1520,
+      "y": 3820,
+      "w": 1440,
+      "h": 820,
+      "expand": "fill",
+      "title": "8 \u00b7 All set"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Venue.dc.html",
+    "Details.dc.html",
+    "Courts.dc.html",
+    "Rates.dc.html",
+    "Payments.dc.html",
+    "Review.dc.html",
+    "Done.dc.html"
+  ],
+  "notes": {
+    "title1": {
+      "x": 0,
+      "y": -300,
+      "text": "RallyHub venue onboarding, redesigned",
+      "kind": "title1",
+      "maxW": 2960
+    }
+  },
+  "designSystems": []
+}

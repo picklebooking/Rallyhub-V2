@@ -11,7 +11,7 @@ import { RallyHubLogo } from "@/components/site/shell/logo"
 function OnboardShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-svh bg-background px-4 pt-7 pb-14 text-foreground">
-      <div className="mx-auto grid w-full max-w-[660px] gap-7">
+      <div className="mx-auto grid w-full max-w-[660px] gap-7 lg:max-w-[1160px]">
         <header className="flex items-center justify-between gap-3">
           <Link className={`rounded-md ${AUTH_STATUS_FOCUS}`} href="/">
             <RallyHubLogo />

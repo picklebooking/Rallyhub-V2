@@ -54,8 +54,12 @@ function buildPreview(
     today: day?.open
       ? {
           open: true,
-          title: "Open today",
-          detail: `${timeLabel(day.opensAt)} to ${timeLabel(day.closesAt)}`,
+          title: day.isOpen24Hours ? "Open 24 hours" : "Open today",
+          detail: day.isOpen24Hours
+            ? day.opensAt === "00:00"
+              ? "Bookings available all day"
+              : `${timeLabel(day.opensAt)} to ${timeLabel(day.closesAt)} next day`
+            : `${timeLabel(day.opensAt)} to ${day.closesAt === "00:00" ? "12:00 AM (midnight)" : timeLabel(day.closesAt)}`,
         }
       : { open: false, title: "Closed today", detail: "Back tomorrow" },
     price: hasBase

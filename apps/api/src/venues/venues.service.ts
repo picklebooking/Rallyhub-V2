@@ -16,6 +16,7 @@ import type { CreateVenueDto } from './dto/create-venue.dto';
 import type { UpdateVenueDto } from './dto/update-venue.dto';
 import { getSlugValidationError, isValidSlug } from './venue-slug.utils';
 import { VenuesRepository } from './venues.repository';
+import { normalizeVenueOnboardingFields } from './venue-onboarding-fields';
 
 /** Postgres foreign-key-violation code, surfaced by Prisma as `P2003`. */
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -105,6 +106,14 @@ export class VenuesService {
       throw new BadRequestException(error ?? 'Invalid slug');
     }
 
+    const profile = normalizeVenueOnboardingFields(dto);
+    if (!profile.ok)
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'INVALID_INPUT',
+        message: profile.error,
+      });
+
     const slugTaken = await this.venuesRepository.slugExists(dto.slug);
     if (slugTaken) {
       throw new ConflictException(
@@ -112,7 +121,10 @@ export class VenuesService {
       );
     }
 
-    const venue = await this.venuesRepository.create(tenantId, dto);
+    const venue = await this.venuesRepository.create(tenantId, {
+      ...dto,
+      ...profile.value,
+    });
     return this.toVenueResponse(venue);
   }
 
@@ -143,6 +155,14 @@ export class VenuesService {
       existing.id,
     );
 
+    const profile = normalizeVenueOnboardingFields(dto);
+    if (!profile.ok)
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'INVALID_INPUT',
+        message: profile.error,
+      });
+
     if (dto.slug !== undefined && dto.slug !== existing.slug) {
       if (!isValidSlug(dto.slug)) {
         const error = getSlugValidationError(dto.slug);
@@ -157,11 +177,10 @@ export class VenuesService {
       }
     }
 
-    const venue = await this.venuesRepository.update(
-      id,
-      existing.tenantId,
-      dto,
-    );
+    const venue = await this.venuesRepository.update(id, existing.tenantId, {
+      ...dto,
+      ...profile.value,
+    });
     return this.toVenueResponse(venue);
   }
 
@@ -233,6 +252,14 @@ export class VenuesService {
       logo: venue.logo,
       coverImage: venue.coverImage,
       description: venue.description,
+      courtSetting: venue.courtSetting,
+      amenities: venue.amenities,
+      latitude: venue.latitude === null ? null : Number(venue.latitude),
+      longitude: venue.longitude === null ? null : Number(venue.longitude),
+      facebookUrl: venue.facebookUrl,
+      instagramUrl: venue.instagramUrl,
+      termsAcceptedAt: venue.termsAcceptedAt?.toISOString() ?? null,
+      termsVersion: venue.termsVersion,
       createdAt: venue.createdAt.toISOString(),
       updatedAt: venue.updatedAt.toISOString(),
     };

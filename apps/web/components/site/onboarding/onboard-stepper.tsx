@@ -1,6 +1,7 @@
 "use client"
 
 import { motion, useReducedMotion } from "framer-motion"
+import { CheckIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -32,7 +33,7 @@ function CheckMark({ reduce }: { reduce: boolean }) {
 }
 
 /**
- * Five-dot progress. Every step the owner has already reached is a button, so
+ * Six-dot progress for narrow screens (the side rail takes over from lg). Every step the owner has already reached is a button, so
  * after jumping back to fix something they can return straight to Review.
  * Steps not reached yet are plain text.
  */
@@ -52,10 +53,10 @@ function OnboardStepper({
   const progress = finished ? 1 : reached / LAST
 
   return (
-    <nav aria-label="Setup progress" className="relative">
+    <nav aria-label="Setup progress" className="relative lg:hidden">
       <div
         aria-hidden="true"
-        className="absolute top-[19.5px] right-[10%] left-[10%] h-[3px] rounded-full bg-input min-[461px]:top-[21.5px]"
+        className="absolute top-[19.5px] right-[8.33%] left-[8.33%] h-[3px] rounded-full bg-input min-[461px]:top-[21.5px]"
       >
         <motion.div
           animate={{ scaleX: progress }}
@@ -64,7 +65,7 @@ function OnboardStepper({
           transition={{ duration: reduce ? 0 : 0.7, ease: EASE_OUT }}
         />
       </div>
-      <ol className="relative grid grid-cols-5">
+      <ol className="relative grid grid-cols-6">
         {STEP_KEYS.map((key, index) => {
           const isCurrent = !finished && index === current
           const done = finished || (index < reached && !isCurrent)
@@ -134,4 +135,98 @@ function OnboardStepper({
   )
 }
 
-export { OnboardStepper }
+/**
+ * Vertical step list for wide screens. Same rules as the dots: reached steps
+ * are buttons, the rest are plain text.
+ */
+function OnboardRail({
+  current,
+  reached,
+  finished,
+  onSelect,
+}: {
+  current: number
+  reached: number
+  finished: boolean
+  onSelect: (index: number) => void
+}) {
+  return (
+    <nav aria-label="Setup steps" className="hidden lg:block">
+      <ol className="grid gap-1">
+        {STEP_KEYS.map((key, index) => {
+          const isCurrent = !finished && index === current
+          const done = finished || (index < reached && !isCurrent)
+          const canVisit = !finished && !isCurrent && index <= reached
+          const copy = STEP_COPY[key]
+          const body = (
+            <>
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-full border-2 text-[13px] font-bold transition-colors",
+                  done
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : isCurrent
+                      ? "border-primary bg-card text-primary"
+                      : "border-input bg-card text-muted-foreground"
+                )}
+              >
+                {done ? (
+                  <CheckIcon aria-hidden className="size-4" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span className="grid min-w-0 text-left">
+                <span
+                  className={cn(
+                    "text-sm font-semibold",
+                    done || isCurrent
+                      ? "text-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {copy.label}
+                </span>
+                <span className="text-xs leading-snug text-muted-foreground">
+                  {copy.hint}
+                </span>
+              </span>
+            </>
+          )
+          const row = cn(
+            "flex w-full items-start gap-3 rounded-2xl px-3 py-2.5",
+            isCurrent && "bg-secondary"
+          )
+          return (
+            <li aria-current={isCurrent ? "step" : undefined} key={key}>
+              {canVisit ? (
+                <button
+                  aria-label={
+                    done
+                      ? `${copy.label}, completed. Go to this step`
+                      : `Go to ${copy.label}`
+                  }
+                  className={cn(
+                    row,
+                    "cursor-pointer transition-colors hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+                  )}
+                  onClick={() => onSelect(index)}
+                  type="button"
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={row}>
+                  {body}
+                  {done ? <span className="sr-only">(completed)</span> : null}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+export { OnboardRail, OnboardStepper }

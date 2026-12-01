@@ -21,6 +21,7 @@ type DayForm = {
   key: DayKey
   label: string
   open: boolean
+  isOpen24Hours: boolean
   opensAt: string
   closesAt: string
 }
@@ -38,7 +39,7 @@ const DEFAULT_CLOSES = "22:00"
 const MAX_DURATION = 24
 const MAX_HORIZON = 365
 
-/** Half-hour options, "00:00" to "23:30", matching what the API accepts. */
+/** Half-hour options, "00:00" to "23:30". As a closing time, "00:00" means midnight. */
 const TIME_OPTIONS: string[] = Array.from({ length: 48 }, (_, i) => {
   const h = String(Math.floor(i / 2)).padStart(2, "0")
   return `${h}:${i % 2 === 0 ? "00" : "30"}`
@@ -65,6 +66,7 @@ function toForm(settings: VenueBookingSettingsResponse): BookingSettingsForm {
         key,
         label,
         open: hours !== null,
+        isOpen24Hours: hours?.isOpen24Hours ?? false,
         opensAt: hours?.opensAt ?? DEFAULT_OPENS,
         closesAt: hours?.closesAt ?? DEFAULT_CLOSES,
       }
@@ -105,7 +107,12 @@ function toRequest(
     errors.horizon = `Enter a whole number from 1 to ${MAX_HORIZON}.`
 
   for (const day of form.days) {
-    if (!day.open) continue
+    if (!day.open || day.isOpen24Hours) continue
+    if (day.opensAt === day.closesAt) {
+      errors[day.key] =
+        "Opening and closing times must be different. Choose Open 24 hours for all-day availability."
+      continue
+    }
     if (
       min !== null &&
       !errors.min &&
@@ -119,7 +126,13 @@ function toRequest(
   const weeklyHours = Object.fromEntries(
     form.days.map((day) => [
       day.key,
-      day.open ? { opensAt: day.opensAt, closesAt: day.closesAt } : null,
+      day.open
+        ? {
+            opensAt: day.opensAt,
+            closesAt: day.closesAt,
+            ...(day.isOpen24Hours ? { isOpen24Hours: true } : {}),
+          }
+        : null,
     ])
   ) as WeeklyHours
 

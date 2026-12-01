@@ -128,6 +128,12 @@ describe('VenuesRepository', () => {
           logo: undefined,
           coverImage: undefined,
           description: undefined,
+          courtSetting: undefined,
+          amenities: undefined,
+          latitude: undefined,
+          longitude: undefined,
+          facebookUrl: undefined,
+          instagramUrl: undefined,
         },
       });
     });

@@ -165,6 +165,15 @@ model Venue {
   country  String  @default("PH")
   timezone String  @default("Asia/Manila")
 
+  courtSetting    CourtSetting?
+  amenities       String[]      @default([])
+  latitude        Decimal?      @db.Decimal(9, 6)
+  longitude       Decimal?      @db.Decimal(9, 6)
+  facebookUrl     String?
+  instagramUrl    String?
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+
   // Contact
   phone   String?
   email   String?
@@ -203,6 +212,12 @@ enum VenueStatus {
   ACTIVE // Live and bookable
   SUSPENDED // Temporarily disabled
   INACTIVE // Permanently closed
+}
+
+enum CourtSetting {
+  INDOOR
+  OUTDOOR
+  BOTH
 }
 
 enum BookingStartAlignment {
@@ -244,6 +259,7 @@ model VenueOpeningHours {
   weekday        Weekday
   opensAtMinute  Int
   closesAtMinute Int
+  isOpen24Hours  Boolean              @default(false)
   settings       VenueBookingSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
 
   @@unique([settingsId, weekday])

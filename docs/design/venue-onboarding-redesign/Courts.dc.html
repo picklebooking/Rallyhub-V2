@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding, courts</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="rh.css">
+<link rel="stylesheet" href="ob.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{text-decoration:none}</style>
+</helmet>
+<div class="rh ob {{cls}}">
+<aside class="obside" aria-label="Setup progress">
+  <a class="logo" href="Main.dc.html"><b></b>RallyHub</a>
+  <nav aria-label="Setup steps">
+    <ol class="steps">
+      <li class="stp done"><a href="Venue.dc.html" aria-label="Venue, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Venue</b><span>Name, booking link and court type</span></span></a></li>
+      <li class="stp done"><a href="Details.dc.html" aria-label="Details, completed. Go to this step"><span class="dot"><i class="ic i-check"></i></span><span class="t"><b>Details</b><span>Photos, location and contact</span></span></a></li>
+      <li class="stp on" aria-current="step"><div><span class="dot">3</span><span class="t"><b>Courts</b><span>How many, and when you open</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">4</span><span class="t"><b>Rates</b><span>Standard and evening price</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">5</span><span class="t"><b>Payments</b><span>How players pay you</span></span></div></li>
+      <li class="stp todo"><div><span class="dot">6</span><span class="t"><b>Review</b><span>Check everything, then go live</span></span></div></li>
+    </ol>
+  </nav>
+  <div class="obuser"><span class="av a2">PM</span><div><span>Signed in as</span><b>owner@banilad-pickle.example</b></div></div>
+</aside>
+<div class="obmain">
+  <div class="obtop"><a class="back" href="Details.dc.html"><i class="ic s i-arl"></i>Back</a><span class="chip nd">Venue owner setup</span></div>
+  <main class="obbody">
+    <div class="obhead">
+      <div class="eyebrow">Step 3 of 6</div>
+      <h1>How many courts do you have?</h1>
+      <p>Players pick a court and a time slot, so count every court they can book.</p>
+    </div>
+    <div class="obgrid">
+      <form class="oc" aria-label="Courts and opening hours">
+        <div class="col" style="gap:16px">
+          <div class="ofl" id="cc-l">Number of courts</div>
+          <div class="ctr" role="group" aria-labelledby="cc-l">
+            <button type="button" class="rb" aria-label="Remove a court"><i class="ic i-minus"></i></button>
+            <output class="n" aria-live="polite">4</output>
+            <button type="button" class="rb" aria-label="Add a court"><i class="ic i-plus"></i></button>
+            <span class="u">courts</span>
+          </div>
+          <div class="tiles" aria-hidden="true">
+            <div class="ct"><span>Court 1</span></div>
+            <div class="ct"><span>Court 2</span></div>
+            <div class="ct"><span>Court 3</span></div>
+            <div class="ct"><span>Court 4</span></div>
+          </div>
+          <span class="hint" style="font-size:12.5px;color:var(--fg-2)">You can add up to 12 courts for now. Rename or add more later from Courts.</span>
+        </div>
+        <div style="border-top:1px solid var(--line)"></div>
+        <div class="col" style="gap:14px">
+          <div class="ofl">Opening hours</div>
+          <div class="mt-hours">
+            <label class="ofl" style="font-weight:500">Opens
+              <span class="fi"><i class="ic i-clock"></i><select><option>6:00 AM</option><option>7:00 AM</option><option>8:00 AM</option></select><i class="ic s i-chd chev"></i></span>
+            </label>
+            <label class="ofl" style="font-weight:500">Closes
+              <span class="fi"><i class="ic i-clock"></i><select><option>10:00 PM</option><option>11:00 PM</option><option>12:00 AM (midnight)</option></select><i class="ic s i-chd chev"></i></span>
+            </label>
+          </div>
+          <span class="hint" style="font-size:12.5px;color:var(--fg-2)">Used for every day you are open. You can change them later.</span>
+        </div>
+        <div style="border-top:1px solid var(--line)"></div>
+        <div class="col" style="gap:14px">
+          <div class="ofl" id="od-l">Operating days</div>
+          <div class="days" role="group" aria-labelledby="od-l">
+            <button type="button" class="day on" aria-pressed="true">Mon</button>
+            <button type="button" class="day on" aria-pressed="true">Tue</button>
+            <button type="button" class="day on" aria-pressed="true">Wed</button>
+            <button type="button" class="day on" aria-pressed="true">Thu</button>
+            <button type="button" class="day on" aria-pressed="true">Fri</button>
+            <button type="button" class="day on" aria-pressed="true">Sat</button>
+            <button type="button" class="day on" aria-pressed="true">Sun</button>
+          </div>
+          <span class="hint" style="font-size:12.5px;color:var(--fg-2)"><button type="button" class="lnk">Deselect all</button> &middot; Days you leave off are closed to bookings.</span>
+        </div>
+      </form>
+      <aside class="rail" aria-label="Availability preview">
+        <div class="pv">
+          <div class="cap">What players can book<span class="chip nd">Preview</span></div>
+          <div class="pb">
+            <div class="kv"><span class="k">Courts</span><b>4</b></div>
+            <div class="kv"><span class="k">Open</span><b>6:00 AM to 10:00 PM</b></div>
+            <div class="kv"><span class="k">Days</span><b>7 a week</b></div>
+            <div class="kv"><span class="k">Hours per court</span><b>16 a day</b></div>
+            <div class="kv tot"><span>Bookable hours</span><span class="tnum">64 a day</span></div>
+          </div>
+        </div>
+        <div class="tip"><i class="ic s i-info"></i><span>Every day uses these hours to start. Closures and holidays can be added later from the calendar.</span></div>
+      </aside>
+    </div>
+  </main>
+  <div class="obfoot">
+    <span class="of">Step 3 of 6</span>
+    <div class="acts"><a class="btn bt" href="Details.dc.html"><i class="ic i-arl"></i>Back</a><a class="btn pri bt" href="Rates.dc.html">Continue<i class="ic i-arr"></i></a></div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Appearance"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cls: this.props.theme === 'dark' ? 'dark' : '' };
+}
+}
+</script>
+</body>
+</html>

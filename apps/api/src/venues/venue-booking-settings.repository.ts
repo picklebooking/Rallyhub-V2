@@ -12,7 +12,12 @@ const settingsSelect = {
   horizonDays: true,
   startAlignment: true,
   openingHours: {
-    select: { weekday: true, opensAtMinute: true, closesAtMinute: true },
+    select: {
+      weekday: true,
+      opensAtMinute: true,
+      closesAtMinute: true,
+      isOpen24Hours: true,
+    },
   },
 } as const;
 

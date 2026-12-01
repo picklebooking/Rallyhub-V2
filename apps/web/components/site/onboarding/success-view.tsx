@@ -8,15 +8,16 @@ import { EASE_OUT } from "@/components/site/onboarding/onboard-motion"
 import { headingId } from "@/components/site/onboarding/onboard-steps"
 
 /**
- * Shown while the QR uploads (if any) and the dashboard loads. It never adds a
+ * Shown while any chosen images upload and the dashboard loads. It never adds a
  * delay of its own: the redirect starts as soon as the work is done.
  */
 function SuccessView({
   venueName,
-  uploadingQr,
+  uploading,
 }: {
   venueName: string
-  uploadingQr: boolean
+  /** What is uploading right now, or null once the dashboard is next. */
+  uploading: string | null
 }) {
   const reduce = useReducedMotion() ?? false
   return (
@@ -60,9 +61,7 @@ function SuccessView({
       </p>
       <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground">
         <Spinner />
-        {uploadingQr
-          ? "Uploading your payment QR…"
-          : "Opening your dashboard…"}
+        {uploading ?? "Opening your dashboard…"}
       </p>
     </div>
   )

@@ -10,7 +10,11 @@ export const WEEKDAY_KEYS = [
 ] as const;
 export type WeekdayKey = (typeof WEEKDAY_KEYS)[number];
 export type WeekdayEnum = Uppercase<WeekdayKey>;
-export type DayWindow = { opensAtMinute: number; closesAtMinute: number };
+export type DayWindow = {
+  opensAtMinute: number;
+  closesAtMinute: number;
+  isOpen24Hours?: boolean;
+};
 export type WeeklyWindows = Record<WeekdayKey, DayWindow | null>;
 export type BookingRules = {
   minDurationHours: number;
@@ -145,6 +149,11 @@ export function weekday(date: LocalDate): WeekdayKey {
   return WEEKDAY_KEYS[(sundayFirst + 6) % 7];
 }
 
+/** A legacy full-day window can start at a time other than midnight. */
+export function isMidnightFullDay(window: DayWindow | null): boolean {
+  return window?.isOpen24Hours === true && window.opensAtMinute === 0;
+}
+
 export type BookingRuleViolation =
   | 'START_IN_PAST'
   | 'BEYOND_HORIZON'
@@ -181,6 +190,22 @@ export function evaluateBookingRules(args: {
   for (const date of [local, shiftDate(local, -1)]) {
     const window = rules.weeklyWindows[weekday(date)];
     if (!window) continue;
+    if (isMidnightFullDay(window)) {
+      const windowStart = toInstant(date, 0, timeZone);
+      let endDate = shiftDate(date, 1);
+      for (let offset = 1; offset < WEEKDAY_KEYS.length; offset += 1) {
+        const endDay = weekday(endDate);
+        if (!isMidnightFullDay(rules.weeklyWindows[endDay])) break;
+        endDate = shiftDate(endDate, 1);
+      }
+      const windowEnd = toInstant(endDate, 0, timeZone);
+      if (
+        windowStart.getTime() <= start.getTime() &&
+        end <= windowEnd.getTime()
+      )
+        return null;
+      continue;
+    }
     const crosses = window.closesAtMinute <= window.opensAtMinute;
     const windowStart = toInstant(date, window.opensAtMinute, timeZone);
     const windowEnd = toInstant(
@@ -201,6 +226,9 @@ export function validateBookingSettings(rules: BookingRules): string | null {
   for (const [index, day] of WEEKDAY_KEYS.entries()) {
     const window = rules.weeklyWindows[day];
     if (!window) continue;
+    if (isMidnightFullDay(window)) continue;
+    if (!window.isOpen24Hours && window.closesAtMinute === window.opensAtMinute)
+      return `${day}'s opening and closing times must be different`;
     const length =
       (window.closesAtMinute - window.opensAtMinute + DAY_MINUTES) %
         DAY_MINUTES || DAY_MINUTES;
@@ -211,6 +239,7 @@ export function validateBookingSettings(rules: BookingRules): string | null {
     if (
       window.closesAtMinute <= window.opensAtMinute &&
       nextWindow &&
+      !isMidnightFullDay(nextWindow) &&
       window.closesAtMinute > nextWindow.opensAtMinute
     )
       return `${day}'s hours run past ${nextDay}'s opening time`;
@@ -227,6 +256,7 @@ export type BookingSettingsRecord = {
     weekday: WeekdayEnum;
     opensAtMinute: number;
     closesAtMinute: number;
+    isOpen24Hours?: boolean;
   }[];
 };
 
@@ -236,10 +266,17 @@ export function bookingRulesFromRecord(
   if (!record) return DEFAULT_VENUE_BOOKING_SETTINGS;
   const { openingHours, ...rules } = record;
   const weeklyWindows = emptyWindows();
-  for (const { weekday, opensAtMinute, closesAtMinute } of openingHours) {
+  for (const {
+    weekday,
+    opensAtMinute,
+    closesAtMinute,
+    isOpen24Hours,
+  } of openingHours) {
     weeklyWindows[weekday.toLowerCase() as WeekdayKey] = {
       opensAtMinute,
       closesAtMinute,
+      // Equal times were historically interpreted as a full-day window.
+      isOpen24Hours: isOpen24Hours || opensAtMinute === closesAtMinute,
     };
   }
   return { ...rules, weeklyWindows };

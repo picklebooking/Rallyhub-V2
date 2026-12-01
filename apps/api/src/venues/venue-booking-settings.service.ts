@@ -49,16 +49,41 @@ export class VenueBookingSettingsService {
       venue.tenantId,
       venue.id,
     );
+    const hasLegacyHours = WEEKDAY_KEYS.some((day) => {
+      const hours = dto.weeklyHours[day];
+      return (
+        hours?.isOpen24Hours &&
+        hours.opensAt === hours.closesAt &&
+        hours.opensAt !== '00:00'
+      );
+    });
+    const savedWindows = hasLegacyHours
+      ? bookingRulesFromRecord(await this.settings.findByVenueId(venueId))
+          .weeklyWindows
+      : undefined;
     const weeklyWindows = Object.fromEntries(
       WEEKDAY_KEYS.map((day) => {
         const hours = dto.weeklyHours[day];
         if (hours === null) return [day, null];
+        const saved = savedWindows?.[day];
+        if (
+          hours.isOpen24Hours &&
+          saved?.isOpen24Hours &&
+          hours.opensAt === formatHhMm(saved.opensAtMinute) &&
+          hours.closesAt === formatHhMm(saved.closesAtMinute)
+        )
+          return [day, saved];
         // DTO validation guarantees both times match HH:mm before this conversion.
         return [
           day,
           {
-            opensAtMinute: parseHhMm(hours.opensAt)!,
-            closesAtMinute: parseHhMm(hours.closesAt)!,
+            opensAtMinute: parseHhMm(
+              hours.isOpen24Hours ? '00:00' : hours.opensAt,
+            )!,
+            closesAtMinute: parseHhMm(
+              hours.isOpen24Hours ? '00:00' : hours.closesAt,
+            )!,
+            isOpen24Hours: hours.isOpen24Hours ?? false,
           },
         ];
       }),
@@ -115,6 +140,7 @@ export class VenueBookingSettingsService {
             : {
                 opensAt: formatHhMm(window.opensAtMinute),
                 closesAt: formatHhMm(window.closesAtMinute),
+                ...(window.isOpen24Hours ? { isOpen24Hours: true } : {}),
               },
         ];
       }),

@@ -37,6 +37,24 @@ describe('Venue DTO validation', () => {
     ).toHaveLength(0);
   });
   it.each([
+    [true, true],
+    [false, true],
+    [undefined, true],
+    ['true', false],
+    [1, false],
+    [null, false],
+  ])('validates the optional 24-hour flag %p', async (flag, valid) => {
+    const body = settingsBody();
+    const dto = plainToInstance(PutVenueBookingSettingsDto, {
+      ...body,
+      weeklyHours: {
+        ...body.weeklyHours,
+        monday: { opensAt: '00:00', closesAt: '00:00', isOpen24Hours: flag },
+      },
+    });
+    expect((await validate(dto)).length === 0).toBe(valid);
+  });
+  it.each([
     { minDurationHours: 0 },
     { minDurationHours: 25 },
     { minDurationHours: 1.5 },

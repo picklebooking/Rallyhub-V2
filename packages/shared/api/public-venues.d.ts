@@ -1,3 +1,5 @@
+import type { CourtSetting } from "./venues"
+
 export type SlotState =
   | "available"
   | "booked"
@@ -19,6 +21,12 @@ export type PublicVenue = {
   coverImage: string | null
   logo: string | null
   description: string | null
+  courtSetting: CourtSetting | null
+  amenities: string[]
+  latitude: number | null
+  longitude: number | null
+  facebookUrl: string | null
+  instagramUrl: string | null
   phone: string | null
   email: string | null
   timezone: string

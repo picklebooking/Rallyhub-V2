@@ -1,6 +1,14 @@
-import type { VenuePaymentMode } from "./owner-invites"
-
 export type VenueStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "INACTIVE"
+export type VenuePaymentMode = "MANUAL_QR" | "PAYMONGO"
+export type CourtSetting = "INDOOR" | "OUTDOOR" | "BOTH"
+export type Weekday =
+  | "MONDAY"
+  | "TUESDAY"
+  | "WEDNESDAY"
+  | "THURSDAY"
+  | "FRIDAY"
+  | "SATURDAY"
+  | "SUNDAY"
 
 export type VenueResponse = {
   id: string
@@ -20,6 +28,14 @@ export type VenueResponse = {
   logo: string | null
   coverImage: string | null
   description: string | null
+  courtSetting: CourtSetting | null
+  amenities: string[]
+  latitude: number | null
+  longitude: number | null
+  facebookUrl: string | null
+  instagramUrl: string | null
+  termsAcceptedAt: string | null
+  termsVersion: string | null
   createdAt: string
   updatedAt: string
 }
@@ -27,36 +43,48 @@ export type VenueResponse = {
 export type CreateVenueRequest = {
   name: string
   slug: string
-  address?: string
+  address?: string | null
   city?: string
   state?: string
   zipCode?: string
   country?: string
   timezone?: string
   phone?: string
-  email?: string
+  email?: string | null
   website?: string
   logo?: string | null
   coverImage?: string | null
-  description?: string
+  description?: string | null
+  courtSetting?: CourtSetting
+  amenities?: string[]
+  latitude?: number
+  longitude?: number
+  facebookUrl?: string
+  instagramUrl?: string
 }
 
 export type UpdateVenueRequest = {
   name?: string
   slug?: string
   status?: VenueStatus
-  address?: string
+  address?: string | null
   city?: string
   state?: string
   zipCode?: string
   country?: string
   timezone?: string
   phone?: string
-  email?: string
+  email?: string | null
   website?: string
   logo?: string
   coverImage?: string
-  description?: string
+  description?: string | null
+  courtSetting?: CourtSetting | null
+  amenities?: string[]
+  latitude?: number | null
+  longitude?: number | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
 }
 
 export type GetAllVenuesResponse = {
@@ -72,7 +100,12 @@ export type VenueBySlugResponse = {
 }
 
 export type BookingStartAlignment = "HOUR" | "HALF_HOUR"
-export type DayHours = { opensAt: string; closesAt: string }
+export type DayHours = {
+  opensAt: string
+  closesAt: string
+  /** True when bookings may start at any time for this entire weekday. */
+  isOpen24Hours?: boolean
+}
 export type WeeklyHours = {
   monday: DayHours | null
   tuesday: DayHours | null
