@@ -2,7 +2,7 @@
 
 import { Banknote, CircleCheckBig, Clock, TrendingUp } from "lucide-react"
 
-import { ComingSoonBadge, StatCard, StatGrid } from "@/components/venue-admin/ui"
+import { ComingSoon, StatCard, StatGrid } from "@/components/venue-admin/ui"
 import {
   confirmedOn,
   minutesSince,
@@ -82,14 +82,15 @@ function PaymentsKpis({ venueId }: { venueId: string }): React.JSX.Element {
         tone="info"
         value={today ? String(today.length) : "—"}
       />
-      <StatCard
-        badge={<ComingSoonBadge />}
-        footnote="—"
-        icon={<TrendingUp />}
-        label="Refunded"
-        tone="bad"
-        value="—"
-      />
+      <ComingSoon block className="[&>*]:w-full">
+        <StatCard
+          footnote="—"
+          icon={<TrendingUp />}
+          label="Refunded"
+          tone="bad"
+          value="—"
+        />
+      </ComingSoon>
     </StatGrid>
   )
 }

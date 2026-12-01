@@ -9,7 +9,7 @@ import { RateInput } from "@/components/venue-admin/rates/rate-input"
 import { timeSelectOptions } from "@/components/venue-admin/rates/rates-view"
 import { SelectField } from "@/components/venue-admin/rates/select-field"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   SectionHeader,
   StatusChip,
   TableCard,
@@ -22,46 +22,39 @@ import type { RatesHoursValues } from "@/lib/validations/rates-hours"
 
 function RemoveBand(): React.JSX.Element {
   return (
-    <Button
-      aria-disabled="true"
-      aria-label="Remove band"
-      className="size-7 rounded-lg"
-      disabled
-      size="icon"
-      type="button"
-      variant="ghost"
-    >
-      <Trash2 className="size-[15px]" />
-    </Button>
+    <ComingSoon>
+      <Button
+        aria-disabled="true"
+        aria-label="Remove band"
+        className="size-7 rounded-lg"
+        disabled
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <Trash2 className="size-[15px]" />
+      </Button>
+    </ComingSoon>
   )
 }
 
 function StaticRate({ label }: { label: string }): React.JSX.Element {
   return (
-    <RateInput
-      aria-disabled="true"
-      aria-label={label}
-      disabled
-      placeholder="—"
-      readOnly
-      value=""
-    />
+    <ComingSoon block>
+      <RateInput
+        aria-disabled="true"
+        aria-label={label}
+        disabled
+        placeholder="—"
+        readOnly
+        value=""
+      />
+    </ComingSoon>
   )
 }
 
-function BandName({
-  name,
-  soon = false,
-}: {
-  name: string
-  soon?: boolean
-}): React.JSX.Element {
-  return (
-    <div className="flex items-center gap-2">
-      <b className="font-semibold">{name}</b>
-      {soon ? <ComingSoonBadge /> : null}
-    </div>
-  )
+function BandName({ name }: { name: string }): React.JSX.Element {
+  return <b className="font-semibold">{name}</b>
 }
 
 function RatesCard(): React.JSX.Element {
@@ -75,8 +68,7 @@ function RatesCard(): React.JSX.Element {
       header={
         <SectionHeader
           actions={
-            <div className="flex items-center gap-2">
-              <ComingSoonBadge />
+            <ComingSoon>
               <Button
                 aria-disabled="true"
                 className="h-[30px] gap-2 rounded-[7px] px-2.5 text-xs font-medium"
@@ -87,7 +79,7 @@ function RatesCard(): React.JSX.Element {
                 <Plus className="size-[15px]" />
                 Add rate band
               </Button>
-            </div>
+            </ComingSoon>
           }
           description="Players pay the base rate, or the evening rate once the evening starts."
           id="rt-h"
@@ -100,17 +92,9 @@ function RatesCard(): React.JSX.Element {
         <thead>
           <tr>
             <th className={TH_CLASS}>Band</th>
-            <th className={TH_CLASS}>
-              <span className="inline-flex items-center gap-2">
-                Days <ComingSoonBadge />
-              </span>
-            </th>
+            <th className={TH_CLASS}>Days</th>
             <th className={TH_CLASS}>Hours</th>
-            <th className={TH_CLASS}>
-              <span className="inline-flex items-center gap-2">
-                Applies to <ComingSoonBadge />
-              </span>
-            </th>
+            <th className={TH_CLASS}>Applies to</th>
             <th className={`${TH_CLASS} w-[170px] text-right`}>Per hour</th>
             <th className={`${TH_CLASS} w-12`}>
               <span className="sr-only">Remove</span>
@@ -187,7 +171,9 @@ function RatesCard(): React.JSX.Element {
           </tr>
           <tr className={TR_CLASS}>
             <td className={TD_CLASS}>
-              <BandName name="Weekend" soon />
+              <ComingSoon>
+                <BandName name="Weekend" />
+              </ComingSoon>
             </td>
             <td className={TD_CLASS}>Sat, Sun</td>
             <td className={TD_CLASS}>All day</td>
@@ -203,7 +189,9 @@ function RatesCard(): React.JSX.Element {
           </tr>
           <tr className={TR_CLASS}>
             <td className={TD_CLASS}>
-              <BandName name="Court surcharge" soon />
+              <ComingSoon>
+                <BandName name="Court surcharge" />
+              </ComingSoon>
             </td>
             <td className={TD_CLASS}>Every day</td>
             <td className={TD_CLASS}>All day</td>

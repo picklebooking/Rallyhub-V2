@@ -12,7 +12,7 @@ import {
 import { Switch } from "@workspace/ui/components/switch"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/venue-admin/ui"
@@ -42,7 +42,7 @@ type ViewOption = CalendarView | "month"
 const VIEW_OPTIONS: readonly SegmentedOption<ViewOption>[] = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week" },
-  { value: "month", label: "Month", disabled: true, addon: <ComingSoonBadge /> },
+  { value: "month", label: "Month", disabled: true },
 ]
 
 function CalendarToolbar({
@@ -68,16 +68,17 @@ function CalendarToolbar({
           options={VIEW_OPTIONS}
           value={view}
         />
-        <div className="flex items-center gap-2.5 text-[12.5px] font-medium">
-          <Switch
-            aria-disabled="true"
-            aria-label="Show cancelled bookings"
-            checked={false}
-            disabled
-          />
-          Show cancelled
-          <ComingSoonBadge />
-        </div>
+        <ComingSoon>
+          <div className="flex items-center gap-2.5 text-[12.5px] font-medium">
+            <Switch
+              aria-disabled="true"
+              aria-label="Show cancelled bookings"
+              checked={false}
+              disabled
+            />
+            Show cancelled
+          </div>
+        </ComingSoon>
         {view === "week" && courts.length > 0 ? (
           <Select onValueChange={onCourtChange} value={courtId}>
             <SelectTrigger aria-label="Court" className="h-9 w-40 rounded-lg">

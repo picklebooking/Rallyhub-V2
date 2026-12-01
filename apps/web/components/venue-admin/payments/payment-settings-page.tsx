@@ -16,7 +16,7 @@ import { PlayerPreviewCard } from "@/components/venue-admin/payments/player-prev
 import { QrUpload } from "@/components/venue-admin/qr-upload"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   PageHeader,
   SectionBody,
   SectionCard,
@@ -82,15 +82,16 @@ function PaymentSettingsPage(): React.JSX.Element {
                 Back to payments
               </Link>
             </Button>
-            <Button
-              aria-disabled="true"
-              className={BTN}
-              disabled
-              type="button"
-            >
-              Save changes
-              <ComingSoonBadge />
-            </Button>
+            <ComingSoon>
+              <Button
+                aria-disabled="true"
+                className={BTN}
+                disabled
+                type="button"
+              >
+                Save changes
+              </Button>
+            </ComingSoon>
           </>
         }
         description="Where players send money, and how long you hold their slot while you check."

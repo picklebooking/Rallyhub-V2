@@ -15,16 +15,26 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { FormField } from "@/components/venue-admin/ui"
+import {
+  DIALOG_BTN,
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_OUTLINE,
+  DIALOG_CONTENT,
+  DIALOG_FIELD,
+  DIALOG_FOOTER,
+} from "@/components/venue-admin/ui/dialog-styles"
 import {
   COURT_NAME_MAX,
   courtNameSchema,
   type CourtNameValues,
 } from "@/lib/validations/court"
 
-const CONTENT = "site-theme font-workspace sm:max-w-md"
-const BTN = "h-9 rounded-lg"
+const DESCRIPTION = "text-[13px] leading-relaxed"
+/** Footer band: full-bleed, separated from the body by a top border. */
+const DANGER = cn(DIALOG_BTN_DANGER, "hover:border-transparent")
 
 type RenameCourtDialogProps = {
   court: CourtResponse | null
@@ -57,9 +67,9 @@ function RenameCourtDialog({
 
   return (
     <Dialog onOpenChange={(open) => !open && onClose()} open={court !== null}>
-      <DialogContent className={CONTENT}>
+      <DialogContent className={DIALOG_CONTENT}>
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-6"
           noValidate
           onSubmit={handleSubmit((values) => {
             if (court) onSave(court.id, values.name)
@@ -67,25 +77,26 @@ function RenameCourtDialog({
         >
           <DialogHeader>
             <DialogTitle>Rename court</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className={DESCRIPTION}>
               Players see this name when they book.
             </DialogDescription>
           </DialogHeader>
           <FormField
             error={errors.name?.message}
+            className="gap-3"
             htmlFor="rename-court-name"
             label="Court name"
           >
             <Input
-              className="h-[38px] rounded-lg"
+              className={cn(DIALOG_FIELD, "h-[38px]")}
               id="rename-court-name"
               maxLength={COURT_NAME_MAX}
               {...register("name")}
             />
           </FormField>
-          <DialogFooter>
+          <DialogFooter className={DIALOG_FOOTER}>
             <Button
-              className={BTN}
+              className={DIALOG_BTN_OUTLINE}
               onClick={onClose}
               type="button"
               variant="outline"
@@ -93,7 +104,7 @@ function RenameCourtDialog({
               Cancel
             </Button>
             <Button
-              className={BTN}
+              className={DIALOG_BTN}
               disabled={unchanged}
               isLoading={pending}
               type="submit"
@@ -122,17 +133,19 @@ function DeleteCourtDialog({
 }: DeleteCourtDialogProps): React.JSX.Element {
   return (
     <Dialog onOpenChange={(open) => !open && onClose()} open={court !== null}>
-      <DialogContent className={CONTENT}>
+      <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
-          <DialogTitle>Delete {court?.name}?</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="break-words">
+            Delete {court?.name}?
+          </DialogTitle>
+          <DialogDescription className={DESCRIPTION}>
             A court with booking history can&apos;t be deleted. Set it to
             Inactive instead to keep the history.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter className={DIALOG_FOOTER}>
           <Button
-            className={BTN}
+            className={DIALOG_BTN_OUTLINE}
             onClick={onClose}
             type="button"
             variant="outline"
@@ -140,11 +153,10 @@ function DeleteCourtDialog({
             Keep court
           </Button>
           <Button
-            className={BTN}
+            className={DANGER}
             isLoading={pending}
             onClick={() => court && onConfirm(court.id)}
             type="button"
-            variant="destructive"
           >
             {pending ? "Deleting…" : "Delete court"}
           </Button>

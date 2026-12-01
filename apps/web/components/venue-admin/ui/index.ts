@@ -1,6 +1,6 @@
 export { AvatarInitials, initialsOf, toneForName } from "./avatar-initials"
 export { Banner } from "./banner"
-export { ComingSoonBadge } from "./coming-soon-badge"
+export { ComingSoon } from "./coming-soon"
 export { FormField } from "./form-field"
 export { IconTile } from "./icon-tile"
 export { ListRow } from "./list-row"

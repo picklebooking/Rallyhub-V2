@@ -10,7 +10,7 @@ import {
 } from "@/components/venue-admin/rates/select-field"
 import { ResetDialog } from "@/components/venue-admin/rates/reset-dialog"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   FormField,
   SectionBody,
   SectionCard,
@@ -49,7 +49,7 @@ type StaticFieldProps = {
   id: string
 }
 
-/** A designed field with no backend yet: static, disabled, badged. */
+/** A designed field with no backend yet: static and disabled, shows "Coming soon". */
 function StaticField({
   label,
   hint,
@@ -57,19 +57,16 @@ function StaticField({
   id,
 }: StaticFieldProps): React.JSX.Element {
   return (
-    <FormField
-      addon={<ComingSoonBadge />}
-      hint={hint}
-      htmlFor={id}
-      label={label}
-    >
-      <SelectField
-        disabled
-        id={id}
-        label={label}
-        options={[{ value, label: value }]}
-        value={value}
-      />
+    <FormField hint={hint} htmlFor={id} label={label}>
+      <ComingSoon block>
+        <SelectField
+          disabled
+          id={id}
+          label={label}
+          options={[{ value, label: value }]}
+          value={value}
+        />
+      </ComingSoon>
     </FormField>
   )
 }
@@ -211,19 +208,18 @@ function RulesCard({
           />
         </div>
         <div className="flex items-center gap-3.5 border-t border-border pt-3.5">
-          <Switch
-            aria-label="Auto-confirm"
-            checked
-            disabled
-            onCheckedChange={() => undefined}
-          />
+          <ComingSoon>
+            <Switch
+              aria-label="Auto-confirm"
+              checked
+              disabled
+              onCheckedChange={() => undefined}
+            />
+          </ComingSoon>
           <div>
-            <div className="flex items-center gap-2">
-              <b className="font-semibold">
-                Confirm automatically once payment is verified
-              </b>
-              <ComingSoonBadge />
-            </div>
+            <b className="font-semibold">
+              Confirm automatically once payment is verified
+            </b>
             <div className="text-[12.5px] text-muted-foreground">
               Turn off to approve every booking by hand.
             </div>

@@ -24,7 +24,7 @@ import { OpenPlayToolbar } from "@/components/venue-admin/open-play/open-play-to
 import { OpenPlayWeekNav } from "@/components/venue-admin/open-play/open-play-week-nav"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   PageHeader,
   PaginationBar,
   TableCard,
@@ -100,7 +100,6 @@ function OpenPlayPage(): React.JSX.Element {
       value: "cancelled",
       label: "Cancelled",
       disabled: true,
-      addon: <ComingSoonBadge />,
     },
   ] as const
 
@@ -114,16 +113,17 @@ function OpenPlayPage(): React.JSX.Element {
               nextHref={link(shiftDate(range.from, 7))}
               previousHref={link(shiftDate(range.from, -7))}
             />
-            <Button
-              aria-disabled="true"
-              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-              disabled
-              type="button"
-            >
-              <Plus className="size-4" />
-              Create game
-              <ComingSoonBadge />
-            </Button>
+            <ComingSoon>
+              <Button
+                aria-disabled="true"
+                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+                disabled
+                type="button"
+              >
+                <Plus className="size-4" />
+                Create game
+              </Button>
+            </ComingSoon>
           </>
         }
         description="Games where players join individual seats. Fill them and the court pays for itself."

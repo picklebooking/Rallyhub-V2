@@ -11,17 +11,18 @@ import {
   NAV_GROUPS,
   PAYMENTS_PATH,
   SETTINGS_ITEM,
+  SUPPORT_ITEM,
   isActivePath,
   type NavItem,
 } from "@/components/venue-admin/shell/nav-config"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import { VenueSwitcher } from "@/components/venue-admin/shell/venue-switcher"
-import { ComingSoonBadge } from "@/components/venue-admin/ui/coming-soon-badge"
+import { ComingSoon } from "@/components/venue-admin/ui"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
 const NAV_CLASS =
-  "flex h-[38px] whitespace-nowrap items-center gap-[11px] rounded-lg px-2.5 font-medium text-muted-foreground outline-none transition-colors hover:bg-tray hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+  "flex h-[38px] shrink-0 whitespace-nowrap items-center gap-[11px] rounded-lg px-2.5 font-medium text-muted-foreground outline-none transition-colors hover:bg-tray hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
 
 function BrandMark({ href }: { href: string }): React.JSX.Element {
   return (
@@ -66,9 +67,7 @@ function NavLink({
       <Icon aria-hidden="true" className="size-[18px]" />
       {item.label}
       {count ? (
-        <span
-          className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-on-bad tabular-nums"
-        >
+        <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-on-bad tabular-nums">
           <span aria-hidden="true">{count}</span>
           <span className="sr-only">{count} payments to verify</span>
         </span>
@@ -81,7 +80,7 @@ function LiveCard(): React.JSX.Element | null {
   const { venue } = useSelectedVenue()
   if (!venue || venue.status === "PENDING") return null
   return (
-    <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-surface-2 p-3 text-[12.5px]">
+    <div className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-border bg-surface-2 p-3 text-[12.5px]">
       <span
         aria-hidden="true"
         className="mt-[5px] size-2 shrink-0 rounded-full bg-ok shadow-[0_0_0_4px_var(--ok-soft)]"
@@ -101,7 +100,11 @@ function LiveCard(): React.JSX.Element | null {
 }
 
 /** Shared by the desktop sidebar and the mobile menu. */
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }): React.JSX.Element {
+function SidebarBody({
+  onNavigate,
+}: {
+  onNavigate?: () => void
+}): React.JSX.Element {
   const pathname = usePathname()
   const { venue, venues } = useSelectedVenue()
   const dashboard = useVenueDashboard(venue?.id)
@@ -110,7 +113,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }): React.JSX.Ele
     withVenueParam(path, venue?.id, venues.length)
 
   return (
-    <div className="flex h-full flex-col gap-0.5">
+    <div className="flex min-h-full flex-col gap-0.5 [&>*]:shrink-0">
       <BrandMark href={href("/venue-admin")} />
       <VenueSwitcher />
       <nav aria-label="Venue workspace" className="flex flex-col gap-0.5">
@@ -133,20 +136,30 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }): React.JSX.Ele
         ))}
       </nav>
       <div className="min-h-6 flex-1" />
+      <div className="mb-1.5 h-px bg-border" role="presentation" />
       <NavLink
         active={isActivePath(SETTINGS_ITEM, pathname)}
         href={href(SETTINGS_ITEM.path)}
         item={SETTINGS_ITEM}
         onNavigate={onNavigate}
       />
-      <div
-        className={cn(NAV_CLASS, "cursor-not-allowed hover:bg-transparent hover:text-muted-foreground")}
-      >
-        <CircleHelpIcon aria-hidden="true" className="size-[18px]" />
-        <span className="sr-only">Help center, coming soon</span>
-        <span aria-hidden="true">Help center</span>
-        <ComingSoonBadge className="ml-auto" />
-      </div>
+      <NavLink
+        active={isActivePath(SUPPORT_ITEM, pathname)}
+        href={href(SUPPORT_ITEM.path)}
+        item={SUPPORT_ITEM}
+        onNavigate={onNavigate}
+      />
+      <ComingSoon block side="right">
+        <div
+          className={cn(
+            NAV_CLASS,
+            "w-full hover:bg-transparent hover:text-muted-foreground"
+          )}
+        >
+          <CircleHelpIcon aria-hidden="true" className="size-[18px]" />
+          Help center
+        </div>
+      </ComingSoon>
       <LiveCard />
     </div>
   )

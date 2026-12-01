@@ -5,9 +5,10 @@ import { Copy } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { PlannedSettings } from "@/components/venue-admin/rates/planned-settings"
 import { RatesEditor } from "@/components/venue-admin/rates/rates-editor"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { ComingSoonBadge, PageHeader } from "@/components/venue-admin/ui"
+import { ComingSoon, PageHeader } from "@/components/venue-admin/ui"
 import { useBookingSettings } from "@/hooks/venue-admin/use-booking-settings"
 import { usePaymentSettings } from "@/hooks/venue-admin/use-venue-admin"
 import { getApiErrorMessage } from "@/lib/api/api-error"
@@ -36,8 +37,7 @@ function RatesPage(): React.JSX.Element {
     <>
       <PageHeader
         actions={
-          <>
-            <ComingSoonBadge />
+          <ComingSoon>
             <Button
               aria-disabled="true"
               className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
@@ -48,7 +48,7 @@ function RatesPage(): React.JSX.Element {
               <Copy className="size-4" />
               Copy from another venue
             </Button>
-          </>
+          </ComingSoon>
         }
         description={`When players can book, the rules they book under, and what each hour costs.${booking.data ? ` Times are in ${booking.data.timezone}.` : ""}`}
         eyebrow="Manage"
@@ -74,12 +74,15 @@ function RatesPage(): React.JSX.Element {
       ) : isPending || !venue || !booking.data || !payment.data ? (
         <LoadingState />
       ) : (
-        <RatesEditor
-          booking={booking.data}
-          key={venue.id}
-          payment={payment.data}
-          venueId={venue.id}
-        />
+        <>
+          <RatesEditor
+            booking={booking.data}
+            key={venue.id}
+            payment={payment.data}
+            venueId={venue.id}
+          />
+          <PlannedSettings />
+        </>
       )}
     </>
   )

@@ -16,6 +16,17 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { cn } from "@workspace/ui/lib/utils"
+
+import {
+  DIALOG_BTN,
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_OUTLINE,
+  DIALOG_CONTENT,
+  DIALOG_FIELD,
+  DIALOG_FOOTER,
+  DIALOG_SECTION_LABEL,
+} from "@/components/venue-admin/ui/dialog-styles"
 
 import {
   useOpenReceipt,
@@ -28,6 +39,10 @@ import { STATUS_LABELS } from "@/lib/venue-admin/bookings-filters"
 import { isSlotTakenError, proofLabel } from "@/lib/venue-admin/review-view"
 
 type AdminReservation = ListVenueReservationsResponse["reservations"][number]
+
+const REASON_MAX = 300
+
+/** Footer band: bleeds to the dialog edges (DialogContent has p-7) with a top rule. */
 
 function ReservationReviewDialog({
   venueId,
@@ -48,7 +63,7 @@ function ReservationReviewDialog({
       }}
       open={reservation !== null}
     >
-      <DialogContent className="site-theme font-workspace max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className={DIALOG_CONTENT}>
         {reservation ? (
           // Remount per reservation so the reject form and errors start clean.
           <ReviewBody
@@ -113,45 +128,56 @@ function ReviewBody({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-4 text-sm">
-        <section aria-label="Booked slots">
-          <h3 className="mb-1.5 font-medium">Slots</h3>
-          <ul className="divide-y divide-border rounded-lg border">
-            {reservation.items.map((item) => (
-              <li
-                className="flex items-center justify-between gap-3 px-3 py-2"
-                key={item.bookingId}
-              >
-                <span className="min-w-0">
-                  <span className="block font-medium">{item.courtName}</span>
-                  <span className="block text-muted-foreground">
-                    {formatReservationTime(item.start, timezone)} ·{" "}
-                    {item.durationHours} hr
+      <div className="flex flex-col gap-6 text-[13px]">
+        <section aria-label="Booked slots" className="flex flex-col gap-3">
+          <h3 className={DIALOG_SECTION_LABEL}>Slots</h3>
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <ul className="divide-y divide-border">
+              {reservation.items.map((item) => (
+                <li
+                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  key={item.bookingId}
+                >
+                  <span className="min-w-0">
+                    <span className="block font-medium text-foreground">
+                      {item.courtName}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      {formatReservationTime(item.start, timezone)} ·{" "}
+                      {item.durationHours} hr
+                    </span>
                   </span>
-                </span>
-                <span className="tabular-nums">{formatPrice(item.price)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 flex justify-between font-medium">
-            <span>Total to match in your account</span>
-            <span className="tabular-nums">
-              {formatPrice(reservation.total)}
-            </span>
-          </p>
+                  <span className="shrink-0 tabular-nums">
+                    {formatPrice(item.price)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="flex items-center justify-between gap-3 border-t border-border bg-tray px-4 py-3">
+              <span className="text-muted-foreground">
+                Total to match in your account
+              </span>
+              <span className="text-sm font-semibold tabular-nums">
+                {formatPrice(reservation.total)}
+              </span>
+            </p>
+          </div>
         </section>
 
-        <section aria-label="Payment proof">
-          <h3 className="mb-1.5 font-medium">Proof from the player</h3>
-          <p className={reservation.needsProof ? "text-muted-foreground" : ""}>
+        <section aria-label="Payment proof" className="flex flex-col gap-3">
+          <h3 className={DIALOG_SECTION_LABEL}>Proof from the player</h3>
+          <p
+            className={
+              reservation.needsProof ? "text-muted-foreground" : undefined
+            }
+          >
             {proofLabel(reservation.proof)}
           </p>
           {reservation.proof.hasReceipt ? (
             <Button
-              className="mt-2"
+              className={cn(DIALOG_BTN_OUTLINE, "self-start")}
               isLoading={receipt.isPending}
               onClick={() => receipt.mutate(reservation.reference)}
-              size="sm"
               type="button"
               variant="outline"
             >
@@ -162,7 +188,7 @@ function ReviewBody({
         </section>
 
         {held ? (
-          <Alert>
+          <Alert className="rounded-lg border-warn/30 bg-warn-soft text-warn *:data-[slot=alert-description]:text-warn">
             <AlertDescription>
               The player hasn&apos;t tapped &quot;I&apos;ve paid&quot; yet. Only
               confirm this if you were paid another way, for example in cash.
@@ -171,7 +197,10 @@ function ReviewBody({
         ) : null}
 
         {slotTaken ? (
-          <Alert variant="destructive">
+          <Alert
+            className="rounded-lg border-bad/30 bg-bad-soft text-bad *:data-[slot=alert-description]:text-bad"
+            variant="destructive"
+          >
             <AlertDescription>
               Another booking now overlaps this slot, so it can&apos;t be
               confirmed. Reject it and contact the player about a refund.
@@ -180,27 +209,44 @@ function ReviewBody({
         ) : null}
 
         {rejecting ? (
-          <div className="space-y-2">
-            <label className="font-medium" htmlFor="reject-reason">
-              Reason (the player will see this)
-            </label>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <label className="font-medium" htmlFor="reject-reason">
+                Reason (the player will see this)
+              </label>
+              <span
+                aria-hidden="true"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {reason.length}/{REASON_MAX}
+              </span>
+            </div>
             <Textarea
+              aria-describedby="reject-reason-hint"
+              className={cn(DIALOG_FIELD, "min-h-24 text-[13px]")}
               id="reject-reason"
-              maxLength={300}
+              maxLength={REASON_MAX}
               onChange={(event) => setReason(event.target.value)}
               placeholder="For example: payment not received"
               value={reason}
             />
+            <p
+              className="text-xs text-muted-foreground"
+              id="reject-reason-hint"
+            >
+              Optional. Shown to the player with the rejection.
+            </p>
           </div>
         ) : null}
       </div>
 
       {canResolve ? (
-        <DialogFooter className="gap-2 sm:justify-between">
+        <DialogFooter className={cn(DIALOG_FOOTER, "sm:justify-between")}>
           {rejecting ? (
             <>
               <Button
                 disabled={resolve.isPending}
+                className={DIALOG_BTN}
                 onClick={() => setRejecting(false)}
                 type="button"
                 variant="ghost"
@@ -208,10 +254,10 @@ function ReviewBody({
                 Back
               </Button>
               <Button
+                className={cn(DIALOG_BTN_DANGER, "hover:border-transparent")}
                 isLoading={resolve.isPending}
                 onClick={() => run("reject")}
                 type="button"
-                variant="destructive"
               >
                 <XIcon data-icon="inline-start" />
                 {resolve.isPending ? "Rejecting…" : "Reject reservation"}
@@ -221,6 +267,7 @@ function ReviewBody({
             <>
               <Button
                 disabled={resolve.isPending}
+                className={DIALOG_BTN_OUTLINE}
                 onClick={() => setRejecting(true)}
                 type="button"
                 variant="outline"
@@ -228,6 +275,7 @@ function ReviewBody({
                 Reject
               </Button>
               <Button
+                className={DIALOG_BTN}
                 disabled={slotTaken}
                 isLoading={resolve.isPending}
                 onClick={() => run("confirm")}

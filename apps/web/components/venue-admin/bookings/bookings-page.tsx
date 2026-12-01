@@ -16,7 +16,7 @@ import {
 } from "@/components/venue-admin/reservation-review-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   PageHeader,
   PaginationBar,
   TableCard,
@@ -88,27 +88,29 @@ function BookingsPage(): React.JSX.Element {
       <PageHeader
         actions={
           <>
-            <Button
-              aria-disabled="true"
-              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-              disabled
-              type="button"
-              variant="outline"
-            >
-              <Download className="size-4" />
-              Export CSV
-              <ComingSoonBadge />
-            </Button>
-            <Button
-              aria-disabled="true"
-              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-              disabled
-              type="button"
-            >
-              <Plus className="size-4" />
-              Manual booking
-              <ComingSoonBadge />
-            </Button>
+            <ComingSoon>
+              <Button
+                aria-disabled="true"
+                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+                disabled
+                type="button"
+                variant="outline"
+              >
+                <Download className="size-4" />
+                Export CSV
+              </Button>
+            </ComingSoon>
+            <ComingSoon>
+              <Button
+                aria-disabled="true"
+                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+                disabled
+                type="button"
+              >
+                <Plus className="size-4" />
+                Manual booking
+              </Button>
+            </ComingSoon>
           </>
         }
         description="Review, confirm and manage every reservation at this venue."

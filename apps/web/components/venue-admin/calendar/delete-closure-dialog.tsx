@@ -12,7 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { cn } from "@workspace/ui/lib/utils"
 
+import {
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_OUTLINE,
+  DIALOG_CONTENT,
+  DIALOG_FOOTER,
+} from "@/components/venue-admin/ui/dialog-styles"
 import { useDeleteVenueClosure } from "@/hooks/venue-admin/use-venue-closures"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 
@@ -54,7 +61,7 @@ function DeleteClosureDialog({
       }}
       open={closure !== null}
     >
-      <DialogContent className="site-theme font-workspace sm:max-w-md">
+      <DialogContent className={cn(DIALOG_CONTENT, "sm:max-w-md")}>
         <DialogHeader>
           <DialogTitle>Remove this closure?</DialogTitle>
           <DialogDescription>
@@ -62,13 +69,16 @@ function DeleteClosureDialog({
           </DialogDescription>
         </DialogHeader>
         {error ? (
-          <p className="text-[13px] text-bad" role="alert">
+          <p
+            className="rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <DialogFooter className={DIALOG_FOOTER}>
           <Button
-            className="rounded-lg"
+            className={DIALOG_BTN_OUTLINE}
             onClick={onClose}
             type="button"
             variant="outline"
@@ -76,11 +86,10 @@ function DeleteClosureDialog({
             Keep closure
           </Button>
           <Button
-            className="rounded-lg"
+            className={cn(DIALOG_BTN_DANGER, "hover:border-transparent")}
             disabled={remove.isPending}
             onClick={() => void confirm()}
             type="button"
-            variant="destructive"
           >
             {remove.isPending ? "Removing…" : "Remove closure"}
           </Button>

@@ -1,6 +1,6 @@
 import { CircleCheckBig, LayoutGrid, TrendingUp, TriangleAlert } from "lucide-react"
 
-import { ComingSoonBadge, StatCard, StatGrid } from "@/components/venue-admin/ui"
+import { ComingSoon, StatCard, StatGrid } from "@/components/venue-admin/ui"
 import type { CourtCounts } from "@/components/venue-admin/courts/court-model"
 
 type CourtsKpisProps = {
@@ -17,11 +17,7 @@ function CourtsKpis({ counts }: CourtsKpisProps): React.JSX.Element {
   return (
     <StatGrid label="Court summary">
       <StatCard
-        footnote={
-          <>
-            —<ComingSoonBadge />
-          </>
-        }
+        footnote="—"
         icon={<LayoutGrid aria-hidden="true" />}
         label="Total courts"
         value={counts?.total ?? "—"}
@@ -40,14 +36,15 @@ function CourtsKpis({ counts }: CourtsKpisProps): React.JSX.Element {
         tone="warn"
         value={counts?.maintenance ?? "—"}
       />
-      <StatCard
-        badge={<ComingSoonBadge />}
-        footnote="—"
-        icon={<TrendingUp aria-hidden="true" />}
-        label="Avg weekly utilization"
-        tone="info"
-        value="—"
-      />
+      <ComingSoon block className="[&>*]:flex-1">
+        <StatCard
+          footnote="—"
+          icon={<TrendingUp aria-hidden="true" />}
+          label="Avg weekly utilization"
+          tone="info"
+          value="—"
+        />
+      </ComingSoon>
     </StatGrid>
   )
 }

@@ -9,7 +9,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import {
   AvatarInitials,
-  ComingSoonBadge,
   PaginationBar,
   SectionHeader,
   StatusChip,
@@ -17,6 +16,7 @@ import {
   TD_CLASS,
   TH_CLASS,
   TR_CLASS,
+  ComingSoon,
 } from "@/components/venue-admin/ui"
 
 type MembersCardProps = {
@@ -78,7 +78,12 @@ function MembersCard({
     body = (
       <div className="flex flex-wrap items-center gap-3 p-5" role="alert">
         <p className="text-muted-foreground">{errorMessage}</p>
-        <Button className="h-9 rounded-lg" onClick={onRetry} type="button" variant="outline">
+        <Button
+          className="h-9 rounded-lg"
+          onClick={onRetry}
+          type="button"
+          variant="outline"
+        >
           Try again
         </Button>
       </div>
@@ -86,7 +91,9 @@ function MembersCard({
   } else if (visible.length === 0) {
     body = (
       <p className="p-5 text-muted-foreground">
-        {members?.length ? "No members match your search." : "No one has access yet."}
+        {members?.length
+          ? "No members match your search."
+          : "No one has access yet."}
       </p>
     )
   } else {
@@ -94,18 +101,20 @@ function MembersCard({
       <table className="w-full min-w-[680px] border-collapse">
         <thead>
           <tr>
-            <th className={TH_CLASS} scope="col">Member</th>
-            <th className={TH_CLASS} scope="col">Role</th>
-            <th className={TH_CLASS} scope="col">Access</th>
             <th className={TH_CLASS} scope="col">
-              <span className="inline-flex items-center gap-2">
-                Status <ComingSoonBadge />
-              </span>
+              Member
             </th>
             <th className={TH_CLASS} scope="col">
-              <span className="inline-flex items-center gap-2">
-                Last active <ComingSoonBadge />
-              </span>
+              Role
+            </th>
+            <th className={TH_CLASS} scope="col">
+              Access
+            </th>
+            <th className={TH_CLASS} scope="col">
+              <ComingSoon>Status</ComingSoon>
+            </th>
+            <th className={TH_CLASS} scope="col">
+              <ComingSoon>Last active</ComingSoon>
             </th>
             <th className={`${TH_CLASS} w-12`} scope="col">
               <span className="sr-only">Actions</span>
@@ -165,18 +174,24 @@ function MemberRow({
             <b className="block leading-[1.25] font-semibold">
               {display}
               {member.isYou ? (
-                <span className="ml-2 font-normal text-muted-foreground">(you)</span>
+                <span className="ml-2 font-normal text-muted-foreground">
+                  (you)
+                </span>
               ) : null}
             </b>
             {member.name ? (
-              <span className="text-[12.5px] text-muted-foreground">{member.email}</span>
+              <span className="text-[12.5px] text-muted-foreground">
+                {member.email}
+              </span>
             ) : null}
           </div>
         </div>
       </td>
       <td className={TD_CLASS}>
         <StatusChip noDot tone={isOwner ? "primary" : "neutral"}>
-          {isOwner ? <Shield aria-hidden="true" className="size-[15px]" /> : null}
+          {isOwner ? (
+            <Shield aria-hidden="true" className="size-[15px]" />
+          ) : null}
           {isOwner ? "Owner" : "Staff"}
         </StatusChip>
       </td>

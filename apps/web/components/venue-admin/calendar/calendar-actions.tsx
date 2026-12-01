@@ -2,7 +2,7 @@ import { BanIcon, LinkIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { ComingSoonBadge } from "@/components/venue-admin/ui"
+import { ComingSoon } from "@/components/venue-admin/ui"
 
 const ACTION = "h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
 
@@ -14,22 +14,24 @@ function CalendarActions({
 }): React.JSX.Element {
   return (
     <>
-      <Button
-        aria-disabled="true"
-        className={ACTION}
-        disabled
-        type="button"
-        variant="outline"
-      >
-        <LinkIcon aria-hidden="true" className="size-4" />
-        Share
-        <ComingSoonBadge />
-      </Button>
-      <Button aria-disabled="true" className={ACTION} disabled type="button">
-        <PlusIcon aria-hidden="true" className="size-4" />
-        Add booking
-        <ComingSoonBadge />
-      </Button>
+      <ComingSoon>
+        <Button
+          aria-disabled="true"
+          className={ACTION}
+          disabled
+          type="button"
+          variant="outline"
+        >
+          <LinkIcon aria-hidden="true" className="size-4" />
+          Share
+        </Button>
+      </ComingSoon>
+      <ComingSoon>
+        <Button aria-disabled="true" className={ACTION} disabled type="button">
+          <PlusIcon aria-hidden="true" className="size-4" />
+          Add booking
+        </Button>
+      </ComingSoon>
       <Button
         className={`${ACTION} border-bad/40 text-bad hover:text-bad`}
         onClick={onBlockCourt}

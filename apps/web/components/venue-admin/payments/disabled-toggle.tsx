@@ -1,14 +1,13 @@
 import { Switch } from "@workspace/ui/components/switch"
 
-import { ComingSoonBadge } from "@/components/venue-admin/ui"
+import { ComingSoon } from "@/components/venue-admin/ui"
 
-/** Unbacked on/off control: badge plus a disabled switch. */
+/** Unbacked on/off control: a disabled switch that shows "Coming soon". */
 function DisabledToggle({ label }: { label: string }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-2.5">
-      <ComingSoonBadge />
+    <ComingSoon>
       <Switch aria-disabled="true" aria-label={label} disabled />
-    </div>
+    </ComingSoon>
   )
 }
 

@@ -20,7 +20,7 @@ import {
   PaymentMethodsCard,
 } from "@/components/venue-admin/payments/payments-side"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
-import { ComingSoonBadge, PageHeader } from "@/components/venue-admin/ui"
+import { ComingSoon, PageHeader } from "@/components/venue-admin/ui"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
 /** The Payments page: KPIs, proofs to review, and the payout side cards. */
@@ -37,17 +37,18 @@ function VenueAdminPage(): React.JSX.Element {
       <PageHeader
         actions={
           <>
-            <Button
-              aria-disabled="true"
-              className={BTN_OUTLINE}
-              disabled
-              type="button"
-              variant="outline"
-            >
-              <Download className="size-4" />
-              Export
-              <ComingSoonBadge />
-            </Button>
+            <ComingSoon>
+              <Button
+                aria-disabled="true"
+                className={BTN_OUTLINE}
+                disabled
+                type="button"
+                variant="outline"
+              >
+                <Download className="size-4" />
+                Export
+              </Button>
+            </ComingSoon>
             <Button asChild className={BTN_OUTLINE} variant="outline">
               <Link href={settingsHref}>
                 <Settings className="size-4" />

@@ -9,12 +9,10 @@ import {
 } from "@workspace/ui/components/select"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { ComingSoonBadge } from "@/components/venue-admin/ui"
-
 type SelectOption = {
   value: string
   label: string
-  /** Not backed yet: shown with a badge and cannot be picked. */
+  /** Not backed yet: shown with a "Coming soon" note and cannot be picked. */
   comingSoon?: boolean
 }
 
@@ -62,7 +60,11 @@ function SelectField({
             value={option.value}
           >
             {option.label}
-            {option.comingSoon ? <ComingSoonBadge className="ml-2" /> : null}
+            {option.comingSoon ? (
+              <span className="ml-2 text-xs text-muted-foreground">
+                Coming soon
+              </span>
+            ) : null}
           </SelectItem>
         ))}
       </SelectContent>

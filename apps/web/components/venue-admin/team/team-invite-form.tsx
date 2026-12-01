@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/select"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   FormField,
   SectionBody,
   SectionCard,
@@ -74,42 +74,44 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
             />
           </FormField>
           <FormField
-            addon={<ComingSoonBadge />}
             className="w-[180px]"
             htmlFor="team-role"
             label="Role"
           >
-            <Select disabled value="staff">
-              <SelectTrigger
-                aria-disabled="true"
-                className="h-[38px] w-full rounded-lg"
-                id="team-role"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
-                <SelectItem value="staff">Staff</SelectItem>
-              </SelectContent>
-            </Select>
+            <ComingSoon block>
+              <Select disabled value="staff">
+                <SelectTrigger
+                  aria-disabled="true"
+                  className="h-[38px] w-full rounded-lg"
+                  id="team-role"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="site-theme font-workspace">
+                  <SelectItem value="staff">Staff</SelectItem>
+                </SelectContent>
+              </Select>
+            </ComingSoon>
           </FormField>
           <FormField
-            addon={<ComingSoonBadge />}
             className="w-[220px]"
             htmlFor="team-access"
             label="Access"
           >
-            <Select disabled value="venue">
-              <SelectTrigger
-                aria-disabled="true"
-                className="h-[38px] w-full rounded-lg"
-                id="team-access"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
-                <SelectItem value="venue">This venue only</SelectItem>
-              </SelectContent>
-            </Select>
+            <ComingSoon block>
+              <Select disabled value="venue">
+                <SelectTrigger
+                  aria-disabled="true"
+                  className="h-[38px] w-full rounded-lg"
+                  id="team-access"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="site-theme font-workspace">
+                  <SelectItem value="venue">This venue only</SelectItem>
+                </SelectContent>
+              </Select>
+            </ComingSoon>
           </FormField>
           <Button
             className="h-[38px] rounded-lg"

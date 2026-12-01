@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react"
 
-import { ComingSoonBadge, SegmentedControl } from "@/components/venue-admin/ui"
+import { ComingSoon, SegmentedControl } from "@/components/venue-admin/ui"
 import { DateRangePopover } from "@/components/venue-admin/bookings/date-range-popover"
 
 type BookingsToolbarProps = {
@@ -14,10 +14,11 @@ type BookingsToolbarProps = {
   onRangeChange: (range: { from: string; to: string }) => void
 }
 
+/** Only the list view is built; Card and Calendar show "Coming soon". */
 const VIEW_OPTIONS = [
   { value: "list", label: "List" },
-  { value: "cards", label: "Cards" },
-  { value: "calendar", label: "Calendar" },
+  { value: "card", label: "Card", disabled: true },
+  { value: "calendar", label: "Calendar", disabled: true },
 ] as const
 
 function BookingsToolbar({
@@ -47,7 +48,7 @@ function BookingsToolbar({
         onChange={onRangeChange}
         to={to}
       />
-      <div className="flex items-center gap-2">
+      <ComingSoon>
         <select
           aria-disabled="true"
           aria-label="Court"
@@ -56,17 +57,14 @@ function BookingsToolbar({
         >
           <option>All courts</option>
         </select>
-        <ComingSoonBadge />
-      </div>
-      <div className="flex items-center gap-2">
+      </ComingSoon>
+      <div className="ml-auto">
         <SegmentedControl
-          disabled
           label="View"
           onChange={() => undefined}
           options={VIEW_OPTIONS}
           value="list"
         />
-        <ComingSoonBadge />
       </div>
     </div>
   )

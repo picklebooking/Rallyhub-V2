@@ -8,7 +8,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { BTN_SM_OUTLINE } from "@/components/venue-admin/payments/button-styles"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   ListRow,
   SectionBody,
   SectionCard,
@@ -69,20 +69,18 @@ function PaymentMethodsCard({
 
 function NextRemittanceCard(): React.JSX.Element {
   return (
-    <SectionCard aria-labelledby="nx-h">
-      <SectionHeader
-        id="nx-h"
-        title="Next remittance"
-        titleAddon={<ComingSoonBadge />}
-      />
-      <ListRow title="Verified, unpaid out" trailing="—" />
-      <ListRow title="Platform fees" trailing="—" />
-      <ListRow
-        className="rounded-b-xl bg-surface-2"
-        title="You receive"
-        trailing="—"
-      />
-    </SectionCard>
+    <ComingSoon block className="[&>*]:w-full">
+      <SectionCard aria-labelledby="nx-h">
+        <SectionHeader id="nx-h" title="Next remittance" />
+        <ListRow title="Verified, unpaid out" trailing="—" />
+        <ListRow title="Platform fees" trailing="—" />
+        <ListRow
+          className="rounded-b-xl bg-surface-2"
+          title="You receive"
+          trailing="—"
+        />
+      </SectionCard>
+    </ComingSoon>
   )
 }
 

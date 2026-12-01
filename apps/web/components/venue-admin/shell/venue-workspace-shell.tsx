@@ -48,7 +48,7 @@ function VenueWorkspaceShell({ children }: { children: React.ReactNode }): React
       <div className="flex min-w-0 flex-[999_1_560px] flex-col">
         <VenueTopbar menuOpen={desktopOpen || phoneOpen} onToggleMenu={toggle} />
         <main
-          className="flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:p-7"
+          className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 px-4 py-5 md:p-7"
           id="workspace-main"
         >
           {children}

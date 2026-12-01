@@ -17,8 +17,15 @@ import {
 } from "@workspace/ui/components/select"
 import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { FormField } from "@/components/venue-admin/ui"
+import {
+  DIALOG_BTN,
+  DIALOG_BTN_OUTLINE,
+  DIALOG_FIELD,
+  DIALOG_FOOTER,
+} from "@/components/venue-admin/ui/dialog-styles"
 import { useSaveVenueClosure } from "@/hooks/venue-admin/use-venue-closures"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { ClosureConflictError } from "@/lib/api/venue-closures"
@@ -45,6 +52,11 @@ type ClosureFormProps = {
 }
 
 type SubmitProblem = { message: string; references: string[] }
+
+/** Select triggers and inputs share the dialog field look at the workspace 38px height. */
+const FIELD_CONTROL = cn(DIALOG_FIELD, "h-[38px] w-full text-[13px]")
+/** 12px between a field's label and its control. */
+const FIELD_GAP = "gap-3"
 
 function ClosureForm({
   venueId,
@@ -90,6 +102,7 @@ function ClosureForm({
     label: string
   ): React.JSX.Element => (
     <FormField
+      className={FIELD_GAP}
       error={errors[name]?.message}
       htmlFor={`closure-${name}`}
       label={label}
@@ -99,10 +112,7 @@ function ClosureForm({
         name={name}
         render={({ field }) => (
           <Select onValueChange={field.onChange} value={field.value}>
-            <SelectTrigger
-              className="h-[38px] w-full rounded-lg"
-              id={`closure-${name}`}
-            >
+            <SelectTrigger className={FIELD_CONTROL} id={`closure-${name}`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="site-theme font-workspace">
@@ -121,18 +131,19 @@ function ClosureForm({
   )
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={onSubmit}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField htmlFor="closure-scope" label="Applies to">
+    <form className="flex flex-col gap-6" noValidate onSubmit={onSubmit}>
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+        <FormField
+          className={FIELD_GAP}
+          htmlFor="closure-scope"
+          label="Applies to"
+        >
           <Controller
             control={control}
             name="scope"
             render={({ field }) => (
               <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger
-                  className="h-[38px] w-full rounded-lg"
-                  id="closure-scope"
-                >
+                <SelectTrigger className={FIELD_CONTROL} id="closure-scope">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="site-theme font-workspace">
@@ -143,16 +154,17 @@ function ClosureForm({
             )}
           />
         </FormField>
-        <FormField htmlFor="closure-reason" label="Reason">
+        <FormField
+          className={FIELD_GAP}
+          htmlFor="closure-reason"
+          label="Reason"
+        >
           <Controller
             control={control}
             name="reason"
             render={({ field }) => (
               <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger
-                  className="h-[38px] w-full rounded-lg"
-                  id="closure-reason"
-                >
+                <SelectTrigger className={FIELD_CONTROL} id="closure-reason">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="site-theme font-workspace">
@@ -170,6 +182,7 @@ function ClosureForm({
 
       {scope === "COURTS" ? (
         <FormField
+          className={FIELD_GAP}
           error={errors.courtIds?.message}
           htmlFor="closure-court-group"
           label="Courts"
@@ -189,19 +202,20 @@ function ClosureForm({
       ) : null}
 
       <FormField
+        className={FIELD_GAP}
         error={errors.localDate?.message}
         htmlFor="closure-date"
         label="Date"
       >
         <Input
-          className="h-[38px] rounded-lg"
+          className={FIELD_CONTROL}
           id="closure-date"
           type="date"
           {...register("localDate")}
         />
       </FormField>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 px-4 py-3">
         <label className="text-[13px] font-medium" htmlFor="closure-all-day">
           All day
         </label>
@@ -219,20 +233,21 @@ function ClosureForm({
       </div>
 
       {allDay ? null : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
           {timeSelect("startTime", "From")}
           {timeSelect("endTime", "Until")}
         </div>
       )}
 
       <FormField
+        className={FIELD_GAP}
         error={errors.note?.message}
         hint="Shown on the calendar. Optional."
         htmlFor="closure-note"
         label="Note"
       >
         <Textarea
-          className="min-h-[72px] rounded-lg"
+          className={cn(DIALOG_FIELD, "min-h-24 text-[13px]")}
           id="closure-note"
           maxLength={500}
           {...register("note")}
@@ -241,10 +256,10 @@ function ClosureForm({
 
       {problem ? (
         <div
-          className="rounded-lg border border-bad/30 bg-bad-soft px-3.5 py-3 text-[13px] text-bad"
+          className="rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad"
           role="alert"
         >
-          <p className="font-semibold">{problem.message}</p>
+          <p className="font-medium">{problem.message}</p>
           {problem.references.length > 0 ? (
             <p className="mt-1">
               Affected bookings: {problem.references.join(", ")}
@@ -253,16 +268,16 @@ function ClosureForm({
         </div>
       ) : null}
 
-      <DialogFooter>
+      <DialogFooter className={DIALOG_FOOTER}>
         <Button
-          className="rounded-lg"
+          className={DIALOG_BTN_OUTLINE}
           onClick={onDone}
           type="button"
           variant="outline"
         >
           Cancel
         </Button>
-        <Button className="rounded-lg" disabled={save.isPending} type="submit">
+        <Button className={DIALOG_BTN} disabled={save.isPending} type="submit">
           {save.isPending
             ? "Saving…"
             : closure

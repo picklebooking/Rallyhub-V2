@@ -21,17 +21,14 @@ import {
   type AdminReservation,
 } from "@/components/venue-admin/reservation-review-dialog"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   PaginationBar,
   TableCard,
   UnderlineTabs,
   type UnderlineTab,
 } from "@/components/venue-admin/ui"
 import { useNow } from "@/hooks/venue-admin/use-now"
-import {
-  useOpenReceipt,
-  useResolveReservation,
-} from "@/hooks/venue-admin/use-venue-admin"
+import { useOpenReceipt } from "@/hooks/venue-admin/use-venue-admin"
 import { useVenueBookings } from "@/hooks/venue-admin/use-venue-bookings"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { rangeLabel, totalPages } from "@/lib/venue-admin/bookings-filters"
@@ -53,7 +50,6 @@ function PaymentsListCard({ venueId }: { venueId: string }): React.JSX.Element {
   const [page, setPage] = useState(1)
   const [review, setReview] = useState<Review | null>(null)
   const now = useNow()
-  const resolve = useResolveReservation(venueId)
   const receipt = useOpenReceipt()
 
   const status = TAB_STATUS[tab]
@@ -70,22 +66,23 @@ function PaymentsListCard({ venueId }: { venueId: string }): React.JSX.Element {
   }
 
   const tabs: UnderlineTab<PaymentsTab | "rejected">[] = [
-    { value: "needs-review", label: "Needs review", count: counts["needs-review"] },
+    {
+      value: "needs-review",
+      label: "Needs review",
+      count: counts["needs-review"],
+    },
     { value: "verified", label: "Verified", count: counts.verified },
-    { value: "rejected", label: "Rejected", disabled: true, addon: <ComingSoonBadge /> },
+    { value: "rejected", label: "Rejected", disabled: true },
     { value: "all", label: "All", count: counts.all },
   ]
 
   const actions: RowActions = {
     now,
-    confirming:
-      resolve.isPending && resolve.variables?.action === "confirm"
-        ? resolve.variables.reference
-        : null,
     onProof: (row) => receipt.mutate(row.reference),
     onReject: (reservation) => setReview({ reservation, rejecting: true }),
-    onVerify: (row) =>
-      resolve.mutate({ reference: row.reference, action: "confirm" }),
+    // Never confirm on a single click: open the review first, where the
+    // amount and proof are shown and the owner confirms deliberately.
+    onVerify: (reservation) => setReview({ reservation, rejecting: false }),
     onView: (reservation) => setReview({ reservation, rejecting: false }),
   }
 
@@ -107,16 +104,17 @@ function PaymentsListCard({ venueId }: { venueId: string }): React.JSX.Element {
               }
             >
               {needsReview && total > 0 ? (
-                <Button
-                  aria-disabled="true"
-                  className={BTN_SM}
-                  disabled
-                  type="button"
-                >
-                  <Check className="size-[15px]" />
-                  Verify all {total}
-                  <ComingSoonBadge />
-                </Button>
+                <ComingSoon>
+                  <Button
+                    aria-disabled="true"
+                    className={BTN_SM}
+                    disabled
+                    type="button"
+                  >
+                    <Check className="size-[15px]" />
+                    Verify all {total}
+                  </Button>
+                </ComingSoon>
               ) : null}
               <BookingsPager
                 onPage={setPage}

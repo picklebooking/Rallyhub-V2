@@ -6,7 +6,7 @@ import { BTN_OUTLINE, BTN_SM_OUTLINE } from "@/components/venue-admin/payments/b
 import { DisabledToggle } from "@/components/venue-admin/payments/disabled-toggle"
 import { MethodFields } from "@/components/venue-admin/payments/method-fields"
 import { MethodHeader } from "@/components/venue-admin/payments/method-header"
-import { SectionBody, SectionCard } from "@/components/venue-admin/ui"
+import { ComingSoon, SectionBody, SectionCard } from "@/components/venue-admin/ui"
 
 /** Maya card: the API supports one QR per venue, so the whole card is a disabled preview. */
 function MayaCard(): React.JSX.Element {
@@ -24,16 +24,18 @@ function MayaCard(): React.JSX.Element {
           <div className="grid size-[180px] place-items-center rounded-xl border border-border bg-surface-2">
             <QrCode aria-hidden="true" className="size-[120px] text-muted-foreground" />
           </div>
-          <Button
-            aria-disabled="true"
-            className={BTN_SM_OUTLINE}
-            disabled
-            type="button"
-            variant="outline"
-          >
-            <Upload className="size-[15px]" />
-            Replace QR
-          </Button>
+          <ComingSoon block className="[&>*]:w-full">
+            <Button
+              aria-disabled="true"
+              className={BTN_SM_OUTLINE}
+              disabled
+              type="button"
+              variant="outline"
+            >
+              <Upload className="size-[15px]" />
+              Replace QR
+            </Button>
+          </ComingSoon>
         </div>
         <MethodFields prefix="maya" />
       </SectionBody>
@@ -53,16 +55,18 @@ function BankTransferCard(): React.JSX.Element {
         tone="ok"
       />
       <SectionBody>
-        <Button
-          aria-disabled="true"
-          className={BTN_OUTLINE}
-          disabled
-          type="button"
-          variant="outline"
-        >
-          <Plus className="size-[18px]" />
-          Add bank details
-        </Button>
+        <ComingSoon>
+          <Button
+            aria-disabled="true"
+            className={BTN_OUTLINE}
+            disabled
+            type="button"
+            variant="outline"
+          >
+            <Plus className="size-[18px]" />
+            Add bank details
+          </Button>
+        </ComingSoon>
       </SectionBody>
     </SectionCard>
   )

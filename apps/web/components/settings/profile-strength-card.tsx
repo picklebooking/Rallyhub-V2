@@ -2,7 +2,7 @@ import { CircleCheckBig, Clock } from "lucide-react"
 
 import type { StrengthItem } from "@/components/settings/settings-model"
 import {
-  ComingSoonBadge,
+  ComingSoon,
   ProgressBar,
   SectionBody,
   SectionCard,
@@ -44,10 +44,15 @@ function ProfileStrengthCard({
               ) : (
                 <Clock aria-hidden="true" className="size-[15px] shrink-0 text-muted-foreground" />
               )}
-              <span className={item.done ? undefined : "text-muted-foreground"}>
-                {item.label}
-              </span>
-              {item.done === null ? <ComingSoonBadge /> : null}
+              {item.done === null ? (
+                <ComingSoon>
+                  <span className="text-muted-foreground">{item.label}</span>
+                </ComingSoon>
+              ) : (
+                <span className={item.done ? undefined : "text-muted-foreground"}>
+                  {item.label}
+                </span>
+              )}
               <span className="sr-only">
                 {item.done ? "Done" : "Not done"}
               </span>

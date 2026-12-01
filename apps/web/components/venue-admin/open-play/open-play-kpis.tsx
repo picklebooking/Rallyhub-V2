@@ -1,7 +1,7 @@
 import { CircleCheckBig, Clock, Banknote, Users } from "lucide-react"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   ProgressBar,
   StatCard,
   StatGrid,
@@ -89,13 +89,14 @@ function OpenPlayKpis({
         tone="warn"
         value={fmt(openSeats)}
       />
-      <StatCard
-        badge={<ComingSoonBadge />}
-        footnote="At — per seat"
-        icon={<Banknote />}
-        label="Seat revenue"
-        value="—"
-      />
+      <ComingSoon block className="[&>*]:flex-1">
+        <StatCard
+          footnote="At — per seat"
+          icon={<Banknote />}
+          label="Seat revenue"
+          value="—"
+        />
+      </ComingSoon>
     </StatGrid>
   )
 }

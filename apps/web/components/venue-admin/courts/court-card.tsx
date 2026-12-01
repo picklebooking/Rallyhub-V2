@@ -12,11 +12,11 @@ import {
   STATUS_TONE,
 } from "@/components/venue-admin/courts/court-model"
 import {
-  ComingSoonBadge,
   SectionBody,
   SectionCard,
   SectionFooter,
   StatusChip,
+  ComingSoon,
 } from "@/components/venue-admin/ui"
 
 type CourtCardProps = {
@@ -52,9 +52,7 @@ function CourtCard({
             <h3 className="font-heading text-base font-semibold break-words">
               {court.name}
             </h3>
-            <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-              —<ComingSoonBadge />
-            </div>
+            <div className="text-[13px] text-muted-foreground">—</div>
           </div>
           <StatusChip tone={STATUS_TONE[court.status]}>
             {STATUS_LABEL[court.status]}
@@ -62,11 +60,10 @@ function CourtCard({
         </div>
         <div>
           <div className={`${ROW} mb-1.5`}>
-            <span className="flex items-center gap-2 text-muted-foreground">
-              Utilization this week
-              <ComingSoonBadge />
-            </span>
-            <b className="tabular-nums">—</b>
+            <span className="text-muted-foreground">Utilization this week</span>
+            <ComingSoon>
+              <b className="tabular-nums">—</b>
+            </ComingSoon>
           </div>
           <div
             aria-hidden="true"
@@ -74,11 +71,12 @@ function CourtCard({
           />
         </div>
         <div className={ROW}>
-          <span className="flex items-center gap-2 text-muted-foreground">
+          <span className="text-muted-foreground">
             {maintenance ? "Reopens" : "Next booking"}
-            <ComingSoonBadge />
           </span>
-          <b>—</b>
+          <ComingSoon>
+            <b>—</b>
+          </ComingSoon>
         </div>
         <div className={ROW}>
           <span className="text-muted-foreground">Venue rate</span>
@@ -108,7 +106,9 @@ function CourtCard({
           <Button
             className="h-[30px] rounded-[7px] px-2.5 text-xs"
             disabled={busy}
-            onClick={() => onStatusChange(maintenance ? "ACTIVE" : "MAINTENANCE")}
+            onClick={() =>
+              onStatusChange(maintenance ? "ACTIVE" : "MAINTENANCE")
+            }
             type="button"
             variant="outline"
           >

@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/select"
 
 import {
-  ComingSoonBadge,
+  ComingSoon,
   FormField,
   SectionBody,
   SectionCard,
@@ -77,42 +77,44 @@ function AddCourtForm({ venueId }: AddCourtFormProps): React.JSX.Element {
             />
           </FormField>
           <FormField
-            addon={<ComingSoonBadge />}
             className="w-[180px]"
             htmlFor="add-court-surface"
             label="Surface"
           >
-            <Select disabled>
-              <SelectTrigger
-                aria-disabled="true"
-                className="h-[38px] w-full rounded-lg"
-                id="add-court-surface"
-              >
-                <SelectValue placeholder="Hard court" />
-              </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
-                <SelectItem value="hard">Hard court</SelectItem>
-              </SelectContent>
-            </Select>
+            <ComingSoon block>
+              <Select disabled>
+                <SelectTrigger
+                  aria-disabled="true"
+                  className="h-[38px] w-full rounded-lg"
+                  id="add-court-surface"
+                >
+                  <SelectValue placeholder="Hard court" />
+                </SelectTrigger>
+                <SelectContent className="site-theme font-workspace">
+                  <SelectItem value="hard">Hard court</SelectItem>
+                </SelectContent>
+              </Select>
+            </ComingSoon>
           </FormField>
           <FormField
-            addon={<ComingSoonBadge />}
             className="w-[160px]"
             htmlFor="add-court-setting"
             label="Setting"
           >
-            <Select disabled>
-              <SelectTrigger
-                aria-disabled="true"
-                className="h-[38px] w-full rounded-lg"
-                id="add-court-setting"
-              >
-                <SelectValue placeholder="Indoor" />
-              </SelectTrigger>
-              <SelectContent className="site-theme font-workspace">
-                <SelectItem value="indoor">Indoor</SelectItem>
-              </SelectContent>
-            </Select>
+            <ComingSoon block>
+              <Select disabled>
+                <SelectTrigger
+                  aria-disabled="true"
+                  className="h-[38px] w-full rounded-lg"
+                  id="add-court-setting"
+                >
+                  <SelectValue placeholder="Indoor" />
+                </SelectTrigger>
+                <SelectContent className="site-theme font-workspace">
+                  <SelectItem value="indoor">Indoor</SelectItem>
+                </SelectContent>
+              </Select>
+            </ComingSoon>
           </FormField>
           <Button
             className="h-[38px] rounded-lg"

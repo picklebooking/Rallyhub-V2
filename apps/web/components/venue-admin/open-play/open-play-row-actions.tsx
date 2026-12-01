@@ -8,8 +8,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 
-import { ComingSoonBadge } from "@/components/venue-admin/ui"
-
 type OpenPlayRowActionsProps = {
   gameLabel: string
   isPublic: boolean
@@ -46,9 +44,11 @@ function OpenPlayRowActions({
           {isPublic ? <LinkIcon /> : <Users />}
           {isPublic ? "Make link only" : "List publicly"}
         </DropdownMenuItem>
-        <DropdownMenuItem aria-disabled="true" disabled>
+        <DropdownMenuItem disabled>
           Cancel game
-          <ComingSoonBadge />
+          <span className="ml-auto text-xs text-muted-foreground">
+            Coming soon
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

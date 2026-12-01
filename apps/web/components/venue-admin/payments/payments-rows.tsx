@@ -31,7 +31,6 @@ const COLUMNS = ["Player", "Booking", "Proof reference", "Amount", "Uploaded"]
 type RowActions = {
   now: Date | null
   /** Reference currently being confirmed, if any. */
-  confirming: string | null
   onProof: (reservation: AdminReservation) => void
   onReject: (reservation: AdminReservation) => void
   onVerify: (reservation: AdminReservation) => void
@@ -109,7 +108,6 @@ function PaymentRow({
               </Button>
               <Button
                 className={BTN_SM}
-                isLoading={actions.confirming === reservation.reference}
                 onClick={() => actions.onVerify(reservation)}
                 type="button"
               >
