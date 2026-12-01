@@ -1,5 +1,9 @@
 "use client"
 
+import { invalidateVenueSchedule } from "@/lib/queries/invalidate-venue"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import {
   useMutation,
   useQuery,
@@ -18,14 +22,13 @@ import {
   updateCourt,
 } from "@/lib/api/venue-courts"
 
-const courtsKey = (venueId: string) => ["venue-courts", venueId] as const
+const courtsKey = (venueId: string) => venueKeys.courts(venueId)
 
 /** Courts feed the dashboard schedule too, so refresh both on any change. */
 function refresh(client: QueryClient, venueId: string) {
   return Promise.all([
     client.invalidateQueries({ queryKey: courtsKey(venueId) }),
-    client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
-    client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
+    invalidateVenueSchedule(client, venueId),
     // An active court can complete setup and activate the venue server-side.
     client.invalidateQueries({ queryKey: managedVenuesKey }),
   ])
@@ -61,7 +64,11 @@ function useUpdateCourt(venueId: string) {
       courtId: string
       name?: string
       status?: CourtStatus
-    }) => updateCourt(venueId, args.courtId, { name: args.name, status: args.status }),
+    }) =>
+      updateCourt(venueId, args.courtId, {
+        name: args.name,
+        status: args.status,
+      }),
     retry: false,
     onSuccess: () => {
       toast.success("Court updated")

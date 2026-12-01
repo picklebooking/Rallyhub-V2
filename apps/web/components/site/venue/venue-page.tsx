@@ -222,7 +222,7 @@ function VenueContent({
               ))}
             </section>
             <section className="scroll-mt-16 pt-14" id="open-play">
-              <VenueOpenPlay venueId={venue.id} />
+              <VenueOpenPlay venueId={venue.id} venueName={venue.name} />
             </section>
             <section className="grid gap-6 pt-14">
               <div className="min-w-0 scroll-mt-16" id="about">
@@ -301,7 +301,7 @@ function VenueContent({
           </p>
         </TabsContent>
         <TabsContent className="px-4 py-6" value="open-play">
-          <VenueOpenPlay venueId={venue.id} />
+          <VenueOpenPlay venueId={venue.id} venueName={venue.name} />
         </TabsContent>
         <TabsContent value="about">
           <VenueAboutPhone venue={venue} />

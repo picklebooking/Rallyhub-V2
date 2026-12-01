@@ -1,3 +1,7 @@
+import {
+  slugIssue,
+  MAX_SLUG_LENGTH as MAX_SLUG,
+} from "@workspace/shared/slug.cjs"
 import type { FieldPath } from "react-hook-form"
 import { z } from "zod"
 import type {
@@ -9,39 +13,6 @@ import type {
 
 import { normalizeRate, RATE, rateMessage } from "./payment-settings.ts"
 import { MAX_RECEIPT_BYTES, RECEIPT_IMAGE_TYPES } from "./reservation-proof.ts"
-
-/**
- * Mirrors the API's `getSlugValidationError` (apps/api/src/venues/venue-slug.utils.ts)
- * so the browser catches mistakes early. The API stays the authority: keep this
- * list in step with its RESERVED_SLUGS, and the API still rejects anything missed.
- */
-const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
-const RESERVED_SLUGS: ReadonlySet<string> = new Set([
-  "rallyhub-two",
-  "www",
-  "app",
-  "api",
-  "admin",
-  "mail",
-  "smtp",
-  "ftp",
-  "cdn",
-  "assets",
-  "static",
-  "docs",
-  "help",
-  "support",
-  "billing",
-  "status",
-  "blog",
-  "staging",
-  "dev",
-  "test",
-  "demo",
-  "sandbox",
-])
-const MIN_SLUG = 3
-const MAX_SLUG = 63
 
 const DEFAULT_TIMEZONE = "Asia/Manila"
 const MIN_COURTS = 1
@@ -92,14 +63,20 @@ const WEEKDAYS = [
 ] as const satisfies readonly Weekday[]
 
 function slugProblem(slug: string): string | null {
-  if (slug.length < MIN_SLUG) return "Use at least 3 characters."
-  if (slug.length > MAX_SLUG) return "Use 63 characters or fewer."
-  if (!SLUG_PATTERN.test(slug))
-    return "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number."
-  if (slug.includes("--")) return "Don't use two hyphens in a row."
-  if (RESERVED_SLUGS.has(slug))
-    return "That booking link is reserved. Try another."
-  return null
+  switch (slugIssue(slug)) {
+    case "too_short":
+      return "Use at least 3 characters."
+    case "too_long":
+      return "Use 63 characters or fewer."
+    case "invalid_characters":
+      return "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number."
+    case "consecutive_hyphens":
+      return "Don't use two hyphens in a row."
+    case "reserved":
+      return "That booking link is reserved. Try another."
+    case null:
+      return null
+  }
 }
 
 /** Suggests a booking URL from a venue name: lowercase, hyphen-separated, trimmed to fit. */

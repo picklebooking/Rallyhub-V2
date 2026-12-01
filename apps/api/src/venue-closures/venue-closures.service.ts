@@ -10,15 +10,12 @@ import type {
   VenueClosure as VenueClosureRow,
 } from '../generated/prisma/client';
 import { AuthorizationService } from '../authorization/authorization.service';
-import { blockingScheduleWhere } from '../court-book/court-book.repository';
 import {
   shiftDate,
   toInstant,
   type LocalDate,
 } from '../court-book/booking-rules';
-import { PrismaService } from '../prisma/prisma.service';
-import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
-import { lockCourts } from '../reservations/reserve-in-tx';
+import { VenueClosuresRepository } from './venue-closures.repository';
 
 function parseLocalDate(value: string): LocalDate {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -65,20 +62,12 @@ function view(row: VenueClosureRow): VenueClosure {
 @Injectable()
 export class VenueClosuresService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repository: VenueClosuresRepository,
     private readonly authorization: AuthorizationService,
   ) {}
 
   private async venue(venueId: string, actorId: string) {
-    const venue = await this.prisma.db.venue.findUnique({
-      where: { id: venueId },
-      select: {
-        id: true,
-        tenantId: true,
-        timezone: true,
-        courts: { select: { id: true } },
-      },
-    });
+    const venue = await this.repository.findVenue(venueId);
     if (!venue) throw new NotFoundException('Venue not found');
     await this.authorization.assertCanManageVenue(
       actorId,
@@ -104,15 +93,7 @@ export class VenueClosuresService {
       throw new BadRequestException('Choose a date range of at most 30 days');
     const start = toInstant(fromDate, 0, venue.timezone);
     const end = toInstant(shiftDate(toDate, 1), 0, venue.timezone);
-    const rows = await this.prisma.db.venueClosure.findMany({
-      where: {
-        venueId,
-        removedAt: null,
-        startsAt: { lt: end },
-        endsAt: { gt: start },
-      },
-      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-    });
+    const rows = await this.repository.list(venueId, start, end);
     return rows.map(view);
   }
 
@@ -127,8 +108,8 @@ export class VenueClosuresService {
       venue.timezone,
       venue.courts.map((court) => court.id),
     );
-    const row = await this.prisma.db.$transaction(async (tx) => {
-      await lockCourts(tx, {
+    const row = await this.repository.transaction(async (tx) => {
+      await this.repository.lockCourts(tx, {
         courtIds: data.affectedCourtIds,
         venueId,
         now: new Date(),
@@ -140,15 +121,13 @@ export class VenueClosuresService {
         data.startsAt,
         data.endsAt,
       );
-      return tx.venueClosure.create({
-        data: {
-          ...data.record,
-          venueId,
-          createdById: actorId,
-          updatedById: actorId,
-        },
+      return this.repository.create(tx, {
+        ...data.record,
+        venueId,
+        createdById: actorId,
+        updatedById: actorId,
       });
-    }, INTERACTIVE_TX_OPTIONS);
+    });
     return view(row);
   }
 
@@ -164,15 +143,17 @@ export class VenueClosuresService {
       venue.timezone,
       venue.courts.map((court) => court.id),
     );
-    const row = await this.prisma.db.$transaction(async (tx) => {
-      await lockCourts(tx, {
+    const row = await this.repository.transaction(async (tx) => {
+      await this.repository.lockCourts(tx, {
         courtIds: venue.courts.map((court) => court.id),
         venueId,
         now: new Date(),
       });
-      const original = await tx.venueClosure.findFirst({
-        where: { id: closureId, venueId, removedAt: null },
-      });
+      const original = await this.repository.findClosure(
+        tx,
+        venueId,
+        closureId,
+      );
       if (!original) throw new NotFoundException('Closure not found');
       if (original.endsAt <= new Date())
         throw new ConflictException('Past closures cannot be edited');
@@ -183,11 +164,11 @@ export class VenueClosuresService {
         data.startsAt,
         data.endsAt,
       );
-      return tx.venueClosure.update({
-        where: { id: closureId },
-        data: { ...data.record, updatedById: actorId },
+      return this.repository.update(tx, closureId, {
+        ...data.record,
+        updatedById: actorId,
       });
-    }, INTERACTIVE_TX_OPTIONS);
+    });
     return view(row);
   }
 
@@ -197,23 +178,25 @@ export class VenueClosuresService {
     actorId: string,
   ): Promise<VenueClosure> {
     const venue = await this.venue(venueId, actorId);
-    const row = await this.prisma.db.$transaction(async (tx) => {
-      await lockCourts(tx, {
+    const row = await this.repository.transaction(async (tx) => {
+      await this.repository.lockCourts(tx, {
         courtIds: venue.courts.map((court) => court.id),
         venueId,
         now: new Date(),
       });
-      const original = await tx.venueClosure.findFirst({
-        where: { id: closureId, venueId, removedAt: null },
-      });
+      const original = await this.repository.findClosure(
+        tx,
+        venueId,
+        closureId,
+      );
       if (!original) throw new NotFoundException('Closure not found');
       if (original.endsAt <= new Date())
         throw new ConflictException('Past closures cannot be removed');
-      return tx.venueClosure.update({
-        where: { id: closureId },
-        data: { removedAt: new Date(), updatedById: actorId },
+      return this.repository.update(tx, closureId, {
+        removedAt: new Date(),
+        updatedById: actorId,
       });
-    }, INTERACTIVE_TX_OPTIONS);
+    });
     return view(row);
   }
 
@@ -281,20 +264,14 @@ export class VenueClosuresService {
     startsAt: Date,
     endsAt: Date,
   ): Promise<void> {
-    const now = new Date();
-    const rows = await tx.courtSchedule.findMany({
-      where: {
-        venueId,
-        courtId: { in: courtIds },
-        bookedDate: { lt: endsAt },
-        dateTimeVacant: { gt: startsAt },
-        ...blockingScheduleWhere(now),
-      },
-      select: {
-        referenceId: true,
-        reservation: { select: { reference: true } },
-      },
-    });
+    const rows = await this.repository.findBlockingBookings(
+      tx,
+      venueId,
+      courtIds,
+      startsAt,
+      endsAt,
+      new Date(),
+    );
     if (rows.length)
       throw new ConflictException({
         code: 'CLOSURE_BOOKING_CONFLICT',

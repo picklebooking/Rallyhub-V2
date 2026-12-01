@@ -1,4 +1,6 @@
 "use client"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type {
   AttachProofRequest,
@@ -10,7 +12,6 @@ import {
   attachProof,
   createReservation,
   getProofUploadUrl,
-  getReceiptUrl,
   markReservationPaid,
   uploadFileToUrl,
 } from "@/lib/api/reservations"
@@ -22,7 +23,7 @@ export function useCreateReservation(venueId: string) {
       createReservation(venueId, body),
     retry: false,
     onSuccess: () =>
-      client.invalidateQueries({ queryKey: ["venue-availability"] }),
+      client.invalidateQueries({ queryKey: venueKeys.availability }),
   })
 }
 function useReservationMutation<T>(
@@ -58,12 +59,6 @@ export function useUploadFile() {
   return useMutation({
     mutationFn: ({ uploadUrl, file }: { uploadUrl: string; file: File }) =>
       uploadFileToUrl(uploadUrl, file),
-    retry: false,
-  })
-}
-export function useReceiptUrl(reference: string) {
-  return useMutation({
-    mutationFn: () => getReceiptUrl(reference),
     retry: false,
   })
 }

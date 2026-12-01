@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic"
 import type { PublicVenue } from "@workspace/shared"
+import { Badge } from "@workspace/ui/components/badge"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { mapsDirectionsUrl, mapsSearchUrl } from "@/lib/venues/maps"
 import { PillLink } from "@/components/site/shell/pill-link"
@@ -30,6 +31,23 @@ function VenueAbout({ venue }: { venue: PublicVenue }) {
         booking, up to {venue.horizonDays} days ahead. Times are shown in{" "}
         {venue.timezone}.
       </p>
+      {venue.amenities.length > 0 ? (
+        <div className="flex min-w-0 flex-col gap-3 pt-2">
+          <h3 className="font-heading text-xl font-semibold">Amenities</h3>
+          <ul aria-label="Venue amenities" className="flex flex-wrap gap-2">
+            {venue.amenities.map((amenity) => (
+              <li className="min-w-0 max-w-full" key={amenity}>
+                <Badge
+                  className="h-auto max-w-full px-3 py-1.5 text-sm whitespace-normal break-words"
+                  variant="secondary"
+                >
+                  {amenity}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   )
 }

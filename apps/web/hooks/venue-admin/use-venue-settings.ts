@@ -1,9 +1,12 @@
 "use client"
 
+import { usePaymentSettingsMutation } from "./use-payment-settings-mutation"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   ProofUploadUrlRequest,
-  PutVenuePaymentSettingsRequest,
   UpdateVenueRequest,
 } from "@workspace/shared"
 import { toast } from "sonner"
@@ -13,15 +16,14 @@ import {
   getVenue,
   getVenueImages,
   getVenueImageUploadUrl,
-  putPaymentSettings,
   removeVenueImage,
   saveVenueImage,
   updateVenue,
   type VenueImageKind,
 } from "@/lib/api/venue-admin"
 
-const detailKey = (id: string) => ["venue-detail", id] as const
-const imagesKey = (id: string) => ["venue-images", id] as const
+const detailKey = (id: string) => venueKeys.detail(id)
+const imagesKey = (id: string) => venueKeys.images(id)
 
 export function useVenueDetail(id: string) {
   return useQuery({
@@ -45,9 +47,9 @@ export function useSaveVenue(id: string) {
     mutationFn: (body: UpdateVenueRequest) => updateVenue(id, body),
     onSuccess: (venue) => {
       client.setQueryData(detailKey(id), venue)
-      void client.invalidateQueries({ queryKey: ["managed-venues"] })
-      void client.invalidateQueries({ queryKey: ["public-venues"] })
-      void client.invalidateQueries({ queryKey: ["public-venue"] })
+      void client.invalidateQueries({ queryKey: venueKeys.managed })
+      void client.invalidateQueries({ queryKey: venueKeys.publicList })
+      void client.invalidateQueries({ queryKey: venueKeys.publicDetail })
       toast.success("Venue details saved")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
@@ -68,8 +70,8 @@ export function useChangeVenueImage(id: string, kind: VenueImageKind) {
     onSuccess: (images) => {
       client.setQueryData(imagesKey(id), images)
       void client.invalidateQueries({ queryKey: detailKey(id) })
-      void client.invalidateQueries({ queryKey: ["public-venues"] })
-      void client.invalidateQueries({ queryKey: ["public-venue"] })
+      void client.invalidateQueries({ queryKey: venueKeys.publicList })
+      void client.invalidateQueries({ queryKey: venueKeys.publicDetail })
       toast.success(kind === "cover" ? "Cover photo updated" : "Logo updated")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
@@ -78,16 +80,5 @@ export function useChangeVenueImage(id: string, kind: VenueImageKind) {
 
 /** Rates save without its own toast; the Rates and hours page reports both saves. */
 export function useSaveRates(venueId: string) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (body: PutVenuePaymentSettingsRequest) =>
-      putPaymentSettings(venueId, body),
-    retry: false,
-    onSuccess: (data) => {
-      // Same key as usePaymentSettings in use-venue-admin.ts.
-      client.setQueryData(["payment-settings", venueId], data)
-      // Saving rates can complete setup, which activates the venue server-side.
-      void client.invalidateQueries({ queryKey: ["managed-venues"] })
-    },
-  })
+  return usePaymentSettingsMutation(venueId)
 }

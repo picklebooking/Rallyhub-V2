@@ -1,8 +1,13 @@
 "use client"
-import { useState } from "react"
 import { OpenPlayList } from "@/components/open-play/open-play-list"
-function VenueOpenPlay({ venueId }: { venueId: string }) {
-  const [page, setPage] = useState(1)
+function VenueOpenPlay({
+  venueId,
+  venueName,
+}: {
+  venueId: string
+  venueName: string
+}) {
+  const params = new URLSearchParams({ venueId, venueName })
   return (
     <div className="flex flex-col gap-4">
       <h2 className="font-heading text-3xl font-extrabold tracking-normal">
@@ -12,9 +17,9 @@ function VenueOpenPlay({ venueId }: { venueId: string }) {
         Need just one spot? Join a session.
       </p>
       <OpenPlayList
-        onPageChange={setPage}
         onVenueClick={() => {}}
-        query={{ venueId, page }}
+        query={{ venueId, page: 1, pageSize: 2 }}
+        viewAllHref={`/open-play?${params.toString()}`}
       />
     </div>
   )

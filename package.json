@@ -38,9 +38,6 @@
     "apps/*",
     "packages/*"
   ],
-  "dependencies": {
-    "@tanstack/react-table": "^8.21.3"
-  },
   "overrides": {
     "zod": "^4.6.1",
     "next": "^16.4.5",

@@ -1,5 +1,9 @@
 "use client"
 
+import { usePaymentSettingsMutation } from "./use-payment-settings-mutation"
+
+import { venueKeys } from "@/lib/queries/venue-keys"
+
 import {
   useMutation,
   useQuery,
@@ -8,7 +12,6 @@ import {
 } from "@tanstack/react-query"
 import type {
   ProofUploadUrlRequest,
-  PutVenuePaymentSettingsRequest,
   ReservationStatus,
 } from "@workspace/shared"
 import { toast } from "sonner"
@@ -22,13 +25,12 @@ import {
   getQrUploadUrl,
   listVenueReservations,
   putPaymentQr,
-  putPaymentSettings,
   rejectReservation,
 } from "@/lib/api/venue-admin"
 
-const managedVenuesKey = ["managed-venues"] as const
+const managedVenuesKey = venueKeys.managed
 const paymentSettingsKey = (venueId: string) =>
-  ["payment-settings", venueId] as const
+  venueKeys.paymentSettings(venueId)
 const venueReservationsKey = (venueId: string, status?: ReservationStatus) =>
   ["venue-reservations", venueId, status ?? "all"] as const
 
@@ -53,18 +55,9 @@ function usePaymentSettings(venueId: string | undefined) {
 }
 
 function useSavePaymentSettings(venueId: string) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (body: PutVenuePaymentSettingsRequest) =>
-      putPaymentSettings(venueId, body),
-    retry: false,
-    onSuccess: (data) => {
-      client.setQueryData(paymentSettingsKey(venueId), data)
-      // Saving rates can complete setup, which activates the venue server-side.
-      void client.invalidateQueries({ queryKey: managedVenuesKey })
-      toast.success("Payment settings saved")
-    },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
+  return usePaymentSettingsMutation(venueId, {
+    onSuccess: () => toast.success("Payment settings saved"),
+    onError: (error: Error) => toast.error(getApiErrorMessage(error)),
   })
 }
 
@@ -131,9 +124,9 @@ function useResolveReservation(venueId: string) {
       )
       return Promise.all([
         invalidateVenueReservations(client, venueId),
-        client.invalidateQueries({ queryKey: ["venue-dashboard", venueId] }),
+        client.invalidateQueries({ queryKey: venueKeys.dashboard(venueId) }),
         client.invalidateQueries({ queryKey: ["venue-pulse", venueId] }),
-        client.invalidateQueries({ queryKey: ["venue-schedule", venueId] }),
+        client.invalidateQueries({ queryKey: venueKeys.schedule(venueId) }),
       ])
     },
     // The dialog shows slot conflicts inline; other errors surface as a toast.
