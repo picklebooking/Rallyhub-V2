@@ -105,7 +105,7 @@ function optionalCourtSetting(
   | { ok: true; value: CourtSetting | null | undefined }
   | { ok: false; error: string } {
   if (value === undefined || value === null)
-    return { ok: true, value: value as null | undefined };
+    return { ok: true, value };
   if (
     typeof value !== 'string' ||
     !(COURT_SETTINGS as readonly string[]).includes(value)
@@ -183,7 +183,7 @@ function optionalSocialUrl(
   | { ok: true; value: string | null | undefined }
   | { ok: false; error: string } {
   if (value === undefined || value === null)
-    return { ok: true, value: value as null | undefined };
+    return { ok: true, value };
   if (typeof value !== 'string')
     return { ok: false, error: `${label} must be a URL.` };
   const trimmed = value.trim();

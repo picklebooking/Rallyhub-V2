@@ -99,14 +99,12 @@ describe('VenueBookingSettingsService', () => {
       }),
     );
     const result = await service.put('actor', 'venue', body);
-    expect(records.replace).toHaveBeenCalledWith(
-      'venue',
-      expect.objectContaining({
-        weeklyWindows: expect.objectContaining({
-          monday: { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true },
-        }),
-      }),
-    );
+    const [, savedRules] = records.replace.mock.calls[0];
+    expect(savedRules.weeklyWindows.monday).toEqual({
+      opensAtMinute: 0,
+      closesAtMinute: 0,
+      isOpen24Hours: true,
+    });
     expect(result.weeklyHours.monday).toEqual({
       opensAt: '00:00',
       closesAt: '00:00',
@@ -125,9 +123,11 @@ describe('VenueBookingSettingsService', () => {
   });
   it('preserves the saved opening time when resaving a legacy 24-hour window', async () => {
     const body = settingsBody();
-    const { weeklyHours: _weeklyHours, ...scalars } = body;
     records.findByVenueId.mockResolvedValue({
-      ...scalars,
+      minDurationHours: body.minDurationHours,
+      maxDurationHours: body.maxDurationHours,
+      horizonDays: body.horizonDays,
+      startAlignment: body.startAlignment,
       openingHours: [
         { weekday: 'MONDAY', opensAtMinute: 360, closesAtMinute: 360 },
       ],
