@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ArrowRightIcon, EllipsisVerticalIcon, UserIcon } from "lucide-react"
 
@@ -61,13 +60,15 @@ const payments: Payment[] = [
   },
 ]
 
-const statusVariantMap: Record<PaymentStatus, "outline" | "secondary" | "destructive"> =
-  {
-    pending: "outline",
-    processing: "secondary",
-    success: "secondary",
-    failed: "destructive",
-  }
+const statusVariantMap: Record<
+  PaymentStatus,
+  "outline" | "secondary" | "destructive"
+> = {
+  pending: "outline",
+  processing: "secondary",
+  success: "secondary",
+  failed: "destructive",
+}
 
 const columns: ColumnDef<Payment>[] = [
   {

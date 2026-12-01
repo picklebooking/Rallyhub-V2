@@ -1,42 +1,5 @@
 import type { CreateCourtBookingResponse } from '@workspace/shared';
 
-export class CreateCourtBooking {
-  constructor(
-    public bookDate: Date,
-    public userEmail: string,
-    public userId: string,
-    public venueId: string,
-    public courtId: string,
-    public isActive: boolean,
-    public referenceId: string,
-    public isOpenPlay: boolean,
-    public totalPrice: number | null = null,
-    public isPaid: boolean = false,
-    public openPlayCapacity: number | null = null,
-    public isOpenPlayPublic: boolean = false,
-    public openPlayJoinToken: string | null = null,
-    public reservationId: string | null = null,
-  ) {}
-}
-
-export class CreateCourtSchedule {
-  constructor(
-    public bookedDate: Date,
-    public courtId: string,
-    public userEmail: string,
-    public userId: string,
-    public dateTimeVacant: Date,
-    public hoursBooked: number,
-    public venueId: string,
-    public isVacant: boolean,
-    public isActive: boolean,
-    public referenceId: string,
-    public createdAt?: Date,
-    public updatedAt?: Date,
-    public reservationId: string | null = null,
-  ) {}
-}
-
 export class CreateBookingResponse implements CreateCourtBookingResponse {
   constructor(
     public statusCode?: number,

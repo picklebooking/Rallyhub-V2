@@ -22,7 +22,7 @@ type BrandThemeId =
   | "orange"
   | "indigo"
   | "electric"
-type ThemeMode = "light"
+type ThemeMode = "light" | "dark"
 type AppearanceScaleId = "none" | "xs" | "lg"
 type AppearanceRadiusId = "none" | "sm" | "md" | "lg" | "xl"
 type ContentLayoutId = "full" | "contained"
@@ -55,7 +55,7 @@ type BrandThemePreset = {
   id: BrandThemeId
   label: string
   swatch: string
-  tokens: Record<ThemeMode, BrandThemeTokens>
+  tokens: { light: BrandThemeTokens; dark?: BrandThemeTokens }
 }
 
 type BrandThemeContextValue = {
@@ -78,6 +78,7 @@ const BRAND_THEME_STORAGE_KEY = "rallyhub-brand-theme"
 const BRAND_THEME_CHANGE_EVENT = "rallyhub-brand-theme-change"
 const APPEARANCE_STORAGE_KEY = "rallyhub-appearance-preferences"
 const APPEARANCE_CHANGE_EVENT = "rallyhub-appearance-change"
+const SITE_THEME_CHANGE_EVENT = "rallyhub-site-theme-change"
 
 const brandThemePresets: BrandThemePreset[] = [
   {
@@ -292,6 +293,31 @@ const themeModeTokens: Record<ThemeMode, ThemeModeTokens> = {
     "sidebar-border": "oklch(0.88 0 0)",
     "sidebar-ring": "oklch(0.55 0.22 264 / 40%)",
   },
+  dark: {
+    background: "#121417",
+    foreground: "#F4F5F2",
+    card: "#1E2126",
+    "card-foreground": "#F4F5F2",
+    popover: "#1E2126",
+    "popover-foreground": "#F4F5F2",
+    secondary: "#232730",
+    "secondary-foreground": "#F4F5F2",
+    muted: "#232730",
+    "muted-foreground": "#B3B6B0",
+    accent: "#232730",
+    "accent-foreground": "#F4F5F2",
+    destructive: "#F87171",
+    border: "rgba(255, 255, 255, 0.14)",
+    input: "rgba(255, 255, 255, 0.14)",
+    "app-canvas": "#121417",
+    "surface-subtle": "#1E2126",
+    sidebar: "#121417",
+    "sidebar-foreground": "#F4F5F2",
+    "sidebar-accent": "#232730",
+    "sidebar-accent-foreground": "#F4F5F2",
+    "sidebar-border": "rgba(255, 255, 255, 0.14)",
+    "sidebar-ring": "#D7F205",
+  },
 }
 
 const BrandThemeContext = createContext<BrandThemeContextValue | null>(null)
@@ -308,9 +334,17 @@ function BrandThemeProvider({ children }: { children: React.ReactNode }) {
     getAppearanceSnapshot,
     getDefaultAppearanceSnapshot
   )
+  const colorMode = useSyncExternalStore(
+    subscribeToSiteTheme,
+    getSiteThemeSnapshot,
+    getDefaultSiteThemeSnapshot
+  )
   const appearance = useMemo(
-    () => parseAppearancePreferences(appearanceSnapshot),
-    [appearanceSnapshot]
+    () => ({
+      ...parseAppearancePreferences(appearanceSnapshot),
+      colorMode,
+    }),
+    [appearanceSnapshot, colorMode]
   )
   const activeTheme =
     brandThemePresets.find((preset) => preset.id === brandThemeId) ??
@@ -324,7 +358,10 @@ function BrandThemeProvider({ children }: { children: React.ReactNode }) {
     }
 
     applyThemeMode(scope, appearance.colorMode)
-    applyBrandTheme(scope, activeTheme.tokens[appearance.colorMode])
+    applyBrandTheme(
+      scope,
+      activeTheme.tokens[appearance.colorMode] ?? activeTheme.tokens.light
+    )
   }, [activeTheme, appearance.colorMode])
 
   useEffect(() => {
@@ -394,7 +431,11 @@ function BrandThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <BrandThemeContext.Provider value={contextValue}>
-      <div ref={scopeRef} data-dashboard-theme-scope data-color-mode="light">
+      <div
+        ref={scopeRef}
+        data-dashboard-theme-scope
+        data-color-mode={appearance.colorMode}
+      >
         {children}
       </div>
     </BrandThemeContext.Provider>
@@ -487,9 +528,9 @@ function parseAppearancePreferences(
     const parsed = JSON.parse(value) as Partial<AppearancePreferences>
 
     return {
-      // Dark mode has been removed - always coerce to light, even for
-      // preferences saved to localStorage before this change.
-      colorMode: "light",
+      colorMode: isThemeMode(parsed.colorMode)
+        ? parsed.colorMode
+        : defaultAppearancePreferences.colorMode,
       scale: isAppearanceScaleId(parsed.scale)
         ? parsed.scale
         : defaultAppearancePreferences.scale,
@@ -506,6 +547,10 @@ function parseAppearancePreferences(
   } catch {
     return defaultAppearancePreferences
   }
+}
+
+function isThemeMode(value: unknown): value is ThemeMode {
+  return value === "light" || value === "dark"
 }
 
 function subscribeToBrandTheme(onStoreChange: () => void) {
@@ -526,6 +571,23 @@ function subscribeToAppearance(onStoreChange: () => void) {
     window.removeEventListener(APPEARANCE_CHANGE_EVENT, onStoreChange)
     window.removeEventListener("storage", onStoreChange)
   }
+}
+
+function subscribeToSiteTheme(onStoreChange: () => void) {
+  window.addEventListener(SITE_THEME_CHANGE_EVENT, onStoreChange)
+  window.addEventListener("storage", onStoreChange)
+  return () => {
+    window.removeEventListener(SITE_THEME_CHANGE_EVENT, onStoreChange)
+    window.removeEventListener("storage", onStoreChange)
+  }
+}
+
+function getSiteThemeSnapshot(): ThemeMode {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light"
+}
+
+function getDefaultSiteThemeSnapshot(): ThemeMode {
+  return "light"
 }
 
 function getBrandThemeSnapshot(): BrandThemeId {
