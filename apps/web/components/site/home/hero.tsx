@@ -53,6 +53,7 @@ function HeroContent() {
     setSelectedDay,
     matchCount,
     totalCount,
+    venuesAreSample,
   } = useHomeFilters()
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -135,42 +136,49 @@ function HeroContent() {
             Day chips are a preview. They don&apos;t filter results yet.
           </p>
 
-          <div
-            aria-label="Court filters"
-            className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden"
-            role="group"
-          >
-            {FILTER_OPTIONS.map((filter) => {
-              const pressed = activeFilters.includes(filter)
-              return (
-                <button
-                  aria-pressed={pressed}
-                  className={cn(
-                    "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-hero-foreground/70 motion-reduce:transition-none",
-                    pressed
-                      ? "border-ball bg-ball text-ball-foreground"
-                      : "border-hero-foreground/40 text-hero-foreground hover:bg-hero-foreground/10"
-                  )}
-                  key={filter}
-                  onClick={() => toggleFilter(filter)}
-                  type="button"
-                >
-                  {pressed ? (
-                    <CheckIcon aria-hidden="true" className="size-4" />
-                  ) : null}
-                  {filter}
-                </button>
-              )
-            })}
-          </div>
-          <p
-            aria-live="polite"
-            className="mt-3 min-h-[22px] text-sm text-hero-muted"
-            role="status"
-          >
-            {matchCount} of {totalCount} sample venues match
-            {activeFilters.length > 0 ? `: ${activeFilters.join(", ")}` : ""}.
-          </p>
+          {venuesAreSample ? (
+            <>
+              <div
+                aria-label="Court filters"
+                className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden"
+                role="group"
+              >
+                {FILTER_OPTIONS.map((filter) => {
+                  const pressed = activeFilters.includes(filter)
+                  return (
+                    <button
+                      aria-pressed={pressed}
+                      className={cn(
+                        "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-hero-foreground/70 motion-reduce:transition-none",
+                        pressed
+                          ? "border-ball bg-ball text-ball-foreground"
+                          : "border-hero-foreground/40 text-hero-foreground hover:bg-hero-foreground/10"
+                      )}
+                      key={filter}
+                      onClick={() => toggleFilter(filter)}
+                      type="button"
+                    >
+                      {pressed ? (
+                        <CheckIcon aria-hidden="true" className="size-4" />
+                      ) : null}
+                      {filter}
+                    </button>
+                  )
+                })}
+              </div>
+              <p
+                aria-live="polite"
+                className="mt-3 min-h-[22px] text-sm text-hero-muted"
+                role="status"
+              >
+                {matchCount} of {totalCount} sample venues match
+                {activeFilters.length > 0
+                  ? `: ${activeFilters.join(", ")}`
+                  : ""}
+                .
+              </p>
+            </>
+          ) : null}
         </div>
         <GameTicket />
       </div>

@@ -27,6 +27,9 @@ type HomeFilterValue = {
   matchingVenues: readonly SampleVenue[]
   matchCount: number
   totalCount: number
+  /** True only while the venues rail is showing sample venues. The hero filter chips render only then. */
+  venuesAreSample: boolean
+  setVenuesAreSample: (value: boolean) => void
 }
 
 const HomeFilterContext = createContext<HomeFilterValue | null>(null)
@@ -34,6 +37,7 @@ const HomeFilterContext = createContext<HomeFilterValue | null>(null)
 function HomeFilterProvider({ children }: { children: ReactNode }) {
   const [activeFilters, setActiveFilters] = useState<readonly VenueFilter[]>([])
   const [selectedDay, setSelectedDay] = useState(0)
+  const [venuesAreSample, setVenuesAreSample] = useState(false)
 
   const toggleFilter = useCallback((filter: VenueFilter) => {
     setActiveFilters((current) =>
@@ -57,8 +61,10 @@ function HomeFilterProvider({ children }: { children: ReactNode }) {
       matchingVenues,
       matchCount: matchingVenues.length,
       totalCount: SAMPLE_VENUES.length,
+      venuesAreSample,
+      setVenuesAreSample,
     }
-  }, [activeFilters, clearFilters, selectedDay, toggleFilter])
+  }, [activeFilters, clearFilters, selectedDay, toggleFilter, venuesAreSample])
 
   return (
     <HomeFilterContext.Provider value={value}>

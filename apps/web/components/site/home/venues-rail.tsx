@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { ArrowRightIcon, ClockIcon, MapPinIcon } from "lucide-react"
 
@@ -92,10 +93,16 @@ function SampleVenueCard({ venue }: { venue: SampleVenue }) {
 /** Snap rail of venues: real venues when there are any, otherwise labeled samples filtered by the hero chips. */
 function VenuesRail() {
   const venues = usePublicVenues()
-  const { matchingVenues, clearFilters, activeFilters } = useHomeFilters()
+  const { matchingVenues, clearFilters, activeFilters, setVenuesAreSample } =
+    useHomeFilters()
   const real = venues.data?.venues ?? []
   const useReal = real.length > 0
   const sample = !venues.isPending && !venues.isError && !useReal
+  // Hero filter chips only apply to sample venues, so they show only in sample mode.
+  useEffect(() => {
+    setVenuesAreSample(sample)
+    return () => setVenuesAreSample(false)
+  }, [sample, setVenuesAreSample])
   const showSkeleton = venues.isPending
   const count = useReal ? Math.min(real.length, 6) : matchingVenues.length
   const { railRef, canPrev, canNext, update, scrollRail, onKeyDown } =
