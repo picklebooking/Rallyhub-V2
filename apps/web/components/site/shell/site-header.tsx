@@ -91,16 +91,6 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <div className="flex min-w-11 items-center justify-end">
             {isPending ? null : user ? (
               <div className="flex items-center gap-2">
-                <Link
-                  aria-current={pathname === "/bookings" ? "page" : undefined}
-                  className={cn(
-                    "hidden min-h-11 items-center rounded-full px-3 text-sm font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex",
-                    pathname === "/bookings" && "text-primary",
-                  )}
-                  href="/bookings"
-                >
-                  My bookings
-                </Link>
                 <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
               </div>
             ) : (
@@ -182,16 +172,6 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <ThemeToggle className="hidden md:flex" />
           {isPending ? null : user ? (
             <>
-              <Link
-                aria-current={pathname === "/bookings" ? "page" : undefined}
-                className={cn(
-                  "hidden min-h-11 items-center rounded-full px-3 text-sm font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex",
-                  pathname === "/bookings" && "text-primary",
-                )}
-                href="/bookings"
-              >
-                My bookings
-              </Link>
               <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
             </>
           ) : (

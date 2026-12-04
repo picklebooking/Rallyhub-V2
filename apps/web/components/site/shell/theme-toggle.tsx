@@ -107,30 +107,26 @@ function ThemeToggle({ className }: { className?: string }) {
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+        "relative flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
         className
       )}
       onClick={toggle}
       type="button"
     >
-      <svg
+      <SunIcon
         aria-hidden="true"
         className={cn(
-          "block size-[18px] transition-transform duration-[400ms] ease-out motion-reduce:transition-none",
-          dark && "rotate-180"
+          "absolute size-5 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          dark ? "scale-50 -rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"
         )}
-        viewBox="0 0 24 24"
-      >
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <circle
-          className="transition-[clip-path] duration-[400ms] ease-out motion-reduce:transition-none"
-          cx="12"
-          cy="12"
-          fill="currentColor"
-          r="9"
-          style={{ clipPath: dark ? "inset(0 0 0 0)" : "inset(0 50% 0 0)" }}
-        />
-      </svg>
+      />
+      <MoonIcon
+        aria-hidden="true"
+        className={cn(
+          "absolute size-5 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          dark ? "scale-100 rotate-0 opacity-100" : "scale-50 rotate-90 opacity-0"
+        )}
+      />
     </button>
   )
 }
