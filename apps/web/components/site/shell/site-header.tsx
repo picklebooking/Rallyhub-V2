@@ -3,10 +3,10 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowRightIcon, MenuIcon } from "lucide-react"
+import { ArrowRightIcon, Building2Icon, CalendarCheckIcon, ChevronRightIcon, MapPinIcon, MenuIcon, UsersIcon, XIcon, type LucideIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@workspace/ui/components/sheet"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@workspace/ui/components/sheet"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { AccountMenu } from "@/components/auth/account-menu"
@@ -14,7 +14,7 @@ import { authClient } from "@/lib/auth/auth-client"
 
 import { RallyHubLogo } from "./logo"
 import { PillLink } from "./pill-link"
-import { ThemeToggle } from "./theme-toggle"
+import { ThemeSwitch, ThemeToggle } from "./theme-toggle"
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -22,6 +22,22 @@ const NAV_LINKS = [
   { label: "Open Play", href: "/open-play" },
   { label: "For facilities", href: "/sign-up" },
 ]
+
+type MenuLink = { label: string; description: string; href: string; icon: LucideIcon; match: (pathname: string) => boolean }
+
+const MENU_LINKS: MenuLink[] = [
+  { label: "Courts", description: "Find a venue and book a slot", href: "/venues", icon: MapPinIcon, match: (p) => p.startsWith("/venues") },
+  { label: "Open Play", description: "Find a game with a seat open", href: "/open-play", icon: UsersIcon, match: (p) => p.startsWith("/open-play") },
+  { label: "For facilities", description: "Run your venue on RallyHub", href: "/sign-up", icon: Building2Icon, match: (p) => p === "/sign-up" },
+]
+
+const BOOKINGS_LINK: MenuLink = {
+  label: "My bookings",
+  description: "Your courts and payment status",
+  href: "/bookings",
+  icon: CalendarCheckIcon,
+  match: (p) => p.startsWith("/bookings"),
+}
 
 const COMPACT_LINKS = [
   { id: "courts", label: "Courts", href: "/venues" },
@@ -40,6 +56,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
   const { data: session, isPending } = authClient.useSession()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false)
   const user = session?.user
   const navRef = useRef<HTMLElement>(null)
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
@@ -102,14 +119,24 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
 
   return (
     <div className="site-theme bg-background text-foreground font-sans">
-      {announcement ? (
-        <Link
-          className="bg-ball text-ball-foreground flex items-center justify-center gap-1.5 px-4 py-2.5 text-center text-[13px] font-semibold outline-none focus-visible:underline md:text-sm"
-          href={announcement.href}
-        >
-          {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
-          <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
-        </Link>
+      {announcement && !announcementDismissed ? (
+        <div className="bg-ball text-ball-foreground flex items-center text-sm font-semibold">
+          <Link
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 py-2 pr-2 pl-11 text-center outline-none focus-visible:underline"
+            href={announcement.href}
+          >
+            {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
+            <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
+          </Link>
+          <button
+            aria-label="Dismiss announcement"
+            className="hover:bg-ball-foreground/10 grid size-11 shrink-0 place-items-center outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            onClick={() => setAnnouncementDismissed(true)}
+            type="button"
+          >
+            <XIcon aria-hidden="true" className="size-5" />
+          </button>
+        </div>
       ) : null}
       <header
         className={cn(
@@ -184,50 +211,70 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent className="site-theme font-sans" side="right">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <SheetDescription className="sr-only">Site navigation</SheetDescription>
-              <nav aria-label="Mobile" className="flex flex-col gap-1 p-4 pt-12 text-lg font-semibold">
-                {NAV_LINKS.map((link) => (
-                  <Link
-                    className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    href={link.href}
-                    key={link.label}
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                {user ? (
-                  <Link
-                    aria-current={pathname === "/bookings" ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                      pathname === "/bookings" && "bg-muted text-primary",
-                    )}
-                    href="/bookings"
-                    onClick={() => setOpen(false)}
-                  >
-                    My bookings
-                  </Link>
-                ) : null}
-                <div className="mt-2 flex items-center gap-3 px-3 text-base">
-                  <ThemeToggle />
-                  <span className="text-muted-foreground">Theme</span>
+            <SheetContent
+              className="site-theme max-h-[92svh] gap-0 rounded-t-3xl border-t-0 p-0 font-sans"
+              showCloseButton={false}
+              side="bottom"
+            >
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-2.5 pb-4">
+                <div aria-hidden="true" className="bg-border mx-auto h-1.5 w-11 rounded-full" />
+                <div className="mt-2 flex items-center justify-between">
+                  <SheetTitle className="font-sans text-lg font-semibold">Menu</SheetTitle>
+                  <SheetClose asChild>
+                    <Button aria-label="Close menu" className="size-11 rounded-xl" size="icon" variant="outline">
+                      <XIcon className="size-5" />
+                    </Button>
+                  </SheetClose>
                 </div>
+                <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                <nav aria-label="Mobile" className="mt-3 flex flex-col gap-0.5">
+                  {(user ? [...MENU_LINKS, BOOKINGS_LINK] : MENU_LINKS).map((link) => {
+                    const current = link.match(pathname)
+                    return (
+                      <Link
+                        aria-current={current ? "page" : undefined}
+                        className={cn(
+                          "flex min-h-14 items-center gap-3.5 rounded-2xl px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+                          current && "bg-muted",
+                        )}
+                        href={link.href}
+                        key={link.label}
+                        onClick={() => setOpen(false)}
+                      >
+                        <span
+                          className={cn(
+                            "grid size-10 shrink-0 place-items-center rounded-xl",
+                            current ? "bg-primary text-primary-foreground" : "bg-blue-soft text-blue-soft-foreground",
+                          )}
+                        >
+                          <link.icon aria-hidden="true" className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1 text-[17px] leading-tight font-semibold">
+                          {link.label}
+                          <span className="text-muted-foreground block text-sm font-normal">{link.description}</span>
+                        </span>
+                        <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
+                      </Link>
+                    )
+                  })}
+                </nav>
+                <div className="mt-4 grid gap-2">
+                  <span className="text-muted-foreground text-sm font-semibold" id="site-menu-theme">
+                    Theme
+                  </span>
+                  <ThemeSwitch labelledBy="site-menu-theme" />
+                </div>
+              </div>
+              <div className="border-border bg-popover flex gap-3 border-t px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 {user ? null : (
-                  <Link
-                    className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    href="/sign-in"
-                    onClick={() => setOpen(false)}
-                  >
+                  <PillLink className="flex-1" href="/sign-in" onClick={() => setOpen(false)} size="lg" tone="outline">
                     Sign in
-                  </Link>
+                  </PillLink>
                 )}
-                <PillLink className="mt-3" href="/venues" onClick={() => setOpen(false)} size="lg" tone="ink">
+                <PillLink className="flex-1" href="/venues" onClick={() => setOpen(false)} size="lg" tone="ink">
                   Book a court
                 </PillLink>
-              </nav>
+              </div>
             </SheetContent>
           </Sheet>
         </div>
