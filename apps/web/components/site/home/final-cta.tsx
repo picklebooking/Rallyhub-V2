@@ -3,7 +3,10 @@ import { ArrowRightIcon } from "lucide-react"
 
 function FinalCta() {
   return (
-    <section className="mx-auto max-w-[1280px] px-4 pt-20 pb-16 md:px-8 md:pt-28">
+    <section
+      className="mx-auto max-w-[1280px] px-4 pt-20 pb-16 md:px-8 md:pt-28"
+      id="final-cta"
+    >
       <div className="grid items-center gap-8 rounded-[28px] bg-hero p-8 text-hero-foreground md:rounded-[40px] md:p-[clamp(32px,6vw,80px)] lg:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">

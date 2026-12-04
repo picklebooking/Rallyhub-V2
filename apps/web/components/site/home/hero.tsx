@@ -10,11 +10,7 @@ import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { GameTicket } from "./game-ticket"
-import {
-  HomeFilterProvider,
-  useHomeFilters,
-  useOptionalHomeFilters,
-} from "./home-filter-context"
+import { useHomeFilters } from "./home-filter-context"
 import { FILTER_OPTIONS } from "./sample-venues"
 
 const BASE_DAYS = ["Today", "Tomorrow"]
@@ -82,6 +78,7 @@ function HeroContent() {
 
           <form
             className="mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-lg lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+            id="hero-search"
             onSubmit={onSubmit}
             role="search"
           >
@@ -186,19 +183,8 @@ function HeroContent() {
   )
 }
 
-/**
- * Uses the page-level HomeFilterProvider when one wraps it, otherwise provides
- * its own so the hero renders standalone.
- */
 function Hero() {
-  const parent = useOptionalHomeFilters()
-  return parent ? (
-    <HeroContent />
-  ) : (
-    <HomeFilterProvider>
-      <HeroContent />
-    </HomeFilterProvider>
-  )
+  return <HeroContent />
 }
 
 export { Hero }
