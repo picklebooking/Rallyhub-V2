@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 import { Directory } from "./directory"
 import { FinalCta } from "./final-cta"
 import { GamesSection } from "./games-section"
+import { HomeFilterProvider } from "./home-filter-context"
 import { Hero } from "./hero"
 import { HowItWorks } from "./how-it-works"
 import { OpenPlayToday } from "./open-play-today"
@@ -22,15 +23,17 @@ function HomePage() {
         }}
       />
       <main className="site-theme bg-background font-sans text-foreground">
-        <Hero />
-        <OpenPlayToday />
-        <Ticker />
-        <VenuesRail />
-        <Directory />
-        <SlotPreview />
-        <GamesSection />
-        <HowItWorks />
-        <FinalCta />
+        <HomeFilterProvider>
+          <Hero />
+          <OpenPlayToday />
+          <Ticker />
+          <VenuesRail />
+          <Directory />
+          <SlotPreview />
+          <GamesSection />
+          <HowItWorks />
+          <FinalCta />
+        </HomeFilterProvider>
       </main>
       <SiteFooter />
     </>

@@ -8,6 +8,9 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
 
+import { SampleTag } from "./sample-tag"
+import { sampleCityCounts } from "./sample-venues"
+
 function DirectorySkeleton() {
   return (
     <section
@@ -34,10 +37,10 @@ function DirectorySkeleton() {
   )
 }
 
-/** "Browse by city" list. Counts come from the real venue list. */
+/** "Browse by city" list. Counts come from the real venue list, or from labeled samples when there are no real venues. */
 function Directory() {
   const { data, isPending } = usePublicVenues()
-  const rows = useMemo(() => {
+  const real = useMemo(() => {
     const counts = new Map<string, number>()
     for (const v of data?.venues ?? []) {
       if (v.city) counts.set(v.city, (counts.get(v.city) ?? 0) + 1)
@@ -45,32 +48,41 @@ function Directory() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
   }, [data])
   if (isPending) return <DirectorySkeleton />
-  if (rows.length === 0 || !data) return null
+  if (!data) return null
+  const sample = data.venues.length === 0
+  const rows = sample ? sampleCityCounts() : real
+  if (rows.length === 0) return null
 
   return (
-    <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
+    <section
+      aria-labelledby="directory-heading"
+      className="mx-auto max-w-[1280px] px-4 pt-14 md:px-8 md:pt-24"
+    >
       <div className="rounded-[32px] border border-border bg-card p-[clamp(24px,4vw,48px)]">
-        <h2 className="mb-8 max-w-[22ch] font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-          {data.venues.length} {data.venues.length === 1 ? "venue" : "venues"}{" "}
-          across {rows.length} {rows.length === 1 ? "city" : "cities"}
-        </h2>
-        <div className="border-b border-border pb-2.5 text-[13px] font-semibold text-muted-foreground">
-          By city
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h2
+            className="font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+            id="directory-heading"
+          >
+            Browse by city
+          </h2>
+          {sample ? <SampleTag>Sample cities</SampleTag> : null}
         </div>
         <div className="grid gap-x-12 md:grid-cols-2">
           {rows.map(([city, count]) => (
             <Link
-              className="group grid grid-cols-[1fr_auto_24px] items-center gap-3 border-b border-border py-4 transition-[padding] duration-300 ease-out outline-none hover:pl-2.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group grid min-h-14 grid-cols-[1fr_auto_24px] items-center gap-3 border-b border-border py-4 transition-[padding] duration-300 ease-out outline-none hover:pl-2.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
               href={`/venues?q=${encodeURIComponent(city)}`}
               key={city}
             >
               <b className="font-heading text-[19px] font-semibold">{city}</b>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-base text-muted-foreground">
                 {count} {count === 1 ? "venue" : "venues"}
+                {sample ? " (sample)" : ""}
               </span>
               <ArrowRightIcon
                 aria-hidden="true"
-                className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-1"
+                className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
               />
             </Link>
           ))}
