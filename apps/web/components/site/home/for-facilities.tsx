@@ -12,28 +12,28 @@ const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ClockIcon,
     title: "Opening hours per venue",
-    body: "Bookings are checked against them in the venue's own timezone.",
+    body: "Enforced on every booking, in the venue's own timezone.",
   },
   {
     icon: SlidersHorizontalIcon,
-    title: "Booking rules you set",
-    body: "Each venue keeps its own rules, enforced on every booking.",
+    title: "Booking rules per venue",
+    body: "Each venue keeps its own rules, and the product applies them consistently.",
   },
   {
     icon: ShieldCheckIcon,
     title: "Staff roles",
-    body: "Give staff access to the whole business or to one venue.",
+    body: "Staff access can cover the whole business or a single venue.",
   },
   {
     icon: BuildingIcon,
     title: "One business, many venues",
-    body: "Manage every location and its courts from one account.",
+    body: "Locations and their courts sit under one business account.",
   },
 ]
 
 const PREVIEW_ROWS = [
   ["Status", "Active or paused"],
-  ["Opening hours", "Set per day"],
+  ["Opening hours", "Per venue"],
   ["Booking rules", "Per venue"],
   ["Courts", "Open or in maintenance"],
   ["Staff", "Tenant-wide or this venue"],
@@ -48,11 +48,11 @@ function ForFacilities() {
       <div className="grid gap-10 rounded-[28px] bg-ink-band p-6 text-hero-foreground md:rounded-[40px] md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
         <div>
           <h2 className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-            Run your courts on your own rules
+            Built for venues that run their own courts
           </h2>
           <p className="mt-4 max-w-[48ch] text-base text-hero-muted">
-            Owners and staff get real venue tools: rules per venue, opening
-            hours, and roles for your team.
+            Opening hours, booking rules and staff roles are enforced per
+            venue.
           </p>
           <ul className="mt-8 grid gap-5">
             {CAPABILITIES.map(({ icon: Icon, title, body }) => (
@@ -93,9 +93,9 @@ function ForFacilities() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
             <p className="font-heading text-lg font-bold">Venue settings</p>
-            <span className="rounded-full bg-hero-foreground/10 px-3 py-1 text-[11px] font-semibold tracking-[.08em] uppercase">
-              Preview
-            </span>
+            <p className="text-sm text-hero-muted">
+              Preview: settings screen coming soon
+            </p>
           </div>
           <dl>
             {PREVIEW_ROWS.map(([label, value]) => (

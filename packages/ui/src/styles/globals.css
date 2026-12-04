@@ -371,7 +371,6 @@ body:has(.site-theme) {
 @keyframes rh-rise { from { transform: translateY(105%) } }
 @keyframes rh-fade { from { opacity: 0; transform: translateY(12px) } }
 @keyframes rh-slide { to { transform: translateX(-50%) } }
-@keyframes rh-fill { from { width: 0 } to { width: 100% } }
 @keyframes rh-ball {
   0% { transform: translate(-110px, 70px) scale(1); animation-timing-function: ease-out }
   25% { transform: translate(-30px, 180px) scale(1.25); animation-timing-function: ease-in }
@@ -384,9 +383,8 @@ body:has(.site-theme) {
 .rh-slide { animation: rh-slide 40s linear infinite }
 .rh-slide-rev { animation: rh-slide 50s linear infinite reverse }
 .rh-ball { animation: rh-ball 3.6s linear infinite }
-.rh-fill { animation: rh-fill 5s linear forwards }
 @media (prefers-reduced-motion: reduce) {
-  .rh-rise, .rh-fade, .rh-slide, .rh-slide-rev, .rh-ball, .rh-fill { animation: none }
+  .rh-rise, .rh-fade, .rh-slide, .rh-slide-rev, .rh-ball { animation: none }
 }
 @keyframes rh-pop { 0% { transform: scale(.8) } 60% { transform: scale(1.1) } 100% { transform: scale(1) } }
 @keyframes rh-draw { to { stroke-dashoffset: 0 } }
