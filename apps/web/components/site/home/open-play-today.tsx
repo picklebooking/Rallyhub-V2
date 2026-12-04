@@ -1,106 +1,258 @@
 "use client"
 
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { KeyboardEvent } from "react"
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  UserIcon,
+} from "lucide-react"
 
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Button } from "@workspace/ui/components/button"
 
-import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
-import { startsWithinWeek } from "@/lib/open-play/home-query"
+import { SAMPLE_VENUES } from "./sample-venues"
+import { SampleTag } from "./sample-tag"
 
-import { sampleListings } from "./sample-games"
-
-function timeLabel(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  }).format(new Date(iso))
+type SampleGame = {
+  day: string
+  time: string
+  venue: (typeof SAMPLE_VENUES)[number]
+  court: string
+  level: string
+  capacity: number
+  taken: number
 }
 
-function spotsLeft(n: number) {
-  const left = Math.max(n, 0)
-  return `${left} ${left === 1 ? "spot" : "spots"} left`
+/** Sample games for the rail. Venue names and cities come from SAMPLE_VENUES. Not real listings. */
+const SAMPLE_GAMES: readonly SampleGame[] = [
+  {
+    day: "Today",
+    time: "6:30 PM",
+    venue: SAMPLE_VENUES[1]!,
+    court: "Court 1",
+    level: "Intermediate",
+    capacity: 4,
+    taken: 3,
+  },
+  {
+    day: "Today",
+    time: "7:00 PM",
+    venue: SAMPLE_VENUES[0]!,
+    court: "Court 2",
+    level: "All levels",
+    capacity: 4,
+    taken: 2,
+  },
+  {
+    day: "Today",
+    time: "8:00 PM",
+    venue: SAMPLE_VENUES[2]!,
+    court: "Court 3",
+    level: "Beginners",
+    capacity: 8,
+    taken: 5,
+  },
+  {
+    day: "Tomorrow",
+    time: "6:00 AM",
+    venue: SAMPLE_VENUES[3]!,
+    court: "Court 1",
+    level: "All levels",
+    capacity: 4,
+    taken: 1,
+  },
+  {
+    day: "Tomorrow",
+    time: "9:00 AM",
+    venue: SAMPLE_VENUES[1]!,
+    court: "Court 2",
+    level: "Advanced",
+    capacity: 4,
+    taken: 4,
+  },
+]
+
+function GameCard({ game }: { game: SampleGame }) {
+  const left = game.capacity - game.taken
+  const full = left <= 0
+
+  return (
+    <article className="grid gap-3 rounded-[20px] border border-border bg-card p-[18px] text-card-foreground">
+      <p className="text-sm font-semibold text-muted-foreground">{game.day}</p>
+      <b className="text-[34px] leading-none font-extrabold tracking-[-0.03em]">
+        {game.time}
+      </b>
+      <div>
+        <p className="text-[17px] leading-snug font-semibold">
+          {game.venue.name}
+        </p>
+        <p className="text-base text-muted-foreground">
+          {game.venue.city} · {game.court}
+        </p>
+      </div>
+      <div aria-hidden="true" className="flex flex-wrap gap-1">
+        {Array.from({ length: game.capacity }, (_, i) =>
+          i < game.taken ? (
+            <span
+              className="grid size-6 place-items-center rounded-full bg-ball text-ball-foreground ring-1 ring-ball-foreground/35 ring-inset"
+              key={i}
+            >
+              <UserIcon className="size-3.5" />
+            </span>
+          ) : (
+            <span
+              className="grid size-6 place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"
+              key={i}
+            >
+              <PlusIcon className="size-3" />
+            </span>
+          )
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-3">
+        <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap text-primary-soft-foreground">
+          {game.level}
+        </span>
+        {full ? (
+          <span className="font-semibold text-muted-foreground">
+            Full
+            <span className="sr-only">, all {game.capacity} seats taken</span>
+          </span>
+        ) : (
+          <span className="font-semibold text-ok">
+            {left} {left === 1 ? "spot" : "spots"} left
+            <span className="sr-only">
+              , {game.taken} of {game.capacity} seats taken
+            </span>
+          </span>
+        )}
+      </div>
+      <Button
+        asChild
+        className="min-h-11 rounded-full text-[15px]"
+        variant={full ? "outline" : "default"}
+      >
+        <Link href="/open-play">{full ? "View game" : "Join"}</Link>
+      </Button>
+    </article>
+  )
 }
 
-/** Dark strip of the next Open Play games. Real listings when there are any, otherwise labeled samples. */
-function OpenPlayTodaySkeleton() {
+/** Horizontal scroll-snap rail of sample Open Play games. */
+function OpenPlayToday() {
+  const railRef = useRef<HTMLDivElement>(null)
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(true)
+
+  const update = useCallback(() => {
+    const rail = railRef.current
+    if (!rail) return
+    setCanPrev(rail.scrollLeft > 1)
+    setCanNext(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1)
+  }, [])
+
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(rail)
+    return () => observer.disconnect()
+  }, [update])
+
+  function scrollRail(direction: -1 | 1) {
+    const rail = railRef.current
+    if (!rail) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    rail.scrollBy({
+      left: direction * rail.clientWidth * 0.8,
+      behavior: reduce ? "auto" : "smooth",
+    })
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+    event.preventDefault()
+    scrollRail(event.key === "ArrowRight" ? 1 : -1)
+  }
+
   return (
     <section
-      aria-busy="true"
-      aria-label="Loading open play games"
-      className="mx-auto max-w-[1280px] px-4 pt-6 md:px-8"
-      role="status"
+      aria-labelledby="open-play-heading"
+      className="bg-muted py-12 md:py-20"
+      id="games"
     >
-      <div className="rounded-[28px] bg-ink-band px-[clamp(18px,3vw,32px)] pt-[22px] pb-6 text-hero-foreground">
-        <Skeleton className="h-4 w-44 rounded-lg bg-hero-foreground/15" />
-        <div className="mt-6 flex gap-6 overflow-hidden">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div className="grid min-w-[170px] flex-1 gap-2" key={i}>
-              <Skeleton className="h-7 w-20 rounded-lg bg-hero-foreground/15" />
-              <Skeleton className="h-4 w-32 rounded-lg bg-hero-foreground/15" />
-              <Skeleton className="h-3.5 w-24 rounded-lg bg-hero-foreground/15" />
+      <div className="mx-auto max-w-[1280px] px-4 md:px-8">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2
+              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+              id="open-play-heading"
+            >
+              Games with a seat for you
+            </h2>
+            <p className="mt-2.5 max-w-[44ch] text-base text-muted-foreground">
+              Join with one tap. Leave any time before the host closes the
+              roster.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SampleTag>Sample games</SampleTag>
+            <div className="hidden gap-2 md:flex">
+              <Button
+                aria-label="Previous games"
+                className="size-11 rounded-[14px]"
+                disabled={!canPrev}
+                onClick={() => scrollRail(-1)}
+                size="icon"
+                type="button"
+                variant="outline"
+              >
+                <ChevronLeftIcon aria-hidden="true" className="size-5" />
+              </Button>
+              <Button
+                aria-label="Next games"
+                className="size-11 rounded-[14px]"
+                disabled={!canNext}
+                onClick={() => scrollRail(1)}
+                size="icon"
+                type="button"
+                variant="outline"
+              >
+                <ChevronRightIcon aria-hidden="true" className="size-5" />
+              </Button>
             </div>
+          </div>
+        </div>
+        <div
+          aria-label="Open Play games"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pt-1 pb-4 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 min-[1344px]:mx-0 min-[1344px]:scroll-px-0 min-[1344px]:px-0 md:-mx-8 md:scroll-px-8 md:px-8 [&>*]:shrink-0 [&>*]:basis-[min(82%,320px)] [&>*]:snap-start"
+          onKeyDown={onKeyDown}
+          onScroll={update}
+          ref={railRef}
+          role="region"
+          tabIndex={0}
+        >
+          {SAMPLE_GAMES.map((game) => (
+            <GameCard
+              game={game}
+              key={`${game.day}-${game.time}-${game.venue.name}`}
+            />
           ))}
         </div>
-      </div>
-    </section>
-  )
-}
-
-function OpenPlayToday() {
-  const { data, isPending, from } = useHomeOpenPlay()
-  const real = (data?.items ?? []).filter((game) =>
-    startsWithinWeek(game.startsAt, from)
-  )
-  const sample = !isPending && real.length === 0
-  const items = sample ? sampleListings() : real
-  if (isPending) return <OpenPlayTodaySkeleton />
-  if (items.length === 0) return null
-
-  return (
-    <section className="mx-auto max-w-[1280px] px-4 pt-6 md:px-8">
-      <div className="rounded-[28px] bg-ink-band px-[clamp(18px,3vw,32px)] pt-[22px] pb-2 text-hero-foreground">
-        <div className="flex items-center justify-between gap-3 text-xs font-semibold tracking-[.1em]">
-          <span className="inline-flex items-center gap-2.5">
-            <i className="size-2.5 rounded-full bg-ball" />
-            OPEN PLAY THIS WEEK
-            {sample ? (
-              <span className="rounded-full border border-current px-2.5 py-0.5 text-[10px] opacity-70">
-                SAMPLE
-              </span>
-            ) : null}
-          </span>
-          <Link
-            className="inline-flex items-center gap-1 opacity-80 transition-opacity hover:opacity-100"
-            href="/open-play"
-          >
-            See all
+        <Button
+          asChild
+          className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
+          variant="outline"
+        >
+          <Link href="/open-play">
+            Browse all games
             <ArrowRightIcon aria-hidden="true" className="size-4" />
           </Link>
-        </div>
-        <div className="mt-4 flex overflow-x-auto [scrollbar-width:none]">
-          {items.map((g) => (
-            <Link
-              className="grid min-w-[190px] flex-1 gap-0.5 border-l border-hero-foreground/20 px-5 pt-4 pb-5 transition-colors duration-300 first:border-l-0 first:pl-0 hover:bg-hero-foreground/10"
-              href={sample ? "/open-play" : `/venues/${g.venue.slug}`}
-              key={g.id}
-            >
-              <b className="font-heading text-2xl font-bold">
-                {timeLabel(g.startsAt, g.venue.timezone)}
-              </b>
-              <span className="truncate font-semibold">{g.venue.name}</span>
-              <small className="text-[13px] opacity-65">
-                {[
-                  g.venue.city,
-                  g.isFull ? "Full" : spotsLeft(g.capacity - g.confirmedSeats),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
-            </Link>
-          ))}
-        </div>
+        </Button>
       </div>
     </section>
   )
