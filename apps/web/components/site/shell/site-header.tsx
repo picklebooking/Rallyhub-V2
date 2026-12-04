@@ -108,8 +108,9 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
     )
   }
 
+  // `contents` lets the sticky <header> stick for the whole page, not just its own wrapper.
   return (
-    <div className="site-theme bg-background text-foreground font-sans">
+    <div className="site-theme bg-background text-foreground contents font-sans">
       {announcement && !announcementDismissed ? (
         <div className="bg-ball text-ball-foreground flex items-center text-sm font-semibold">
           <Link
