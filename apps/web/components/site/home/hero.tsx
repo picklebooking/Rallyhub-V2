@@ -101,13 +101,6 @@ function HeroContent() {
                 value={query}
               />
             </label>
-            <Button
-              className="min-h-[52px] w-full rounded-full text-base lg:order-2 lg:w-auto lg:px-7"
-              type="submit"
-            >
-              <SearchIcon aria-hidden="true" />
-              Find courts
-            </Button>
             <div
               aria-label="When"
               className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pb-0.5 [scrollbar-width:none] lg:order-3 lg:col-span-full lg:mx-0 lg:px-1 lg:pb-1 [&::-webkit-scrollbar]:hidden"
@@ -130,7 +123,23 @@ function HeroContent() {
                 </button>
               ))}
             </div>
+            <Button
+              className="min-h-[52px] w-full rounded-full text-base lg:order-2 lg:w-auto lg:px-7"
+              type="submit"
+            >
+              <SearchIcon aria-hidden="true" />
+              Find courts
+            </Button>
           </form>
+          <p
+            aria-live="polite"
+            className="mt-3 text-sm text-hero-muted"
+            role="status"
+          >
+            Preview only. In the app,{" "}
+            {(days[selectedDay] ?? "today").toLowerCase()} filters the venue
+            list; search currently opens all courts.
+          </p>
 
           <div
             aria-label="Court filters"
