@@ -80,7 +80,7 @@ function HeroContent() {
           </p>
 
           <form
-            className="mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-[0_18px_40px_-18px_rgb(5_10_40/0.6)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+            className="mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-lg lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
             onSubmit={onSubmit}
             role="search"
           >
@@ -110,7 +110,7 @@ function HeroContent() {
                 <button
                   aria-pressed={selectedDay === index}
                   className={cn(
-                    "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
                     selectedDay === index
                       ? "border-ink bg-ink text-ink-foreground"
                       : "border-border bg-card hover:bg-muted"

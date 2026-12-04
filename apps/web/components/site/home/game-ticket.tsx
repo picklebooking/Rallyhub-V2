@@ -69,7 +69,7 @@ function GameTicket() {
   return (
     <article
       aria-label="Sample Open Play game"
-      className="self-start rounded-[28px] bg-card p-3.5 text-card-foreground shadow-[0_24px_48px_-24px_rgb(5_10_40/0.55)]"
+      className="self-start rounded-[28px] bg-card p-3.5 text-card-foreground shadow-xl"
     >
       <div className="aspect-[44/20] overflow-hidden rounded-[18px] bg-primary">
         <CourtFromAbove />
@@ -90,31 +90,33 @@ function GameTicket() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            aria-label="2 of 4 seats taken"
-            className="flex items-center gap-1.5"
-            role="img"
-          >
-            {SEATS.map((taken, i) => (
-              <span
-                className={
-                  taken
-                    ? "grid size-[30px] place-items-center rounded-full bg-ball text-ball-foreground shadow-[inset_0_0_0_1.5px_rgb(20_22_0/0.35)]"
-                    : "grid size-[30px] place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"
-                }
-                key={i}
-              >
-                {taken ? (
-                  <UserIcon aria-hidden="true" className="size-4" />
-                ) : (
-                  <PlusIcon aria-hidden="true" className="size-4" />
-                )}
-              </span>
-            ))}
+          <div className="flex items-center gap-1.5">
+            <div
+              aria-label="2 of 4 seats taken"
+              className="flex items-center gap-1.5"
+              role="img"
+            >
+              {SEATS.map((taken, i) => (
+                <span
+                  className={
+                    taken
+                      ? "grid size-[30px] place-items-center rounded-full bg-ball text-ball-foreground ring-[1.5px] ring-ball-foreground/35 ring-inset"
+                      : "grid size-[30px] place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"
+                  }
+                  key={i}
+                >
+                  {taken ? (
+                    <UserIcon aria-hidden="true" className="size-4" />
+                  ) : (
+                    <PlusIcon aria-hidden="true" className="size-4" />
+                  )}
+                </span>
+              ))}
+            </div>
             <span className="ml-1.5 font-semibold text-ok">2 spots left</span>
           </div>
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
             href="/open-play"
           >
             Join game
