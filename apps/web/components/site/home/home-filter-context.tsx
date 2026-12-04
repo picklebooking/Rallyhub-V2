@@ -73,7 +73,7 @@ function HomeFilterProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/** Throws outside a HomeFilterProvider. Use `useOptionalHomeFilters` when the provider may be absent. */
+/** Throws outside a HomeFilterProvider. */
 function useHomeFilters(): HomeFilterValue {
   const value = useContext(HomeFilterContext)
   if (!value) {
@@ -82,13 +82,8 @@ function useHomeFilters(): HomeFilterValue {
   return value
 }
 
-function useOptionalHomeFilters(): HomeFilterValue | null {
-  return useContext(HomeFilterContext)
-}
-
 export {
   HomeFilterProvider,
   useHomeFilters,
-  useOptionalHomeFilters,
   type HomeFilterValue,
 }

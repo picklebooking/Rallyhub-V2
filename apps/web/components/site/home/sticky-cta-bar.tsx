@@ -48,15 +48,13 @@ function StickyCtaBar() {
     <section
       aria-label="Quick booking"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg transition-transform duration-300 md:hidden motion-reduce:transition-none",
+        "sticky-cta-bar fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg transition-[transform,visibility] duration-300 md:hidden motion-reduce:transition-none",
         visible ? "translate-y-0" : "invisible translate-y-full"
       )}
     >
       <div className="mx-auto flex max-w-[480px] items-center justify-between gap-3">
         <p
-          aria-live="polite"
           className="min-w-0 font-sans text-base leading-tight font-semibold"
-          role="status"
         >
           <span className="block truncate tabular-nums">{summary}</span>
           <span className="block truncate text-sm font-normal text-muted-foreground">

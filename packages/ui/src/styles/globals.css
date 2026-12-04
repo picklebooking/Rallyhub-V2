@@ -370,7 +370,6 @@ body:has(.site-theme) {
 /* Storefront motion (ported from the approved prototype) */
 @keyframes rh-rise { from { transform: translateY(105%) } }
 @keyframes rh-fade { from { opacity: 0; transform: translateY(12px) } }
-@keyframes rh-slide { to { transform: translateX(-50%) } }
 @keyframes rh-ball {
   0% { transform: translate(-110px, 70px) scale(1); animation-timing-function: ease-out }
   25% { transform: translate(-30px, 180px) scale(1.25); animation-timing-function: ease-in }
@@ -380,11 +379,13 @@ body:has(.site-theme) {
 }
 .rh-rise { animation: rh-rise .9s cubic-bezier(.22, 1, .36, 1) both }
 .rh-fade { animation: rh-fade .9s cubic-bezier(.22, 1, .36, 1) both }
-.rh-slide { animation: rh-slide 40s linear infinite }
-.rh-slide-rev { animation: rh-slide 50s linear infinite reverse }
 .rh-ball { animation: rh-ball 3.6s linear infinite }
 @media (prefers-reduced-motion: reduce) {
-  .rh-rise, .rh-fade, .rh-slide, .rh-slide-rev, .rh-ball { animation: none }
+  .rh-rise, .rh-fade, .rh-ball { animation: none }
+}
+/* Keep focused elements clear of the phone-only sticky bar on the landing page. */
+@media (max-width: 767px) {
+  html:has(.sticky-cta-bar) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)) }
 }
 @keyframes rh-pop { 0% { transform: scale(.8) } 60% { transform: scale(1.1) } 100% { transform: scale(1) } }
 @keyframes rh-draw { to { stroke-dashoffset: 0 } }
