@@ -131,14 +131,8 @@ function HeroContent() {
               Find courts
             </Button>
           </form>
-          <p
-            aria-live="polite"
-            className="mt-3 text-sm text-hero-muted"
-            role="status"
-          >
-            Preview only. In the app,{" "}
-            {(days[selectedDay] ?? "today").toLowerCase()} filters the venue
-            list; search currently opens all courts.
+          <p className="mt-3 text-sm text-hero-muted">
+            Day chips are a preview. They don&apos;t filter results yet.
           </p>
 
           <div
