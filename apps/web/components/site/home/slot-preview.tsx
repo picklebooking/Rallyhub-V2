@@ -1,187 +1,388 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  LinkIcon,
+  MinusIcon,
+  PlusIcon,
+  UserIcon,
+} from "lucide-react"
 
+import { Button } from "@workspace/ui/components/button"
+import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { SampleTag } from "./sample-tag"
+import { SAMPLE_VENUES } from "./sample-venues"
+import {
+  MAX_SPOTS,
+  MIN_SPOTS,
+  SlotSelectionProvider,
+  samplePrice,
+  useOptionalSlotSelection,
+  useSlotSelection,
+} from "./slot-selection-context"
 
+const VENUE = SAMPLE_VENUES[0]!
 const COURTS = [
   { name: "Court 1", kind: "Indoor" },
   { name: "Court 2", kind: "Indoor" },
   { name: "Court 3", kind: "Covered" },
   { name: "Court 4", kind: "Covered" },
 ]
-const HOURS = [6, 7, 8, 17, 18, 19]
-const DAY = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const HOURS = [6, 7, 8, 9, 16, 17, 18, 19, 20, 21]
+const DAY_COUNT = 9
+const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const MONTH = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+]
 
 const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`
-const price = (h: number) => (h >= 17 ? 400 : 300)
-const booked = (day: number, court: number, hour: number) => (day * 7 + court * 3 + hour) % 5 === 0
+/** Made-up availability so the grid shows booked hours. */
+const isBooked = (day: number, court: number, hour: number) =>
+  (day * 7 + court * 3 + hour) % 5 === 0
 
-/** Interactive preview of the booking grid with made-up availability. Nothing is sent anywhere. */
-function SlotPreview() {
-  const [day, setDay] = useState(0)
-  const [picked, setPicked] = useState<Set<string>>(new Set())
-  const [openPlay, setOpenPlay] = useState(false)
-  const days = useMemo(
-    () =>
-      Array.from({ length: 9 }, (_, i) => {
-        const d = new Date()
-        d.setDate(d.getDate() + i)
-        return d
-      }),
-    []
+const subscribeNever = () => () => {}
+/** Today's date as a stable string. Empty on the server so hydration matches. */
+const todaySnapshot = () => new Date().toDateString()
+
+type DayInfo = { weekday: string; date: number; month: string }
+
+function useDays(): DayInfo[] {
+  const today = useSyncExternalStore(subscribeNever, todaySnapshot, () => "")
+  if (!today) return []
+  const start = new Date(today)
+  return Array.from({ length: DAY_COUNT }, (_, i) => {
+    const d = new Date(start)
+    d.setDate(start.getDate() + i)
+    return {
+      weekday: WEEKDAY[d.getDay()]!,
+      date: d.getDate(),
+      month: MONTH[d.getMonth()]!,
+    }
+  })
+}
+
+function SeatRow({ spots }: { spots: number }) {
+  return (
+    <div aria-hidden="true" className="flex flex-wrap items-center gap-1.5">
+      <span className="rh-seat grid size-8 place-items-center rounded-full bg-ball text-ball-foreground">
+        <UserIcon className="size-4" />
+      </span>
+      {Array.from({ length: spots }, (_, i) => (
+        <span
+          className="rh-seat grid size-8 place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"
+          key={i}
+          style={{ animationDelay: `${(i + 1) * 70}ms` }}
+        >
+          <PlusIcon className="size-4" />
+        </span>
+      ))}
+    </div>
   )
-  const total = [...picked].reduce((sum, k) => sum + price(Number(k.split("-")[1])), 0)
-  const d = days[day]!
+}
 
-  function pickDay(i: number) {
-    setDay(i)
-    setPicked(new Set())
-  }
-  function toggle(key: string) {
-    setPicked((prev) => {
-      const next = new Set(prev)
-      if (!next.delete(key)) next.add(key)
-      return next
-    })
-  }
+function SlotPreviewContent() {
+  const [day, setDay] = useState(0)
+  const [court, setCourt] = useState(1)
+  const days = useDays()
+  const {
+    hours,
+    totalPhp,
+    openPlay,
+    spots,
+    picked,
+    toggleHour,
+    clearHours,
+    setOpenPlay,
+    setSpots,
+  } = useSlotSelection()
+
+  const current = days[day]
+  const dayName =
+    day === 0
+      ? "Today"
+      : current
+        ? `${current.weekday}, ${current.month} ${current.date}`
+        : ""
+  const courtNames = [
+    ...new Set([...picked].map((k) => COURTS[Number(k.split("-")[0])]!.name)),
+  ]
+  const status =
+    hours === 0
+      ? "Tap an open hour to start."
+      : `${hours} ${hours === 1 ? "hour" : "hours"} on ${courtNames.join(", ")}${dayName ? ` · ${dayName}` : ""}${
+          openPlay
+            ? ` · ${spots} ${spots === 1 ? "spot" : "spots"} open to players`
+            : ""
+        }`
 
   return (
-    <section className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
-      <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
-        <h2 className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-          Pick a slot. Done in two taps.
+    <section
+      aria-labelledby="slot-preview-heading"
+      className="mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28"
+      id="book"
+    >
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <h2
+          className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+          id="slot-preview-heading"
+        >
+          Pick a slot, then open the game
         </h2>
         <div className="grid gap-3">
-          <SampleTag>Interactive preview</SampleTag>
-          <p className="max-w-[44ch] text-muted-foreground">
-            Choose a day, tap the hours you want, and turn on Open Play to share
-            the spare spots.
+          <SampleTag>{`Interactive preview · ${VENUE.name}`}</SampleTag>
+          <p className="max-w-[44ch] text-base text-muted-foreground">
+            Choose a day and the hours you want. Turn on Open Play and the spare
+            spots fill while you get ready.
           </p>
         </div>
       </div>
-      <div className="grid gap-8 rounded-[32px] border border-border bg-card p-[clamp(20px,3vw,36px)] lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <h3 className="font-heading text-lg font-semibold">
-              {DAY[d.getDay()]}, {MONTH[d.getMonth()]} {d.getDate()}
-            </h3>
-            {day === 0 ? (
-              <span className="rounded-full bg-ink px-3 py-0.5 text-xs font-semibold text-ink-foreground">
-                Today
-              </span>
-            ) : null}
-          </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Day">
-            {days.map((dd, i) => (
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="grid min-w-0 gap-4 rounded-[28px] border border-border bg-card p-4 md:p-7">
+          <div
+            aria-label="Day"
+            className="-mx-1 flex snap-x snap-proximity gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
+            role="group"
+          >
+            {days.length === 0 ? <div className="h-[68px]" /> : null}
+            {days.map((d, i) => (
               <button
+                aria-label={`${i === 0 ? "Today, " : ""}${d.weekday} ${d.month} ${d.date}`}
                 aria-pressed={i === day}
                 className={cn(
-                  "grid min-w-16 shrink-0 gap-0.5 rounded-2xl border border-border px-3 py-2.5 text-center outline-none transition-[transform,background-color] duration-300 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0",
-                  i === day && "border-ink bg-ink text-ink-foreground"
+                  "grid min-h-[68px] w-16 shrink-0 snap-start place-content-center gap-0.5 rounded-[18px] border border-border bg-card text-center transition-colors duration-200 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                  i === day &&
+                    "border-ink bg-ink text-ink-foreground hover:border-ink"
                 )}
                 key={i}
-                onClick={() => pickDay(i)}
+                onClick={() => {
+                  setDay(i)
+                  clearHours()
+                }}
                 type="button"
               >
-                <small className="text-[11px] tracking-wide opacity-70">
-                  {i === 0 ? "TODAY" : DAY[dd.getDay()]}
+                <small
+                  className={cn(
+                    "text-[13px] font-medium",
+                    i === day ? "opacity-80" : "text-muted-foreground"
+                  )}
+                >
+                  {i === 0 ? "Today" : d.weekday}
                 </small>
-                <b className="font-heading text-xl font-bold">{dd.getDate()}</b>
+                <b className="font-heading text-[22px] leading-none font-bold">
+                  {d.date}
+                </b>
               </button>
             ))}
           </div>
-          <div className="mt-6 overflow-x-auto">
-            <div className="grid min-w-[560px] grid-cols-[64px_repeat(4,1fr)] items-center gap-2">
-              <span />
-              {COURTS.map((c) => (
-                <div className="text-center" key={c.name}>
-                  <b className="block text-sm">{c.name}</b>
-                  <small className="text-xs text-muted-foreground">{c.kind}</small>
-                </div>
-              ))}
-              {HOURS.map((h) => (
-                <div className="contents" key={h}>
-                  <div className="text-sm">
-                    <b className="block font-semibold">{hourLabel(h)}</b>
-                    <small className="text-xs text-muted-foreground">₱{price(h)}</small>
-                  </div>
-                  {COURTS.map((c, ci) => {
-                    const key = `${ci}-${h}`
-                    const isBooked = booked(day, ci, h)
-                    const on = picked.has(key)
-                    return (
-                      <button
-                        aria-label={`${c.name} ${hourLabel(h)}${isBooked ? ", booked" : ""}`}
-                        aria-pressed={on}
-                        className={cn(
-                          "h-11 rounded-xl border border-border text-xs font-medium outline-none transition-[transform,background-color,border-color] duration-300 focus-visible:ring-3 focus-visible:ring-ring/50",
-                          isBooked
-                            ? "cursor-not-allowed border-transparent bg-muted text-muted-foreground"
-                            : "bg-background hover:scale-[1.06] hover:border-primary active:scale-95",
-                          on && "border-primary bg-primary text-primary-foreground"
-                        )}
-                        disabled={isBooked}
-                        key={key}
-                        onClick={() => toggle(key)}
-                        type="button"
-                      >
-                        {isBooked ? "Booked" : on ? "✓" : ""}
-                      </button>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
+
+          <div
+            aria-label="Court"
+            className="flex gap-1.5 overflow-x-auto rounded-[18px] bg-muted p-1 [scrollbar-width:none]"
+            role="group"
+          >
+            {COURTS.map((c, i) => (
+              <button
+                aria-pressed={i === court}
+                className={cn(
+                  "grid min-h-12 flex-1 shrink-0 place-content-center rounded-[14px] px-3.5 text-[15px] leading-tight font-semibold whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                  i === court ? "bg-card shadow-sm" : "hover:bg-card/60"
+                )}
+                key={c.name}
+                onClick={() => setCourt(i)}
+                type="button"
+              >
+                {c.name}
+                <small className="text-[13px] font-normal text-muted-foreground">
+                  {c.kind}
+                </small>
+              </button>
+            ))}
+          </div>
+
+          <div
+            aria-label="Hours"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5"
+            role="group"
+          >
+            {HOURS.map((h) => {
+              const booked = isBooked(day, court, h)
+              const key = `${court}-${h}`
+              const on = picked.has(key)
+              return (
+                <button
+                  aria-label={`${COURTS[court]!.name}, ${hourLabel(h)}, ${booked ? "booked" : `₱${samplePrice(h)}`}`}
+                  aria-pressed={on}
+                  className={cn(
+                    "flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3.5 text-left font-semibold transition-colors duration-200 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                    booked &&
+                      "cursor-not-allowed border-transparent bg-muted text-muted-foreground hover:border-transparent",
+                    on &&
+                      "border-primary bg-primary text-primary-foreground hover:border-primary"
+                  )}
+                  disabled={booked}
+                  key={h}
+                  onClick={() => toggleHour(key)}
+                  type="button"
+                >
+                  <b className={cn(booked && "font-medium line-through")}>
+                    {hourLabel(h)}
+                  </b>
+                  <span
+                    className={cn(
+                      "text-sm font-medium whitespace-nowrap",
+                      on ? "text-primary-foreground" : "text-muted-foreground"
+                    )}
+                  >
+                    {booked ? "Booked" : on ? "Added" : `₱${samplePrice(h)}`}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
-        <aside className="grid content-start gap-5 rounded-3xl bg-muted p-6 lg:self-start">
-          <SampleTag>Sample venue</SampleTag>
-          <h3 className="font-heading text-2xl font-bold">Your booking</h3>
-          <p aria-live="polite" className="min-h-[60px] text-sm text-muted-foreground" role="status">
-            {picked.size === 0
-              ? "No hours selected yet. Tap an open slot to start."
-              : `${picked.size} hour${picked.size === 1 ? "" : "s"} selected`}
-          </p>
-          <button
-            aria-checked={openPlay}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            onClick={() => setOpenPlay((v) => !v)}
-            role="switch"
-            type="button"
-          >
-            <span>
-              <b className="block text-sm">Open Play</b>
-              <small className="text-xs text-muted-foreground">Let others fill spare spots</small>
-            </span>
-            <span className={cn("relative h-6 w-11 rounded-full bg-border transition-colors duration-300", openPlay && "bg-primary")}>
-              <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-card shadow transition-transform duration-300", openPlay && "translate-x-5")} />
-            </span>
-          </button>
-          <div className="flex items-baseline justify-between border-t border-dashed border-border pt-4">
-            <span className="text-sm tracking-wide text-muted-foreground uppercase">Total</span>
-            <b className="font-heading text-[32px] font-bold tabular-nums">₱{total}</b>
+
+        <aside
+          aria-labelledby="slot-summary-heading"
+          className="grid content-start gap-4 rounded-[28px] bg-muted p-5 md:p-6 lg:sticky lg:top-24"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3
+              className="font-heading text-[22px] font-bold"
+              id="slot-summary-heading"
+            >
+              Your booking
+            </h3>
+            <SampleTag>Sample prices</SampleTag>
           </div>
-          <Link
-            aria-disabled={picked.size === 0}
-            className={cn(
-              "group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground outline-none transition-opacity focus-visible:ring-3 focus-visible:ring-ring/50",
-              picked.size === 0 && "pointer-events-none opacity-40"
-            )}
-            href="/venues"
-            tabIndex={picked.size === 0 ? -1 : 0}
+          <p
+            aria-live="polite"
+            className="min-h-12 text-base text-muted-foreground"
+            role="status"
           >
-            Continue
-            <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
+            {status}
+          </p>
+
+          <label
+            className="flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-[18px] border border-border bg-card px-4 py-3"
+            htmlFor="open-play-switch"
+          >
+            <span className="grid">
+              <b className="font-semibold">Open Play</b>
+              <small className="text-sm text-muted-foreground">
+                Let other players fill your spare spots
+              </small>
+            </span>
+            <Switch
+              checked={openPlay}
+              id="open-play-switch"
+              onCheckedChange={setOpenPlay}
+            />
+          </label>
+
+          {openPlay ? (
+            <div className="grid gap-3 px-1">
+              <div className="flex items-center justify-between gap-3">
+                <span className="grid">
+                  <b className="font-semibold">Spots to share</b>
+                  <small className="text-sm text-muted-foreground">
+                    You plus players who join
+                  </small>
+                </span>
+                <div className="flex items-center gap-1">
+                  <Button
+                    aria-label="Fewer spots"
+                    className="size-11 rounded-full"
+                    disabled={spots <= MIN_SPOTS}
+                    onClick={() => setSpots(spots - 1)}
+                    size="icon"
+                    type="button"
+                    variant="outline"
+                  >
+                    <MinusIcon />
+                  </Button>
+                  <output className="w-8 text-center font-heading text-xl font-bold tabular-nums">
+                    {spots}
+                  </output>
+                  <Button
+                    aria-label="More spots"
+                    className="size-11 rounded-full"
+                    disabled={spots >= MAX_SPOTS}
+                    onClick={() => setSpots(spots + 1)}
+                    size="icon"
+                    type="button"
+                    variant="outline"
+                  >
+                    <PlusIcon />
+                  </Button>
+                </div>
+              </div>
+              <SeatRow spots={spots} />
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <LinkIcon aria-hidden="true" className="size-4 shrink-0" />
+                Listed in Open Play, with a join link to share.
+              </p>
+            </div>
+          ) : null}
+
+          <div className="flex items-baseline justify-between border-t border-dashed border-border pt-4">
+            <span className="text-base text-muted-foreground">Total</span>
+            <b className="font-heading text-[32px] font-bold tabular-nums">
+              ₱{totalPhp}
+            </b>
+          </div>
+          {hours === 0 ? (
+            <Button
+              className="min-h-12 rounded-full text-base"
+              disabled
+              type="button"
+            >
+              Continue
+              <ArrowRightIcon />
+            </Button>
+          ) : (
+            <Button asChild className="min-h-12 rounded-full text-base">
+              <Link href="/venues">
+                Continue
+                <ArrowRightIcon />
+              </Link>
+            </Button>
+          )}
+          <p className="text-sm text-muted-foreground">
+            Pay the venue directly. The venue confirms your booking.
+          </p>
         </aside>
       </div>
     </section>
+  )
+}
+
+/**
+ * Interactive preview of the booking grid with made-up availability. Nothing is sent anywhere.
+ * Uses a page-level SlotSelectionProvider when one wraps it, otherwise provides its own.
+ */
+function SlotPreview() {
+  const parent = useOptionalSlotSelection()
+  return parent ? (
+    <SlotPreviewContent />
+  ) : (
+    <SlotSelectionProvider>
+      <SlotPreviewContent />
+    </SlotSelectionProvider>
   )
 }
 
