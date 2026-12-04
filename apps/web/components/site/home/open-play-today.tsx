@@ -11,10 +11,31 @@ import {
   UserIcon,
 } from "lucide-react"
 
+import type { OpenPlayListing } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+
+import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
+import { startsWithinWeek } from "@/lib/open-play/home-query"
 
 import { SAMPLE_VENUES } from "./sample-venues"
 import { SampleTag } from "./sample-tag"
+
+const MAX_DOTS = 8
+
+type RailGame = {
+  key: string
+  day: string
+  time: string
+  venueName: string
+  city: string | null
+  court: string
+  /** Only sample games carry a level; real listings have none. */
+  level?: string
+  capacity: number
+  taken: number
+  href: string
+}
 
 type SampleGame = {
   day: string
@@ -75,9 +96,10 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
   },
 ]
 
-function GameCard({ game }: { game: SampleGame }) {
-  const left = game.capacity - game.taken
-  const full = left <= 0
+function GameCard({ game }: { game: RailGame }) {
+  const left = Math.max(game.capacity - game.taken, 0)
+  const full = left === 0
+  const dots = Math.min(game.capacity, MAX_DOTS)
 
   return (
     <article className="grid gap-3 rounded-[20px] border border-border bg-card p-[18px] text-card-foreground">
@@ -87,15 +109,15 @@ function GameCard({ game }: { game: SampleGame }) {
       </b>
       <div>
         <p className="text-[17px] leading-snug font-semibold">
-          {game.venue.name}
+          {game.venueName}
         </p>
         <p className="text-base text-muted-foreground">
-          {game.venue.city} · {game.court}
+          {[game.city, game.court].filter(Boolean).join(" · ")}
         </p>
       </div>
       <div aria-hidden="true" className="flex flex-wrap gap-1">
-        {Array.from({ length: game.capacity }, (_, i) =>
-          i < game.taken ? (
+        {Array.from({ length: dots }, (_, i) =>
+          i < Math.min(game.taken, dots) ? (
             <span
               className="grid size-6 place-items-center rounded-full bg-ball text-ball-foreground ring-1 ring-ball-foreground/35 ring-inset"
               key={i}
@@ -111,11 +133,22 @@ function GameCard({ game }: { game: SampleGame }) {
             </span>
           )
         )}
+        {game.capacity > MAX_DOTS ? (
+          <span className="ml-1 text-[13px] font-semibold text-muted-foreground">
+            {game.taken}/{game.capacity}
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-3">
-        <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap text-primary-soft-foreground">
-          {game.level}
-        </span>
+        {game.level ? (
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap text-primary-soft-foreground">
+            {game.level}
+          </span>
+        ) : (
+          <span className="text-[13px] text-muted-foreground">
+            {game.taken} of {game.capacity} seats
+          </span>
+        )}
         {full ? (
           <span className="font-semibold text-muted-foreground">
             Full
@@ -135,14 +168,83 @@ function GameCard({ game }: { game: SampleGame }) {
         className="min-h-11 rounded-full text-[15px]"
         variant={full ? "outline" : "default"}
       >
-        <Link href="/open-play">{full ? "View game" : "Join"}</Link>
+        <Link href={game.href}>{full ? "View game" : "Join"}</Link>
       </Button>
     </article>
   )
 }
 
-/** Horizontal scroll-snap rail of sample Open Play games. */
+const SAMPLE_RAIL: readonly RailGame[] = SAMPLE_GAMES.map((g) => ({
+  key: `sample-${g.day}-${g.time}-${g.venue.name}`,
+  day: g.day,
+  time: g.time,
+  venueName: g.venue.name,
+  city: g.venue.city,
+  court: g.court,
+  level: g.level,
+  capacity: g.capacity,
+  taken: g.taken,
+  href: "/open-play",
+}))
+
+function formatPart(
+  iso: string,
+  timeZone: string,
+  options: Intl.DateTimeFormatOptions
+) {
+  return new Intl.DateTimeFormat(undefined, { ...options, timeZone }).format(
+    new Date(iso)
+  )
+}
+
+function toRailGame(listing: OpenPlayListing): RailGame {
+  const { startsAt, venue } = listing
+  return {
+    key: listing.id,
+    day: formatPart(startsAt, venue.timezone, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }),
+    time: formatPart(startsAt, venue.timezone, {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+    venueName: venue.name,
+    city: venue.city,
+    court: listing.court.name,
+    capacity: listing.capacity,
+    taken: listing.isFull ? listing.capacity : listing.confirmedSeats,
+    href: `/venues/${venue.slug}`,
+  }
+}
+
+function RailSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading Open Play games"
+      className="flex gap-3.5 overflow-hidden pt-1 pb-4"
+      role="status"
+    >
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton
+          className="h-[300px] shrink-0 basis-[min(82%,320px)] rounded-[20px]"
+          key={i}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** Horizontal scroll-snap rail of Open Play games: real listings, or labeled samples when there are none. */
 function OpenPlayToday() {
+  const { data, isPending, from } = useHomeOpenPlay()
+  const real = (data?.items ?? []).filter((game) =>
+    startsWithinWeek(game.startsAt, from)
+  )
+  const sample = !isPending && real.length === 0
+  const games: readonly RailGame[] = sample ? SAMPLE_RAIL : real.map(toRailGame)
   const railRef = useRef<HTMLDivElement>(null)
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(true)
@@ -161,7 +263,7 @@ function OpenPlayToday() {
     const observer = new ResizeObserver(update)
     observer.observe(rail)
     return () => observer.disconnect()
-  }, [update])
+  }, [update, isPending, games.length])
 
   function scrollRail(direction: -1 | 1) {
     const rail = railRef.current
@@ -200,7 +302,7 @@ function OpenPlayToday() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <SampleTag>Sample games</SampleTag>
+            {sample ? <SampleTag>Sample games</SampleTag> : null}
             <div className="hidden gap-2 md:flex">
               <Button
                 aria-label="Previous games"
@@ -227,22 +329,23 @@ function OpenPlayToday() {
             </div>
           </div>
         </div>
-        <div
-          aria-label="Open Play games"
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pt-1 pb-4 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 min-[1344px]:mx-0 min-[1344px]:scroll-px-0 min-[1344px]:px-0 md:-mx-8 md:scroll-px-8 md:px-8 [&>*]:shrink-0 [&>*]:basis-[min(82%,320px)] [&>*]:snap-start"
-          onKeyDown={onKeyDown}
-          onScroll={update}
-          ref={railRef}
-          role="region"
-          tabIndex={0}
-        >
-          {SAMPLE_GAMES.map((game) => (
-            <GameCard
-              game={game}
-              key={`${game.day}-${game.time}-${game.venue.name}`}
-            />
-          ))}
-        </div>
+        {isPending ? (
+          <RailSkeleton />
+        ) : (
+          <div
+            aria-label="Open Play games"
+            className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pt-1 pb-4 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 min-[1344px]:mx-0 min-[1344px]:scroll-px-0 min-[1344px]:px-0 md:-mx-8 md:scroll-px-8 md:px-8 [&>*]:shrink-0 [&>*]:basis-[min(82%,320px)] [&>*]:snap-start"
+            onKeyDown={onKeyDown}
+            onScroll={update}
+            ref={railRef}
+            role="region"
+            tabIndex={0}
+          >
+            {games.map((game) => (
+              <GameCard game={game} key={game.key} />
+            ))}
+          </div>
+        )}
         <Button
           asChild
           className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
