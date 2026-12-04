@@ -137,17 +137,28 @@ const MODES = [
   { mode: "auto", label: "Auto", Icon: MonitorIcon },
 ] as const
 
-/** Light / Dark / Auto segmented control. Auto follows the device and updates while the page is open. */
-function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy?: string }) {
+/**
+ * While the stored mode is Auto, follows the device colour scheme. Mount once in an always-present
+ * component (the header), not in the menu sheet, so it keeps working when the sheet is closed.
+ */
+function useAutoThemeSync() {
   const mode = useSyncExternalStore(subscribe, readMode, () => "light" as ThemeMode)
 
   useEffect(() => {
     if (mode !== "auto") return
     const query = window.matchMedia("(prefers-color-scheme: dark)")
-    const sync = () => document.documentElement.classList.toggle("dark", query.matches)
+    const sync = () => {
+      document.documentElement.classList.toggle("dark", query.matches)
+      window.dispatchEvent(new Event(EVENT))
+    }
     query.addEventListener("change", sync)
     return () => query.removeEventListener("change", sync)
   }, [mode])
+}
+
+/** Light / Dark / Auto segmented control. Auto follows the device and updates while the page is open. */
+function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy?: string }) {
+  const mode = useSyncExternalStore(subscribe, readMode, () => "light" as ThemeMode)
 
   return (
     <div
@@ -174,4 +185,4 @@ function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy
   )
 }
 
-export { ThemeToggle, ThemeSwitch }
+export { ThemeToggle, ThemeSwitch, useAutoThemeSync }

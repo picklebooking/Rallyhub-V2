@@ -1,15 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import type { KeyboardEvent } from "react"
 import Link from "next/link"
-import {
-  ArrowRightIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PlusIcon,
-  UserIcon,
-} from "lucide-react"
+import { ArrowRightIcon, PlusIcon, UserIcon } from "lucide-react"
 
 import type { OpenPlayListing } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
@@ -20,6 +12,7 @@ import { startsWithinWeek } from "@/lib/open-play/home-query"
 
 import { SAMPLE_VENUES } from "./sample-venues"
 import { SampleTag } from "./sample-tag"
+import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
 const MAX_DOTS = 8
 
@@ -245,41 +238,8 @@ function OpenPlayToday() {
   )
   const sample = !isPending && real.length === 0
   const games: readonly RailGame[] = sample ? SAMPLE_RAIL : real.map(toRailGame)
-  const railRef = useRef<HTMLDivElement>(null)
-  const [canPrev, setCanPrev] = useState(false)
-  const [canNext, setCanNext] = useState(true)
-
-  const update = useCallback(() => {
-    const rail = railRef.current
-    if (!rail) return
-    setCanPrev(rail.scrollLeft > 1)
-    setCanNext(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1)
-  }, [])
-
-  useEffect(() => {
-    const rail = railRef.current
-    if (!rail) return
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(rail)
-    return () => observer.disconnect()
-  }, [update, isPending, games.length])
-
-  function scrollRail(direction: -1 | 1) {
-    const rail = railRef.current
-    if (!rail) return
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    rail.scrollBy({
-      left: direction * rail.clientWidth * 0.8,
-      behavior: reduce ? "auto" : "smooth",
-    })
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
-    event.preventDefault()
-    scrollRail(event.key === "ArrowRight" ? 1 : -1)
-  }
+  const { railRef, canPrev, canNext, update, scrollRail, onKeyDown } =
+    useSnapRail([isPending, games.length])
 
   return (
     <section
@@ -303,30 +263,12 @@ function OpenPlayToday() {
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {sample ? <SampleTag>Sample games</SampleTag> : null}
-            <div className="hidden gap-2 md:flex">
-              <Button
-                aria-label="Previous games"
-                className="size-11 rounded-[14px]"
-                disabled={!canPrev}
-                onClick={() => scrollRail(-1)}
-                size="icon"
-                type="button"
-                variant="outline"
-              >
-                <ChevronLeftIcon aria-hidden="true" className="size-5" />
-              </Button>
-              <Button
-                aria-label="Next games"
-                className="size-11 rounded-[14px]"
-                disabled={!canNext}
-                onClick={() => scrollRail(1)}
-                size="icon"
-                type="button"
-                variant="outline"
-              >
-                <ChevronRightIcon aria-hidden="true" className="size-5" />
-              </Button>
-            </div>
+            <RailButtons
+              canNext={canNext}
+              canPrev={canPrev}
+              label="games"
+              onScroll={scrollRail}
+            />
           </div>
         </div>
         {isPending ? (
@@ -334,7 +276,7 @@ function OpenPlayToday() {
         ) : (
           <div
             aria-label="Open Play games"
-            className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 pt-1 pb-4 outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-ring/50 min-[1344px]:mx-0 min-[1344px]:scroll-px-0 min-[1344px]:px-0 md:-mx-8 md:scroll-px-8 md:px-8 [&>*]:shrink-0 [&>*]:basis-[min(82%,320px)] [&>*]:snap-start"
+            className={RAIL_CLASS}
             onKeyDown={onKeyDown}
             onScroll={update}
             ref={railRef}

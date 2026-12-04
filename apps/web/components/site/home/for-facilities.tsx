@@ -8,6 +8,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
+
 const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ClockIcon,
@@ -51,8 +53,7 @@ function ForFacilities() {
             Built for venues that run their own courts
           </h2>
           <p className="mt-4 max-w-[48ch] text-base text-hero-muted">
-            Opening hours, booking rules and staff roles are enforced per
-            venue.
+            Opening hours, booking rules and staff roles are enforced per venue.
           </p>
           <ul className="mt-8 grid gap-5">
             {CAPABILITIES.map(({ icon: Icon, title, body }) => (
@@ -68,18 +69,20 @@ function ForFacilities() {
             ))}
           </ul>
           <div className="mt-9 flex flex-wrap gap-3">
+            {REQUEST_ACCESS_HREF ? (
+              <a
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+                href={REQUEST_ACCESS_HREF}
+              >
+                Request access
+                <ArrowRightIcon
+                  aria-hidden
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+                />
+              </a>
+            ) : null}
             <Link
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground outline-none transition-colors hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
-              href="/sign-up"
-            >
-              Request access
-              <ArrowRightIcon
-                aria-hidden
-                className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-              />
-            </Link>
-            <Link
-              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/35 px-6 text-base font-semibold outline-none transition-colors hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-semibold transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
               href="/sign-in"
             >
               Venue dashboard

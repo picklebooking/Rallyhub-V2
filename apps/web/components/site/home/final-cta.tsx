@@ -19,7 +19,7 @@ function FinalCta() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
-            className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground outline-none transition-colors hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+            className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
             href="/venues"
           >
             Book a court
@@ -29,7 +29,7 @@ function FinalCta() {
             />
           </Link>
           <Link
-            className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/35 px-6 text-base font-semibold outline-none transition-colors hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+            className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-semibold transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
             href="/open-play"
           >
             Browse Open Play

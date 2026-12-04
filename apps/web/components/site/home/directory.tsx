@@ -72,7 +72,9 @@ function Directory() {
           {rows.map(([city, count]) => (
             <Link
               className="group grid min-h-14 grid-cols-[1fr_auto_24px] items-center gap-3 border-b border-border py-4 transition-[padding] duration-300 ease-out outline-none hover:pl-2.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
-              href={`/venues?q=${encodeURIComponent(city)}`}
+              href={
+                sample ? "#venues" : `/venues?q=${encodeURIComponent(city)}`
+              }
               key={city}
             >
               <b className="font-heading text-[19px] font-semibold">{city}</b>

@@ -14,7 +14,7 @@ import { authClient } from "@/lib/auth/auth-client"
 
 import { RallyHubLogo } from "./logo"
 import { PillLink } from "./pill-link"
-import { ThemeSwitch, ThemeToggle } from "./theme-toggle"
+import { ThemeSwitch, ThemeToggle, useAutoThemeSync } from "./theme-toggle"
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -53,6 +53,7 @@ type SiteHeaderProps = {
 }
 
 function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
+  useAutoThemeSync()
   const { data: session, isPending } = authClient.useSession()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -192,7 +193,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
               </Button>
             </SheetTrigger>
             <SheetContent
-              className="site-theme max-h-[92svh] gap-0 rounded-t-3xl border-t-0 p-0 font-sans"
+              className="site-theme max-h-[92svh] gap-0 rounded-t-3xl data-[side=bottom]:border-t-0 p-0 font-sans"
               showCloseButton={false}
               side="bottom"
             >

@@ -300,7 +300,7 @@ function SlotPreviewContent() {
                 <span className="grid">
                   <b className="font-semibold">Spots to share</b>
                   <small className="text-sm text-muted-foreground">
-                    You plus players who join
+                    Open spots for other players
                   </small>
                 </span>
                 <div className="flex items-center gap-1">
@@ -315,7 +315,7 @@ function SlotPreviewContent() {
                   >
                     <MinusIcon />
                   </Button>
-                  <output className="w-8 text-center font-heading text-xl font-bold tabular-nums">
+                  <output aria-live="off" className="w-8 text-center font-heading text-xl font-bold tabular-nums">
                     {spots}
                   </output>
                   <Button

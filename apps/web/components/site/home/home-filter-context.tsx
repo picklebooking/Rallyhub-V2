@@ -82,8 +82,4 @@ function useHomeFilters(): HomeFilterValue {
   return value
 }
 
-export {
-  HomeFilterProvider,
-  useHomeFilters,
-  type HomeFilterValue,
-}
+export { HomeFilterProvider, useHomeFilters, type HomeFilterValue }
