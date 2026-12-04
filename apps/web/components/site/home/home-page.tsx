@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 
 import { Directory } from "./directory"
 import { FinalCta } from "./final-cta"
-import { GamesSection } from "./games-section"
+import { ForFacilities } from "./for-facilities"
 import { HomeFilterProvider } from "./home-filter-context"
 import { Hero } from "./hero"
 import { HowItWorks } from "./how-it-works"
@@ -30,8 +30,8 @@ function HomePage() {
           <VenuesRail />
           <Directory />
           <SlotPreview />
-          <GamesSection />
           <HowItWorks />
+          <ForFacilities />
           <FinalCta />
         </HomeFilterProvider>
       </main>
