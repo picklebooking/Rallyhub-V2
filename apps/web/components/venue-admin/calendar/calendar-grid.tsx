@@ -14,6 +14,7 @@ const TONE_CLASS: Record<EventTone, string> = {
   pl: "border-ok/30 bg-ok-soft text-ok",
   op: "border-info/30 bg-info-soft text-info",
   in: "border-warn/30 bg-warn-soft text-warn",
+  ca: "pointer-events-none border-dashed border-border bg-surface-2 text-muted-foreground",
   un: "border-dashed border-bad/50 bg-[repeating-linear-gradient(135deg,var(--bad-soft)_0_7px,transparent_7px_14px)] text-bad",
 }
 

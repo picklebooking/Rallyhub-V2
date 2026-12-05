@@ -19,6 +19,11 @@ const ENTRIES: readonly { swatch: string; name: string; hint: string }[] = [
     name: "Unavailable",
     hint: "Blocked or under maintenance",
   },
+  {
+    swatch: "border border-dashed border-muted-foreground bg-surface-2",
+    name: "Cancelled",
+    hint: "Shown when “Show cancelled” is on",
+  },
 ]
 
 function CalendarLegend(): React.JSX.Element {

@@ -47,6 +47,7 @@ function CalendarPage(): React.JSX.Element {
   const [editor, setEditor] = useState<ClosureEditor>(null)
   const [deleting, setDeleting] = useState<VenueClosure | null>(null)
   const [adding, setAdding] = useState(false)
+  const [showCancelled, setShowCancelled] = useState(false)
 
   const view = parseView(params.get("view"))
   // Until the venue's timezone is known, anchor on the viewer's local date.
@@ -58,7 +59,12 @@ function CalendarPage(): React.JSX.Element {
   const range = view === "day" ? { from: date, to: date } : weekRange(date)
   const step = view === "day" ? 1 : 7
 
-  const schedule = useVenueSchedule(venue?.id, range.from, range.to)
+  const schedule = useVenueSchedule(
+    venue?.id,
+    range.from,
+    range.to,
+    showCancelled
+  )
   const data = schedule.data
   const today = data && now ? localDate(now, data.timezone) : null
 
@@ -122,9 +128,11 @@ function CalendarPage(): React.JSX.Element {
             courts={courts}
             nextHref={href({ date: shiftDate(date, step) })}
             onCourtChange={setPickedCourt}
+            onShowCancelledChange={setShowCancelled}
             onViewChange={(next) => router.push(href({ view: next }))}
             previousHref={href({ date: shiftDate(date, -step) })}
             rangeLabel={rangeLabel}
+            showCancelled={showCancelled}
             todayHref={href({ date: null })}
             view={view}
           />
