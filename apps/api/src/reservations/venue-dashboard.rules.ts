@@ -323,3 +323,27 @@ export function buildPulse(args: {
     },
   };
 }
+
+/** Historical overlays are kept separate from every occupancy calculation. */
+export function buildCancelledBlocks(
+  items: DashboardItem[],
+  courtId: string,
+  day: DashboardWindow,
+): VenueDashboardBlock[] {
+  return items
+    .filter(
+      (item) =>
+        item.status === 'CANCELLED' &&
+        item.courtId === courtId &&
+        item.start < day.end &&
+        item.end > day.start,
+    )
+    .sort((a, b) => +a.start - +b.start)
+    .map((item) => ({
+      reference: item.reference,
+      status: item.status,
+      start: item.start.toISOString(),
+      end: item.end.toISOString(),
+      playerName: item.playerName,
+    }));
+}

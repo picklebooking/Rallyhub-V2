@@ -19,6 +19,7 @@ export class VenueScheduleController {
       session.user.id,
       query.from,
       query.to,
+      query.includeCancelled ?? false,
     );
   }
 }

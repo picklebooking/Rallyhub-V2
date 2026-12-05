@@ -147,9 +147,7 @@ export class ReservationsRepository {
     });
   }
 
-  findVenue(
-    venueId: string,
-  ): Promise<{
+  findVenue(venueId: string): Promise<{
     id: string;
     tenantId: string;
     timezone: string;
@@ -180,6 +178,23 @@ export class ReservationsRepository {
         bookedDate: { lt: end },
         dateTimeVacant: { gt: start },
         ...blockingScheduleWhere(now),
+      },
+      select: DASHBOARD_SCHEDULE_SELECT,
+      orderBy: [{ bookedDate: 'asc' }, { courtId: 'asc' }],
+    });
+  }
+
+  listCancelledSchedules(
+    venueId: string,
+    start: Date,
+    end: Date,
+  ): Promise<DashboardScheduleRecord[]> {
+    return this.prisma.db.courtSchedule.findMany({
+      where: {
+        venueId,
+        bookedDate: { lt: end },
+        dateTimeVacant: { gt: start },
+        reservation: { is: { status: 'CANCELLED' } },
       },
       select: DASHBOARD_SCHEDULE_SELECT,
       orderBy: [{ bookedDate: 'asc' }, { courtId: 'asc' }],

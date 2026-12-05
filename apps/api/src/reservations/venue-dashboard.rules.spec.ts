@@ -2,6 +2,7 @@ import type { CourtStatus, ReservationStatus } from '@workspace/shared';
 import type { LocalDate } from '../court-book/booking-rules';
 import {
   buildCourtBlocks,
+  buildCancelledBlocks,
   buildKpis,
   buildPulse,
   buildRevenueByDay,
@@ -315,5 +316,37 @@ describe('venue pulse rules', () => {
     expect(result.previousElapsedDays).toBe(28);
     expect(result.daily).toHaveLength(31);
     expect(result.daily[28]?.previousRevenue).toBeNull();
+  });
+});
+
+describe('cancelled schedule overlays', () => {
+  it('selects cancelled items by court and day, leaving occupancy empty', () => {
+    const day = dayWindow(date, 'Asia/Manila');
+    const cancelled = item({ status: 'CANCELLED', playerName: 'Guest' });
+    const items = [
+      cancelled,
+      item({ status: 'EXPIRED' }),
+      item({ status: 'CANCELLED', courtId: 'other' }),
+      item({
+        status: 'CANCELLED',
+        start: day.end,
+        end: new Date(+day.end + 3600000),
+      }),
+    ];
+    expect(buildCancelledBlocks(items, 'court-1', day)).toEqual([
+      expect.objectContaining({
+        reference: 'RH-1',
+        status: 'CANCELLED',
+        playerName: 'Guest',
+      }),
+    ]);
+    expect(
+      buildCourtBlocks(
+        items,
+        [{ id: 'court-1', name: 'Court', status: 'ACTIVE' }],
+        day,
+        now,
+      )[0]?.blocks,
+    ).toEqual([]);
   });
 });

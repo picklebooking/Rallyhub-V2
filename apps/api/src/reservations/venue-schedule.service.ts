@@ -5,7 +5,11 @@ import { AuthorizationService } from '../authorization/authorization.service';
 import { weekday } from '../court-book/booking-rules';
 import { ReservationsRepository } from './reservations.repository';
 import { dashboardItemsFromSchedules } from './venue-dashboard.mapper';
-import { buildCourtBlocks, dayWindow } from './venue-dashboard.rules';
+import {
+  buildCourtBlocks,
+  buildCancelledBlocks,
+  dayWindow,
+} from './venue-dashboard.rules';
 import { resolveVenueDateRange } from './venue-date-range';
 
 function formatDate(date: {
@@ -28,6 +32,7 @@ export class VenueScheduleService {
     userId: string,
     from: string,
     to: string,
+    includeCancelled = false,
   ): Promise<VenueScheduleResponse> {
     const venue = await this.repository.findDashboardVenue(venueId);
     if (!venue) throw new NotFoundException('Venue not found');
@@ -39,7 +44,7 @@ export class VenueScheduleService {
     const range = resolveVenueDateRange(from, to, venue.timezone);
     const now = new Date();
     // Load all requested days in one venue-scoped schedule query.
-    const [schedules, closures] = await Promise.all([
+    const [schedules, closures, cancelledSchedules] = await Promise.all([
       this.repository.listDashboardSchedules(
         venueId,
         range.start,
@@ -47,8 +52,16 @@ export class VenueScheduleService {
         now,
       ),
       this.repository.listClosures(venueId, range.start, range.end),
+      includeCancelled
+        ? this.repository.listCancelledSchedules(
+            venueId,
+            range.start,
+            range.end,
+          )
+        : Promise.resolve([]),
     ]);
     const items = dashboardItemsFromSchedules(schedules);
+    const cancelled = dashboardItemsFromSchedules(cancelledSchedules);
 
     return {
       timezone: venue.timezone,
@@ -88,7 +101,19 @@ export class VenueScheduleService {
               createdAt: closure.createdAt.toISOString(),
               updatedAt: closure.updatedAt.toISOString(),
             })),
-          courts: buildCourtBlocks(items, venue.courts, window, now),
+          courts: buildCourtBlocks(items, venue.courts, window, now).map(
+            (court) =>
+              includeCancelled
+                ? {
+                    ...court,
+                    cancelledBlocks: buildCancelledBlocks(
+                      cancelled,
+                      court.courtId,
+                      window,
+                    ),
+                  }
+                : court,
+          ),
         };
       }),
     };
