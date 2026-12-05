@@ -58,6 +58,30 @@ export class AuthorizationRepository {
     return member !== null;
   }
 
+  /**
+   * Which activity-log rows a user may read within a tenant: everything for
+   * platform admins and tenant-wide members, only their venues for
+   * venue-scoped staff, null when they have no access.
+   */
+  async getActivityScope(
+    userId: string,
+    tenantId: string,
+  ): Promise<{ venueIds: 'ALL' | string[] } | null> {
+    if (await this.isPlatformAdmin(userId)) return { venueIds: 'ALL' };
+    const members = await this.prisma.db.tenantMember.findMany({
+      where: {
+        userId,
+        tenantId,
+        isActive: true,
+        role: { in: ['OWNER', 'STAFF'] },
+      },
+      select: { venueId: true },
+    });
+    if (members.length === 0) return null;
+    if (members.some((m) => m.venueId === null)) return { venueIds: 'ALL' };
+    return { venueIds: members.map((m) => m.venueId as string) };
+  }
+
   async hasVenueManagerMembership(
     userId: string,
     tenantId: string,

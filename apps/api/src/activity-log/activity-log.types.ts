@@ -35,3 +35,22 @@ export type ActivityActorFacts = {
   isPlatformAdmin: boolean;
   memberships: { role: 'OWNER' | 'STAFF'; venueId: string | null }[];
 };
+
+/** Which rows a reader may see within one tenant. */
+export type ActivityScope = {
+  tenantId: string;
+  /** 'ALL' = every venue plus tenant-level rows; otherwise only these venues. */
+  venueIds: 'ALL' | string[];
+};
+
+export type ActivityListFilter = {
+  venueId?: string;
+  actorId?: string;
+  actions?: string[];
+  entityType?: string;
+  from?: Date;
+  to?: Date;
+  /** Exclusive upper bound on seq (previous page's last seq). */
+  cursor?: bigint;
+  limit: number;
+};

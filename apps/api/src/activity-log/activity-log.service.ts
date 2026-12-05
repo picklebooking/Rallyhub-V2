@@ -1,4 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import type {
+  ActivityLogFiltersResponse,
+  ListActivityLogQuery,
+  ListActivityLogResponse,
+} from '@workspace/shared';
+import { AuthorizationRepository } from '../authorization/authorization.repository';
+import { ErrorConstant } from '../constants/error-code.constant';
+import { ACTION_CATEGORY, ACTIVITY_ACTIONS } from './activity-log.actions';
+import type { ActivityAction } from './activity-log.actions';
 import type { Prisma } from '../generated/prisma/client';
 import { ActivityLogRepository } from './activity-log.repository';
 import { truncateText } from './activity-log.redact';
@@ -6,7 +15,10 @@ import type { ActivityActor, ActivityEntryInput } from './activity-log.types';
 
 @Injectable()
 export class ActivityLogService {
-  constructor(private readonly repository: ActivityLogRepository) {}
+  constructor(
+    private readonly repository: ActivityLogRepository,
+    private readonly authorization: AuthorizationRepository,
+  ) {}
 
   /**
    * Resolve the actor's snapshot. Call this BEFORE opening the business
@@ -59,5 +71,54 @@ export class ActivityLogService {
       after: entry.after ?? null,
       metadata: entry.metadata ?? null,
     });
+  }
+
+  private async scopeFor(userId: string, tenantId: string) {
+    const scope = await this.authorization.getActivityScope(userId, tenantId);
+    if (!scope)
+      throw new ForbiddenException(
+        ErrorConstant.AUTHORIZATION_MESSAGES.FORBIDDEN,
+      );
+    return { tenantId, venueIds: scope.venueIds };
+  }
+
+  async list(
+    userId: string,
+    tenantId: string,
+    query: ListActivityLogQuery,
+  ): Promise<ListActivityLogResponse> {
+    const scope = await this.scopeFor(userId, tenantId);
+    const limit = Math.min(query.limit ?? 50, 100);
+    const rows = await this.repository.list(scope, {
+      venueId: query.venueId,
+      actorId: query.actorId,
+      actions: this.actionsFor(query),
+      entityType: query.entityType,
+      from: query.from ? new Date(query.from) : undefined,
+      to: query.to ? new Date(query.to) : undefined,
+      cursor: query.cursor ? BigInt(query.cursor) : undefined,
+      limit: limit + 1,
+    });
+    const items = rows.slice(0, limit);
+    return {
+      items,
+      nextCursor: rows.length > limit ? items[items.length - 1].seq : null,
+    };
+  }
+
+  async filters(
+    userId: string,
+    tenantId: string,
+  ): Promise<ActivityLogFiltersResponse> {
+    return this.repository.filterOptions(await this.scopeFor(userId, tenantId));
+  }
+
+  /** A specific action wins over a category; both narrow, neither widens scope. */
+  private actionsFor(query: ListActivityLogQuery): string[] | undefined {
+    if (query.action) return [query.action];
+    if (!query.category) return undefined;
+    return (Object.values(ACTIVITY_ACTIONS) as ActivityAction[]).filter(
+      (action) => ACTION_CATEGORY[action] === query.category,
+    );
   }
 }

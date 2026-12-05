@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import type { Prisma } from '../generated/prisma/client';
 import { ACTIVITY_ACTIONS } from './activity-log.actions';
+import type { AuthorizationRepository } from '../authorization/authorization.repository';
 import type { ActivityLogRepository } from './activity-log.repository';
 import { ActivityLogService } from './activity-log.service';
 import type { ActivityActor } from './activity-log.types';
@@ -28,7 +29,8 @@ function build(facts: {
       .fn<() => Promise<typeof facts>>()
       .mockResolvedValue(facts),
   } as unknown as ActivityLogRepository;
-  return { service: new ActivityLogService(repository), insert };
+  const authorization = {} as AuthorizationRepository;
+  return { service: new ActivityLogService(repository, authorization), insert };
 }
 
 describe('ActivityLogService.record', () => {
