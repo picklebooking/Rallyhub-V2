@@ -7,6 +7,7 @@ import type {
   VenueBookingSettingsResponse,
   WeeklyHours,
 } from '@workspace/shared';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import type {
   BookingRules,
@@ -24,6 +25,7 @@ import type { Venue } from '../generated/prisma/client';
 import type { PutVenueBookingSettingsDto } from './dto';
 import { VenuesRepository } from './venues.repository';
 import { VenueBookingSettingsRepository } from './venue-booking-settings.repository';
+import { bookingSettingsEntry } from './venue-activity';
 
 @Injectable()
 export class VenueBookingSettingsService {
@@ -31,6 +33,7 @@ export class VenueBookingSettingsService {
     private readonly venues: VenuesRepository,
     private readonly settings: VenueBookingSettingsRepository,
     private readonly authorization: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   async get(venueId: string): Promise<VenueBookingSettingsResponse> {
@@ -99,7 +102,13 @@ export class VenueBookingSettingsService {
     };
     const error = validateBookingSettings(rules);
     if (error !== null) throw new BadRequestException(error);
-    return this.toResponse(venue, await this.settings.replace(venueId, rules));
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    return this.toResponse(
+      venue,
+      await this.settings.replace(venueId, rules, actor, ({ before, after }) =>
+        bookingSettingsEntry('BOOKING_SETTINGS_UPDATED', venue, before, after),
+      ),
+    );
   }
 
   async remove(actorId: string, venueId: string): Promise<void> {
@@ -109,7 +118,10 @@ export class VenueBookingSettingsService {
       venue.tenantId,
       venue.id,
     );
-    await this.settings.deleteByVenueId(venueId);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    await this.settings.deleteByVenueId(venueId, actor, ({ before }) =>
+      bookingSettingsEntry('BOOKING_SETTINGS_RESET', venue, before, null),
+    );
   }
 
   private async requireVenue(venueId: string): Promise<Venue> {

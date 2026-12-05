@@ -45,7 +45,9 @@ describeIfDb('open play (requires TEST_DATABASE_URL)', () => {
       adapter: new PrismaPg(getTestDatabaseUrl()),
     });
     const prisma = { db } as unknown as PrismaService;
-    repo = new OpenPlayRepository(prisma);
+    repo = new OpenPlayRepository(prisma, {
+      record: () => Promise.resolve(),
+    } as never);
   });
 
   afterAll(async () => {

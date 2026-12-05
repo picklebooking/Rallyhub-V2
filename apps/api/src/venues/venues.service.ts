@@ -9,6 +9,7 @@ import type {
   VenueBySlugResponse,
   VenueResponse,
 } from '@workspace/shared';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import type { Venue } from '../generated/prisma/client';
 import { Prisma } from '../generated/prisma/client';
@@ -17,6 +18,11 @@ import type { UpdateVenueDto } from './dto/update-venue.dto';
 import { getSlugValidationError, isValidSlug } from './venue-slug.utils';
 import { VenuesRepository } from './venues.repository';
 import { normalizeVenueOnboardingFields } from './venue-onboarding-fields';
+import {
+  venueCreatedEntry,
+  venueDeletedEntry,
+  venueUpdatedEntry,
+} from './venue-activity';
 
 /** Postgres foreign-key-violation code, surfaced by Prisma as `P2003`. */
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -31,6 +37,7 @@ export class VenuesService {
   constructor(
     private readonly venuesRepository: VenuesRepository,
     private readonly authorization: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   /**
@@ -121,10 +128,16 @@ export class VenuesService {
       );
     }
 
-    const venue = await this.venuesRepository.create(tenantId, {
-      ...dto,
-      ...profile.value,
-    });
+    const actor = await this.activity.resolveActor(actorId, tenantId);
+    const venue = await this.venuesRepository.create(
+      tenantId,
+      {
+        ...dto,
+        ...profile.value,
+      },
+      actor,
+      venueCreatedEntry,
+    );
     return this.toVenueResponse(venue);
   }
 
@@ -177,10 +190,17 @@ export class VenuesService {
       }
     }
 
-    const venue = await this.venuesRepository.update(id, existing.tenantId, {
-      ...dto,
-      ...profile.value,
-    });
+    const actor = await this.activity.resolveActor(actorId, existing.tenantId);
+    const venue = await this.venuesRepository.update(
+      id,
+      existing.tenantId,
+      {
+        ...dto,
+        ...profile.value,
+      },
+      actor,
+      ({ before, after }) => venueUpdatedEntry(before, after),
+    );
     return this.toVenueResponse(venue);
   }
 
@@ -211,8 +231,14 @@ export class VenuesService {
       existing.id,
     );
 
+    const actor = await this.activity.resolveActor(actorId, existing.tenantId);
     try {
-      await this.venuesRepository.delete(id, existing.tenantId);
+      await this.venuesRepository.delete(
+        id,
+        existing.tenantId,
+        actor,
+        venueDeletedEntry,
+      );
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

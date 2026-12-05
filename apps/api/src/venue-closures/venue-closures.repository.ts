@@ -15,8 +15,9 @@ export class VenueClosuresRepository {
       select: {
         id: true,
         tenantId: true,
+        name: true,
         timezone: true,
-        courts: { select: { id: true } },
+        courts: { select: { id: true, name: true } },
       },
     });
   }

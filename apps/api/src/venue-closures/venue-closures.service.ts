@@ -9,12 +9,14 @@ import type {
   Prisma,
   VenueClosure as VenueClosureRow,
 } from '../generated/prisma/client';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import {
   shiftDate,
   toInstant,
   type LocalDate,
 } from '../court-book/booking-rules';
+import { closureActivity } from './closure-activity';
 import { VenueClosuresRepository } from './venue-closures.repository';
 
 function parseLocalDate(value: string): LocalDate {
@@ -64,6 +66,7 @@ export class VenueClosuresService {
   constructor(
     private readonly repository: VenueClosuresRepository,
     private readonly authorization: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   private async venue(venueId: string, actorId: string) {
@@ -108,6 +111,7 @@ export class VenueClosuresService {
       venue.timezone,
       venue.courts.map((court) => court.id),
     );
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
     const row = await this.repository.transaction(async (tx) => {
       await this.repository.lockCourts(tx, {
         courtIds: data.affectedCourtIds,
@@ -121,12 +125,18 @@ export class VenueClosuresService {
         data.startsAt,
         data.endsAt,
       );
-      return this.repository.create(tx, {
+      const created = await this.repository.create(tx, {
         ...data.record,
         venueId,
         createdById: actorId,
         updatedById: actorId,
       });
+      await this.activity.record(
+        tx,
+        actor,
+        closureActivity('CLOSURE_CREATED', venue, null, created),
+      );
+      return created;
     });
     return view(row);
   }
@@ -143,6 +153,7 @@ export class VenueClosuresService {
       venue.timezone,
       venue.courts.map((court) => court.id),
     );
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
     const row = await this.repository.transaction(async (tx) => {
       await this.repository.lockCourts(tx, {
         courtIds: venue.courts.map((court) => court.id),
@@ -164,10 +175,19 @@ export class VenueClosuresService {
         data.startsAt,
         data.endsAt,
       );
-      return this.repository.update(tx, closureId, {
+      const updated = await this.repository.update(tx, closureId, {
         ...data.record,
         updatedById: actorId,
       });
+      const entry = closureActivity(
+        'CLOSURE_UPDATED',
+        venue,
+        original,
+        updated,
+      );
+      if (entry.before || entry.after)
+        await this.activity.record(tx, actor, entry);
+      return updated;
     });
     return view(row);
   }
@@ -178,6 +198,7 @@ export class VenueClosuresService {
     actorId: string,
   ): Promise<VenueClosure> {
     const venue = await this.venue(venueId, actorId);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
     const row = await this.repository.transaction(async (tx) => {
       await this.repository.lockCourts(tx, {
         courtIds: venue.courts.map((court) => court.id),
@@ -192,10 +213,16 @@ export class VenueClosuresService {
       if (!original) throw new NotFoundException('Closure not found');
       if (original.endsAt <= new Date())
         throw new ConflictException('Past closures cannot be removed');
-      return this.repository.update(tx, closureId, {
+      const removed = await this.repository.update(tx, closureId, {
         removedAt: new Date(),
         updatedById: actorId,
       });
+      await this.activity.record(
+        tx,
+        actor,
+        closureActivity('CLOSURE_DELETED', venue, original, null),
+      );
+      return removed;
     });
     return view(row);
   }

@@ -5,6 +5,12 @@ import { StorageService } from '../storage/storage.service';
 import { VenuesRepository } from './venues.repository';
 import { VenueImagesService } from './venue-images.service';
 
+const activityActor = {
+  userId: 'user-1',
+  name: 'Owner',
+  email: 'owner@example.com',
+  role: 'OWNER' as const,
+};
 const venue = {
   id: 'venue-1',
   tenantId: 'tenant-1',
@@ -17,6 +23,7 @@ describe('VenueImagesService', () => {
   let authorization: jest.Mocked<AuthorizationService>;
   let storage: jest.Mocked<StorageService>;
   let service: VenueImagesService;
+  const activity = { resolveActor: jest.fn<() => Promise<unknown>>() };
 
   beforeEach(() => {
     venues = {
@@ -36,7 +43,13 @@ describe('VenueImagesService', () => {
     venues.findById.mockResolvedValue(
       venue as Awaited<ReturnType<VenuesRepository['findById']>>,
     );
-    service = new VenueImagesService(venues, authorization, storage);
+    activity.resolveActor.mockResolvedValue(activityActor);
+    service = new VenueImagesService(
+      venues,
+      authorization,
+      storage,
+      activity as never,
+    );
   });
 
   it('checks venue management before issuing an upload URL', async () => {

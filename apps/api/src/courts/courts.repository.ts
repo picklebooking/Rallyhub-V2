@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  AuditBuilder,
+} from '../activity-log/activity-log.types';
 import type { Court } from '../generated/prisma/client';
+import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateCourtDto } from './dto/create-court.dto';
 import type { UpdateCourtDto } from './dto/update-court.dto';
@@ -11,7 +17,10 @@ export class CourtsRepository {
    *
    * @param {PrismaService} prisma The Prisma service.
    */
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   /**
    * Finds every court belonging to a venue, newest first.
@@ -45,13 +54,26 @@ export class CourtsRepository {
    * @param   {CreateCourtDto}  data     The court payload.
    * @returns {Promise<Court>}           The created court.
    */
-  async create(venueId: string, data: CreateCourtDto): Promise<Court> {
-    return this.prisma.db.court.create({
-      data: {
-        venueId,
-        name: data.name,
-      },
-    });
+  async create(
+    venueId: string,
+    data: CreateCourtDto,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: null; after: Court }>,
+  ): Promise<Court> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const court = await tx.court.create({
+        data: {
+          venueId,
+          name: data.name,
+        },
+      });
+      await this.activity.record(
+        tx,
+        actor,
+        audit({ before: null, after: court }),
+      );
+      return court;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
@@ -65,11 +87,21 @@ export class CourtsRepository {
     id: string,
     venueId: string,
     data: UpdateCourtDto,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: Court; after: Court }>,
   ): Promise<Court> {
-    return this.prisma.db.court.update({
-      where: { id, venueId },
-      data,
-    });
+    return this.prisma.db.$transaction(async (tx) => {
+      // The no-op write takes the row lock, so `before` is what we overwrite.
+      const before = await tx.court.update({
+        where: { id, venueId },
+        data: { updatedAt: new Date() },
+      });
+      const after = await tx.court.update({ where: { id, venueId }, data });
+      const entry = audit({ before, after });
+      if (entry.before || entry.after)
+        await this.activity.record(tx, actor, entry);
+      return after;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
@@ -80,9 +112,20 @@ export class CourtsRepository {
    * @throws  {Prisma.PrismaClientKnownRequestError} With code `P2003` if the
    *          court still has bookings (the FK is `onDelete: Restrict`).
    */
-  async delete(id: string, venueId: string): Promise<Court> {
-    return this.prisma.db.court.delete({
-      where: { id, venueId },
-    });
+  async delete(
+    id: string,
+    venueId: string,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: Court; after: null }>,
+  ): Promise<Court> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const court = await tx.court.delete({ where: { id, venueId } });
+      await this.activity.record(
+        tx,
+        actor,
+        audit({ before: court, after: null }),
+      );
+      return court;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 }

@@ -4,13 +4,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { CourtResponse, GetAllCourtsResponse } from '@workspace/shared';
-import type { Court } from '../generated/prisma/client';
+import type { Court, Venue } from '../generated/prisma/client';
 import { Prisma } from '../generated/prisma/client';
 import type { CreateCourtDto } from './dto/create-court.dto';
 import type { UpdateCourtDto } from './dto/update-court.dto';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { VenuesRepository } from '../venues/venues.repository';
 import { CourtsRepository } from './courts.repository';
+import { courtActivity } from './court-activity';
 import { VenueActivationService } from '../venues/venue-activation.service';
 
 /** Postgres foreign-key-violation code, surfaced by Prisma as `P2003`. */
@@ -28,6 +30,7 @@ export class CourtsService {
     private readonly venuesRepository: VenuesRepository,
     private readonly authorizationService: AuthorizationService,
     private readonly venueActivation: VenueActivationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   /**
@@ -72,9 +75,16 @@ export class CourtsService {
     venueId: string,
     dto: CreateCourtDto,
   ): Promise<CourtResponse> {
-    await this.assertCanManageVenue(actorId, venueId);
-    const court = await this.courtsRepository.create(venueId, dto);
-    await this.venueActivation.activateIfReady(venueId);
+    const venue = await this.assertCanManageVenue(actorId, venueId);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    const court = await this.courtsRepository.create(
+      venueId,
+      dto,
+      actor,
+      ({ before, after }) =>
+        courtActivity('COURT_CREATED', venue, before, after),
+    );
+    await this.venueActivation.activateIfReady(venueId, actor);
     return this.toCourtResponse(court);
   }
 
@@ -97,9 +107,17 @@ export class CourtsService {
       throw new NotFoundException(`Court with id "${id}" not found`);
     }
 
-    await this.assertCanManageVenue(actorId, existing.venueId);
-    const court = await this.courtsRepository.update(id, existing.venueId, dto);
-    await this.venueActivation.activateIfReady(existing.venueId);
+    const venue = await this.assertCanManageVenue(actorId, existing.venueId);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    const court = await this.courtsRepository.update(
+      id,
+      existing.venueId,
+      dto,
+      actor,
+      ({ before, after }) =>
+        courtActivity('COURT_UPDATED', venue, before, after),
+    );
+    await this.venueActivation.activateIfReady(existing.venueId, actor);
     return this.toCourtResponse(court);
   }
 
@@ -124,10 +142,17 @@ export class CourtsService {
       throw new NotFoundException(`Court with id "${id}" not found`);
     }
 
-    await this.assertCanManageVenue(actorId, existing.venueId);
+    const venue = await this.assertCanManageVenue(actorId, existing.venueId);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
 
     try {
-      await this.courtsRepository.delete(id, existing.venueId);
+      await this.courtsRepository.delete(
+        id,
+        existing.venueId,
+        actor,
+        ({ before, after }) =>
+          courtActivity('COURT_DELETED', venue, before, after),
+      );
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -145,7 +170,7 @@ export class CourtsService {
   private async assertCanManageVenue(
     actorId: string,
     venueId: string,
-  ): Promise<void> {
+  ): Promise<Venue> {
     const venue = await this.venuesRepository.findById(venueId);
     if (!venue) {
       throw new NotFoundException(`Venue with id "${venueId}" not found`);
@@ -155,6 +180,7 @@ export class CourtsService {
       venue.tenantId,
       venueId,
     );
+    return venue;
   }
 
   /**

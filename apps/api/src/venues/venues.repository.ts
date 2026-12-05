@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  AuditBuilder,
+} from '../activity-log/activity-log.types';
 import type { Venue } from '../generated/prisma/client';
+import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateVenueDto } from './dto/create-venue.dto';
 import type { UpdateVenueDto } from './dto/update-venue.dto';
@@ -12,7 +18,10 @@ export class VenuesRepository {
    *
    * @param {PrismaService} prisma The Prisma service.
    */
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   /**
    * Finds every venue, newest first.
@@ -69,34 +78,43 @@ export class VenuesRepository {
    * @param   {CreateVenueDto}  data     The venue payload.
    * @returns {Promise<Venue>}           The created venue.
    */
-  async create(tenantId: string, data: CreateVenueDto): Promise<Venue> {
-    return this.prisma.db.venue.create({
-      data: {
-        tenantId,
-        name: data.name,
-        slug: data.slug,
-        address: data.address,
-        city: data.city,
-        state: data.state,
-        zipCode: data.zipCode,
-        country: data.country,
-        timezone: data.timezone,
-        phone: data.phone,
-        email: data.email,
-        website: data.website,
-        logo: data.logo,
-        coverImage: data.coverImage,
-        description: data.description,
-        courtSetting: data.courtSetting,
-        amenities: data.amenities,
-        latitude:
-          data.latitude == null ? data.latitude : data.latitude.toFixed(6),
-        longitude:
-          data.longitude == null ? data.longitude : data.longitude.toFixed(6),
-        facebookUrl: data.facebookUrl,
-        instagramUrl: data.instagramUrl,
-      },
-    });
+  async create(
+    tenantId: string,
+    data: CreateVenueDto,
+    actor: ActivityActor,
+    audit: AuditBuilder<Venue>,
+  ): Promise<Venue> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const venue = await tx.venue.create({
+        data: {
+          tenantId,
+          name: data.name,
+          slug: data.slug,
+          address: data.address,
+          city: data.city,
+          state: data.state,
+          zipCode: data.zipCode,
+          country: data.country,
+          timezone: data.timezone,
+          phone: data.phone,
+          email: data.email,
+          website: data.website,
+          logo: data.logo,
+          coverImage: data.coverImage,
+          description: data.description,
+          courtSetting: data.courtSetting,
+          amenities: data.amenities,
+          latitude:
+            data.latitude == null ? data.latitude : data.latitude.toFixed(6),
+          longitude:
+            data.longitude == null ? data.longitude : data.longitude.toFixed(6),
+          facebookUrl: data.facebookUrl,
+          instagramUrl: data.instagramUrl,
+        },
+      });
+      await this.activity.record(tx, actor, audit(venue));
+      return venue;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
@@ -110,11 +128,24 @@ export class VenuesRepository {
     id: string,
     tenantId: string,
     data: UpdateVenueDto | PutVenuePaymentSettingsDto,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: Venue; after: Venue }>,
   ): Promise<Venue> {
-    return this.prisma.db.venue.update({
-      where: { id, tenantId },
-      data,
-    });
+    return this.prisma.db.$transaction(async (tx) => {
+      // The no-op write takes the row lock, so `before` is what we overwrite.
+      const before = await tx.venue.update({
+        where: { id, tenantId },
+        data: { updatedAt: new Date() },
+      });
+      const after = await tx.venue.update({
+        where: { id, tenantId },
+        data,
+      });
+      const entry = audit({ before, after });
+      if (entry.before || entry.after)
+        await this.activity.record(tx, actor, entry);
+      return after;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
@@ -126,10 +157,17 @@ export class VenuesRepository {
    *          venue's courts still have bookings (`Court.venueId`
    *          cascade, but `CourtBooking.courtId` is `onDelete: Restrict`).
    */
-  async delete(id: string, tenantId: string): Promise<Venue> {
-    return this.prisma.db.venue.delete({
-      where: { id, tenantId },
-    });
+  async delete(
+    id: string,
+    tenantId: string,
+    actor: ActivityActor,
+    audit: AuditBuilder<Venue>,
+  ): Promise<Venue> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const venue = await tx.venue.delete({ where: { id, tenantId } });
+      await this.activity.record(tx, actor, audit(venue));
+      return venue;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**

@@ -13,6 +13,16 @@ import { CourtsRepository } from './courts.repository';
 import { CourtsService } from './courts.service';
 import { VenueActivationService } from '../venues/venue-activation.service';
 
+const activityActor = {
+  userId: 'user-1',
+  name: 'Owner',
+  email: 'owner@example.com',
+  role: 'OWNER' as const,
+};
+const activity = {
+  resolveActor: jest.fn<() => Promise<typeof activityActor>>(),
+};
+
 function createMockCourt(overrides: Partial<Court> = {}): Court {
   return {
     id: 'court-1',
@@ -64,11 +74,13 @@ describe('CourtsService', () => {
       activateIfReady: jest.fn(),
     } as unknown as jest.Mocked<VenueActivationService>;
     venueActivation.activateIfReady.mockResolvedValue(undefined);
+    activity.resolveActor.mockResolvedValue(activityActor);
     service = new CourtsService(
       repository,
       venues,
       authorization,
       venueActivation,
+      activity as never,
     );
   });
 
@@ -116,8 +128,16 @@ describe('CourtsService', () => {
       const result = await service.create('actor-1', 'venue-1', dto);
 
       expect(result.id).toBe('court-1');
-      expect(repository.create).toHaveBeenCalledWith('venue-1', dto);
-      expect(venueActivation.activateIfReady).toHaveBeenCalledWith('venue-1');
+      expect(repository.create).toHaveBeenCalledWith(
+        'venue-1',
+        dto,
+        activityActor,
+        expect.any(Function),
+      );
+      expect(venueActivation.activateIfReady).toHaveBeenCalledWith(
+        'venue-1',
+        activityActor,
+      );
     });
   });
 
@@ -131,10 +151,17 @@ describe('CourtsService', () => {
         'tenant-1',
         'venue-1',
       );
-      expect(repository.update).toHaveBeenCalledWith('court-1', 'venue-1', {
-        name: 'Updated',
-      });
-      expect(venueActivation.activateIfReady).toHaveBeenCalledWith('venue-1');
+      expect(repository.update).toHaveBeenCalledWith(
+        'court-1',
+        'venue-1',
+        { name: 'Updated' },
+        activityActor,
+        expect.any(Function),
+      );
+      expect(venueActivation.activateIfReady).toHaveBeenCalledWith(
+        'venue-1',
+        activityActor,
+      );
     });
 
     it.each(['create', 'update', 'delete'] as const)(
@@ -194,7 +221,12 @@ describe('CourtsService', () => {
 
       await service.delete('actor-1', 'court-1');
 
-      expect(repository.delete).toHaveBeenCalledWith('court-1', 'venue-1');
+      expect(repository.delete).toHaveBeenCalledWith(
+        'court-1',
+        'venue-1',
+        activityActor,
+        expect.any(Function),
+      );
     });
 
     it('throws NotFoundException for an unknown court', async () => {

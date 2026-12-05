@@ -13,6 +13,8 @@ import { VenueBookingSettingsRepository } from './venue-booking-settings.reposit
 import { VenueBookingSettingsService } from './venue-booking-settings.service';
 import { settingsBody } from './venue-booking-settings.test-support';
 
+const activity = { resolveActor: jest.fn<() => Promise<unknown>>() };
+
 describe('VenueBookingSettingsService', () => {
   const venues = { findById: jest.fn<VenuesRepository['findById']>() };
   const records = {
@@ -29,9 +31,16 @@ describe('VenueBookingSettingsService', () => {
     venues as unknown as VenuesRepository,
     records as unknown as VenueBookingSettingsRepository,
     auth as unknown as AuthorizationService,
+    activity as never,
   );
   beforeEach(() => {
     jest.resetAllMocks();
+    activity.resolveActor.mockResolvedValue({
+      userId: 'user-1',
+      name: 'Owner',
+      email: null,
+      role: 'OWNER',
+    });
     venues.findById.mockResolvedValue({
       id: 'venue',
       tenantId: 'tenant',
@@ -153,6 +162,10 @@ describe('VenueBookingSettingsService', () => {
       'tenant',
       'venue',
     );
-    expect(records.deleteByVenueId).toHaveBeenCalledWith('venue');
+    expect(records.deleteByVenueId).toHaveBeenCalledWith(
+      'venue',
+      expect.objectContaining({ userId: 'user-1' }),
+      expect.any(Function),
+    );
   });
 });

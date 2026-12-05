@@ -7,6 +7,8 @@ import type {
   VenueClosureConflict,
   VenueScheduleResponse,
 } from '@workspace/shared';
+import { jest } from '@jest/globals';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { WEEKDAY_KEYS, localParts } from '../court-book/booking-rules';
 import type { Weekday } from '../generated/prisma/client';
 import { localSlot } from '../test-support/booking-times';
@@ -188,5 +190,113 @@ describeIfDb('Venue closures HTTP (requires TEST_DATABASE_URL)', () => {
     expect(slotState(body, firstCourtId, 600)).toBe('closed');
     expect(slotState(body, secondCourtId, 600)).toBe('closed');
     expect(slotState(body, addedCourt.id, 600)).toBe('closed');
+  });
+
+  it('logs closure create, update and removal with court names, and nothing for a rejected or rolled-back change', async () => {
+    const start = localSlot('Asia/Manila', 6, 600);
+    const local = localParts(start, 'Asia/Manila');
+    const date = `${local.year}-${String(local.month).padStart(2, '0')}-${String(local.day).padStart(2, '0')}`;
+    const url = `/v1/venues/${venueId}/closures`;
+    const tenantId = (
+      await fixtures.db.venue.findUniqueOrThrow({ where: { id: venueId } })
+    ).tenantId;
+    const entries = (action: string) =>
+      fixtures.db.activityLog.findMany({
+        where: { tenantId, venueId, action },
+        orderBy: { seq: 'asc' },
+      });
+    const server = () => request(app.getHttpServer() as Server);
+    const body = {
+      scope: 'COURTS',
+      courtIds: [firstCourtId],
+      reason: 'MAINTENANCE',
+      note: 'Resurfacing',
+      localDate: date,
+      allDay: false,
+      startTime: '10:00',
+      endTime: '11:00',
+    };
+    const before = (await entries('CLOSURE_CREATED')).length;
+    const created = await server()
+      .post(url)
+      .set('Cookie', staff.cookie)
+      .send(body)
+      .expect(201);
+    const closureId = (created.body as unknown as VenueClosure).id;
+    const createdEntries = await entries('CLOSURE_CREATED');
+    expect(createdEntries).toHaveLength(before + 1);
+    const createdEntry = createdEntries[createdEntries.length - 1];
+    expect(createdEntry).toMatchObject({
+      entityType: 'Closure',
+      entityId: closureId,
+      actorId: staff.userId,
+      actorRole: 'STAFF',
+    });
+    expect(
+      (createdEntry.metadata as { venueName: string }).venueName,
+    ).toContain('HTTP venue');
+    expect(createdEntry.after).toMatchObject({
+      scope: 'COURTS',
+      reason: 'MAINTENANCE',
+      note: 'Resurfacing',
+      localDate: date,
+      hours: '10:00 to 11:00',
+    });
+    expect(JSON.stringify(createdEntry.after)).not.toContain(firstCourtId);
+
+    await server()
+      .patch(`${url}/${closureId}`)
+      .set('Cookie', staff.cookie)
+      .send({ ...body, endTime: '12:00', reason: 'WEATHER' })
+      .expect(200);
+    const [updated] = await entries('CLOSURE_UPDATED');
+    expect(updated.before).toMatchObject({
+      reason: 'MAINTENANCE',
+      hours: '10:00 to 11:00',
+    });
+    expect(updated.after).toMatchObject({
+      reason: 'WEATHER',
+      hours: '10:00 to 12:00',
+    });
+    expect(updated.after).not.toHaveProperty('scope');
+
+    await server()
+      .patch(`${url}/${closureId}`)
+      .set('Cookie', staff.cookie)
+      .send({ ...body, endTime: '12:00', reason: 'WEATHER' })
+      .expect(200);
+    expect(await entries('CLOSURE_UPDATED')).toHaveLength(1);
+
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      await server()
+        .patch(`${url}/${closureId}`)
+        .set('Cookie', staff.cookie)
+        .send({ ...body, endTime: '12:00', reason: 'HOLIDAY' })
+        .expect(500);
+    } finally {
+      record.mockRestore();
+    }
+    expect(
+      (
+        await fixtures.db.venueClosure.findUniqueOrThrow({
+          where: { id: closureId },
+        })
+      ).reason,
+    ).toBe('WEATHER');
+
+    await server()
+      .delete(`${url}/${closureId}`)
+      .set('Cookie', staff.cookie)
+      .expect(200);
+    const removedEntries = await entries('CLOSURE_DELETED');
+    const removed = removedEntries[removedEntries.length - 1];
+    expect(removed).toMatchObject({
+      entityId: closureId,
+      actorId: staff.userId,
+    });
+    expect(removed.before).toMatchObject({ reason: 'WEATHER' });
   });
 });

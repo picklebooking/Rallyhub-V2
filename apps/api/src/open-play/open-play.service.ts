@@ -11,8 +11,10 @@ import type {
   OpenPlayListing,
   OpenPlayManageResponse,
 } from '@workspace/shared';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { AuthorizationRepository } from '../authorization/authorization.repository';
 import { ErrorConstant } from '../constants/error-code.constant';
+import { openPlayActivity } from './open-play-activity';
 import { OpenPlayTokenHelper } from '../helper/open-play-token.helper';
 import type {
   EnableOpenPlayDto,
@@ -53,6 +55,7 @@ export class OpenPlayService {
     private readonly repository: OpenPlayRepository,
     private readonly tokenHelper: OpenPlayTokenHelper,
     private readonly authorizationRepository: AuthorizationRepository,
+    private readonly activity: ActivityLogService,
   ) {}
 
   /**
@@ -244,12 +247,25 @@ export class OpenPlayService {
     }
     if (booking.userId === null) throw new ConflictException(MSG.NO_BOOKER);
 
+    const capacity = dto.capacity ?? DEFAULT_OPEN_PLAY_CAPACITY;
+    const isPublic = dto.isPublic ?? false;
+    const actor = await this.activity.resolveActor(
+      userId,
+      booking.court.venue.tenantId,
+    );
     const outcome = await this.repository.enableOpenPlay({
       bookingId,
       now,
-      capacity: dto.capacity ?? DEFAULT_OPEN_PLAY_CAPACITY,
-      isPublic: dto.isPublic ?? false,
+      capacity,
+      isPublic,
       token: this.tokenHelper.generate(),
+      audit: {
+        actor,
+        entry: openPlayActivity('OPEN_PLAY_ENABLED', booking, {
+          before: { openPlay: false },
+          after: { openPlay: true, capacity, isPublic },
+        }),
+      },
     });
     if (outcome.kind === 'NOT_ENABLEABLE') {
       throw new ConflictException(MSG.NO_LONGER_AVAILABLE);
@@ -281,9 +297,25 @@ export class OpenPlayService {
       throw new ConflictException(MSG.NOT_OPEN_PLAY);
     if (booking.isActive !== true) throw new ConflictException(MSG.INACTIVE);
 
+    // assertCanManage passed, so anyone who is not the booker is venue staff.
+    // Only staff are audited; a booker managing their own game is not.
+    const actor =
+      booking.userId !== userId
+        ? await this.activity.resolveActor(userId, booking.court.venue.tenantId)
+        : null;
     const updated = await this.repository.setVisibility(
       bookingId,
       dto.isPublic,
+      (wasPublic) =>
+        actor
+          ? {
+              actor,
+              entry: openPlayActivity('OPEN_PLAY_VISIBILITY_CHANGED', booking, {
+                before: { isPublic: wasPublic },
+                after: { isPublic: dto.isPublic },
+              }),
+            }
+          : null,
     );
     if (!updated) throw new ConflictException(MSG.NO_LONGER_AVAILABLE);
 

@@ -1,31 +1,49 @@
 import { jest } from '@jest/globals';
-import type { PrismaClient as PrismaClientType } from '../generated/prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import { CourtsRepository } from './courts.repository';
 
 type MockFn = ReturnType<typeof jest.fn>;
 
 function createMockPrismaService(): PrismaService {
-  return {
-    db: {
-      court: {
-        findMany: jest.fn(),
-        findUnique: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
-        delete: jest.fn(),
-      },
-    } as unknown as PrismaClientType,
-  } as PrismaService;
+  const db: Record<string, unknown> = {
+    court: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    },
+  };
+  db.$transaction = jest.fn((callback: (tx: unknown) => unknown) =>
+    Promise.resolve(callback(db)),
+  );
+  return { db } as unknown as PrismaService;
 }
+
+const actor = {
+  userId: 'user-1',
+  name: 'Owner',
+  email: 'owner@example.com',
+  role: 'OWNER' as const,
+};
+const entry = {
+  tenantId: 'tenant-1',
+  action: 'COURT_UPDATED' as const,
+  entityType: 'Entity',
+  summary: 'Changed',
+  before: { a: 1 },
+  after: { a: 2 },
+};
 
 describe('CourtsRepository', () => {
   let repository: CourtsRepository;
   let prismaService: PrismaService;
+  const activity = { record: jest.fn() };
 
   beforeEach(() => {
     prismaService = createMockPrismaService();
-    repository = new CourtsRepository(prismaService);
+    activity.record.mockReset();
+    repository = new CourtsRepository(prismaService, activity as never);
   });
 
   describe('findAllByVenue', () => {
@@ -77,7 +95,12 @@ describe('CourtsRepository', () => {
       };
       (prismaService.db.court.create as MockFn).mockResolvedValue(mockCreated);
 
-      const result = await repository.create('venue-1', dto);
+      const result = await repository.create(
+        'venue-1',
+        dto,
+        actor,
+        () => entry,
+      );
 
       expect(result).toEqual(mockCreated);
       expect(prismaService.db.court.create).toHaveBeenCalledWith({
@@ -86,6 +109,11 @@ describe('CourtsRepository', () => {
           name: 'Court 1',
         },
       });
+      expect(activity.record).toHaveBeenCalledWith(
+        prismaService.db,
+        actor,
+        entry,
+      );
     });
   });
 
@@ -95,13 +123,24 @@ describe('CourtsRepository', () => {
       const mockUpdated = { id: 'court-1', name: 'Updated Court' };
       (prismaService.db.court.update as MockFn).mockResolvedValue(mockUpdated);
 
-      const result = await repository.update('court-1', 'venue-1', dto);
+      const result = await repository.update(
+        'court-1',
+        'venue-1',
+        dto,
+        actor,
+        () => entry,
+      );
 
       expect(result).toEqual(mockUpdated);
       expect(prismaService.db.court.update).toHaveBeenCalledWith({
         where: { id: 'court-1', venueId: 'venue-1' },
         data: dto,
       });
+      expect(activity.record).toHaveBeenCalledWith(
+        prismaService.db,
+        actor,
+        entry,
+      );
     });
   });
 
@@ -110,12 +149,22 @@ describe('CourtsRepository', () => {
       const mockDeleted = { id: 'court-1' };
       (prismaService.db.court.delete as MockFn).mockResolvedValue(mockDeleted);
 
-      const result = await repository.delete('court-1', 'venue-1');
+      const result = await repository.delete(
+        'court-1',
+        'venue-1',
+        actor,
+        () => entry,
+      );
 
       expect(result).toEqual(mockDeleted);
       expect(prismaService.db.court.delete).toHaveBeenCalledWith({
         where: { id: 'court-1', venueId: 'venue-1' },
       });
+      expect(activity.record).toHaveBeenCalledWith(
+        prismaService.db,
+        actor,
+        entry,
+      );
     });
   });
 });
