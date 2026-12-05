@@ -14,8 +14,8 @@ function createMockPrismaService(): PrismaService {
       delete: jest.fn(),
     },
   };
-  db.$transaction = jest.fn(async (callback: (tx: unknown) => unknown) =>
-    callback(db),
+  db.$transaction = jest.fn((callback: (tx: unknown) => unknown) =>
+    Promise.resolve(callback(db)),
   );
   return { db } as unknown as PrismaService;
 }

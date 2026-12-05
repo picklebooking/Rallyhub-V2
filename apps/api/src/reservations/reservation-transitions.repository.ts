@@ -1,3 +1,4 @@
+import { ACTION_LABEL } from '../activity-log/activity-log.actions';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import type {
   ActivityActor,
@@ -25,6 +26,10 @@ import {
   RESERVATION_INCLUDE,
   type ReservationRecord,
 } from './reservations.repository';
+
+const EXPIRY_BATCH_SIZE = 200;
+/** Bounds one cron run; the next run picks up the rest. */
+const EXPIRY_MAX_BATCHES = 50;
 
 export type ReservationMutation =
   | { kind: 'mark-paid' }
@@ -235,12 +240,66 @@ export class ReservationTransitionsRepository {
     }
   }
 
+  /**
+   * Expires overdue unpaid holds in batches. Each batch locks its rows with
+   * SKIP LOCKED (a row a competing mark-paid already holds is left for the
+   * next run), flips them, and writes one system entry per row in the same
+   * transaction, so a row is never expired without its entry or vice versa.
+   */
   async expire(now: Date): Promise<number> {
-    const result = await this.prisma.db.reservation.updateMany({
-      where: { status: 'AWAITING_PAYMENT', holdExpiresAt: { lt: now } },
-      data: { status: 'EXPIRED' },
-    });
-    return result.count;
+    const actor = this.activity.systemActor();
+    let expired = 0;
+    for (let batch = 0; batch < EXPIRY_MAX_BATCHES; batch += 1) {
+      const count = await this.prisma.db.$transaction(async (tx) => {
+        const locked = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+          SELECT "id" FROM "Reservation"
+          WHERE "status" = 'AWAITING_PAYMENT' AND "holdExpiresAt" < ${now}
+          ORDER BY "holdExpiresAt" ASC, "id" ASC
+          LIMIT ${EXPIRY_BATCH_SIZE}
+          FOR UPDATE SKIP LOCKED
+        `);
+        if (locked.length === 0) return 0;
+        const ids = locked.map((row) => row.id);
+        const rows = await tx.reservation.findMany({
+          where: { id: { in: ids } },
+          select: {
+            id: true,
+            reference: true,
+            venueId: true,
+            holdExpiresAt: true,
+            venue: { select: { tenantId: true, name: true, timezone: true } },
+          },
+          orderBy: { id: 'asc' },
+        });
+        await tx.reservation.updateMany({
+          where: { id: { in: ids }, status: 'AWAITING_PAYMENT' },
+          data: { status: 'EXPIRED' },
+        });
+        for (const row of rows)
+          await this.activity.record(tx, actor, {
+            tenantId: row.venue.tenantId,
+            venueId: row.venueId,
+            action: 'RESERVATION_HOLD_EXPIRED',
+            entityType: 'Reservation',
+            entityId: row.id,
+            entityLabel: row.reference,
+            summary: ACTION_LABEL.RESERVATION_HOLD_EXPIRED,
+            before: {
+              status: 'AWAITING_PAYMENT',
+              holdExpiresAt: row.holdExpiresAt?.toISOString() ?? null,
+            },
+            after: { status: 'EXPIRED' },
+            metadata: {
+              venueName: row.venue.name,
+              venueTimezone: row.venue.timezone,
+            },
+          });
+        return rows.length;
+      }, INTERACTIVE_TX_OPTIONS);
+      expired += count;
+      if (count < EXPIRY_BATCH_SIZE) break;
+    }
+    return expired;
   }
 
   private async recheck(

@@ -231,8 +231,10 @@ describeIfDb('Venue closures HTTP (requires TEST_DATABASE_URL)', () => {
       entityId: closureId,
       actorId: staff.userId,
       actorRole: 'STAFF',
-      metadata: { venueName: expect.any(String) },
     });
+    expect(
+      (createdEntry.metadata as { venueName: string }).venueName,
+    ).toContain('HTTP venue');
     expect(createdEntry.after).toMatchObject({
       scope: 'COURTS',
       reason: 'MAINTENANCE',

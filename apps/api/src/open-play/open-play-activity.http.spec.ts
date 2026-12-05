@@ -78,8 +78,10 @@ describeIfDb('Open play staff activity (requires TEST_DATABASE_URL)', () => {
       entityType: 'Booking',
       before: { openPlay: false },
       after: { openPlay: true, capacity: 6, isPublic: true },
-      metadata: { venueName: expect.any(String) },
     });
+    expect((entry.metadata as { venueName: string }).venueName).toContain(
+      'HTTP venue',
+    );
     expect(JSON.stringify([entry.before, entry.after])).not.toContain(
       'test-token',
     );
