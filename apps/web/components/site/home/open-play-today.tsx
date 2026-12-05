@@ -1,14 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRightIcon, PlusIcon, UserIcon } from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 
 import type { OpenPlayListing } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import { cn } from "@workspace/ui/lib/utils"
 
+import {
+  OpenPlayCard,
+  OpenPlayTicket,
+  TICKET_ACTION_CLASS,
+} from "@/components/open-play/open-play-card"
+import { OpenPlayCardSkeleton } from "@/components/open-play/open-play-card-skeleton"
 import { useHomeOpenPlay } from "@/hooks/open-play/use-home-open-play"
 import { startsWithinWeek } from "@/lib/open-play/home-query"
+import { listingState, orderGames } from "@/lib/open-play/list-order"
+import { getDayLabel, getTicketState } from "@/lib/open-play/ticket-state"
 
 import { SAMPLE_VENUES } from "./sample-venues"
 import { SampleTag } from "./sample-tag"
@@ -16,40 +24,22 @@ import { SectionDecor } from "./section-decor"
 import { Reveal } from "./reveal"
 import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
-const MAX_DOTS = 8
-
-type RailGame = {
-  key: string
-  day: string
-  time: string
-  venueName: string
-  city: string | null
-  court: string
-  /** Only sample games carry a level; real listings have none. */
-  level?: string
-  capacity: number
-  taken: number
-  href: string
-}
-
 type SampleGame = {
   day: string
   time: string
   venue: (typeof SAMPLE_VENUES)[number]
   court: string
-  level: string
   capacity: number
   taken: number
 }
 
-/** Sample games for the rail. Venue names and cities come from SAMPLE_VENUES. Not real listings. */
+/** Sample games for the rail, open seats first. Venue names and cities come from SAMPLE_VENUES. Not real listings. */
 const SAMPLE_GAMES: readonly SampleGame[] = [
   {
     day: "Today",
     time: "6:30 PM",
     venue: SAMPLE_VENUES[1]!,
     court: "Court 1",
-    level: "Intermediate",
     capacity: 4,
     taken: 3,
   },
@@ -58,7 +48,6 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
     time: "7:00 PM",
     venue: SAMPLE_VENUES[0]!,
     court: "Court 2",
-    level: "All levels",
     capacity: 4,
     taken: 2,
   },
@@ -67,7 +56,6 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
     time: "8:00 PM",
     venue: SAMPLE_VENUES[2]!,
     court: "Court 3",
-    level: "Beginners",
     capacity: 8,
     taken: 5,
   },
@@ -76,7 +64,6 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
     time: "6:00 AM",
     venue: SAMPLE_VENUES[3]!,
     court: "Court 1",
-    level: "All levels",
     capacity: 4,
     taken: 1,
   },
@@ -85,133 +72,56 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
     time: "9:00 AM",
     venue: SAMPLE_VENUES[1]!,
     court: "Court 2",
-    level: "Advanced",
     capacity: 4,
     taken: 4,
   },
 ]
 
-function GameCard({ game }: { game: RailGame }) {
-  const left = Math.max(game.capacity - game.taken, 0)
-  const full = left === 0
-  const dots = Math.min(game.capacity, MAX_DOTS)
-
+/** Rail action: a link, since the rail never joins in place. */
+function RailAction({ full, href }: { full: boolean; href: string }) {
   return (
-    <article className="grid gap-3 rounded-[20px] border border-border bg-card p-[18px] text-card-foreground">
-      <p className="text-sm font-semibold text-muted-foreground">{game.day}</p>
-      <b className="text-[34px] leading-none font-extrabold tracking-[-0.03em]">
-        {game.time}
-      </b>
-      <div>
-        <p className="text-[17px] leading-snug font-semibold">
-          {game.venueName}
-        </p>
-        <p className="text-base text-muted-foreground">
-          {[game.city, game.court].filter(Boolean).join(" · ")}
-        </p>
-      </div>
-      <div aria-hidden="true" className="flex flex-wrap gap-1">
-        {Array.from({ length: dots }, (_, i) =>
-          i < Math.min(game.taken, dots) ? (
-            <span
-              className="grid size-6 place-items-center rounded-full bg-ball text-ball-foreground ring-1 ring-ball-foreground/35 ring-inset"
-              key={i}
-            >
-              <UserIcon className="size-3.5" />
-            </span>
-          ) : (
-            <span
-              className="grid size-6 place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"
-              key={i}
-            >
-              <PlusIcon className="size-3" />
-            </span>
-          )
-        )}
-        {game.capacity > MAX_DOTS ? (
-          <span className="ml-1 text-[13px] font-semibold text-muted-foreground">
-            {game.taken}/{game.capacity}
-          </span>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-3">
-        {game.level ? (
-          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap text-primary-soft-foreground">
-            {game.level}
-          </span>
-        ) : (
-          <span className="text-[13px] text-muted-foreground">
-            {game.taken} of {game.capacity} seats
-          </span>
-        )}
-        {full ? (
-          <span className="font-semibold text-muted-foreground">
-            Full
-            <span className="sr-only">, all {game.capacity} seats taken</span>
-          </span>
-        ) : (
-          <span className="font-semibold text-ok">
-            {left} {left === 1 ? "spot" : "spots"} left
-            <span className="sr-only">
-              , {game.taken} of {game.capacity} seats taken
-            </span>
-          </span>
-        )}
-      </div>
-      <Button
-        asChild
-        className="min-h-11 rounded-full text-[15px]"
-        variant={full ? "outline" : "default"}
-      >
-        <Link href={game.href}>{full ? "View game" : "Join"}</Link>
-      </Button>
-    </article>
+    <Button
+      asChild
+      className={TICKET_ACTION_CLASS}
+      variant={full ? "outline" : "default"}
+    >
+      <Link href={href}>{full ? "View venue" : "Join"}</Link>
+    </Button>
   )
 }
 
-const SAMPLE_RAIL: readonly RailGame[] = SAMPLE_GAMES.map((g) => ({
-  key: `sample-${g.day}-${g.time}-${g.venue.name}`,
-  day: g.day,
-  time: g.time,
-  venueName: g.venue.name,
-  city: g.venue.city,
-  court: g.court,
-  level: g.level,
-  capacity: g.capacity,
-  taken: g.taken,
-  href: "/open-play",
-}))
-
-function formatPart(
-  iso: string,
-  timeZone: string,
-  options: Intl.DateTimeFormatOptions
-) {
-  return new Intl.DateTimeFormat(undefined, { ...options, timeZone }).format(
-    new Date(iso)
+function SampleTicket({ game }: { game: SampleGame }) {
+  const state = getTicketState(game.capacity, game.taken)
+  const full = state === "full"
+  return (
+    <OpenPlayTicket
+      action={<RailAction full={full} href={full ? "/venues" : "/open-play"} />}
+      capacity={game.capacity}
+      day={game.day}
+      ground="muted"
+      meta={`${game.court} · ${game.venue.city}`}
+      state={state}
+      taken={game.taken}
+      time={game.time}
+      venue={game.venue.name}
+    />
   )
 }
 
-function toRailGame(listing: OpenPlayListing): RailGame {
-  const { startsAt, venue } = listing
-  return {
-    key: listing.id,
-    day: formatPart(startsAt, venue.timezone, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    }),
-    time: formatPart(startsAt, venue.timezone, {
-      hour: "numeric",
-      minute: "2-digit",
-    }),
-    venueName: venue.name,
-    city: venue.city,
-    court: listing.court.name,
-    capacity: listing.capacity,
-    taken: listing.isFull ? listing.capacity : listing.confirmedSeats,
-    href: `/venues/${venue.slug}`,
-  }
+function RealTicket({ listing, now }: { listing: OpenPlayListing; now: Date }) {
+  return (
+    <OpenPlayCard
+      action={
+        <RailAction
+          full={listingState(listing) === "full"}
+          href={`/venues/${listing.venue.slug}`}
+        />
+      }
+      day={getDayLabel(listing.startsAt, listing.venue.timezone, now)}
+      ground="muted"
+      listing={listing}
+    />
+  )
 }
 
 function RailSkeleton() {
@@ -219,12 +129,12 @@ function RailSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading Open Play games"
-      className="flex gap-3.5 overflow-hidden pt-1 pb-4"
+      className="-mt-2 flex gap-3.5 overflow-hidden pt-3 pb-6"
       role="status"
     >
       {Array.from({ length: 3 }, (_, i) => (
-        <Skeleton
-          className="h-[300px] shrink-0 basis-[min(82%,320px)] rounded-[20px]"
+        <OpenPlayCardSkeleton
+          className="shrink-0 basis-[min(82%,320px)]"
           key={i}
         />
       ))}
@@ -239,9 +149,10 @@ function OpenPlayToday() {
     startsWithinWeek(game.startsAt, from)
   )
   const sample = !isPending && real.length === 0
-  const games: readonly RailGame[] = sample ? SAMPLE_RAIL : real.map(toRailGame)
+  const { open, full } = orderGames(real)
+  const now = new Date(from)
   const { railRef, canPrev, canNext, update, scrollRail, onKeyDown } =
-    useSnapRail([isPending, games.length])
+    useSnapRail([isPending, sample ? SAMPLE_GAMES.length : real.length])
 
   return (
     <section
@@ -280,21 +191,29 @@ function OpenPlayToday() {
           ) : (
             <div
               aria-label="Open Play games"
-              className={RAIL_CLASS}
+              // Extra room so the hover lift, focus ring and shadow are not clipped.
+              className={cn(RAIL_CLASS, "-mt-2 pt-3 pb-6")}
               onKeyDown={onKeyDown}
               onScroll={update}
               ref={railRef}
               role="region"
               tabIndex={0}
             >
-              {games.map((game) => (
-                <GameCard game={game} key={game.key} />
-              ))}
+              {sample
+                ? SAMPLE_GAMES.map((game) => (
+                    <SampleTicket
+                      game={game}
+                      key={`${game.day}-${game.time}-${game.venue.name}`}
+                    />
+                  ))
+                : [...open, ...full].map((listing) => (
+                    <RealTicket key={listing.id} listing={listing} now={now} />
+                  ))}
             </div>
           )}
           <Button
             asChild
-            className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
+            className="mt-1 min-h-11 rounded-full px-6 text-[15px]"
             variant="outline"
           >
             <Link href="/open-play">

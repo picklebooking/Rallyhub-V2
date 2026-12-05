@@ -1,96 +1,181 @@
-import { UserIcon } from "lucide-react"
+import type { ComponentProps, ReactNode } from "react"
 import type { OpenPlayListing } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { formatStartsAt } from "@/components/open-play/open-play-dates"
+import { SeatBalls } from "@/components/site/cards/seat-balls"
+import { TicketCard } from "@/components/site/cards/ticket-card"
+import { TicketWhen } from "@/components/site/cards/ticket-stub"
+import { useViewerTimeZone } from "@/hooks/use-viewer-time-zone"
+import { formatGameTime } from "@/lib/open-play/game-time"
+import { listingState } from "@/lib/open-play/list-order"
+import type { TicketState } from "@/lib/open-play/ticket-state"
+
+/** Classes for the ticket's action button: 44px, full round, pressed scale. */
+const TICKET_ACTION_CLASS =
+  "min-h-11 rounded-full px-5 text-[15px] motion-safe:active:scale-[.97]"
+
+type Ground = ComponentProps<typeof TicketCard>["ground"]
+
+function TicketStatus({
+  state,
+  capacity,
+  taken,
+}: {
+  state: TicketState
+  capacity: number
+  taken: number
+}) {
+  const left = Math.max(capacity - taken, 0)
+  return (
+    <p className="grid text-[15px] font-semibold">
+      {state === "full" ? (
+        <span className="text-muted-foreground">Full</span>
+      ) : state === "last-seat" ? (
+        <span className="inline-flex items-center gap-1.5 text-foreground">
+          <span
+            aria-hidden="true"
+            className="size-2.5 rounded-full bg-ball ring-2 ring-ball-foreground"
+          />
+          1 seat left
+        </span>
+      ) : (
+        <span className="text-ok">
+          {left} {left === 1 ? "seat" : "seats"} open
+        </span>
+      )}
+      {/* SeatBalls already tells screen readers the count. */}
+      <small
+        aria-hidden="true"
+        className="text-[13px] font-medium text-muted-foreground tabular-nums"
+      >
+        {taken} of {capacity} players
+      </small>
+    </p>
+  )
+}
+
+type OpenPlayTicketProps = {
+  state: TicketState
+  /** Big stub headline, e.g. "7:00 PM". */
+  time: string
+  /** Day label beside the time; "" hides it (under a day header). */
+  day: string
+  /** Venue name, plain text or a control. */
+  venue: ReactNode
+  /** "Court 2 · Cebu City". */
+  meta: string
+  capacity: number
+  taken: number
+  action: ReactNode
+  ground?: Ground
+  as?: "article" | "li" | "div"
+  className?: string
+}
+
+/**
+ * One Open Play game as a ticket: time on the coloured stub, venue, seat
+ * balls, state label and the action. Presentational; `OpenPlayCard` maps a
+ * listing onto it.
+ */
+function OpenPlayTicket({
+  state,
+  time,
+  day,
+  venue,
+  meta,
+  capacity,
+  taken,
+  action,
+  ground,
+  as,
+  className,
+}: OpenPlayTicketProps) {
+  return (
+    <TicketCard
+      as={as}
+      className={className}
+      ground={ground}
+      state={state}
+      stub={<TicketWhen day={day} time={time} />}
+    >
+      <div className="min-w-0">
+        <h3 className="text-[19px] leading-tight font-bold tracking-[-0.01em] text-pretty">
+          {venue}
+        </h3>
+        <p className="mt-0.5 text-[15px] text-muted-foreground">{meta}</p>
+      </div>
+      <SeatBalls
+        capacity={capacity}
+        size={capacity > 6 ? "sm" : "md"}
+        taken={taken}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <TicketStatus capacity={capacity} state={state} taken={taken} />
+        {action}
+      </div>
+    </TicketCard>
+  )
+}
 
 type OpenPlayCardProps = {
   listing: OpenPlayListing
-  action: React.ReactNode
+  action: ReactNode
+  /** Makes the venue name a button that filters the list to this venue. */
   onVenueClick?: (venueId: string, venueName: string) => void
+  /** Day label from `getDayLabel`, computed once per page; "" hides it. */
+  day: string
+  ground?: Ground
+  as?: "article" | "li" | "div"
 }
 
-const MAX_SEATS = 12
-
-function OpenPlayCard({ listing, action, onVenueClick }: OpenPlayCardProps) {
-  const seatsLeft = Math.max(listing.capacity - listing.confirmedSeats, 0)
-  const seats = Array.from(
-    { length: Math.min(listing.capacity, MAX_SEATS) },
-    (_, i) => i < listing.confirmedSeats
+/** Open Play listing rendered as a ticket. The caller supplies the action. */
+function OpenPlayCard({
+  listing,
+  action,
+  onVenueClick,
+  day,
+  ground,
+  as,
+}: OpenPlayCardProps) {
+  const viewerZone = useViewerTimeZone()
+  const { time, zone } = formatGameTime(
+    listing.startsAt,
+    listing.venue.timezone,
+    viewerZone
   )
+  const state = listingState(listing)
 
   return (
-    <article className="group grid gap-5 rounded-[26px] border border-border bg-card p-6 transition-transform duration-500 ease-out hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {formatStartsAt(listing.startsAt, listing.venue.timezone)}
-        </span>
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold",
-            listing.isFull
-              ? "bg-muted text-muted-foreground"
-              : "bg-ball text-ball-foreground"
-          )}
-        >
-          {listing.isFull ? "Full" : `${seatsLeft} open`}
-        </span>
-      </div>
-      <div>
-        <h3 className="font-heading text-2xl leading-tight font-bold tracking-[-0.02em]">
-          {onVenueClick ? (
-            <Button
-              className="h-auto p-0 text-left font-[inherit] text-[inherit] hover:text-primary"
-              onClick={() => onVenueClick(listing.venue.id, listing.venue.name)}
-              variant="link"
-            >
-              {listing.venue.name}
-            </Button>
-          ) : (
-            listing.venue.name
-          )}
-        </h3>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {[listing.court.name, listing.venue.city].filter(Boolean).join(" · ")}
-        </p>
-      </div>
-      <div
-        aria-label={`${listing.confirmedSeats} of ${listing.capacity} players`}
-        className="flex items-center"
-        role="img"
-      >
-        {seats.map((filled, i) => (
-          <span
-            aria-hidden="true"
+    <OpenPlayTicket
+      action={action}
+      as={as}
+      capacity={listing.capacity}
+      day={[day, zone].filter(Boolean).join(" · ")}
+      ground={ground}
+      meta={[listing.court.name, listing.venue.city].filter(Boolean).join(" · ")}
+      state={state}
+      taken={state === "full" ? listing.capacity : listing.confirmedSeats}
+      time={time}
+      venue={
+        onVenueClick ? (
+          <Button
             className={cn(
-              "-ml-2 grid size-[42px] place-items-center rounded-full border-2 first:ml-0",
-              filled
-                ? i % 2
-                  ? "border-card bg-blue-soft text-blue-soft-foreground"
-                  : "border-card bg-ball text-ball-foreground"
-                : "border-dashed border-border text-muted-foreground"
+              "h-auto rounded-sm p-0 text-left text-[length:inherit] leading-[inherit] font-[inherit] whitespace-normal text-inherit shadow-none",
+              "underline-offset-3 hover:text-primary"
             )}
-            key={i}
+            onClick={() => onVenueClick(listing.venue.id, listing.venue.name)}
+            variant="link"
           >
-            {filled ? <UserIcon className="size-4" /> : "+"}
-          </span>
-        ))}
-        {listing.capacity > MAX_SEATS ? (
-          <span className="ml-2 text-sm text-muted-foreground">
-            {listing.confirmedSeats} / {listing.capacity}
-          </span>
-        ) : null}
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {listing.confirmedSeats} / {listing.capacity} players
-        </span>
-        {action}
-      </div>
-    </article>
+            {listing.venue.name}
+          </Button>
+        ) : (
+          listing.venue.name
+        )
+      }
+    />
   )
 }
 
-export { OpenPlayCard }
-export type { OpenPlayCardProps }
+export { OpenPlayCard, OpenPlayTicket, TICKET_ACTION_CLASS }
+export type { OpenPlayCardProps, OpenPlayTicketProps }

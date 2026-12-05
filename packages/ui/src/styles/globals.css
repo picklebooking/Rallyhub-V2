@@ -469,9 +469,11 @@ body:has(.site-theme) {
 
 /* Ticket cards (Open Play games). State picks the stub colours; `full` is calmer
    (no shadow, muted text). --ticket-ground is what shows through the tear
-   notches: set it to the surface the card sits on (background by default). */
+   notches: set it to the surface the card sits on (background by default).
+   The default lives in the var() fallback, not on .rh-ticket: these rules are
+   unlayered, so a declaration here would beat the [--ticket-ground:...]
+   utility that TicketCard's `ground` prop sets. */
 .rh-ticket {
-  --ticket-ground: var(--background);
   --ticket-border: var(--border);
   --stub-bg: var(--secondary);
   --stub-time: var(--foreground);
@@ -530,7 +532,7 @@ body:has(.site-theme) {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--ticket-ground);
+  background: var(--ticket-ground, var(--background));
   border: 1px solid var(--ticket-border);
 }
 .rh-ticket-tear::before { left: -11px; clip-path: inset(0 0 0 50%) }

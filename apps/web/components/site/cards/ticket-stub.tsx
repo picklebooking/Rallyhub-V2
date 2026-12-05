@@ -35,7 +35,8 @@ function TicketStub({
 }
 
 /**
- * Start time as the stub headline, with the day label beside it.
+ * Start time as the stub headline, with the day label beside it (omitted
+ * when `day` is empty, e.g. under a day header).
  *
  * @example <TicketWhen time="7:00 PM" day="Sat · Dec 5" />
  */
@@ -45,9 +46,11 @@ function TicketWhen({ time, day }: { time: string; day: string }) {
       <b className="text-[34px] leading-none font-extrabold tracking-tight whitespace-nowrap text-(color:--stub-time) tabular-nums">
         {time}
       </b>
-      <span className="text-[15px] font-semibold whitespace-nowrap text-(color:--stub-day)">
-        {day}
-      </span>
+      {day ? (
+        <span className="text-[15px] font-semibold whitespace-nowrap text-(color:--stub-day)">
+          {day}
+        </span>
+      ) : null}
     </p>
   )
 }

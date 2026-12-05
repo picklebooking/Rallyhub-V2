@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import type { ListOpenPlayQuery } from "@workspace/shared"
+import { useState } from "react"
+import type { ListOpenPlayQuery, OpenPlayListing } from "@workspace/shared"
 import {
   Alert,
   AlertDescription,
@@ -16,17 +17,23 @@ import {
   EmptyTitle,
 } from "@workspace/ui/components/empty"
 
-import { OpenPlayCard } from "@/components/open-play/open-play-card"
+import { TICKET_ACTION_CLASS } from "@/components/open-play/open-play-card"
 import { OpenPlayGridSkeleton } from "@/components/open-play/open-play-card-skeleton"
+import { OpenPlayGames } from "@/components/open-play/open-play-games"
 import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
 import { useJoinOpenPlay } from "@/hooks/open-play/use-open-play-mutations"
 import { authClient } from "@/lib/auth/auth-client"
 
 type OpenPlayListProps = {
   query: ListOpenPlayQuery
-  onVenueClick: (venueId: string, venueName: string) => void
+  /** Makes venue names filter buttons; leave out for plain names. */
+  onVenueClick?: (venueId: string, venueName: string) => void
   onPageChange?: (page: number) => void
   viewAllHref?: string
+  /** Group by day under sticky headers; the Open Play page sets it when no date filter is set. */
+  groupByDay?: boolean
+  /** One clock for the page's Today/Tomorrow labels. Defaults to mount time. */
+  now?: Date
 }
 
 function OpenPlayList({
@@ -34,13 +41,42 @@ function OpenPlayList({
   onVenueClick,
   onPageChange,
   viewAllHref,
+  groupByDay = false,
+  now: nowProp,
 }: OpenPlayListProps) {
   const { data, isPending, isError, refetch } = useOpenPlayListings(query)
   const { data: session } = authClient.useSession()
   const join = useJoinOpenPlay()
+  const [mountedAt] = useState(() => new Date())
+  const now = nowProp ?? mountedAt
+
+  // Full games render as rows linking to the venue, so this only sees open games.
+  function actionFor(listing: OpenPlayListing) {
+    if (!session) {
+      return (
+        <Button asChild className={TICKET_ACTION_CLASS}>
+          <Link href="/sign-in">Sign in to join</Link>
+        </Button>
+      )
+    }
+    return (
+      <Button
+        className={TICKET_ACTION_CLASS}
+        isLoading={join.isPending && join.variables === listing.id}
+        onClick={() => join.mutate(listing.id)}
+      >
+        Join
+      </Button>
+    )
+  }
 
   if (isPending) {
-    return <OpenPlayGridSkeleton count={Math.min(query.pageSize ?? 4, 4)} />
+    return (
+      <OpenPlayGridSkeleton
+        count={Math.min(query.pageSize ?? 4, 4)}
+        withDayHeader={groupByDay}
+      />
+    )
   }
 
   if (isError) {
@@ -83,31 +119,13 @@ function OpenPlayList({
 
   return (
     <div className="space-y-5">
-      <div className="grid [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))] gap-5">
-        {data.items.map((listing) => (
-          <OpenPlayCard
-            key={listing.id}
-            listing={listing}
-            onVenueClick={onVenueClick}
-            action={
-              listing.isFull ? (
-                <Button disabled>Full</Button>
-              ) : session ? (
-                <Button
-                  isLoading={join.isPending && join.variables === listing.id}
-                  onClick={() => join.mutate(listing.id)}
-                >
-                  Join
-                </Button>
-              ) : (
-                <Button asChild variant="outline">
-                  <Link href="/sign-in">Sign in to join</Link>
-                </Button>
-              )
-            }
-          />
-        ))}
-      </div>
+      <OpenPlayGames
+        actionFor={actionFor}
+        games={data.items}
+        groupByDay={groupByDay}
+        now={now}
+        onVenueClick={onVenueClick}
+      />
       {viewAllHref ? (
         <Button asChild variant="outline">
           <Link href={viewAllHref}>Show all Open Plays</Link>

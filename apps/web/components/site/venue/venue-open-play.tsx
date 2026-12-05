@@ -17,7 +17,6 @@ function VenueOpenPlay({
         Need just one spot? Join a session.
       </p>
       <OpenPlayList
-        onVenueClick={() => {}}
         query={{ venueId, page: 1, pageSize: 2 }}
         viewAllHref={`/open-play?${params.toString()}`}
       />

@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import type { ListOpenPlayQuery } from "@workspace/shared"
 
 import { localDayRange } from "@/components/open-play/open-play-dates"
@@ -20,6 +20,8 @@ function OpenPlayPage() {
   const venueId = searchParams.get("venueId")
   const venueName = searchParams.get("venueName")
   const page = Math.max(Number(searchParams.get("page") ?? "1") || 1, 1)
+  // One clock for every Today/Tomorrow label on the page.
+  const [now] = useState(() => new Date())
 
   const query = useMemo<ListOpenPlayQuery>(
     () => ({
@@ -58,6 +60,8 @@ function OpenPlayPage() {
             onClearVenue={() => update({ venueId: null, venueName: null, page: null })}
           />
           <OpenPlayList
+            groupByDay={!(date && localDayRange(date))}
+            now={now}
             query={query}
             onVenueClick={(id, name) => update({ venueId: id, venueName: name, page: null })}
             onPageChange={(next) => update({ page: String(next) })}

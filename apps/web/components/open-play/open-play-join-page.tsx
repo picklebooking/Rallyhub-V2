@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
+import { useState } from "react"
 import {
   Alert,
   AlertDescription,
@@ -13,18 +14,23 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { SiteFooter } from "@/components/site/shell/site-footer"
 import { SiteHeader } from "@/components/site/shell/site-header"
 import { OpenPlayBookerControls } from "@/components/open-play/open-play-booker-controls"
-import { OpenPlayCard } from "@/components/open-play/open-play-card"
+import {
+  OpenPlayCard,
+  TICKET_ACTION_CLASS,
+} from "@/components/open-play/open-play-card"
 import { useOpenPlayByToken } from "@/hooks/open-play/use-open-play-by-token"
 import {
   useJoinOpenPlayByToken,
   useLeaveOpenPlay,
 } from "@/hooks/open-play/use-open-play-mutations"
+import { getDayLabel } from "@/lib/open-play/ticket-state"
 
 function OpenPlayJoinPage() {
   const { token } = useParams<{ token: string }>()
   const { data, isPending, isError } = useOpenPlayByToken(token)
   const join = useJoinOpenPlayByToken()
   const leave = useLeaveOpenPlay()
+  const [now] = useState(() => new Date())
 
   return (
     <>
@@ -57,13 +63,19 @@ function OpenPlayJoinPage() {
             <>
               <OpenPlayCard
                 listing={data.listing}
+                day={getDayLabel(
+                  data.listing.startsAt,
+                  data.listing.venue.timezone,
+                  now
+                )}
                 action={
                   data.viewer === null ? (
-                    <Button asChild variant="outline">
+                    <Button asChild className={TICKET_ACTION_CLASS}>
                       <Link href="/sign-in">Sign in to join</Link>
                     </Button>
                   ) : data.viewer.isBooker ? null : data.viewer.hasSeat ? (
                     <Button
+                      className={TICKET_ACTION_CLASS}
                       variant="outline"
                       isLoading={leave.isPending}
                       onClick={() => leave.mutate(data.listing.id)}
@@ -71,9 +83,18 @@ function OpenPlayJoinPage() {
                       Leave
                     </Button>
                   ) : data.listing.isFull ? (
-                    <Button disabled>Full</Button>
+                    <Button
+                      asChild
+                      className={TICKET_ACTION_CLASS}
+                      variant="outline"
+                    >
+                      <Link href={`/venues/${data.listing.venue.slug}`}>
+                        View venue
+                      </Link>
+                    </Button>
                   ) : (
                     <Button
+                      className={TICKET_ACTION_CLASS}
                       isLoading={join.isPending}
                       onClick={() => join.mutate(token)}
                     >
