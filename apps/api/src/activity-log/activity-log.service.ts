@@ -138,6 +138,7 @@ export class ActivityLogService {
       entityType: query.entityType,
       from: query.from ? new Date(query.from) : undefined,
       to: query.to ? new Date(query.to) : undefined,
+      includeArchived: query.includeArchived,
       limit: cap + 1,
     });
     const truncated = rows.length > cap;
@@ -176,6 +177,7 @@ export class ActivityLogService {
       from: query.from ? new Date(query.from) : undefined,
       to: query.to ? new Date(query.to) : undefined,
       cursor: query.cursor ? BigInt(query.cursor) : undefined,
+      includeArchived: query.includeArchived,
       limit: limit + 1,
     });
     const items = rows.slice(0, limit);

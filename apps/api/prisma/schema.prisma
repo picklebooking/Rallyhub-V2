@@ -520,3 +520,31 @@ model ActivityLog {
   @@index([tenantId, action, seq(sort: Desc)])
   @@index([entityType, entityId])
 }
+
+/// Append-only cold storage for old ActivityLog rows. `seq` is copied from the
+/// hot table (no default), so one cursor orders both tables.
+model ActivityLogArchive {
+  id          String   @id @default(uuid())
+  seq         BigInt   @unique
+  tenantId    String? // null = platform-level event
+  venueId     String?
+  actorId     String? // null = system
+  actorName   String
+  actorEmail  String?
+  actorRole   String // OWNER | STAFF | PLATFORM_ADMIN | SYSTEM
+  action      String
+  entityType  String
+  entityId    String?
+  entityLabel String?
+  summary     String
+  before      Json?
+  after       Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, seq(sort: Desc)])
+  @@index([tenantId, venueId, seq(sort: Desc)])
+  @@index([tenantId, actorId, seq(sort: Desc)])
+  @@index([tenantId, action, seq(sort: Desc)])
+  @@index([entityType, entityId])
+}

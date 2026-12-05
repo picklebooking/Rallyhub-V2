@@ -35,6 +35,18 @@ test("rejects a non-uuid venue id and an unknown category", () => {
   )
 })
 
+test("includeArchived is only ever true, and an unset filter bar stays empty", () => {
+  assert.equal(
+    activityFiltersSchema.safeParse({ includeArchived: true }).success,
+    true
+  )
+  assert.equal(
+    activityFiltersSchema.safeParse({ includeArchived: false }).success,
+    false
+  )
+  assert.deepEqual(activityFiltersSchema.parse({}), {})
+})
+
 test("toApiRange covers whole local days", () => {
   const range = toApiRange({ from: "2026-12-01", to: "2026-12-01" })
   assert.ok(range.from && range.to)

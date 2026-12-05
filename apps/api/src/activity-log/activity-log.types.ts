@@ -53,5 +53,7 @@ export type ActivityListFilter = {
   to?: Date;
   /** Exclusive upper bound on seq (previous page's last seq). */
   cursor?: bigint;
+  /** Also read the archive table (same scope, merged by seq). */
+  includeArchived?: boolean;
   limit: number;
 };

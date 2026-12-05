@@ -69,11 +69,42 @@ export class ActivityLogRepository {
     return { ...user, memberships };
   }
 
-  /** Newest first by seq. Always ANDs the reader's scope; a filter can only narrow it. */
+  /**
+   * Newest first by seq. Always ANDs the reader's scope; a filter can only
+   * narrow it. With `includeArchived`, the archive is read with the same
+   * predicate and the two sorted lists are merged by seq, so ordering never
+   * depends on which table a row currently lives in.
+   */
   async list(
     scope: ActivityScope,
     filter: ActivityListFilter,
   ): Promise<ActivityLogEntry[]> {
+    const where = this.where(scope, filter);
+    const orderBy = { seq: 'desc' as const };
+    const [hot, cold] = await Promise.all([
+      this.prisma.db.activityLog.findMany({
+        where,
+        orderBy,
+        take: filter.limit,
+      }),
+      filter.includeArchived
+        ? this.prisma.db.activityLogArchive.findMany({
+            where: where as Prisma.ActivityLogArchiveWhereInput,
+            orderBy,
+            take: filter.limit,
+          })
+        : Promise.resolve([]),
+    ]);
+    return [...hot, ...cold]
+      .sort((a, b) => (a.seq === b.seq ? 0 : a.seq > b.seq ? -1 : 1))
+      .slice(0, filter.limit)
+      .map((row) => this.toEntry(row));
+  }
+
+  private where(
+    scope: ActivityScope,
+    filter: ActivityListFilter,
+  ): Prisma.ActivityLogWhereInput {
     const and: Prisma.ActivityLogWhereInput[] = [];
     if (scope.venueIds !== 'ALL') and.push({ venueId: { in: scope.venueIds } });
     if (filter.venueId) and.push({ venueId: filter.venueId });
@@ -83,12 +114,11 @@ export class ActivityLogRepository {
     if (filter.from) and.push({ createdAt: { gte: filter.from } });
     if (filter.to) and.push({ createdAt: { lte: filter.to } });
     if (filter.cursor !== undefined) and.push({ seq: { lt: filter.cursor } });
-    const rows = await this.prisma.db.activityLog.findMany({
-      where: { tenantId: scope.tenantId, AND: and },
-      orderBy: { seq: 'desc' },
-      take: filter.limit,
-    });
-    return rows.map((row) => ({
+    return { tenantId: scope.tenantId, AND: and };
+  }
+
+  private toEntry(row: Prisma.ActivityLogGetPayload<object>): ActivityLogEntry {
+    return {
       id: row.id,
       seq: row.seq.toString(),
       tenantId: row.tenantId,
@@ -108,7 +138,7 @@ export class ActivityLogRepository {
       after: row.after as Record<string, unknown> | null,
       metadata: row.metadata as Record<string, unknown> | null,
       createdAt: row.createdAt.toISOString(),
-    }));
+    };
   }
 
   async filterOptions(scope: ActivityScope): Promise<{
@@ -120,14 +150,18 @@ export class ActivityLogRepository {
     const tenantId = scope.tenantId;
     const venueWhere: Prisma.ActivityLogWhereInput =
       scope.venueIds === 'ALL' ? {} : { venueId: { in: scope.venueIds } };
-    const [actors, venues] = await Promise.all([
+    const actorWhere = { tenantId, actorId: { not: null }, ...venueWhere };
+    const [hotActors, coldActors, venues] = await Promise.all([
       this.prisma.db.activityLog.groupBy({
         by: ['actorId', 'actorName'],
-        where: {
-          tenantId,
-          actorId: { not: null },
-          ...venueWhere,
-        },
+        where: actorWhere,
+        _max: { seq: true },
+        orderBy: { _max: { seq: 'desc' } },
+      }),
+      // People who only acted before archiving still belong in the filter.
+      this.prisma.db.activityLogArchive.groupBy({
+        by: ['actorId', 'actorName'],
+        where: actorWhere as Prisma.ActivityLogArchiveWhereInput,
         _max: { seq: true },
         orderBy: { _max: { seq: 'desc' } },
       }),
@@ -142,7 +176,7 @@ export class ActivityLogRepository {
     ]);
     const seen = new Set<string>();
     const unique: { id: string; name: string }[] = [];
-    for (const a of actors) {
+    for (const a of [...hotActors, ...coldActors]) {
       if (a.actorId && !seen.has(a.actorId)) {
         seen.add(a.actorId);
         unique.push({ id: a.actorId, name: a.actorName });

@@ -69,6 +69,7 @@ function ActivityContent({
     venueId: filters.venueId,
     actorId: filters.actorId,
     category: filters.category,
+    includeArchived: filters.includeArchived,
     ...toApiRange(filters),
   }
 
