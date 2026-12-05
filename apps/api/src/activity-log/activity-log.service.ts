@@ -14,7 +14,11 @@ import type { ActivityAction } from './activity-log.actions';
 import type { Prisma } from '../generated/prisma/client';
 import { ActivityLogRepository } from './activity-log.repository';
 import { truncateText } from './activity-log.redact';
-import type { ActivityActor, ActivityEntryInput } from './activity-log.types';
+import type {
+  ActivityActor,
+  ActivityEntryInput,
+  ActivityScope,
+} from './activity-log.types';
 
 @Injectable()
 export class ActivityLogService {
@@ -92,23 +96,19 @@ export class ActivityLogService {
     tenantId: string,
     query: ListActivityLogQuery,
   ): Promise<ListActivityLogResponse> {
-    const scope = await this.scopeFor(userId, tenantId);
-    const limit = Math.min(query.limit ?? 50, 100);
-    const rows = await this.repository.list(scope, {
-      venueId: query.venueId,
-      actorId: query.actorId,
-      actions: this.actionsFor(query),
-      entityType: query.entityType,
-      from: query.from ? new Date(query.from) : undefined,
-      to: query.to ? new Date(query.to) : undefined,
-      cursor: query.cursor ? BigInt(query.cursor) : undefined,
-      limit: limit + 1,
-    });
-    const items = rows.slice(0, limit);
-    return {
-      items,
-      nextCursor: rows.length > limit ? items[items.length - 1].seq : null,
-    };
+    return this.page(await this.scopeFor(userId, tenantId), query);
+  }
+
+  /** Platform-level entries (null tenant): invites and similar. Platform admins only. */
+  async listPlatform(
+    userId: string,
+    query: ListActivityLogQuery,
+  ): Promise<ListActivityLogResponse> {
+    if (!(await this.authorization.isPlatformAdmin(userId)))
+      throw new ForbiddenException(
+        ErrorConstant.AUTHORIZATION_MESSAGES.FORBIDDEN,
+      );
+    return this.page({ tenantId: null, venueIds: 'ALL' }, query);
   }
 
   async filters(
@@ -158,6 +158,28 @@ export class ActivityLogService {
       csv: buildActivityLogCsv(exported),
       filename: `activity-log-${new Date().toISOString().slice(0, 10)}.csv`,
       truncated,
+    };
+  }
+
+  private async page(
+    scope: ActivityScope,
+    query: ListActivityLogQuery,
+  ): Promise<ListActivityLogResponse> {
+    const limit = Math.min(query.limit ?? 50, 100);
+    const rows = await this.repository.list(scope, {
+      venueId: query.venueId,
+      actorId: query.actorId,
+      actions: this.actionsFor(query),
+      entityType: query.entityType,
+      from: query.from ? new Date(query.from) : undefined,
+      to: query.to ? new Date(query.to) : undefined,
+      cursor: query.cursor ? BigInt(query.cursor) : undefined,
+      limit: limit + 1,
+    });
+    const items = rows.slice(0, limit);
+    return {
+      items,
+      nextCursor: rows.length > limit ? items[items.length - 1].seq : null,
     };
   }
 

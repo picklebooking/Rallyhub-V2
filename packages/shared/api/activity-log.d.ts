@@ -19,6 +19,9 @@ export type ActivityLogEntry = {
   actorEmail: string | null
   actorRole: ActivityActorRole
   action: string
+  /** Human label for `action`, from the server catalog. */
+  actionLabel: string
+  category: ActivityCategory | null
   entityType: string
   entityId: string | null
   entityLabel: string | null

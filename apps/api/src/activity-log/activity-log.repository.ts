@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  ACTION_CATEGORY,
+  ACTION_LABEL,
+  type ActivityAction,
+} from './activity-log.actions';
 import type { ActivityLogEntry } from '@workspace/shared';
 import type {
   ActivityActorFacts,
@@ -93,6 +98,8 @@ export class ActivityLogRepository {
       actorEmail: row.actorEmail,
       actorRole: row.actorRole as ActivityLogEntry['actorRole'],
       action: row.action,
+      actionLabel: ACTION_LABEL[row.action as ActivityAction] ?? row.action,
+      category: ACTION_CATEGORY[row.action as ActivityAction] ?? null,
       entityType: row.entityType,
       entityId: row.entityId,
       entityLabel: row.entityLabel,
@@ -108,13 +115,16 @@ export class ActivityLogRepository {
     actors: { id: string; name: string }[];
     venues: { id: string; name: string }[];
   }> {
+    // Platform-level entries have no venues or filter options.
+    if (scope.tenantId === null) return { actors: [], venues: [] };
+    const tenantId = scope.tenantId;
     const venueWhere: Prisma.ActivityLogWhereInput =
       scope.venueIds === 'ALL' ? {} : { venueId: { in: scope.venueIds } };
     const [actors, venues] = await Promise.all([
       this.prisma.db.activityLog.groupBy({
         by: ['actorId', 'actorName'],
         where: {
-          tenantId: scope.tenantId,
+          tenantId,
           actorId: { not: null },
           ...venueWhere,
         },
@@ -123,7 +133,7 @@ export class ActivityLogRepository {
       }),
       this.prisma.db.venue.findMany({
         where: {
-          tenantId: scope.tenantId,
+          tenantId,
           ...(scope.venueIds === 'ALL' ? {} : { id: { in: scope.venueIds } }),
         },
         select: { id: true, name: true },

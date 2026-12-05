@@ -112,6 +112,13 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
   const summaries = (body: unknown) =>
     (body as ListActivityLogResponse).items.map((i) => i.summary);
 
+  it('includes the display label and category for each entry', async () => {
+    const res = await get('?action=COURT_CREATED', owner).expect(200);
+    const [entry] = (res.body as ListActivityLogResponse).items;
+    expect(entry.actionLabel).toBe('Court created');
+    expect(entry.category).toBe('VENUE');
+  });
+
   it('requires a session and tenant access', async () => {
     await get('').expect(401);
     await get('', outsider).expect(403);
@@ -258,6 +265,42 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
       const res = await get('/export', owner).expect(200);
       expect(res.text).toContain("'+evil");
       expect(res.text).toContain(`"'=HYPERLINK(""x"")"`);
+    });
+  });
+
+  describe('platform-level entries', () => {
+    const entityType = `PlatformTest${Date.now()}`;
+    beforeAll(async () => {
+      await fixtures.db.activityLog.create({
+        data: {
+          ...row({ tenantId: undefined, summary: 'platform invite' }),
+          tenantId: null,
+          action: 'OWNER_INVITE_CREATED',
+          entityType,
+        },
+      });
+    });
+    afterAll(() =>
+      fixtures.db.activityLog.deleteMany({ where: { entityType } }),
+    );
+    const platform = (session?: HttpTestSession) => {
+      const req = request(app.getHttpServer() as Server).get(
+        `/v1/activity-log/platform?entityType=${entityType}`,
+      );
+      return session ? req.set('Cookie', session.cookie) : req;
+    };
+
+    it('lets platform admins read them', async () => {
+      const res = await platform(platformAdmin).expect(200);
+      expect(summaries(res.body)).toEqual(['platform invite']);
+    });
+
+    it('hides them from tenant users and anonymous callers', async () => {
+      await platform().expect(401);
+      await platform(owner).expect(403);
+      await platform(outsider).expect(403);
+      const res = await get(`?entityType=${entityType}`, owner).expect(200);
+      expect(summaries(res.body)).toEqual([]);
     });
   });
 });

@@ -12,6 +12,8 @@ function entry(over: Partial<ActivityLogEntry> = {}): ActivityLogEntry {
     actorRole: 'STAFF',
     actorEmail: null,
     action: 'PAYMENT_CONFIRMED',
+    actionLabel: 'Payment confirmed',
+    category: 'PAYMENTS',
     entityType: 'Reservation',
     entityId: 'r',
     entityLabel: 'RH-1',

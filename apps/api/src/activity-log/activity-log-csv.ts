@@ -1,7 +1,6 @@
 import type { ActivityLogEntry } from '@workspace/shared';
 import { localParts } from '../court-book/booking-rules';
 import { csvCell } from '../reservations/reservation-csv';
-import { ACTION_LABEL, type ActivityAction } from './activity-log.actions';
 
 const HEADER = 'Time,Actor,Role,Action,Subject,Venue,Summary,Before,After';
 
@@ -31,7 +30,7 @@ export function buildActivityLogCsv(rows: ActivityLogEntry[]): string {
       formatTime(entry),
       entry.actorName,
       entry.actorRole,
-      ACTION_LABEL[entry.action as ActivityAction] ?? entry.action,
+      entry.actionLabel,
       entry.entityLabel ?? entry.entityType,
       typeof venue === 'string' ? venue : (entry.venueId ?? ''),
       entry.summary,

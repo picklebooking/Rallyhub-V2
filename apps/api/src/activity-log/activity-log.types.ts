@@ -38,7 +38,8 @@ export type ActivityActorFacts = {
 
 /** Which rows a reader may see within one tenant. */
 export type ActivityScope = {
-  tenantId: string;
+  /** null = platform-level events, readable by platform admins only. */
+  tenantId: string | null;
   /** 'ALL' = every venue plus tenant-level rows; otherwise only these venues. */
   venueIds: 'ALL' | string[];
 };
