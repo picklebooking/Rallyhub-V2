@@ -161,16 +161,22 @@ export type BookingRuleViolation =
   | 'NOT_SLOT_ALIGNED'
   | 'OUTSIDE_OPENING_HOURS';
 
-export function evaluateBookingRules(args: {
-  start: Date;
-  durationHours: number;
-  now: Date;
-  timeZone: string;
-  rules: BookingRules;
-}): BookingRuleViolation | null {
+export function evaluateBookingRules(
+  args: {
+    start: Date;
+    durationHours: number;
+    now: Date;
+    timeZone: string;
+    rules: BookingRules;
+  },
+  options: { skipLeadRules?: boolean } = {},
+): BookingRuleViolation | null {
   const { start, durationHours, now, timeZone, rules } = args;
   if (start.getTime() <= now.getTime()) return 'START_IN_PAST';
-  if (start.getTime() > now.getTime() + rules.horizonDays * DAY_MS)
+  if (
+    !options.skipLeadRules &&
+    start.getTime() > now.getTime() + rules.horizonDays * DAY_MS
+  )
     return 'BEYOND_HORIZON';
   if (
     durationHours < rules.minDurationHours ||

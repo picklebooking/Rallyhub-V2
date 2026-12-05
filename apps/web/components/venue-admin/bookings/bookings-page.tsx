@@ -5,6 +5,7 @@ import { Download, Plus } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
+import { ManualBookingDialog } from "@/components/venue-admin/bookings/manual-booking-dialog"
 import { BookingsKpis } from "@/components/venue-admin/bookings/bookings-kpis"
 import { BookingsPager } from "@/components/venue-admin/bookings/bookings-pager"
 import { BookingsTable } from "@/components/venue-admin/bookings/bookings-table"
@@ -16,13 +17,14 @@ import {
 } from "@/components/venue-admin/reservation-review-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoon,
   PageHeader,
   PaginationBar,
   TableCard,
   UnderlineTabs,
 } from "@/components/venue-admin/ui"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useExportBookings } from "@/hooks/venue-admin/use-export-bookings"
+import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { useVenueBookings } from "@/hooks/venue-admin/use-venue-bookings"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { getApiErrorMessage } from "@/lib/api/api-error"
@@ -30,9 +32,11 @@ import {
   EMPTY_FILTERS,
   PAGE_SIZE,
   STATUS_LABELS,
+  applyFilterPatch,
   hasActiveFilters,
   rangeError,
   rangeLabel,
+  toExportQuery,
   toQuery,
   totalPages,
   type BookingsFilters,
@@ -52,9 +56,20 @@ function BookingsPage(): React.JSX.Element {
   const [filters, setFilters] = useState<BookingsFilters>(EMPTY_FILTERS)
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<AdminReservation | null>(null)
+  const [adding, setAdding] = useState(false)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const dashboard = useVenueDashboard(venue?.id)
+  const courtsQuery = useCourts(venue?.id)
+  const allCourts = (courtsQuery.data ?? []).map((court) => ({
+    courtId: court.id,
+    name: court.name,
+  }))
+  // Only active courts can take a new booking; history can be filtered by any court.
+  const activeCourts = (courtsQuery.data ?? [])
+    .filter((court) => court.status === "ACTIVE")
+    .map((court) => ({ courtId: court.id, name: court.name }))
+  const timezone = dashboard.data?.timezone
   const today = dashboard.data?.date
   const month = today ? monthRange(today) : undefined
   const monthly = useVenueBookings(month ? venue?.id : undefined, {
@@ -63,18 +78,26 @@ function BookingsPage(): React.JSX.Element {
     page: 1,
     pageSize: 1,
   })
+  const completed = useVenueBookings(month ? venue?.id : undefined, {
+    completed: true,
+    ...month,
+    page: 1,
+    pageSize: 1,
+  })
 
   const error = rangeError(filters.from, filters.to)
   const effective: BookingsFilters = { ...filters, q: debouncedSearch }
-  const query = useVenueBookings(
-    venue?.id,
-    toQuery(error ? { ...effective, from: "", to: "" } : effective)
-  )
+  // An inverted range is shown as an error and ignored by the list and the export.
+  const guarded: BookingsFilters = error
+    ? { ...effective, from: "", to: "" }
+    : effective
+  const query = useVenueBookings(venue?.id, toQuery(guarded))
   const data = query.data
+  const exporting = useExportBookings(venue?.id)
   const active = hasActiveFilters({ ...filters, q: search })
 
   const change = (patch: Partial<BookingsFilters>): void =>
-    setFilters((prev) => ({ ...prev, ...patch, page: 1 }))
+    setFilters((prev) => applyFilterPatch(prev, patch))
 
   const tabs = TAB_ORDER.map((value) => ({
     value,
@@ -88,29 +111,25 @@ function BookingsPage(): React.JSX.Element {
       <PageHeader
         actions={
           <>
-            <ComingSoon>
-              <Button
-                aria-disabled="true"
-                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-                disabled
-                type="button"
-                variant="outline"
-              >
-                <Download className="size-4" />
-                Export CSV
-              </Button>
-            </ComingSoon>
-            <ComingSoon>
-              <Button
-                aria-disabled="true"
-                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-                disabled
-                type="button"
-              >
-                <Plus className="size-4" />
-                Manual booking
-              </Button>
-            </ComingSoon>
+            <Button
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled={!venue || exporting.isPending || error !== null}
+              onClick={() => exporting.mutate(toExportQuery(guarded))}
+              type="button"
+              variant="outline"
+            >
+              <Download className="size-4" />
+              {exporting.isPending ? "Exporting…" : "Export CSV"}
+            </Button>
+            <Button
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled={!venue || !timezone || activeCourts.length === 0}
+              onClick={() => setAdding(true)}
+              type="button"
+            >
+              <Plus className="size-4" />
+              Manual booking
+            </Button>
           </>
         }
         description="Review, confirm and manage every reservation at this venue."
@@ -119,6 +138,7 @@ function BookingsPage(): React.JSX.Element {
       />
 
       <BookingsKpis
+        completedThisMonth={completed.data?.total}
         confirmedThisMonth={monthly.data?.total}
         notYetPaid={dashboard.data?.kpis.bookings.notYetPaid}
         today={dashboard.data?.kpis.bookings.total}
@@ -146,7 +166,10 @@ function BookingsPage(): React.JSX.Element {
         header={
           <>
             <BookingsToolbar
+              courtId={filters.courtId}
+              courts={allCourts}
               from={filters.from}
+              onCourtChange={(courtId) => change({ courtId })}
               onRangeChange={(range) => change(range)}
               onSearchChange={(value) => {
                 setSearch(value)
@@ -199,6 +222,16 @@ function BookingsPage(): React.JSX.Element {
         )}
       </TableCard>
 
+      {venue && timezone ? (
+        <ManualBookingDialog
+          courts={activeCourts}
+          defaults={{ date: today }}
+          onOpenChange={setAdding}
+          open={adding}
+          timezone={timezone}
+          venueId={venue.id}
+        />
+      ) : null}
       {venue ? (
         <ReservationReviewDialog
           onClose={() => setSelected(null)}

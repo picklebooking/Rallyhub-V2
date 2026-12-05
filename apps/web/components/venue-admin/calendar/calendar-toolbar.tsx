@@ -12,7 +12,6 @@ import {
 import { Switch } from "@workspace/ui/components/switch"
 
 import {
-  ComingSoon,
   SegmentedControl,
   type SegmentedOption,
 } from "@/components/venue-admin/ui"
@@ -32,6 +31,8 @@ type CalendarToolbarProps = {
   courts: readonly CourtOption[]
   courtId: string | undefined
   onCourtChange: (courtId: string) => void
+  showCancelled: boolean
+  onShowCancelledChange: (show: boolean) => void
 }
 
 const NAV_BUTTON = "size-9 rounded-lg"
@@ -55,6 +56,8 @@ function CalendarToolbar({
   courts,
   courtId,
   onCourtChange,
+  showCancelled,
+  onShowCancelledChange,
 }: CalendarToolbarProps): React.JSX.Element {
   const unit = view === "day" ? "day" : "week"
   return (
@@ -68,17 +71,14 @@ function CalendarToolbar({
           options={VIEW_OPTIONS}
           value={view}
         />
-        <ComingSoon>
-          <div className="flex items-center gap-2.5 text-[12.5px] font-medium">
-            <Switch
-              aria-disabled="true"
-              aria-label="Show cancelled bookings"
-              checked={false}
-              disabled
-            />
-            Show cancelled
-          </div>
-        </ComingSoon>
+        <label className="flex items-center gap-2.5 text-[12.5px] font-medium">
+          <Switch
+            aria-label="Show cancelled bookings"
+            checked={showCancelled}
+            onCheckedChange={onShowCancelledChange}
+          />
+          Show cancelled
+        </label>
         {view === "week" && courts.length > 0 ? (
           <Select onValueChange={onCourtChange} value={courtId}>
             <SelectTrigger aria-label="Court" className="h-9 w-40 rounded-lg">

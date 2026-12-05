@@ -1,4 +1,6 @@
 import type {
+  CreateManualReservationRequest,
+  ExportVenueReservationsQuery,
   ListVenueReservationsQuery,
   ListVenueReservationsResponse,
   ManagedVenuesResponse,
@@ -11,7 +13,14 @@ import type {
   VenueResponse,
   UpdateVenueRequest,
 } from "@workspace/shared"
+import { isAxiosError } from "axios"
 import { apiClient } from "@/lib/axios"
+import {
+  exportReservationsPath,
+  filenameFromDisposition,
+  manualReservationPath,
+  readBlobErrorBody,
+} from "@/lib/venue-admin/request-paths"
 import { reservationRequest } from "./api-error"
 const venue = (id: string) => `/venues/${encodeURIComponent(id)}`
 const reservation = (reference: string) =>
@@ -68,6 +77,47 @@ export function listVenueReservations(
       { params: query }
     )
   )
+}
+export function createManualReservation(
+  venueId: string,
+  body: CreateManualReservationRequest
+): Promise<ReservationResponse> {
+  return reservationRequest(() =>
+    apiClient.post<ReservationResponse>(manualReservationPath(venueId), body)
+  )
+}
+export type ReservationsExport = {
+  blob: Blob
+  filename: string
+  /** True when the server stopped at its row cap; ask the manager to narrow filters. */
+  truncated: boolean
+}
+export async function exportVenueReservations(
+  venueId: string,
+  query: ExportVenueReservationsQuery = {}
+): Promise<ReservationsExport> {
+  let response
+  try {
+    response = await apiClient.get<Blob>(exportReservationsPath(venueId), {
+      params: query,
+      responseType: "blob",
+    })
+  } catch (error: unknown) {
+    // The error body arrives as a Blob too; parse it so the message survives.
+    if (isAxiosError(error) && error.response) {
+      const body = await readBlobErrorBody(error.response.data)
+      if (body !== undefined) error.response.data = body
+    }
+    throw error
+  }
+  return {
+    blob: response.data,
+    filename: filenameFromDisposition(
+      response.headers["content-disposition"] as string | undefined,
+      "bookings.csv"
+    ),
+    truncated: response.headers["x-truncated"] === "true",
+  }
 }
 export function confirmReservation(
   reference: string

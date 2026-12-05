@@ -18,6 +18,24 @@ function weekRange(date: string): { from: string; to: string; days: string[] } {
 }
 
 /**
+ * The date "Add booking" starts on. It stays inside what the manager is
+ * looking at: the shown day, or for a week today when today is in it and the
+ * anchor day otherwise. A date already past is left empty so a booking is not
+ * created for a day that has gone. `today` is the venue-local date, or null
+ * while it is unknown.
+ */
+function bookingPrefillDate(
+  view: "day" | "week",
+  date: string,
+  range: { from: string; to: string },
+  today: string | null
+): string {
+  if (today === null) return date
+  if (view === "week" && today >= range.from && today <= range.to) return today
+  return date >= today ? date : ""
+}
+
+/**
  * One window wide enough for every open day, so all columns share a time axis.
  * Overnight windows are normalised to run past 24:00 first.
  */
@@ -55,4 +73,4 @@ function dayHeading(date: string): { weekday: string; dayOfMonth: string } {
   }
 }
 
-export { combinedWindow, dayHeading, weekRange }
+export { bookingPrefillDate, combinedWindow, dayHeading, weekRange }

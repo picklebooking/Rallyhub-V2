@@ -7,13 +7,14 @@ import type { VenueClosure } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { ManualBookingDialog } from "@/components/venue-admin/bookings/manual-booking-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import { PageHeader, SectionCard } from "@/components/venue-admin/ui"
 import { useNow } from "@/hooks/venue-admin/use-now"
 import { useVenueClosures } from "@/hooks/venue-admin/use-venue-closures"
 import { useVenueSchedule } from "@/hooks/venue-admin/use-venue-schedule"
 import { getApiErrorMessage } from "@/lib/api/api-error"
-import { weekRange } from "@/lib/venue-admin/calendar-view"
+import { bookingPrefillDate, weekRange } from "@/lib/venue-admin/calendar-view"
 import { localDate, shiftDate } from "@/lib/venue-admin/dashboard-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
@@ -45,6 +46,8 @@ function CalendarPage(): React.JSX.Element {
   const [pickedCourt, setPickedCourt] = useState<string | null>(null)
   const [editor, setEditor] = useState<ClosureEditor>(null)
   const [deleting, setDeleting] = useState<VenueClosure | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [showCancelled, setShowCancelled] = useState(false)
 
   const view = parseView(params.get("view"))
   // Until the venue's timezone is known, anchor on the viewer's local date.
@@ -56,7 +59,12 @@ function CalendarPage(): React.JSX.Element {
   const range = view === "day" ? { from: date, to: date } : weekRange(date)
   const step = view === "day" ? 1 : 7
 
-  const schedule = useVenueSchedule(venue?.id, range.from, range.to)
+  const schedule = useVenueSchedule(
+    venue?.id,
+    range.from,
+    range.to,
+    showCancelled
+  )
   const data = schedule.data
   const today = data && now ? localDate(now, data.timezone) : null
 
@@ -83,12 +91,20 @@ function CalendarPage(): React.JSX.Element {
     )
   }
 
-  const courts = (data?.days[0]?.courts ?? []).map((c) => ({
+  const scheduleCourts = data?.days[0]?.courts ?? []
+  const courts = scheduleCourts.map((c) => ({
     courtId: c.courtId,
     name: c.name,
   }))
+  // Only active courts can be booked; the grid and week picker keep them all.
+  const bookableCourts = scheduleCourts
+    .filter((c) => c.status === "ACTIVE")
+    .map((c) => ({ courtId: c.courtId, name: c.name }))
   const courtId =
     courts.find((c) => c.courtId === pickedCourt)?.courtId ?? courts[0]?.courtId
+  const bookingCourtId = bookableCourts.some((c) => c.courtId === courtId)
+    ? courtId
+    : bookableCourts[0]?.courtId
   const model = data ? buildCalendarModel(data, view, courtId, now) : null
   const hasEvents = model?.columns.some((c) => c.events.length > 0) ?? false
   const courtNames = new Map(courts.map((c) => [c.courtId, c.name]))
@@ -99,7 +115,11 @@ function CalendarPage(): React.JSX.Element {
     <>
       <PageHeader
         actions={
-          <CalendarActions onBlockCourt={() => setEditor({ closure: null })} />
+          <CalendarActions
+            canAddBooking={!!data && bookableCourts.length > 0}
+            onAddBooking={() => setAdding(true)}
+            onBlockCourt={() => setEditor({ closure: null })}
+          />
         }
         description="Every court, every booking, one day at a time."
         eyebrow="Operate"
@@ -116,9 +136,11 @@ function CalendarPage(): React.JSX.Element {
             courts={courts}
             nextHref={href({ date: shiftDate(date, step) })}
             onCourtChange={setPickedCourt}
+            onShowCancelledChange={setShowCancelled}
             onViewChange={(next) => router.push(href({ view: next }))}
             previousHref={href({ date: shiftDate(date, -step) })}
             rangeLabel={rangeLabel}
+            showCancelled={showCancelled}
             todayHref={href({ date: null })}
             view={view}
           />
@@ -201,6 +223,19 @@ function CalendarPage(): React.JSX.Element {
           }}
           open
           timezone={data?.timezone ?? "UTC"}
+          venueId={venue.id}
+        />
+      ) : null}
+      {venue && data ? (
+        <ManualBookingDialog
+          courts={bookableCourts}
+          defaults={{
+            courtId: bookingCourtId,
+            date: bookingPrefillDate(view, date, range, today),
+          }}
+          onOpenChange={setAdding}
+          open={adding}
+          timezone={data.timezone}
           venueId={venue.id}
         />
       ) : null}

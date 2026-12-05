@@ -1,13 +1,13 @@
 import { Calendar, Check, CircleCheckBig, Clock } from "lucide-react"
 
 import {
-  ComingSoon,
   StatCard,
   StatGrid,
 } from "@/components/venue-admin/ui"
 
 type BookingsKpisProps = {
   confirmedThisMonth: number | undefined
+  completedThisMonth: number | undefined
   today: number | undefined
   notYetPaid: number | undefined
   toVerify: number | undefined
@@ -18,6 +18,7 @@ const fmt = (n: number | undefined): string =>
 
 function BookingsKpis({
   confirmedThisMonth,
+  completedThisMonth,
   today,
   notYetPaid,
   toVerify,
@@ -44,15 +45,13 @@ function BookingsKpis({
         tone="warn"
         value={fmt(toVerify)}
       />
-      <ComingSoon block className="[&>*]:flex-1">
-        <StatCard
-          footnote="Slot already ended"
-          icon={<Check />}
-          label="Completed"
-          tone="info"
-          value="—"
-        />
-      </ComingSoon>
+      <StatCard
+        footnote="Slot already ended, this month"
+        icon={<Check />}
+        label="Completed"
+        tone="info"
+        value={fmt(completedThisMonth)}
+      />
     </StatGrid>
   )
 }

@@ -21,7 +21,7 @@ export function dashboardItemsFromSchedules(
         start: schedule.bookedDate,
         end: schedule.dateTimeVacant,
         price: booking?.totalPrice?.toString() ?? '0.00',
-        playerName: reservation.user?.name ?? null,
+        playerName: reservation.user?.name ?? reservation.guestName ?? null,
         holdExpiresAt: reservation.holdExpiresAt,
       },
     ];

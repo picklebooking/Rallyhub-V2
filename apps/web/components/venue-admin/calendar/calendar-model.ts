@@ -5,6 +5,7 @@ import type {
 } from "@workspace/shared"
 
 import { REASON_LABEL } from "@/lib/validations/venue-closure"
+import { cancelledEvents } from "@/lib/venue-admin/calendar-cancelled"
 import { combinedWindow, dayHeading } from "@/lib/venue-admin/calendar-view"
 import {
   blockPlacement,
@@ -15,7 +16,8 @@ import {
 } from "@/lib/venue-admin/dashboard-view"
 
 type CalendarView = "day" | "week"
-type EventTone = "pl" | "op" | "in" | "un"
+/** pl paid, op awaiting payment, in awaiting proof, un closure, ca cancelled. */
+type EventTone = "pl" | "op" | "in" | "un" | "ca"
 
 type GridEvent = {
   key: string
@@ -225,6 +227,12 @@ function buildCalendarModel(
         closed: false,
         now: nowAt(day.date),
         events: [
+          ...cancelledEvents(
+            court.cancelledBlocks,
+            timeline,
+            data.timezone,
+            compactRange
+          ),
           ...blockEvents(court.blocks, timeline, data.timezone, now),
           ...day.closures
             .filter((c) => appliesToCourt(c, court.courtId))
@@ -249,6 +257,12 @@ function buildCalendarModel(
         events: closed
           ? []
           : [
+              ...cancelledEvents(
+                court?.cancelledBlocks,
+                timeline,
+                data.timezone,
+                compactRange
+              ),
               ...blockEvents(court?.blocks ?? [], timeline, data.timezone, now),
               ...day.closures
                 .filter(

@@ -168,4 +168,74 @@ describeIfDb('Venue schedule range HTTP (requires TEST_DATABASE_URL)', () => {
       staff.cookie,
     ).expect(400);
   });
+  it('includeCancelled returns separate guest blocks without changing live blocks or availability', async () => {
+    const { venueId, courtId } = await readyVenue();
+    const start = localSlot('Asia/Manila', 2, 600);
+    const date = localDate(start);
+    const cancelled = await fixtures.seedReservation({
+      venueId,
+      courtId,
+      userId: player.userId,
+      status: 'CANCELLED',
+      start,
+      end: new Date(+start + 3600000),
+    });
+    await fixtures.db.reservation.update({
+      where: { reference: cancelled.reference },
+      data: { userId: null, source: 'MANUAL', guestName: 'Cancelled Guest' },
+    });
+    await fixtures.db.courtSchedule.updateMany({
+      where: { reservation: { reference: cancelled.reference } },
+      data: { isVacant: true },
+    });
+    await fixtures.seedReservation({
+      venueId,
+      courtId,
+      userId: player.userId,
+      status: 'EXPIRED',
+      start,
+      end: new Date(+start + 3600000),
+    });
+    const query = `from=${date}&to=${date}`;
+    const normal = scheduleResponse(
+      (await get(venueId, query, staff.cookie).expect(200)).body,
+    );
+    expect(normal.days[0]?.courts[0]).not.toHaveProperty('cancelledBlocks');
+    const included = scheduleResponse(
+      (
+        await get(
+          venueId,
+          `${query}&includeCancelled=true`,
+          staff.cookie,
+        ).expect(200)
+      ).body,
+    );
+    expect(included.days[0]?.courts[0]?.blocks).toEqual(
+      normal.days[0]?.courts[0]?.blocks,
+    );
+    expect(included.days[0]?.courts[0]?.cancelledBlocks).toEqual([
+      expect.objectContaining({
+        reference: cancelled.reference,
+        status: 'CANCELLED',
+        playerName: 'Cancelled Guest',
+      }),
+    ]);
+    expect(
+      scheduleResponse(
+        (
+          await get(
+            venueId,
+            `${query}&includeCancelled=false`,
+            staff.cookie,
+          ).expect(200)
+        ).body,
+      ),
+    ).toEqual(normal);
+    await get(venueId, `${query}&includeCancelled=true`, player.cookie).expect(
+      403,
+    );
+    await get(venueId, `${query}&includeCancelled=maybe`, staff.cookie).expect(
+      400,
+    );
+  });
 });

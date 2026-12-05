@@ -15,6 +15,14 @@ export type CreateReservationRequest = {
   items: ReservationItemRequest[]
   openPlay?: { capacity?: number; isPublic?: boolean }
 }
+export type CreateManualReservationRequest = {
+  courtId: string
+  start: string
+  durationHours: number
+  guestName: string
+  guestPhone?: string
+  paidAtCounter: boolean
+}
 export type ReservationItem = {
   bookingId: string
   courtId: string
@@ -100,6 +108,8 @@ export type ManagedVenue = {
 }
 export type ManagedVenuesResponse = { venues: ManagedVenue[] }
 export type ListVenueReservationsQuery = {
+  courtId?: string
+  completed?: boolean
   status?: ReservationStatus
   /** Inclusive venue-local date; matches an item's start date. */
   from?: string
@@ -110,9 +120,13 @@ export type ListVenueReservationsQuery = {
   page?: number
   pageSize?: number
 }
+export type ExportVenueReservationsQuery = Omit<ListVenueReservationsQuery, "page" | "pageSize">
 export type ListVenueReservationsResponse = {
   reservations: (ReservationResponse & {
     player: { id: string; email: string; name: string | null }
+    source: "ONLINE" | "MANUAL"
+    guestPhone: string | null
+    isPaid: boolean
     needsProof: boolean
   })[]
   total: number

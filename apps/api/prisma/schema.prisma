@@ -368,11 +368,19 @@ enum ReservationStatus {
   EXPIRED
 }
 
+enum ReservationSource {
+  ONLINE
+  MANUAL
+}
+
 model Reservation {
   id                   String            @id @default(uuid())
   reference            String            @unique
   venueId              String
   userId               String?
+  source               ReservationSource @default(ONLINE)
+  guestName            String?
+  guestPhone           String?
   status               ReservationStatus @default(AWAITING_PAYMENT)
   total                Decimal           @db.Decimal(10, 2)
   holdExpiresAt        DateTime?
@@ -401,7 +409,7 @@ model CourtBooking {
   reservationId String?
   venueId       String
   courtId       String
-  userEmail     String
+  userEmail     String?
   userId        String?
   bookDate      DateTime
   createdAt     DateTime  @default(now())
@@ -460,8 +468,8 @@ model CourtSchedule {
   reservationId  String?
   courtId        String
   venueId        String
-  userEmail      String
-  userId         String
+  userEmail      String?
+  userId         String?
   bookedDate     DateTime
   isVacant       Boolean
   createdAt      DateTime  @default(now())
@@ -473,7 +481,7 @@ model CourtSchedule {
 
   // Composite (courtId, venueId) FK: the schedule's venue must be the court's venue.
   court       Court        @relation(fields: [courtId, venueId], references: [id, venueId], onDelete: Cascade)
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
   reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Restrict)
 
   @@index([reservationId])

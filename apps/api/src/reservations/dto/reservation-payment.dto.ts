@@ -1,6 +1,8 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
+  IsBoolean,
+  IsUUID,
   IsIn,
   IsInt,
   IsOptional,
@@ -48,7 +50,21 @@ export class RejectReservationDto implements RejectReservationRequest {
   @MaxLength(1000)
   reason?: string;
 }
-export class ListVenueReservationsDto implements ListVenueReservationsQuery {
+export class ExportVenueReservationsDto implements Omit<
+  ListVenueReservationsQuery,
+  'page' | 'pageSize'
+> {
+  @IsOptional()
+  @IsUUID()
+  courtId?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  completed?: boolean;
+
   @IsOptional()
   @IsIn([
     'AWAITING_PAYMENT',
@@ -81,7 +97,12 @@ export class ListVenueReservationsDto implements ListVenueReservationsQuery {
   @IsString()
   @MaxLength(100)
   q?: string;
+}
 
+export class ListVenueReservationsDto
+  extends ExportVenueReservationsDto
+  implements ListVenueReservationsQuery
+{
   @IsOptional()
   @Type(() => Number)
   @IsInt()
