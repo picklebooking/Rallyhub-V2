@@ -32,8 +32,8 @@ model User {
   accounts             Account[]
   sessions             Session[]
   tenantMembers        TenantMember[]
-  createdOwnerInvites OwnerInvite[] @relation("OwnerInviteCreator")
-  redeemedOwnerInvites OwnerInvite[] @relation("OwnerInviteRedeemer")
+  createdOwnerInvites  OwnerInvite[]   @relation("OwnerInviteCreator")
+  redeemedOwnerInvites OwnerInvite[]   @relation("OwnerInviteRedeemer")
   courtBookings        CourtBooking[]
   courtSchedules       CourtSchedule[]
   openPlaySeats        OpenPlaySeat[]
@@ -127,8 +127,8 @@ enum TenantStatus {
 // A one-time capability minted by a platform admin to create a tenant and its
 // first venue. Only the token hash is persisted.
 model OwnerInvite {
-  id           String   @id @default(uuid())
-  tokenHash    String   @unique
+  id           String    @id @default(uuid())
+  tokenHash    String    @unique
   email        String?
   note         String?
   createdById  String
@@ -136,8 +136,8 @@ model OwnerInvite {
   revokedAt    DateTime?
   redeemedAt   DateTime?
   redeemedById String?
-  tenantId     String?  @unique
-  createdAt    DateTime @default(now())
+  tenantId     String?   @unique
+  createdAt    DateTime  @default(now())
 
   createdBy  User    @relation("OwnerInviteCreator", fields: [createdById], references: [id], onDelete: Restrict)
   redeemedBy User?   @relation("OwnerInviteRedeemer", fields: [redeemedById], references: [id], onDelete: SetNull)
@@ -185,9 +185,9 @@ model Venue {
   description String? @db.Text
 
   // Manual payment settings; both a rate and QR are required to reserve.
-  hourlyRate            Decimal? @db.Decimal(10, 2)
-  eveningRate           Decimal? @db.Decimal(10, 2)
-  eveningStartsAtMinute Int      @default(1020)
+  hourlyRate            Decimal?    @db.Decimal(10, 2)
+  eveningRate           Decimal?    @db.Decimal(10, 2)
+  eveningStartsAtMinute Int         @default(1020)
   paymentQrKey          String?
   paymentMode           PaymentMode @default(MANUAL_QR)
 
@@ -490,4 +490,33 @@ model CourtSchedule {
   @@index([userId])
   @@index([isVacant])
   @@index([referenceId])
+}
+
+// Append-only audit trail of staff and owner actions. No relations on purpose:
+// entries must outlive the users, venues and tenants they describe. The app
+// exposes no update or delete path for this table.
+model ActivityLog {
+  id          String   @id @default(uuid())
+  seq         BigInt   @unique @default(autoincrement())
+  tenantId    String? // null = platform-level event
+  venueId     String?
+  actorId     String? // null = system
+  actorName   String
+  actorEmail  String?
+  actorRole   String // OWNER | STAFF | PLATFORM_ADMIN | SYSTEM
+  action      String
+  entityType  String
+  entityId    String?
+  entityLabel String?
+  summary     String
+  before      Json?
+  after       Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, seq(sort: Desc)])
+  @@index([tenantId, venueId, seq(sort: Desc)])
+  @@index([tenantId, actorId, seq(sort: Desc)])
+  @@index([tenantId, action, seq(sort: Desc)])
+  @@index([entityType, entityId])
 }
