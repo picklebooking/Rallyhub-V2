@@ -5,6 +5,7 @@ import type { SaveVenueClosureRequest } from '@workspace/shared';
 import type { Prisma, VenueClosure } from '../generated/prisma/client';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { VenueClosuresRepository } from './venue-closures.repository';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { VenueClosuresService } from './venue-closures.service';
 
 describe('VenueClosuresService transaction policy', () => {
@@ -50,8 +51,9 @@ describe('VenueClosuresService transaction policy', () => {
     repository.findVenue.mockResolvedValue({
       id: 'venue',
       tenantId: 'tenant',
+      name: 'Venue',
       timezone: 'UTC',
-      courts: [{ id: 'court' }],
+      courts: [{ id: 'court', name: 'Court 1' }],
     });
     repository.transaction.mockImplementation(
       async <T>(work: (client: Prisma.TransactionClient) => Promise<T>) => {
@@ -82,6 +84,22 @@ describe('VenueClosuresService transaction policy', () => {
           provide: AuthorizationService,
           useValue: { assertCanManageVenue: authorize },
         },
+        {
+          provide: ActivityLogService,
+          useValue: {
+            resolveActor: () =>
+              Promise.resolve({
+                userId: 'actor',
+                name: 'Actor',
+                email: null,
+                role: 'OWNER',
+              }),
+            record: () => {
+              events.push('audit');
+              return Promise.resolve();
+            },
+          },
+        },
       ],
     }).compile();
     service = module.get(VenueClosuresService);
@@ -90,7 +108,14 @@ describe('VenueClosuresService transaction policy', () => {
   it('authorizes, locks, checks and writes in the same transaction', async () => {
     const result = await service.create('venue', 'actor', input);
     expect(authorize).toHaveBeenCalledWith('actor', 'tenant', 'venue');
-    expect(events).toEqual(['begin', 'lock', 'check', 'write', 'commit']);
+    expect(events).toEqual([
+      'begin',
+      'lock',
+      'check',
+      'write',
+      'audit',
+      'commit',
+    ]);
     expect(repository.lockCourts.mock.calls[0]?.[0]).toBe(tx);
     expect(repository.findBlockingBookings.mock.calls[0]?.[0]).toBe(tx);
     expect(repository.create.mock.calls[0]?.[0]).toBe(tx);
