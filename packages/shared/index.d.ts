@@ -57,6 +57,8 @@ export type {
   ReservationStatus,
   ReservationItemRequest,
   CreateReservationRequest,
+  CreateManualReservationRequest,
+  ExportVenueReservationsQuery,
   ReservationItem,
   ReservationResponse,
   PlayerReservationSummary,

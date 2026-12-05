@@ -28,6 +28,7 @@ export type VenueDashboardCourt = {
   name: string
   status: CourtStatus
   blocks: VenueDashboardBlock[]
+  cancelledBlocks?: VenueDashboardBlock[]
 }
 
 export type VenueDashboardResponse = {
