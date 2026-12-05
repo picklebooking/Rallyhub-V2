@@ -659,9 +659,9 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
     const record = jest
       .spyOn(app.get(ActivityLogService), 'record')
       .mockRejectedValueOnce(new Error('audit unavailable'));
-    const tenantsBefore = await fixtures.db.tenant.count();
-    const membersBefore = await fixtures.db.tenantMember.count();
-    const venuesBefore = await fixtures.db.venue.count();
+    const ownerMembersBefore = await fixtures.db.tenantMember.count({
+      where: { userId: owner.userId },
+    });
     try {
       await agent()
         .post(redeemPath)
@@ -669,9 +669,13 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
         .set('X-Forwarded-For', nextClientIp())
         .send({ ...redeemBody(invite.token, slug), courtCount: 2 })
         .expect(500);
-      expect(await fixtures.db.tenant.count()).toBe(tenantsBefore);
-      expect(await fixtures.db.tenantMember.count()).toBe(membersBefore);
-      expect(await fixtures.db.venue.count()).toBe(venuesBefore);
+      // Scoped to this test's own data: other suites create tenants in parallel.
+      expect(await fixtures.db.venue.count({ where: { slug } })).toBe(0);
+      expect(
+        await fixtures.db.tenantMember.count({
+          where: { userId: owner.userId },
+        }),
+      ).toBe(ownerMembersBefore);
       expect(
         await fixtures.db.ownerInvite.findUniqueOrThrow({
           where: { id: invite.id },
