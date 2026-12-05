@@ -137,6 +137,17 @@ function ReservationCard({
               </span>
             </li>
           ))}
+          {reservation.equipment.map((line) => (
+            <li
+              className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              key={line.equipmentId}
+            >
+              <span className="font-semibold break-words">{line.name}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                Equipment · {line.quantity} × {formatPrice(line.unitPrice)}
+              </span>
+            </li>
+          ))}
         </ul>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

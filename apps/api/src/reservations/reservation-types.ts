@@ -17,6 +17,8 @@ export type CreateReservationOutcome =
   | { kind: 'COURT_NOT_BOOKABLE'; courtId: string }
   | { kind: 'SLOT_TAKEN'; courtId: string; start: string }
   | { kind: 'RULE_VIOLATION'; code: BookingRuleViolation; courtId: string }
+  | { kind: 'EQUIPMENT_UNAVAILABLE'; equipmentId: string }
+  | { kind: 'EQUIPMENT_DISABLED' }
   | { kind: 'BUSY' };
 
 /** Throw rejections so every lock write rolls back with the rejected cart. */

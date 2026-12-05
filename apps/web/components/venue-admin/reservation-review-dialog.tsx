@@ -150,7 +150,9 @@ function ReviewBody({
 
       <div className="flex flex-col gap-6 text-[13px]">
         <section aria-label="Booked slots" className="flex flex-col gap-3">
-          <h3 className={DIALOG_SECTION_LABEL}>Slots</h3>
+          <h3 className={DIALOG_SECTION_LABEL}>
+            {reservation.equipment.length ? "Slots and equipment" : "Slots"}
+          </h3>
           <div className="overflow-hidden rounded-lg border border-border bg-card">
             <ul className="divide-y divide-border">
               {reservation.items.map((item) => (
@@ -169,6 +171,25 @@ function ReviewBody({
                   </span>
                   <span className="shrink-0 tabular-nums">
                     {formatPrice(item.price)}
+                  </span>
+                </li>
+              ))}
+              {reservation.equipment.map((line) => (
+                <li
+                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  key={line.equipmentId}
+                >
+                  <span className="min-w-0">
+                    <span className="block font-medium break-words text-foreground">
+                      {line.name}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      Equipment to prepare · {line.quantity} ×{" "}
+                      {formatPrice(line.unitPrice)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatPrice(line.subtotal)}
                   </span>
                 </li>
               ))}

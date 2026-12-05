@@ -1,5 +1,6 @@
 import type { ReservationResponse } from '@workspace/shared';
 import type { ReservationRecord } from './reservations.repository';
+import { lineSubtotal } from '../equipment/equipment.rules';
 
 export function toReservationResponse(
   record: ReservationRecord,
@@ -36,6 +37,13 @@ export function toReservationResponse(
         price: b.totalPrice.toFixed(2),
       };
     }),
+    equipment: record.equipment.map((line) => ({
+      equipmentId: line.equipmentId,
+      name: line.nameSnapshot,
+      unitPrice: line.unitPriceSnapshot.toFixed(2),
+      quantity: line.quantity,
+      subtotal: lineSubtotal(line.unitPriceSnapshot, line.quantity).toFixed(2),
+    })),
     total: record.total.toFixed(2),
     holdExpiresAt: record.holdExpiresAt?.toISOString() ?? null,
     qrUrl: null,

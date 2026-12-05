@@ -12,7 +12,10 @@ import {
   INTERACTIVE_TX_OPTIONS,
   isRetryableTransactionError,
 } from '../prisma/interactive-transaction';
-import { occupiedOverlapWhere } from '../court-book/court-book.repository';
+import {
+  isBlockingReservation,
+  occupiedOverlapWhere,
+} from '../court-book/court-book.repository';
 import { bookableCourtWhere } from '../courts/court-bookability';
 import {
   bookingRulesFromRecord,
@@ -21,6 +24,7 @@ import {
   type BookingRuleViolation,
 } from '../court-book/booking-rules';
 import { lockCourts } from './reserve-in-tx';
+import { recheckReservationEquipment } from '../equipment/equipment-stock';
 import { ReservationRejected } from './reservation-types';
 import {
   RESERVATION_INCLUDE,
@@ -42,6 +46,7 @@ export type MutationOutcome =
       kind:
         | 'INVALID_TRANSITION'
         | 'SLOT_TAKEN_AFTER_EXPIRY'
+        | 'EQUIPMENT_UNAVAILABLE'
         | 'BUSY'
         | 'NOT_BOOKABLE';
     }
@@ -151,6 +156,24 @@ export class ReservationTransitionsRepository {
             mutation.kind === 'confirm' &&
               current.status === 'PAYMENT_SUBMITTED',
           );
+        // Always lock rentals on hold-to-paid and judge the hold's liveness
+        // under that lock: a hold that lapses mid-transaction must not keep
+        // units a concurrent checkout already took. A lapsed hold (relabelled
+        // EXPIRED or not yet swept) takes its units back only if still free.
+        if (
+          (mutation.kind === 'mark-paid' || mutation.kind === 'confirm') &&
+          !(await recheckReservationEquipment(tx, {
+            reservationId: current.id,
+            venueId: current.venueId,
+            isHeldAt: (lockedAt) =>
+              isBlockingReservation(
+                current.status,
+                current.holdExpiresAt,
+                lockedAt,
+              ),
+          }))
+        )
+          throw new TransitionRejected({ kind: 'EQUIPMENT_UNAVAILABLE' });
         const data: Prisma.ReservationUpdateManyMutationInput =
           mutation.kind === 'mark-paid'
             ? {

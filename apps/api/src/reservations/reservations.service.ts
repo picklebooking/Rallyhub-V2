@@ -112,6 +112,13 @@ export class ReservationsService {
           courtId: outcome.courtId,
           start: outcome.start,
         } satisfies ReservationErrorBody);
+      case 'EQUIPMENT_UNAVAILABLE':
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'EQUIPMENT_UNAVAILABLE',
+          message: ErrorConstant.RESERVATION_MESSAGES.EQUIPMENT_UNAVAILABLE,
+          equipmentId: outcome.equipmentId,
+        } satisfies ReservationErrorBody);
       default:
         throw new ConflictException({
           statusCode: 409,
@@ -136,6 +143,7 @@ export class ReservationsService {
             timezone: response.venue.timezone,
           },
           items: response.items,
+          equipment: response.equipment,
           total: response.total,
           holdExpiresAt: response.holdExpiresAt,
         };

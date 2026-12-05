@@ -187,7 +187,7 @@ function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element 
             </form>
             <BookingWaiverCard />
             <BusinessInfoCard />
-            <FeaturesCard />
+            <FeaturesCard venueId={venueId} />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
             <VisibilityCard slug={venue.slug} status={venue.status} />

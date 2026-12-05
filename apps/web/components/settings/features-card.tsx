@@ -1,20 +1,23 @@
+"use client"
+
 import {
   SectionBody,
   SectionCard,
   SectionHeader,
   ToggleRow,
 } from "@/components/venue-admin/ui"
+import {
+  useSetEquipmentRental,
+  useVenueEquipment,
+} from "@/hooks/venue-admin/use-venue-equipment"
 
 type Feature = { title: string; description: string }
 
-const FEATURES: readonly Feature[] = [
+/** Switches with no backend yet; each shows "Coming soon". */
+const UNBACKED_FEATURES: readonly Feature[] = [
   {
     title: "Membership discounts",
     description: "Let members with a valid code book at tier prices.",
-  },
-  {
-    title: "Equipment rental",
-    description: "Offer paddles and balls as add-ons at checkout.",
   },
   {
     title: "Organizer pay tracking",
@@ -50,8 +53,34 @@ const FEATURES: readonly Feature[] = [
   },
 ]
 
-/** Venue feature switches. None are backed yet, so every switch is off and shows "Coming soon". */
-function FeaturesCard(): React.JSX.Element {
+/** Saved per venue; off by default. */
+function EquipmentRentalRow({
+  venueId,
+}: {
+  venueId: string
+}): React.JSX.Element {
+  const equipment = useVenueEquipment(venueId)
+  const toggle = useSetEquipmentRental(venueId)
+  const checked = toggle.isPending
+    ? (toggle.variables ?? false)
+    : (equipment.data?.enabled ?? false)
+  return (
+    <ToggleRow
+      checked={checked}
+      description={
+        equipment.isError
+          ? "Couldn’t load this setting. Refresh to try again."
+          : "Offer paddles and balls as add-ons at checkout. Manage items on the Equipment page."
+      }
+      disabled={equipment.isPending || equipment.isError || toggle.isPending}
+      onCheckedChange={(next) => toggle.mutate(next)}
+      title="Equipment rental"
+    />
+  )
+}
+
+/** Venue feature switches. Equipment rental is live; the rest show "Coming soon". */
+function FeaturesCard({ venueId }: { venueId: string }): React.JSX.Element {
   return (
     <SectionCard aria-labelledby="ft-h" id="features">
       <SectionHeader
@@ -60,7 +89,8 @@ function FeaturesCard(): React.JSX.Element {
         title="Features and options"
       />
       <SectionBody className="divide-y divide-border py-2">
-        {FEATURES.map((feature) => (
+        <EquipmentRentalRow venueId={venueId} />
+        {UNBACKED_FEATURES.map((feature) => (
           <ToggleRow
             checked={false}
             comingSoon

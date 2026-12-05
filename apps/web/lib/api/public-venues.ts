@@ -1,5 +1,7 @@
 import type {
   ListPublicVenuesResponse,
+  PublicEquipmentQuery,
+  PublicEquipmentResponse,
   PublicVenueResponse,
   VenueAvailabilityResponse,
 } from "@workspace/shared"
@@ -25,6 +27,18 @@ export async function getVenueAvailability(
     await apiClient.get<VenueAvailabilityResponse>(
       `${BASE}/${encodeURIComponent(slug)}/availability`,
       { params: { date } }
+    )
+  ).data
+}
+/** Rentable equipment with units free for the cart window (both bounds or none). */
+export async function getPublicEquipment(
+  slug: string,
+  window: PublicEquipmentQuery
+): Promise<PublicEquipmentResponse> {
+  return (
+    await apiClient.get<PublicEquipmentResponse>(
+      `${BASE}/${encodeURIComponent(slug)}/equipment`,
+      { params: window }
     )
   ).data
 }
