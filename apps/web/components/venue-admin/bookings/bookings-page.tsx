@@ -5,6 +5,7 @@ import { Download, Plus } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
+import { ManualBookingDialog } from "@/components/venue-admin/bookings/manual-booking-dialog"
 import { BookingsKpis } from "@/components/venue-admin/bookings/bookings-kpis"
 import { BookingsPager } from "@/components/venue-admin/bookings/bookings-pager"
 import { BookingsTable } from "@/components/venue-admin/bookings/bookings-table"
@@ -23,6 +24,7 @@ import {
   UnderlineTabs,
 } from "@/components/venue-admin/ui"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { useVenueBookings } from "@/hooks/venue-admin/use-venue-bookings"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { getApiErrorMessage } from "@/lib/api/api-error"
@@ -52,9 +54,15 @@ function BookingsPage(): React.JSX.Element {
   const [filters, setFilters] = useState<BookingsFilters>(EMPTY_FILTERS)
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState<AdminReservation | null>(null)
+  const [adding, setAdding] = useState(false)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const dashboard = useVenueDashboard(venue?.id)
+  const courtsQuery = useCourts(venue?.id)
+  const activeCourts = (courtsQuery.data ?? [])
+    .filter((court) => court.status === "ACTIVE")
+    .map((court) => ({ courtId: court.id, name: court.name }))
+  const timezone = dashboard.data?.timezone
   const today = dashboard.data?.date
   const month = today ? monthRange(today) : undefined
   const monthly = useVenueBookings(month ? venue?.id : undefined, {
@@ -100,17 +108,15 @@ function BookingsPage(): React.JSX.Element {
                 Export CSV
               </Button>
             </ComingSoon>
-            <ComingSoon>
-              <Button
-                aria-disabled="true"
-                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-                disabled
-                type="button"
-              >
-                <Plus className="size-4" />
-                Manual booking
-              </Button>
-            </ComingSoon>
+            <Button
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled={!venue || !timezone || activeCourts.length === 0}
+              onClick={() => setAdding(true)}
+              type="button"
+            >
+              <Plus className="size-4" />
+              Manual booking
+            </Button>
           </>
         }
         description="Review, confirm and manage every reservation at this venue."
@@ -199,6 +205,16 @@ function BookingsPage(): React.JSX.Element {
         )}
       </TableCard>
 
+      {venue && timezone ? (
+        <ManualBookingDialog
+          courts={activeCourts}
+          defaults={{ date: today }}
+          onOpenChange={setAdding}
+          open={adding}
+          timezone={timezone}
+          venueId={venue.id}
+        />
+      ) : null}
       {venue ? (
         <ReservationReviewDialog
           onClose={() => setSelected(null)}

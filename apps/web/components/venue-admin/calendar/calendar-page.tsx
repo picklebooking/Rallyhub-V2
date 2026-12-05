@@ -7,6 +7,7 @@ import type { VenueClosure } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { ManualBookingDialog } from "@/components/venue-admin/bookings/manual-booking-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import { PageHeader, SectionCard } from "@/components/venue-admin/ui"
 import { useNow } from "@/hooks/venue-admin/use-now"
@@ -45,6 +46,7 @@ function CalendarPage(): React.JSX.Element {
   const [pickedCourt, setPickedCourt] = useState<string | null>(null)
   const [editor, setEditor] = useState<ClosureEditor>(null)
   const [deleting, setDeleting] = useState<VenueClosure | null>(null)
+  const [adding, setAdding] = useState(false)
 
   const view = parseView(params.get("view"))
   // Until the venue's timezone is known, anchor on the viewer's local date.
@@ -99,7 +101,11 @@ function CalendarPage(): React.JSX.Element {
     <>
       <PageHeader
         actions={
-          <CalendarActions onBlockCourt={() => setEditor({ closure: null })} />
+          <CalendarActions
+            canAddBooking={!!data && courts.length > 0}
+            onAddBooking={() => setAdding(true)}
+            onBlockCourt={() => setEditor({ closure: null })}
+          />
         }
         description="Every court, every booking, one day at a time."
         eyebrow="Operate"
@@ -201,6 +207,16 @@ function CalendarPage(): React.JSX.Element {
           }}
           open
           timezone={data?.timezone ?? "UTC"}
+          venueId={venue.id}
+        />
+      ) : null}
+      {venue && data ? (
+        <ManualBookingDialog
+          courts={courts}
+          defaults={{ courtId, date: view === "day" ? date : (today ?? undefined) }}
+          onOpenChange={setAdding}
+          open={adding}
+          timezone={data.timezone}
           venueId={venue.id}
         />
       ) : null}

@@ -36,6 +36,7 @@ import { ReservationApiError } from "@/lib/api/api-error"
 import { formatPrice } from "@/lib/booking/money"
 import { formatReservationTime } from "@/lib/booking/reservation-view"
 import { STATUS_LABELS } from "@/lib/venue-admin/bookings-filters"
+import { playerDisplayName } from "@/lib/venue-admin/manual-booking-view"
 import { isSlotTakenError, proofLabel } from "@/lib/venue-admin/review-view"
 
 type AdminReservation = ListVenueReservationsResponse["reservations"][number]
@@ -123,8 +124,10 @@ function ReviewBody({
           </Badge>
         </DialogTitle>
         <DialogDescription>
-          {reservation.player.name ?? reservation.player.email}
-          {reservation.player.name ? ` · ${reservation.player.email}` : ""}
+          {playerDisplayName(reservation.player)}
+          {reservation.player.name && reservation.player.email
+            ? ` · ${reservation.player.email}`
+            : ""}
         </DialogDescription>
       </DialogHeader>
 

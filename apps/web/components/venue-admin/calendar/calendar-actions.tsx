@@ -6,10 +6,14 @@ import { ComingSoon } from "@/components/venue-admin/ui"
 
 const ACTION = "h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
 
-/** Share and Add booking have no backend yet; Block court opens the closure dialog. */
+/** Share has no backend yet; Add booking opens the manual booking dialog, Block court the closure dialog. */
 function CalendarActions({
   onBlockCourt,
+  onAddBooking,
+  canAddBooking,
 }: {
+  onAddBooking: () => void
+  canAddBooking: boolean
   onBlockCourt: () => void
 }): React.JSX.Element {
   return (
@@ -26,12 +30,15 @@ function CalendarActions({
           Share
         </Button>
       </ComingSoon>
-      <ComingSoon>
-        <Button aria-disabled="true" className={ACTION} disabled type="button">
-          <PlusIcon aria-hidden="true" className="size-4" />
-          Add booking
-        </Button>
-      </ComingSoon>
+      <Button
+        className={ACTION}
+        disabled={!canAddBooking}
+        onClick={onAddBooking}
+        type="button"
+      >
+        <PlusIcon aria-hidden="true" className="size-4" />
+        Add booking
+      </Button>
       <Button
         className={`${ACTION} border-bad/40 text-bad hover:text-bad`}
         onClick={onBlockCourt}

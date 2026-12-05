@@ -20,6 +20,10 @@ import {
   TR_CLASS,
 } from "@/components/venue-admin/ui"
 import { formatPrice } from "@/lib/booking/money"
+import {
+  manualPaymentChip,
+  playerDisplayName,
+} from "@/lib/venue-admin/manual-booking-view"
 
 const COLUMNS = [
   "Player",
@@ -48,8 +52,14 @@ function BookingRow({
   today: string | undefined
   onOpen: (reservation: AdminReservation) => void
 }): React.JSX.Element {
-  const name = reservation.player.name ?? reservation.player.email
-  const payment = paymentChip(reservation.status)
+  const name = playerDisplayName(reservation.player)
+  const isManual = reservation.source === "MANUAL"
+  const payment =
+    isManual && reservation.status === "CONFIRMED"
+      ? manualPaymentChip(reservation.isPaid)
+      : isManual
+        ? null
+        : paymentChip(reservation.status)
   const status = statusChip(reservation.status)
   return (
     <tr className={TR_CLASS}>
@@ -72,7 +82,7 @@ function BookingRow({
         {formatBookingWhen(reservation, today)}
       </td>
       <td className={TD_CLASS}>
-        {reservation.openPlay ? "Open Play" : "Player"}
+        {isManual ? "Manual" : reservation.openPlay ? "Open Play" : "Player"}
       </td>
       <td className={`${TD_CLASS} text-right tabular-nums`}>
         {formatPrice(reservation.total)}
