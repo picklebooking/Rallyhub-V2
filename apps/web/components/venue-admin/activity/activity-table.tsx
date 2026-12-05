@@ -5,7 +5,7 @@ import type { ActivityActorRole, ActivityLogEntry } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { ActivityDiff } from "@/components/venue-admin/activity/activity-diff"
+import { ActivityDetails } from "@/components/venue-admin/activity/activity-details"
 import {
   StatusChip,
   TD_CLASS,
@@ -105,10 +105,14 @@ function ActivityRow({
       {open ? (
         <tr>
           <td
-            className="border-b border-border bg-surface-2 px-5 py-4"
+            className="border-b border-border bg-surface-2 px-5 py-5"
             colSpan={COLUMNS.length}
           >
-            <ActivityDiff entry={entry} />
+            <ActivityDetails
+              entry={entry}
+              timeZone={timeZone}
+              venue={venueLabel(entry, venueNames)}
+            />
           </td>
         </tr>
       ) : null}

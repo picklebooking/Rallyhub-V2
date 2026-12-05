@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { activityFiltersSchema, diffRows, toApiRange } from "./activity-log.ts"
+import { activityFiltersSchema, toApiRange } from "./activity-log.ts"
 
 test("accepts empty filters", () => {
   assert.equal(activityFiltersSchema.safeParse({}).success, true)
@@ -43,12 +43,4 @@ test("toApiRange covers whole local days", () => {
     86_400_000 - 1
   )
   assert.deepEqual(toApiRange({}), { from: undefined, to: undefined })
-})
-
-test("diffRows lists every changed field with dashes for missing sides", () => {
-  assert.deepEqual(diffRows({ status: "A" }, { status: "B", note: "x" }), [
-    { field: "status", before: "A", after: "B" },
-    { field: "note", before: "—", after: "x" },
-  ])
-  assert.deepEqual(diffRows(null, null), [])
 })

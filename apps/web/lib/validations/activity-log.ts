@@ -59,33 +59,5 @@ function toApiRange(filters: Pick<ActivityFilters, "from" | "to">): {
   }
 }
 
-type DiffRow = { field: string; before: string; after: string }
-
-function show(value: unknown): string {
-  if (value === undefined || value === null) return "—"
-  return typeof value === "string" ? value : JSON.stringify(value)
-}
-
-/** One row per changed field; created and removed entries show a dash on one side. */
-function diffRows(
-  before: Record<string, unknown> | null,
-  after: Record<string, unknown> | null
-): DiffRow[] {
-  const fields = [
-    ...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]),
-  ]
-  return fields.map((field) => ({
-    field,
-    before: show(before?.[field]),
-    after: show(after?.[field]),
-  }))
-}
-
-export {
-  activityFiltersSchema,
-  CATEGORIES,
-  CATEGORY_LABEL,
-  diffRows,
-  toApiRange,
-}
-export type { ActivityFilters, DiffRow }
+export { activityFiltersSchema, CATEGORIES, CATEGORY_LABEL, toApiRange }
+export type { ActivityFilters }
