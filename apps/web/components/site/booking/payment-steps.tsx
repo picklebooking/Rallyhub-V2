@@ -33,12 +33,12 @@ function PaymentSteps({
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ball text-sm font-bold text-ball-foreground">
               {index + 1}
             </span>
-            <span>{step}</span>
+            <span>{step.replace(/^\d+\.\s*/, "")}</span>
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-h-60 w-full max-w-72 flex-col items-center justify-center gap-3 rounded-[28px] border border-border bg-background p-4">
+      <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:gap-6">
+        <div className="flex min-h-60 w-full max-w-72 shrink-0 flex-col items-center justify-center gap-3 self-center rounded-[28px] border border-border bg-background p-4 sm:w-72 sm:self-start">
           {reservation.qrUrl && !failed ? (
             <Image
               alt={`Payment QR for ${reservation.venue.name}`}
