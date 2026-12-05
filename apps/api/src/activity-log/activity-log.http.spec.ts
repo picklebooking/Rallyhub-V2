@@ -3,10 +3,12 @@ import type {
   ActivityLogFiltersResponse,
   ListActivityLogResponse,
 } from '@workspace/shared';
+import { jest } from '@jest/globals';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import type { HttpTestSession } from '../test-support/auth-session';
 import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
+import { ActivityLogExportSettings } from './activity-log-export-settings';
 import { createHttpTestApp } from '../test-support/http-app';
 
 const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
@@ -198,5 +200,64 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
     expect(scoped.venues.map((v) => v.id)).toEqual([venueA]);
     expect(scoped.actors.map((a) => a.id).sort()).toEqual([ana, ben].sort());
     await get('/filters', outsider).expect(403);
+  });
+
+  describe('CSV export', () => {
+    const exportCount = (id: string) =>
+      fixtures.db.activityLog.count({
+        where: { tenantId: id, action: 'ACTIVITY_LOG_EXPORTED' },
+      });
+
+    it('scopes rows, sets headers and logs exactly one export entry', async () => {
+      const before = await exportCount(tenantId);
+      const res = await get('/export', venueStaffA).expect(200);
+      expect(res.headers['content-type']).toContain('text/csv');
+      expect(res.headers['content-disposition']).toContain('activity-log-');
+      expect(res.headers['x-truncated']).toBeUndefined();
+      const text = res.text;
+      expect(text).toContain('A1');
+      expect(text).toContain('A3');
+      expect(text).not.toContain('B1');
+      expect(text).not.toContain('T1 tenant-level');
+      expect(await exportCount(tenantId)).toBe(before + 1);
+      const logged = await fixtures.db.activityLog.findFirstOrThrow({
+        where: { tenantId, action: 'ACTIVITY_LOG_EXPORTED' },
+        orderBy: { seq: 'desc' },
+      });
+      expect(logged.actorId).toBe(venueStaffA.userId);
+      expect(logged.actorRole).toBe('STAFF');
+    });
+
+    it('denies without access and logs nothing', async () => {
+      const before = await exportCount(tenantId);
+      await get('/export', outsider).expect(403);
+      await get('/export').expect(401);
+      expect(await exportCount(tenantId)).toBe(before);
+    });
+
+    it('caps rows and signals truncation', async () => {
+      const settings = app.get(ActivityLogExportSettings);
+      const spy = jest.spyOn(settings, 'limit', 'get').mockReturnValue(2);
+      try {
+        const res = await get('/export?category=PAYMENTS', owner).expect(200);
+        expect(res.headers['x-truncated']).toBe('true');
+        const dataRows = res.text.trim().split('\r\n').length - 1;
+        expect(dataRows).toBe(2);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('neutralises spreadsheet formulas from stored text', async () => {
+      await fixtures.db.activityLog.create({
+        data: {
+          ...row({ venueId: venueA, summary: '=HYPERLINK("x")' }),
+          actorName: '+evil',
+        },
+      });
+      const res = await get('/export', owner).expect(200);
+      expect(res.text).toContain("'+evil");
+      expect(res.text).toContain(`"'=HYPERLINK(""x"")"`);
+    });
   });
 });

@@ -2,6 +2,8 @@ import { jest } from '@jest/globals';
 import type { Prisma } from '../generated/prisma/client';
 import { ACTIVITY_ACTIONS } from './activity-log.actions';
 import type { AuthorizationRepository } from '../authorization/authorization.repository';
+import type { PrismaService } from '../prisma/prisma.service';
+import type { ActivityLogExportSettings } from './activity-log-export-settings';
 import type { ActivityLogRepository } from './activity-log.repository';
 import { ActivityLogService } from './activity-log.service';
 import type { ActivityActor } from './activity-log.types';
@@ -30,7 +32,15 @@ function build(facts: {
       .mockResolvedValue(facts),
   } as unknown as ActivityLogRepository;
   const authorization = {} as AuthorizationRepository;
-  return { service: new ActivityLogService(repository, authorization), insert };
+  return {
+    service: new ActivityLogService(
+      repository,
+      authorization,
+      {} as PrismaService,
+      {} as ActivityLogExportSettings,
+    ),
+    insert,
+  };
 }
 
 describe('ActivityLogService.record', () => {
@@ -139,5 +149,41 @@ describe('ActivityLogService.resolveActor', () => {
       email: null,
       role: 'SYSTEM',
     });
+  });
+});
+
+describe('ActivityLogService.exportCsv', () => {
+  it('returns no CSV when the export entry cannot be written', async () => {
+    const repository = {
+      list: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
+      findActorFacts: jest.fn<() => Promise<unknown>>().mockResolvedValue({
+        name: 'Ana',
+        email: 'a@example.com',
+        isPlatformAdmin: false,
+        memberships: [{ role: 'OWNER', venueId: null }],
+      }),
+    } as unknown as ActivityLogRepository;
+    const authorization = {
+      getActivityScope: jest
+        .fn<() => Promise<{ venueIds: 'ALL' }>>()
+        .mockResolvedValue({ venueIds: 'ALL' }),
+    } as unknown as AuthorizationRepository;
+    const prisma = {
+      db: {
+        $transaction: jest
+          .fn<() => Promise<void>>()
+          .mockRejectedValue(new Error('insert failed')),
+      },
+    } as unknown as PrismaService;
+    const settings = { limit: 10 } as unknown as ActivityLogExportSettings;
+    const service = new ActivityLogService(
+      repository,
+      authorization,
+      prisma,
+      settings,
+    );
+    await expect(service.exportCsv('u1', 't1', {})).rejects.toThrow(
+      'insert failed',
+    );
   });
 });

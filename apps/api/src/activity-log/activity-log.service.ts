@@ -4,9 +4,12 @@ import type {
   ListActivityLogQuery,
   ListActivityLogResponse,
 } from '@workspace/shared';
+import { PrismaService } from '../prisma/prisma.service';
 import { AuthorizationRepository } from '../authorization/authorization.repository';
 import { ErrorConstant } from '../constants/error-code.constant';
 import { ACTION_CATEGORY, ACTIVITY_ACTIONS } from './activity-log.actions';
+import { buildActivityLogCsv } from './activity-log-csv';
+import { ActivityLogExportSettings } from './activity-log-export-settings';
 import type { ActivityAction } from './activity-log.actions';
 import type { Prisma } from '../generated/prisma/client';
 import { ActivityLogRepository } from './activity-log.repository';
@@ -18,6 +21,8 @@ export class ActivityLogService {
   constructor(
     private readonly repository: ActivityLogRepository,
     private readonly authorization: AuthorizationRepository,
+    private readonly prisma: PrismaService,
+    private readonly exportSettings: ActivityLogExportSettings,
   ) {}
 
   /**
@@ -111,6 +116,49 @@ export class ActivityLogService {
     tenantId: string,
   ): Promise<ActivityLogFiltersResponse> {
     return this.repository.filterOptions(await this.scopeFor(userId, tenantId));
+  }
+
+  /**
+   * CSV of the filtered view, capped. The export is itself logged, in a
+   * transaction that commits before the CSV is returned: if the insert
+   * fails the caller gets an error and no file.
+   */
+  async exportCsv(
+    userId: string,
+    tenantId: string,
+    query: ListActivityLogQuery,
+  ): Promise<{ csv: string; filename: string; truncated: boolean }> {
+    const scope = await this.scopeFor(userId, tenantId);
+    const actor = await this.resolveActor(userId, tenantId);
+    const cap = this.exportSettings.limit;
+    const rows = await this.repository.list(scope, {
+      venueId: query.venueId,
+      actorId: query.actorId,
+      actions: this.actionsFor(query),
+      entityType: query.entityType,
+      from: query.from ? new Date(query.from) : undefined,
+      to: query.to ? new Date(query.to) : undefined,
+      limit: cap + 1,
+    });
+    const truncated = rows.length > cap;
+    const exported = rows.slice(0, cap);
+    const { cursor: _cursor, limit: _limit, ...filters } = query;
+    void _cursor;
+    void _limit;
+    await this.prisma.db.$transaction((tx) =>
+      this.record(tx, actor, {
+        tenantId,
+        action: ACTIVITY_ACTIONS.ACTIVITY_LOG_EXPORTED,
+        entityType: 'ActivityLog',
+        summary: `Exported ${exported.length} activity log row${exported.length === 1 ? '' : 's'}`,
+        metadata: { filters, rowCount: exported.length, truncated },
+      }),
+    );
+    return {
+      csv: buildActivityLogCsv(exported),
+      filename: `activity-log-${new Date().toISOString().slice(0, 10)}.csv`,
+      truncated,
+    };
   }
 
   /** A specific action wins over a category; both narrow, neither widens scope. */
