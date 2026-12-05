@@ -111,6 +111,13 @@
     --color-blue-soft-foreground: var(--blue-soft-foreground);
     --color-ball: var(--ball);
     --color-ball-foreground: var(--ball-foreground);
+    --color-ball-deep: var(--ball-deep);
+    --color-hero-deep: var(--hero-deep);
+    --color-muted-deep: var(--muted-deep);
+    --color-bg-tint: var(--bg-tint);
+    --color-bg-line: var(--bg-line);
+    --color-ink-band-tint: var(--ink-band-tint);
+    --animate-ball-float: rh-ball-float 7s cubic-bezier(.45, 0, .55, 1) infinite alternate;
     --color-success: var(--success);
     --color-success-soft: var(--success-soft);
     --color-success-soft-foreground: var(--success-soft-foreground);
@@ -219,6 +226,12 @@
   --blue-soft-foreground: #1F3FBF;
   --ball: #D7F205;
   --ball-foreground: #141600;
+  --ball-deep: #B4CA04;
+  --hero-deep: #1A35C2;
+  --muted-deep: #E8ECF8;
+  --bg-tint: #F2F5FF;
+  --bg-line: #E3E9FD;
+  --ink-band-tint: #1D2547;
   --success: #1F9D63;
   --success-soft: #E6F6EC;
   --success-soft-foreground: #136B42;
@@ -251,6 +264,9 @@
   --bad-soft: #FDECEB;
   --info: #0B5CAD;
   --info-soft: #E6F2FD;
+  --card-shadow: 0 1px 2px rgb(18 24 51 / .06);
+  --card-shadow-hover: 0 14px 30px -14px rgb(18 24 51 / .30);
+  --ticket-line: #D3DBFF;
   --font-heading: var(--font-sans);
   /* The boards never set line-height on running text, so it renders at the
      font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
@@ -294,6 +310,12 @@
   --blue-soft-foreground: #B7C4FF;
   --ball: #D7F205;
   --ball-foreground: #141600;
+  --ball-deep: #B4CA04;
+  --hero-deep: #172E9E;
+  --muted-deep: #232B52;
+  --bg-tint: #141A38;
+  --bg-line: #1C2448;
+  --ink-band-tint: #121834;
   --success: #3FCB8A;
   --success-soft: #10301F;
   --success-soft-foreground: #7CE0B0;
@@ -326,6 +348,9 @@
   --bad-soft: #3A1614;
   --info: #7DB9F5;
   --info-soft: #0F2A47;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / .45);
+  --card-shadow-hover: 0 18px 34px -14px rgb(0 0 0 / .70);
+  --ticket-line: #2A3A7A;
 }
 
 /* Site routes: paint the canvas (overscroll, short pages) with the site
@@ -368,25 +393,14 @@ body:has(.site-theme) {
 }
 
 /* Storefront motion (ported from the approved prototype) */
-@keyframes rh-rise { from { transform: translateY(105%) } }
 @keyframes rh-fade { from { opacity: 0; transform: translateY(12px) } }
-@keyframes rh-slide { to { transform: translateX(-50%) } }
-@keyframes rh-fill { from { width: 0 } to { width: 100% } }
-@keyframes rh-ball {
-  0% { transform: translate(-110px, 70px) scale(1); animation-timing-function: ease-out }
-  25% { transform: translate(-30px, 180px) scale(1.25); animation-timing-function: ease-in }
-  50% { transform: translate(110px, 500px) scale(.95); animation-timing-function: ease-out }
-  75% { transform: translate(30px, 210px) scale(1.25); animation-timing-function: ease-in }
-  100% { transform: translate(-110px, 70px) scale(1) }
-}
-.rh-rise { animation: rh-rise .9s cubic-bezier(.22, 1, .36, 1) both }
 .rh-fade { animation: rh-fade .9s cubic-bezier(.22, 1, .36, 1) both }
-.rh-slide { animation: rh-slide 40s linear infinite }
-.rh-slide-rev { animation: rh-slide 50s linear infinite reverse }
-.rh-ball { animation: rh-ball 3.6s linear infinite }
-.rh-fill { animation: rh-fill 5s linear forwards }
 @media (prefers-reduced-motion: reduce) {
-  .rh-rise, .rh-fade, .rh-slide, .rh-slide-rev, .rh-ball, .rh-fill { animation: none }
+  .rh-fade { animation: none }
+}
+/* Keep focused elements clear of the phone-only sticky bar on the landing page. */
+@media (max-width: 767px) {
+  html:has(.sticky-cta-bar) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)) }
 }
 @keyframes rh-pop { 0% { transform: scale(.8) } 60% { transform: scale(1.1) } 100% { transform: scale(1) } }
 @keyframes rh-draw { to { stroke-dashoffset: 0 } }
@@ -415,4 +429,162 @@ body:has(.site-theme) {
 .font-workspace .font-heading,
 .font-workspace.font-heading {
   font-family: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Open Play seat tokens pop in when the switch turns on (exponential ease-out) */
+@keyframes rh-announce { from { opacity: 0; transform: translateY(70%) } to { opacity: 1; transform: translateY(0) } }
+.rh-announce { animation: rh-announce 450ms cubic-bezier(.16,1,.3,1) both }
+@media (prefers-reduced-motion: reduce) { .rh-announce { animation: none } }
+@keyframes rh-seat { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: scale(1) } }
+.rh-seat { animation: rh-seat .5s cubic-bezier(.16, 1, .3, 1) both }
+@media (prefers-reduced-motion: reduce) { .rh-seat { animation: none } }
+
+/* Landing motion, one language: rise and fade with an exponential ease-out.
+   Hero: CSS-only load-in that ends visible, so no-JS visitors still get the content.
+   Sections: reveal.tsx sets data-reveal="hidden" only on elements below the fold at mount
+   (never in server HTML) and flips it to "shown" on scroll. Reduced motion skips all of it. */
+@keyframes rh-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: no-preference) {
+  .rh-rise { animation: rh-rise 600ms cubic-bezier(.16, 1, .3, 1) var(--rise-delay, 0ms) backwards }
+}
+.rh-connector { transform-origin: top }
+@media (min-width: 48rem) { .rh-connector { transform-origin: left } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="hidden"] { opacity: 0; transform: translateY(20px) }
+  [data-reveal="hidden"][data-reveal-variant="fade"] { transform: none }
+  [data-reveal="hidden"][data-reveal-variant="scale"] { transform: translateY(12px) scale(.97) }
+  [data-reveal="shown"] {
+    transition: opacity 600ms cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+      transform 700ms cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms);
+  }
+  [data-reveal="hidden"] .rh-connector { transform: scaleY(0) }
+  [data-reveal="shown"] .rh-connector { transition: transform 700ms cubic-bezier(.16, 1, .3, 1) calc(var(--reveal-delay, 0ms) + 200ms) }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  [data-reveal="hidden"] .rh-connector { transform: scaleX(0) }
+}
+
+/* Landing hero ball drifts gently; the utility is applied with motion-safe: so reduced motion stays still. */
+@keyframes rh-ball-float { from { transform: translateY(-6px) rotate(-8deg) } to { transform: translateY(8px) rotate(10deg) } }
+
+/* Ticket cards (Open Play games). State picks the stub colours; `full` is calmer
+   (no shadow, muted text). --ticket-ground is what shows through the tear
+   notches: set it to the surface the card sits on (background by default).
+   The default lives in the var() fallback, not on .rh-ticket: these rules are
+   unlayered, so a declaration here would beat the [--ticket-ground:...]
+   utility that TicketCard's `ground` prop sets. */
+.rh-ticket {
+  --ticket-border: var(--border);
+  --stub-bg: var(--secondary);
+  --stub-time: var(--foreground);
+  --stub-day: var(--secondary-foreground);
+  --stub-art: var(--ticket-line);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ticket-border);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--card-shadow);
+}
+.rh-ticket[data-state="last-seat"] {
+  --stub-bg: var(--ball);
+  --stub-time: var(--ball-foreground);
+  --stub-day: var(--ball-foreground);
+  --stub-art: var(--ball-deep);
+}
+.rh-ticket[data-state="full"] {
+  --stub-bg: var(--muted-deep);
+  --stub-time: var(--muted-foreground);
+  --stub-day: var(--muted-foreground);
+  --stub-art: var(--input);
+  --seat-ball: var(--input);
+  --seat-hole: var(--muted-deep);
+  background: var(--surface-soft);
+  box-shadow: none;
+  color: var(--muted-foreground);
+  /* Stronger edge: surface-soft equals the muted rail ground in light mode. */
+  --ticket-border: var(--input);
+}
+.rh-ticket[data-state="own"] {
+  --stub-bg: var(--hero);
+  --stub-time: var(--hero-foreground);
+  --stub-day: var(--hero-muted);
+  --stub-art: var(--hero-deep);
+}
+.rh-ticket-stub {
+  position: relative;
+  overflow: hidden;
+  border-radius: 23px 23px 0 0;
+  background: var(--stub-bg);
+}
+.rh-ticket-art { color: var(--stub-art) }
+/* Torn edge: dashed line with a half-circle notch cut into each side. */
+.rh-ticket-tear {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--ticket-line);
+}
+.rh-ticket-tear::before,
+.rh-ticket-tear::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ticket-ground, var(--background));
+  border: 1px solid var(--ticket-border);
+}
+.rh-ticket-tear::before { left: -11px; clip-path: inset(0 0 0 50%) }
+.rh-ticket-tear::after { right: -11px; clip-path: inset(0 50% 0 0) }
+/* :focus-visible on the ticket itself covers cards that are one link (venue cards). */
+@media (hover: hover) {
+  .rh-ticket:hover,
+  .rh-ticket:focus-visible,
+  .rh-ticket:has(:focus-visible) { --ticket-border: var(--input) }
+  .rh-ticket:not([data-state="full"]):hover,
+  .rh-ticket:not([data-state="full"]):focus-visible,
+  .rh-ticket:not([data-state="full"]):has(:focus-visible) { box-shadow: var(--card-shadow-hover) }
+}
+/* Only a card that is itself the link draws the ring; a card holding controls
+   leaves the ring to the focused control so it is never ambiguous. */
+.rh-ticket:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rh-ticket { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1) }
+  .rh-ticket:hover,
+  .rh-ticket:focus-visible,
+  .rh-ticket:has(:focus-visible) { transform: translateY(-4px) }
+  .rh-ticket:active { transform: translateY(-1px) }
+  /* Full games stay put: no lift. */
+  .rh-ticket[data-state="full"]:hover,
+  .rh-ticket[data-state="full"]:focus-visible,
+  .rh-ticket[data-state="full"]:has(:focus-visible),
+  .rh-ticket[data-state="full"]:active { transform: none }
+}
+
+/* Seat balls: lime pickleballs for taken seats, dashed rings for open ones. */
+.rh-seat-ball {
+  color: var(--seat-ball, var(--ball));
+  --hole: var(--seat-hole, var(--ball-deep));
+}
+.rh-seat-ball::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ball-foreground) 35%, transparent);
+}
+.rh-ticket[data-state="full"] .rh-seat-ball::after { box-shadow: none }
+.rh-seat-ghost { opacity: 0; transform: scale(.4) }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rh-seat-open, .rh-seat-plus { transition: transform .5s cubic-bezier(.22, 1, .36, 1) }
+  .rh-seat-ghost { transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s cubic-bezier(.22, 1, .36, 1) }
+  .rh-ticket:hover .rh-seat-open,
+  .rh-ticket:has(:focus-visible) .rh-seat-open { transform: rotate(45deg) }
+  .rh-ticket:hover .rh-seat-plus,
+  .rh-ticket:has(:focus-visible) .rh-seat-plus { transform: rotate(-45deg) }
+  .rh-ticket:hover .rh-seat-first .rh-seat-ghost,
+  .rh-ticket:has(:focus-visible) .rh-seat-first .rh-seat-ghost { opacity: .55; transform: scale(1) }
 }

@@ -1,150 +1,192 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, useSyncExternalStore, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 
-import { ArrowRightIcon, SearchIcon } from "lucide-react"
+import { CheckIcon, MapPinIcon, SearchIcon } from "lucide-react"
 
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
-const CHIPS = [
-  { label: "All", q: "" },
-  { label: "Indoor", q: "Indoor" },
-  { label: "Lights", q: "Lights" },
-]
+import { GameTicket } from "./game-ticket"
+import { useHomeFilters } from "./home-filter-context"
+import { SectionDecor } from "./section-decor"
+import { FILTER_OPTIONS } from "./sample-venues"
 
-function CourtStage() {
+const BASE_DAYS = ["Today", "Tomorrow"]
+
+const subscribeNever = () => () => {}
+
+function laterDaysSnapshot(): string {
+  const formatter = new Intl.DateTimeFormat(undefined, { weekday: "long" })
+  return [2, 3]
+    .map((offset) => {
+      const date = new Date()
+      date.setDate(date.getDate() + offset)
+      return formatter.format(date)
+    })
+    .join("|")
+}
+
+/** Today, Tomorrow, then the next two weekday names. Weekdays are empty on the server so hydration matches. */
+function useDayLabels(): string[] {
+  const later = useSyncExternalStore(
+    subscribeNever,
+    laterDaysSnapshot,
+    () => ""
+  )
+  return later ? [...BASE_DAYS, ...later.split("|")] : BASE_DAYS
+}
+
+function HeroContent() {
+  const router = useRouter()
+  const [query, setQuery] = useState("")
+  const days = useDayLabels()
+  const {
+    activeFilters,
+    toggleFilter,
+    selectedDay,
+    setSelectedDay,
+    matchCount,
+    totalCount,
+    venuesAreSample,
+  } = useHomeFilters()
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const term = query.trim()
+    router.push(term ? `/venues?q=${encodeURIComponent(term)}` : "/venues")
+  }
+
   return (
-    <div
-      aria-hidden="true"
-      className="rh-fade relative aspect-[4/5] w-full overflow-hidden rounded-[32px] bg-hero"
-      style={{ animationDelay: ".2s" }}
+    <section
+      aria-labelledby="home-hero-title"
+      className="relative isolate overflow-clip bg-hero text-hero-foreground"
     >
-      <svg
-        className="absolute inset-0 size-full text-hero-foreground/90"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        stroke="currentColor"
-        strokeWidth="3"
-        viewBox="0 0 400 500"
-      >
-        <rect height="440" rx="6" width="340" x="30" y="30" />
-        <line strokeWidth="6" x1="30" x2="370" y1="250" y2="250" />
-        <line x1="30" x2="370" y1="170" y2="170" />
-        <line x1="30" x2="370" y1="330" y2="330" />
-        <line x1="200" x2="200" y1="30" y2="170" />
-        <line x1="200" x2="200" y1="330" y2="470" />
-      </svg>
-      <div className="absolute inset-0">
-        <div className="rh-ball absolute top-0 left-1/2 -ml-5 size-10 rounded-full bg-ball">
-          <span className="absolute top-[11px] left-2.5 size-1.5 rounded-full bg-ball-foreground/80" />
-          <span className="absolute right-2.5 bottom-2.5 size-1.5 rounded-full bg-ball-foreground/80" />
+      <SectionDecor zone="hero" />
+      <div className="relative mx-auto grid max-w-[1280px] gap-7 px-4 pt-7 pb-10 md:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:gap-14 lg:pt-16 lg:pb-20">
+        <div className="min-w-0">
+          <h1
+            className="rh-rise font-heading text-[clamp(40px,10.5vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
+            id="home-hero-title"
+          >
+            Book the court. Fill the game.
+          </h1>
+          <p className="rh-rise mt-3.5 max-w-[46ch] text-base text-hero-muted [--rise-delay:70ms] md:text-[17px]">
+            One account for every venue on RallyHub. Reserve a slot, open the
+            spare spots, and players join before you arrive.
+          </p>
+
+          <form
+            className="rh-rise mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-lg [--rise-delay:140ms] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+            id="hero-search"
+            onSubmit={onSubmit}
+            role="search"
+          >
+            <label className="flex min-h-[52px] items-center gap-2.5 rounded-2xl bg-muted px-3.5 focus-within:ring-3 focus-within:ring-ring/50">
+              <MapPinIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground"
+              />
+              <Input
+                aria-label="City or venue"
+                autoComplete="off"
+                className="h-12 rounded-none border-0 bg-transparent px-0 text-base font-medium shadow-none hover:border-0 focus-visible:ring-0 md:text-base"
+                enterKeyHint="search"
+                name="q"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="City or venue"
+                type="search"
+                value={query}
+              />
+            </label>
+            <div
+              aria-label="When"
+              className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pb-0.5 [scrollbar-width:none] lg:order-3 lg:col-span-full lg:mx-0 lg:px-1 lg:pb-1 [&::-webkit-scrollbar]:hidden"
+              role="group"
+            >
+              {days.map((label, index) => (
+                <button
+                  aria-pressed={selectedDay === index}
+                  className={cn(
+                    "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                    selectedDay === index
+                      ? "border-ink bg-ink text-ink-foreground"
+                      : "border-border bg-card hover:bg-muted"
+                  )}
+                  key={label}
+                  onClick={() => setSelectedDay(index)}
+                  type="button"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <Button
+              className="min-h-[52px] w-full rounded-full text-base lg:order-2 lg:w-auto lg:px-7"
+              type="submit"
+            >
+              <SearchIcon aria-hidden="true" />
+              Find courts
+            </Button>
+          </form>
+          <p className="rh-rise mt-3 text-sm text-hero-muted [--rise-delay:140ms]">
+            Day chips are a preview. They don&apos;t filter results yet.
+          </p>
+
+          {venuesAreSample ? (
+            <>
+              <div
+                aria-label="Court filters"
+                className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden"
+                role="group"
+              >
+                {FILTER_OPTIONS.map((filter) => {
+                  const pressed = activeFilters.includes(filter)
+                  return (
+                    <button
+                      aria-pressed={pressed}
+                      className={cn(
+                        "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-hero-foreground/70 motion-reduce:transition-none",
+                        pressed
+                          ? "border-ball bg-ball text-ball-foreground"
+                          : "border-hero-foreground/40 text-hero-foreground hover:bg-hero-foreground/10"
+                      )}
+                      key={filter}
+                      onClick={() => toggleFilter(filter)}
+                      type="button"
+                    >
+                      {pressed ? (
+                        <CheckIcon aria-hidden="true" className="size-4" />
+                      ) : null}
+                      {filter}
+                    </button>
+                  )
+                })}
+              </div>
+              <p
+                aria-live="polite"
+                className="mt-3 min-h-[22px] text-sm text-hero-muted"
+                role="status"
+              >
+                {matchCount} of {totalCount} sample venues match
+                {activeFilters.length > 0
+                  ? `: ${activeFilters.join(", ")}`
+                  : ""}
+                .
+              </p>
+            </>
+          ) : null}
         </div>
+        <GameTicket />
       </div>
-      <span className="absolute top-[18px] left-[18px] rounded-full bg-card px-3.5 py-2 text-[13px] font-medium text-foreground">
-        Rally in progress
-      </span>
-      <div className="absolute right-[18px] bottom-[18px] left-[18px] flex flex-wrap justify-between gap-2.5">
-        <span className="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold text-foreground">
-          <span className="size-2.5 rounded-full bg-ball outline outline-2 outline-border" />
-          Live court availability
-        </span>
-      </div>
-    </div>
+    </section>
   )
 }
 
 function Hero() {
-  const router = useRouter()
-  const [query, setQuery] = useState("")
-
-  function go(q: string) {
-    const term = q.trim()
-    router.push(term ? `/venues?q=${encodeURIComponent(term)}` : "/venues")
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    go(query)
-  }
-
-  return (
-    <section className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 pt-10 pb-8 md:px-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-12 lg:pt-14">
-      <div>
-        <p className="mb-5 inline-flex items-center text-sm font-semibold text-muted-foreground">
-          Courts open across the network today
-        </p>
-        <h1 className="font-heading text-[clamp(38px,5.6vw,76px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
-          <span className="block overflow-hidden pb-[.08em]">
-            <span className="rh-rise inline-block">Book the court.</span>
-          </span>
-          <span className="block overflow-hidden pb-[.08em]">
-            <span
-              className="rh-rise inline-block"
-              style={{ animationDelay: ".08s" }}
-            >
-              Fill the{" "}
-              <span className="inline-block -rotate-[1.5deg] rounded-[.18em] bg-ball px-[.14em] text-ball-foreground">
-                game.
-              </span>
-            </span>
-          </span>
-        </h1>
-        <p
-          className="rh-fade mt-6 max-w-[46ch] text-[17px] text-muted-foreground"
-          style={{ animationDelay: ".3s" }}
-        >
-          Reserve a slot at any venue with one account. Open the spare spots and
-          players join before you arrive.
-        </p>
-        <form
-          className="rh-fade mt-8 flex max-w-[560px] items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-5 transition-shadow duration-300 focus-within:ring-4 focus-within:ring-ring/30"
-          onSubmit={onSubmit}
-          role="search"
-          style={{ animationDelay: ".4s" }}
-        >
-          <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          <input
-            aria-label="Search city or venue"
-            className="min-w-0 flex-1 bg-transparent py-3 text-base font-medium text-foreground outline-none placeholder:text-muted-foreground"
-            name="q"
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search city or venue"
-            type="search"
-            value={query}
-          />
-          <button
-            className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
-            type="submit"
-          >
-            <span className="hidden sm:inline">Find pickleball courts</span>
-            <span className="sm:hidden">Find</span>
-            <ArrowRightIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </button>
-        </form>
-        <div
-          aria-label="Quick filters"
-          className="rh-fade mt-[18px] flex flex-wrap gap-2"
-          role="group"
-          style={{ animationDelay: ".5s" }}
-        >
-          {CHIPS.map((chip) => (
-            <button
-              className={cn(
-                "rounded-full border border-border bg-card px-3.5 py-2 text-sm font-medium outline-none transition-[transform,background-color] duration-300 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0"
-              )}
-              key={chip.label}
-              onClick={() => go(chip.q)}
-              type="button"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <CourtStage />
-    </section>
-  )
+  return <HeroContent />
 }
 
 export { Hero }

@@ -1,84 +1,86 @@
 "use client"
 import Link from "next/link"
-import { ArrowUpRightIcon } from "lucide-react"
 import type { PublicVenueListItem } from "@workspace/shared"
+import { cn } from "@workspace/ui/lib/utils"
+import {
+  VenueChip,
+  VenueTicketFoot,
+  VenueTimes,
+} from "@/components/site/cards/venue-ticket"
 import { VenueCover } from "@/components/site/venue/venue-cover"
 import { formatPrice } from "@/lib/booking/money"
 
+function chipFor(venue: PublicVenueListItem): { text: string; lime: boolean } {
+  if (!venue.bookingReady) return { text: "Booking unavailable", lime: false }
+  const open = venue.todayAvailability.openSlotCount
+  return open > 0
+    ? { text: `${open} open today`, lime: true }
+    : { text: "No open slots today", lime: false }
+}
+
+/**
+ * Venue card on the ticket shell: cover, status chip, name and today's start
+ * times, then a torn edge with the price and the action. The whole card is
+ * one link to the venue page. Venues not taking bookings read calmer.
+ *
+ * Sits on `--background` (venues page grid, home venues rail); the tear
+ * notches assume that ground.
+ */
 function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
+  const ready = venue.bookingReady
+  const chip = chipFor(venue)
+  const times = ready
+    ? venue.todayAvailability.starts.map((start) =>
+        new Intl.DateTimeFormat("en-PH", {
+          timeZone: venue.timezone,
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date(start))
+      )
+    : []
+
   return (
-    <Link
-      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition-transform duration-300 ease-out outline-none hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
-      href={`/venues/${venue.slug}`}
-    >
+    <Link className="rh-ticket group" href={`/venues/${venue.slug}`}>
       <div className="relative p-2 pb-0">
         <VenueCover
-          className="h-[190px] rounded-2xl md:h-[210px]"
-          src={venue.coverImage}
+          className={cn(
+            "h-[190px] rounded-2xl md:h-[210px]",
+            !ready && "saturate-[.35]"
+          )}
           name={venue.name}
+          src={venue.coverImage}
           variant="grid"
         />
-        <span className="absolute top-5 left-5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-          {!venue.bookingReady
-            ? "Booking unavailable"
-            : `${venue.todayAvailability.openSlotCount} open today`}
-        </span>
+        <VenueChip lime={chip.lime}>{chip.text}</VenueChip>
       </div>
-      <div className="flex flex-col gap-3 p-4 pt-3 md:p-5 md:pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="font-heading text-lg leading-tight font-bold group-hover:text-primary md:text-xl">
-              {venue.name}
-            </span>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {[venue.city, `${venue.courtCount} courts`]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-          {venue.hourlyRate !== null ? (
-            <span className="shrink-0 text-right text-sm font-semibold whitespace-nowrap">
-              <span className="block text-xs font-normal text-muted-foreground">
-                Starts from
-              </span>
-              {formatPrice(venue.hourlyRate)}
-              <span className="font-normal text-muted-foreground">/hr</span>
-            </span>
-          ) : null}
-        </div>
-        {venue.bookingReady ? (
-          <div className="flex gap-1.5 overflow-x-auto md:flex-wrap">
-            {venue.todayAvailability.starts.map((start) => (
-              <span
-                className="shrink-0 rounded-full bg-blue-soft px-3 py-1.5 text-[13px] font-semibold text-blue-soft-foreground"
-                key={start}
-              >
-                {new Intl.DateTimeFormat("en-PH", {
-                  timeZone: venue.timezone,
-                  hour: "numeric",
-                  minute: "2-digit",
-                }).format(new Date(start))}
-              </span>
-            ))}
-            {venue.todayAvailability.starts.length === 0 ? (
-              <span className="text-sm text-muted-foreground">
-                No open slots today
-              </span>
-            ) : null}
-          </div>
-        ) : null}
-        <div className="mt-1 flex items-center justify-between border-t border-border pt-3">
-          <span className="text-sm text-muted-foreground">
-            {venue.bookingReady
-              ? "Choose a time that works"
-              : "Booking unavailable"}
+      <div className="grid content-start gap-3 px-[18px] pt-3.5 pb-4">
+        <div className="min-w-0">
+          <span
+            className={cn(
+              "block font-heading text-lg leading-tight font-bold tracking-[-0.01em] md:text-xl",
+              ready ? "group-hover:text-primary" : "text-muted-foreground"
+            )}
+          >
+            {venue.name}
           </span>
-          <span className="rounded-full border border-border px-3.5 py-2 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-            {venue.bookingReady ? "Book now" : "View venue"}{" "}
-            <ArrowUpRightIcon aria-hidden="true" className="ml-0.5 inline size-4 align-[-0.15em]" />
-          </span>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {[venue.city, `${venue.courtCount} courts`]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
+        {times.length > 0 ? <VenueTimes times={times} /> : null}
       </div>
+      <VenueTicketFoot
+        action={ready ? "Book now" : "View venue"}
+        label={ready ? "Choose a time" : "Not taking bookings"}
+        price={
+          ready && venue.hourlyRate !== null
+            ? formatPrice(venue.hourlyRate)
+            : null
+        }
+        quiet={!ready}
+      />
     </Link>
   )
 }
