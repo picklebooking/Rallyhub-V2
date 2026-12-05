@@ -19,7 +19,7 @@ function VenueChip({
   return (
     <span
       className={cn(
-        "absolute top-3 left-3 inline-flex max-w-[calc(100%-24px)] items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold",
+        "absolute top-5 left-5 inline-flex max-w-[calc(100%-40px)] items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold",
         lime
           ? "border-transparent bg-ball text-ball-foreground"
           : "border-border bg-card text-foreground shadow-sm"
@@ -33,7 +33,7 @@ function VenueChip({
 /** Start time chips. */
 function VenueTimes({ times }: { times: readonly string[] }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto md:flex-wrap">
+    <div className="flex flex-wrap gap-1.5">
       {times.map((time) => (
         <span
           className="shrink-0 rounded-full bg-blue-soft px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-blue-soft-foreground tabular-nums"
