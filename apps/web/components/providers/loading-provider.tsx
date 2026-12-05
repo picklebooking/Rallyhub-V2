@@ -139,10 +139,11 @@ function LoadingProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      if (
-        nextUrl.pathname === window.location.pathname &&
-        nextUrl.search === window.location.search
-      ) {
+      // The overlay is cleared by a pathname change. A link that keeps the
+      // same path (only the query string or hash differs, e.g. a date or
+      // filter) never changes it, so the overlay would sit there until the
+      // timeout. Those updates render in place; leave them alone.
+      if (nextUrl.pathname === window.location.pathname) {
         return
       }
 

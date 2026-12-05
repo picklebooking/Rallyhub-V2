@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import type { VenueClosure } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
@@ -12,7 +12,10 @@ import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-ve
 import { PageHeader, SectionCard } from "@/components/venue-admin/ui"
 import { useNow } from "@/hooks/venue-admin/use-now"
 import { useVenueClosures } from "@/hooks/venue-admin/use-venue-closures"
-import { useVenueSchedule } from "@/hooks/venue-admin/use-venue-schedule"
+import {
+  usePrefetchVenueSchedules,
+  useVenueSchedule,
+} from "@/hooks/venue-admin/use-venue-schedule"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { bookingPrefillDate, weekRange } from "@/lib/venue-admin/calendar-view"
 import { localDate, shiftDate } from "@/lib/venue-admin/dashboard-view"
@@ -41,7 +44,6 @@ function CalendarPage(): React.JSX.Element {
   const { venue, venues, isPending } = useSelectedVenue()
   const params = useSearchParams()
   const pathname = usePathname()
-  const router = useRouter()
   const now = useNow()
   const [pickedCourt, setPickedCourt] = useState<string | null>(null)
   const [editor, setEditor] = useState<ClosureEditor>(null)
@@ -66,6 +68,16 @@ function CalendarPage(): React.JSX.Element {
     showCancelled
   )
   const data = schedule.data
+  // Neighbouring ranges load in the background so Previous/Next feel instant.
+  usePrefetchVenueSchedules(
+    venue?.id,
+    [-1, 1].map((direction) => {
+      const anchor = shiftDate(date, direction * step)
+      return view === "day" ? { from: anchor, to: anchor } : weekRange(anchor)
+    }),
+    showCancelled
+  )
+  const refreshing = schedule.isFetching && schedule.isPlaceholderData
   const today = data && now ? localDate(now, data.timezone) : null
 
   const closuresFrom = today ?? fallbackToday
@@ -75,6 +87,12 @@ function CalendarPage(): React.JSX.Element {
     shiftDate(closuresFrom, 29)
   )
 
+  // Update the URL in place (no server round trip, no page-level loading
+  // overlay). Next.js keeps useSearchParams in sync with history.pushState, and
+  // the back button still steps through dates.
+  const go = (next: { view?: CalendarView; date?: string | null }): void => {
+    window.history.pushState(null, "", href(next))
+  }
   const href = (next: {
     view?: CalendarView
     date?: string | null
@@ -134,14 +152,14 @@ function CalendarPage(): React.JSX.Element {
           <CalendarToolbar
             courtId={courtId}
             courts={courts}
-            nextHref={href({ date: shiftDate(date, step) })}
             onCourtChange={setPickedCourt}
+            onNext={() => go({ date: shiftDate(date, step) })}
+            onPrevious={() => go({ date: shiftDate(date, -step) })}
+            onToday={() => go({ date: null })}
             onShowCancelledChange={setShowCancelled}
-            onViewChange={(next) => router.push(href({ view: next }))}
-            previousHref={href({ date: shiftDate(date, -step) })}
+            onViewChange={(next) => go({ view: next })}
             rangeLabel={rangeLabel}
             showCancelled={showCancelled}
-            todayHref={href({ date: null })}
             view={view}
           />
           {isPending || (schedule.isPending && !data) ? (
@@ -178,7 +196,14 @@ function CalendarPage(): React.JSX.Element {
                 : "Closed all week. Set your opening hours under Rates and hours."}
             </p>
           ) : (
-            <>
+            <div
+              aria-busy={refreshing}
+              className={
+                refreshing
+                  ? "opacity-60 transition-opacity duration-150"
+                  : "transition-opacity duration-150"
+              }
+            >
               <CalendarGrid
                 label={
                   view === "day" ? "Courts for the day" : "Days of the week"
@@ -191,7 +216,7 @@ function CalendarPage(): React.JSX.Element {
                   {view === "day" ? "today" : "this week"}.
                 </p>
               )}
-            </>
+            </div>
           )}
         </SectionCard>
 
