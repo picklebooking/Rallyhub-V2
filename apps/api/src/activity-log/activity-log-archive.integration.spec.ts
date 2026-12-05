@@ -117,10 +117,12 @@ describeIfDb('ActivityLog archive mover (requires TEST_DATABASE_URL)', () => {
   it('rolls both tables back when the copy count does not match', async () => {
     const tenantId = await seed(OLD, 2);
     const before = await hot(tenantId);
-    const insertMany = repository.insertMany.bind(repository);
+    const insertMany = ActivityLogArchiveRepository.prototype.insertMany;
     const spy = jest
       .spyOn(repository, 'insertMany')
-      .mockImplementation(async (tx, rows) => (await insertMany(tx, rows)) + 1);
+      .mockImplementation(
+        async (tx, rows) => (await insertMany.call(repository, tx, rows)) + 1,
+      );
     try {
       await expect(service.archiveOlderThan(CUTOFF)).rejects.toThrow(
         /archive mismatch/,
@@ -135,11 +137,11 @@ describeIfDb('ActivityLog archive mover (requires TEST_DATABASE_URL)', () => {
   it('rolls both tables back when a failure lands after the copy', async () => {
     const tenantId = await seed(OLD, 2);
     const before = await hot(tenantId);
-    const insertMany = repository.insertMany.bind(repository);
+    const insertMany = ActivityLogArchiveRepository.prototype.insertMany;
     const spy = jest
       .spyOn(repository, 'insertMany')
       .mockImplementation(async (tx, rows) => {
-        await insertMany(tx, rows);
+        await insertMany.call(repository, tx, rows);
         throw new Error('crash after insert');
       });
     try {
