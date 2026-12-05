@@ -11,6 +11,16 @@ import type { Venue } from '../generated/prisma/client';
 import { VenuesRepository } from './venues.repository';
 import { VenuesService } from './venues.service';
 
+const activityActor = {
+  userId: 'user-1',
+  name: 'Owner',
+  email: 'owner@example.com',
+  role: 'OWNER' as const,
+};
+const activity = {
+  resolveActor: jest.fn<() => Promise<typeof activityActor>>(),
+};
+
 function createMockVenue(overrides: Partial<Venue> = {}): Venue {
   return {
     id: 'venue-1',
@@ -82,7 +92,8 @@ describe('VenuesService', () => {
         .fn<AuthorizationService['assertCanManageVenue']>()
         .mockResolvedValue(undefined),
     } as unknown as jest.Mocked<AuthorizationService>;
-    service = new VenuesService(repository, authorization);
+    activity.resolveActor.mockResolvedValue(activityActor);
+    service = new VenuesService(repository, authorization, activity as never);
   });
 
   describe('findAll', () => {
@@ -195,6 +206,8 @@ describe('VenuesService', () => {
       expect(repository.create).toHaveBeenCalledWith(
         'tenant-1',
         expect.objectContaining(dto),
+        activityActor,
+        expect.any(Function),
       );
     });
 
@@ -272,6 +285,8 @@ describe('VenuesService', () => {
           amenities: ['Showers', 'Parking'],
           facebookUrl: 'https://facebook.com/northside',
         }),
+        activityActor,
+        expect.any(Function),
       );
     });
 
@@ -332,9 +347,13 @@ describe('VenuesService', () => {
       });
 
       expect(result.name).toBe('Updated Club');
-      expect(repository.update).toHaveBeenCalledWith('venue-1', 'tenant-1', {
-        name: 'Updated Club',
-      });
+      expect(repository.update).toHaveBeenCalledWith(
+        'venue-1',
+        'tenant-1',
+        { name: 'Updated Club' },
+        activityActor,
+        expect.any(Function),
+      );
     });
 
     it('throws NotFoundException when the venue does not exist', async () => {
@@ -412,7 +431,12 @@ describe('VenuesService', () => {
 
       await service.delete('actor-1', 'venue-1');
 
-      expect(repository.delete).toHaveBeenCalledWith('venue-1', 'tenant-1');
+      expect(repository.delete).toHaveBeenCalledWith(
+        'venue-1',
+        'tenant-1',
+        activityActor,
+        expect.any(Function),
+      );
     });
 
     it('throws NotFoundException for an unknown venue', async () => {

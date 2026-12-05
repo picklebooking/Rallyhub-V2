@@ -66,7 +66,7 @@ export class VenuePaymentSettingsService {
         ),
       }),
     );
-    await this.venueActivation.activateIfReady(venue.id);
+    await this.venueActivation.activateIfReady(venue.id, actor);
     return this.response(updated);
   }
   async uploadUrl(
@@ -111,7 +111,7 @@ export class VenuePaymentSettingsService {
         after: { hasQr: true, qrChanged: true },
       }),
     );
-    await this.venueActivation.activateIfReady(venue.id);
+    await this.venueActivation.activateIfReady(venue.id, actor);
     if (result.oldKey && result.oldKey !== key) {
       try {
         await this.storage.deleteObject(result.oldKey);
