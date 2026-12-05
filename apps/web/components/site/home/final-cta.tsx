@@ -1,14 +1,17 @@
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { SectionDecor } from "./section-decor"
+
 function FinalCta() {
   return (
     <section
       className="mx-auto max-w-[1280px] px-4 pt-20 pb-16 md:px-8 md:pt-28"
       id="final-cta"
     >
-      <div className="grid items-center gap-8 rounded-[28px] bg-hero p-8 text-hero-foreground md:rounded-[40px] md:p-[clamp(32px,6vw,80px)] lg:grid-cols-[1.4fr_1fr]">
-        <div>
+      <div className="relative isolate grid items-center gap-8 overflow-clip rounded-[28px] bg-hero p-8 text-hero-foreground md:rounded-[40px] md:p-[clamp(32px,6vw,80px)] lg:grid-cols-[1.4fr_1fr]">
+        <SectionDecor zone="finalCta" />
+        <div className="relative">
           <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
             Your next game is one tap away.
           </h2>
@@ -17,7 +20,7 @@ function FinalCta() {
             venues stay full.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="relative flex flex-wrap gap-3">
           <Link
             className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
             href="/venues"

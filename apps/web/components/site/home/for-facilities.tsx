@@ -10,6 +10,8 @@ import {
 
 import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
 
+import { SectionDecor } from "./section-decor"
+
 const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ClockIcon,
@@ -44,11 +46,12 @@ const PREVIEW_ROWS = [
 function ForFacilities() {
   return (
     <section
-      className="mx-auto mt-20 max-w-[1280px] px-4 md:mt-28 md:px-8"
+      className="relative mx-auto mt-20 max-w-[1280px] px-4 md:mt-28 md:px-8"
       id="for-facilities"
     >
-      <div className="grid gap-10 rounded-[28px] bg-ink-band p-6 text-hero-foreground md:rounded-[40px] md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
-        <div>
+      <div className="relative isolate grid gap-10 overflow-clip rounded-[28px] bg-ink-band p-6 text-hero-foreground md:rounded-[40px] md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:p-16">
+        <SectionDecor zone="facilities" />
+        <div className="relative">
           <h2 className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
             Built for venues that run their own courts
           </h2>
@@ -91,7 +94,7 @@ function ForFacilities() {
         </div>
         <div
           aria-label="Venue settings preview"
-          className="rounded-3xl border border-hero-foreground/15 bg-hero-foreground/5 p-5 shadow-lg md:p-6"
+          className="relative rounded-3xl border border-hero-foreground/15 bg-hero-foreground/5 p-5 shadow-lg md:p-6"
           role="group"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">

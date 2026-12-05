@@ -12,6 +12,7 @@ import { usePublicVenues } from "@/hooks/public/use-public-venues"
 
 import { useHomeFilters } from "./home-filter-context"
 import { SampleTag } from "./sample-tag"
+import { SectionDecor } from "./section-decor"
 import { formatHour, type SampleVenue } from "./sample-venues"
 import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
@@ -111,101 +112,104 @@ function VenuesRail() {
   return (
     <section
       aria-labelledby="venues-heading"
-      className="mx-auto max-w-[1280px] px-4 pt-14 md:px-8 md:pt-24"
+      className="relative isolate overflow-x-clip"
       id="venues"
     >
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <h2
-            className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
-            id="venues-heading"
+      <SectionDecor zone="venues" />
+      <div className="relative mx-auto max-w-[1280px] px-4 pt-14 md:px-8 md:pt-24">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2
+              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+              id="venues-heading"
+            >
+              Venues on RallyHub
+            </h2>
+            <p className="mt-2.5 max-w-[44ch] text-base text-muted-foreground">
+              Every venue shows its real opening hours and booking rules before
+              you book.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {sample ? <SampleTag>Sample venues</SampleTag> : null}
+            {count > 0 ? (
+              <RailButtons
+                canNext={canNext}
+                canPrev={canPrev}
+                label="venues"
+                onScroll={scrollRail}
+              />
+            ) : null}
+          </div>
+        </div>
+        {venues.isError ? (
+          <div className="grid justify-items-start gap-3" role="alert">
+            <p className="text-base">Couldn&apos;t load venues.</p>
+            <Button
+              className="min-h-11"
+              onClick={() => venues.refetch()}
+              variant="outline"
+            >
+              Try again
+            </Button>
+          </div>
+        ) : showSkeleton ? (
+          <VenueGridSkeleton count={3} />
+        ) : useReal ? (
+          <div
+            aria-label="Venues"
+            className={RAIL_CLASS}
+            onKeyDown={onKeyDown}
+            onScroll={update}
+            ref={railRef}
+            role="region"
+            tabIndex={0}
           >
-            Venues on RallyHub
-          </h2>
-          <p className="mt-2.5 max-w-[44ch] text-base text-muted-foreground">
-            Every venue shows its real opening hours and booking rules before
-            you book.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {sample ? <SampleTag>Sample venues</SampleTag> : null}
-          {count > 0 ? (
-            <RailButtons
-              canNext={canNext}
-              canPrev={canPrev}
-              label="venues"
-              onScroll={scrollRail}
-            />
-          ) : null}
-        </div>
+            {real.slice(0, 6).map((venue) => (
+              <VenueGridCard key={venue.id} venue={venue} />
+            ))}
+          </div>
+        ) : matchingVenues.length === 0 ? (
+          <div className="grid justify-items-start gap-3 rounded-[20px] border border-border bg-card p-6">
+            <p className="text-base">
+              No sample venues match these filters
+              {activeFilters.length > 0 ? `: ${activeFilters.join(", ")}` : ""}.
+            </p>
+            <Button
+              className="min-h-11 rounded-full px-6"
+              onClick={clearFilters}
+              type="button"
+              variant="outline"
+            >
+              Clear filters
+            </Button>
+          </div>
+        ) : (
+          <div
+            aria-label="Sample venues"
+            className={RAIL_CLASS}
+            onKeyDown={onKeyDown}
+            onScroll={update}
+            ref={railRef}
+            role="region"
+            tabIndex={0}
+          >
+            {matchingVenues.map((venue) => (
+              <SampleVenueCard key={venue.name} venue={venue} />
+            ))}
+          </div>
+        )}
+        <Button
+          asChild
+          className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
+          variant="outline"
+        >
+          <Link href="/venues">
+            See all courts
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
+          </Link>
+        </Button>
       </div>
-      {venues.isError ? (
-        <div className="grid justify-items-start gap-3" role="alert">
-          <p className="text-base">Couldn&apos;t load venues.</p>
-          <Button
-            className="min-h-11"
-            onClick={() => venues.refetch()}
-            variant="outline"
-          >
-            Try again
-          </Button>
-        </div>
-      ) : showSkeleton ? (
-        <VenueGridSkeleton count={3} />
-      ) : useReal ? (
-        <div
-          aria-label="Venues"
-          className={RAIL_CLASS}
-          onKeyDown={onKeyDown}
-          onScroll={update}
-          ref={railRef}
-          role="region"
-          tabIndex={0}
-        >
-          {real.slice(0, 6).map((venue) => (
-            <VenueGridCard key={venue.id} venue={venue} />
-          ))}
-        </div>
-      ) : matchingVenues.length === 0 ? (
-        <div className="grid justify-items-start gap-3 rounded-[20px] border border-border bg-card p-6">
-          <p className="text-base">
-            No sample venues match these filters
-            {activeFilters.length > 0 ? `: ${activeFilters.join(", ")}` : ""}.
-          </p>
-          <Button
-            className="min-h-11 rounded-full px-6"
-            onClick={clearFilters}
-            type="button"
-            variant="outline"
-          >
-            Clear filters
-          </Button>
-        </div>
-      ) : (
-        <div
-          aria-label="Sample venues"
-          className={RAIL_CLASS}
-          onKeyDown={onKeyDown}
-          onScroll={update}
-          ref={railRef}
-          role="region"
-          tabIndex={0}
-        >
-          {matchingVenues.map((venue) => (
-            <SampleVenueCard key={venue.name} venue={venue} />
-          ))}
-        </div>
-      )}
-      <Button
-        asChild
-        className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
-        variant="outline"
-      >
-        <Link href="/venues">
-          See all courts
-          <ArrowRightIcon aria-hidden="true" className="size-4" />
-        </Link>
-      </Button>
     </section>
   )
 }

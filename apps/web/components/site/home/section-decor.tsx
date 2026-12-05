@@ -1,6 +1,14 @@
 import { cn } from "@workspace/ui/lib/utils"
 
-type Zone = "hero" | "games" | "book"
+type Zone =
+  | "hero"
+  | "games"
+  | "book"
+  | "venues"
+  | "cities"
+  | "how"
+  | "facilities"
+  | "finalCta"
 type ShapeKind = "rings" | "court" | "ball"
 
 type DecorShape = { kind: ShapeKind; className: string }
@@ -45,7 +53,52 @@ const DECOR: Record<Zone, readonly DecorShape[]> = {
       className: `${STROKE_THIN} text-bg-line top-[58%] left-0 hidden w-[clamp(200px,20vw,300px)] -translate-x-[58%] lg:block`,
     },
   ],
+  venues: [
+    {
+      kind: "rings",
+      className: `${STROKE_THIN} text-bg-line top-[6%] left-0 hidden w-[clamp(240px,40vw,560px)] -translate-x-[62%] lg:block`,
+    },
+  ],
+  cities: [
+    {
+      kind: "court",
+      className: `${STROKE_THIN} text-bg-line top-0 right-0 w-[clamp(240px,40vw,520px)] translate-x-[34%] -translate-y-[10%] -rotate-[8deg]`,
+    },
+  ],
+  how: [
+    {
+      kind: "rings",
+      className: `${STROKE_THIN} text-bg-line right-0 bottom-0 w-[clamp(260px,44vw,620px)] translate-x-[42%] translate-y-[40%]`,
+    },
+  ],
+  facilities: [
+    {
+      kind: "rings",
+      className: `${STROKE} text-ink-band-tint right-0 bottom-0 w-[clamp(300px,64vw,780px)] translate-x-[44%] translate-y-[44%]`,
+    },
+    {
+      kind: "ball",
+      className: `${BALL} top-[clamp(14px,2.2%,28px)] right-[clamp(14px,2.2%,28px)] hidden w-[30px] lg:block`,
+    },
+  ],
+  finalCta: [
+    {
+      kind: "rings",
+      className: `${STROKE} text-hero-deep top-0 right-0 w-[clamp(260px,50vw,640px)] translate-x-[40%] -translate-y-[46%]`,
+    },
+    // Bottom-left, inside the panel padding: clear of both CTA buttons.
+    {
+      kind: "ball",
+      className: `${BALL} bottom-3 left-[4%] hidden w-9 lg:block`,
+    },
+  ],
 }
+
+/**
+ * Zones whose shapes may cross the section's bottom edge. They clip sideways
+ * only and tuck behind the next (positioned) section's card.
+ */
+const BLEED_ZONES: ReadonlySet<Zone> = new Set(["how"])
 
 function Shape({ kind, className }: DecorShape) {
   const base = cn("absolute block h-auto overflow-visible", className)
@@ -130,13 +183,17 @@ function Shape({ kind, className }: DecorShape) {
 
 /**
  * Court-geometry background for a landing section. Render as the first child
- * of a `relative isolate` section; later siblings paint above it.
+ * of a `relative isolate` section; later siblings paint above it. Panels
+ * (facilities, finalCta) host it inside, with `overflow-clip` and their radius.
  */
 function SectionDecor({ zone }: { zone: Zone }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-clip"
+      className={cn(
+        "pointer-events-none absolute inset-0",
+        BLEED_ZONES.has(zone) ? "overflow-x-clip" : "overflow-clip"
+      )}
     >
       {DECOR[zone].map((shape, index) => (
         <Shape key={index} {...shape} />
