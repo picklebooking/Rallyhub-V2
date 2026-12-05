@@ -66,6 +66,20 @@ function createTx() {
   };
 }
 
+const activity = { record: jest.fn() };
+const auditActor = {
+  userId: 'staff-1',
+  name: 'Staff',
+  email: null,
+  role: 'STAFF' as const,
+};
+const auditEntry = {
+  tenantId: 'tenant-1',
+  action: 'OPEN_PLAY_ENABLED' as const,
+  entityType: 'Booking',
+  summary: 'Open play enabled',
+};
+
 describe('OpenPlayRepository', () => {
   let tx: ReturnType<typeof createTx>;
   let prismaService: PrismaService;
@@ -100,7 +114,7 @@ describe('OpenPlayRepository', () => {
         ),
       } as unknown as PrismaClientType,
     } as PrismaService;
-    repository = new OpenPlayRepository(prismaService);
+    repository = new OpenPlayRepository(prismaService, activity as never);
   });
 
   describe('shared where builders', () => {
@@ -529,6 +543,7 @@ describe('OpenPlayRepository', () => {
       capacity: 4,
       isPublic: false,
       token: 'tok',
+      audit: { actor: auditActor, entry: auditEntry },
     };
 
     it('locks only an active, not-yet-started, non-Open-Play booking with a booker', async () => {
@@ -569,6 +584,7 @@ describe('OpenPlayRepository', () => {
       expect(tx.openPlaySeat.create).toHaveBeenCalledWith({
         data: { bookingId: 'b-1', userId: 'u-1', isBooker: true },
       });
+      expect(activity.record).toHaveBeenCalledWith(tx, auditActor, auditEntry);
     });
 
     it('maps a unique violation (token or seat) to NOT_ENABLEABLE', async () => {

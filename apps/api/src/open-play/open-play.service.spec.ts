@@ -66,6 +66,8 @@ function booking(
   };
 }
 
+const activity = { resolveActor: jest.fn<() => Promise<unknown>>() };
+
 describe('OpenPlayService', () => {
   let repo: jest.Mocked<OpenPlayRepository>;
   let authorizationRepository: jest.Mocked<AuthorizationRepository>;
@@ -86,6 +88,13 @@ describe('OpenPlayService', () => {
       enableOpenPlay: jest.fn(),
       setVisibility: jest.fn(),
     } as unknown as jest.Mocked<OpenPlayRepository>;
+    activity.resolveActor.mockReset();
+    activity.resolveActor.mockResolvedValue({
+      userId: 'staff',
+      name: 'Staff',
+      email: null,
+      role: 'STAFF',
+    });
     authorizationRepository = {
       hasVenueManagerMembership: jest.fn(),
     } as unknown as jest.Mocked<AuthorizationRepository>;
@@ -95,7 +104,12 @@ describe('OpenPlayService', () => {
       generate: jest.fn(),
     } as unknown as jest.Mocked<OpenPlayTokenHelper>;
     tokenHelper.generate.mockReturnValue('new-token');
-    service = new OpenPlayService(repo, tokenHelper, authorizationRepository);
+    service = new OpenPlayService(
+      repo,
+      tokenHelper,
+      authorizationRepository,
+      activity as never,
+    );
   });
 
   describe('list', () => {
@@ -627,7 +641,14 @@ describe('OpenPlayService', () => {
       repo.findById.mockResolvedValue(booking());
       repo.setVisibility.mockResolvedValue(true);
       await service.setVisibility('b-1', 'booker', { isPublic: false });
-      expect(repo.setVisibility).toHaveBeenCalledWith('b-1', false);
+      expect(repo.setVisibility).toHaveBeenCalledWith(
+        'b-1',
+        false,
+        expect.any(Function),
+      );
+      const audit = repo.setVisibility.mock.calls[0][2];
+      expect(audit(true)).toBeNull();
+      expect(activity.resolveActor).not.toHaveBeenCalled();
     });
 
     it('lets venue staff toggle', async () => {
@@ -635,7 +656,20 @@ describe('OpenPlayService', () => {
       authorizationRepository.hasVenueManagerMembership.mockResolvedValue(true);
       repo.setVisibility.mockResolvedValue(true);
       await service.setVisibility('b-1', 'staff', { isPublic: true });
-      expect(repo.setVisibility).toHaveBeenCalledWith('b-1', true);
+      expect(repo.setVisibility).toHaveBeenCalledWith(
+        'b-1',
+        true,
+        expect.any(Function),
+      );
+      const audit = repo.setVisibility.mock.calls[0][2];
+      expect(audit(false)).toMatchObject({
+        actor: { userId: 'staff' },
+        entry: {
+          action: 'OPEN_PLAY_VISIBILITY_CHANGED',
+          before: { isPublic: false },
+          after: { isPublic: true },
+        },
+      });
     });
 
     it('403s for a stranger with no membership', async () => {

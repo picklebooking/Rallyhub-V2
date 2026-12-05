@@ -3,6 +3,11 @@ import {
   isRetryableTransactionError,
 } from '../prisma/interactive-transaction';
 import { Injectable } from '@nestjs/common';
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  ActivityEntryInput,
+} from '../activity-log/activity-log.types';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { bookableCourtWhere } from '../courts/court-bookability';
@@ -201,7 +206,10 @@ export class OpenPlayRepository {
    *
    * @param {PrismaService} prisma The Prisma service.
    */
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   async findVenueForStaff(venueId: string): Promise<{
     id: string;
@@ -523,8 +531,10 @@ export class OpenPlayRepository {
     capacity: number;
     isPublic: boolean;
     token: string;
+    /** Staff audit entry, written in the same transaction as the change. */
+    audit: { actor: ActivityActor; entry: ActivityEntryInput };
   }): Promise<EnableOutcome> {
-    const { bookingId, now, capacity, isPublic, token } = args;
+    const { bookingId, now, capacity, isPublic, token, audit } = args;
 
     return this.runSeatTransaction<EnableOutcome>(
       async (tx) => {
@@ -574,6 +584,7 @@ export class OpenPlayRepository {
         await tx.openPlaySeat.create({
           data: { bookingId, userId, isBooker: true },
         });
+        await this.activity.record(tx, audit.actor, audit.entry);
         return { kind: 'ENABLED' } as const;
       },
       { P2002: { kind: 'NOT_ENABLEABLE' }, P2003: { kind: 'NOT_ENABLEABLE' } },
@@ -585,14 +596,39 @@ export class OpenPlayRepository {
    *
    * @param   {string}  bookingId The booking id.
    * @param   {boolean} isPublic  The new flag.
+   * @param   {(wasPublic: boolean) => { actor: ActivityActor; entry: ActivityEntryInput } | null} audit
+   *          Staff audit entry for a real change, or `null` for the booker.
    * @returns {Promise<boolean>}  `false` if the booking no longer qualifies.
    */
-  async setVisibility(bookingId: string, isPublic: boolean): Promise<boolean> {
-    const result = await this.prisma.db.courtBooking.updateMany({
-      where: { id: bookingId, isOpenPlay: true, isActive: true },
-      data: { isOpenPlayPublic: isPublic },
-    });
-    return result.count > 0;
+  async setVisibility(
+    bookingId: string,
+    isPublic: boolean,
+    audit: (
+      wasPublic: boolean,
+    ) => { actor: ActivityActor; entry: ActivityEntryInput } | null,
+  ): Promise<boolean> {
+    return this.prisma.db.$transaction(async (tx) => {
+      const where = { id: bookingId, isOpenPlay: true, isActive: true };
+      // The no-op write takes the row lock, so the value we read is current.
+      const locked = await tx.courtBooking.updateMany({
+        where,
+        data: { updatedAt: new Date() },
+      });
+      if (locked.count === 0) return false;
+      const current = await tx.courtBooking.findUniqueOrThrow({
+        where: { id: bookingId },
+        select: { isOpenPlayPublic: true },
+      });
+      await tx.courtBooking.update({
+        where: { id: bookingId },
+        data: { isOpenPlayPublic: isPublic },
+      });
+      if (current.isOpenPlayPublic !== isPublic) {
+        const entry = audit(current.isOpenPlayPublic);
+        if (entry) await this.activity.record(tx, entry.actor, entry.entry);
+      }
+      return true;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
