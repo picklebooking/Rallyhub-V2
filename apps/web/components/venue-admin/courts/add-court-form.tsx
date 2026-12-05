@@ -55,7 +55,7 @@ function AddCourtForm({ venueId }: AddCourtFormProps): React.JSX.Element {
       />
       <SectionBody>
         <form
-          className="flex flex-wrap items-end gap-4"
+          className={`flex flex-wrap items-end gap-4 ${errors.name ? "pb-5" : ""}`}
           noValidate
           onSubmit={handleSubmit((values) => {
             if (!venueId) return
@@ -65,6 +65,7 @@ function AddCourtForm({ venueId }: AddCourtFormProps): React.JSX.Element {
           <FormField
             className="min-w-[220px] flex-1"
             error={errors.name?.message}
+            floatError
             htmlFor={NAME_INPUT_ID}
             label="Court name"
           >

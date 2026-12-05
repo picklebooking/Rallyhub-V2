@@ -87,6 +87,10 @@ function VenueContent({
     subtotal,
     detail,
     pickDay,
+    pickDate,
+    today,
+    lastBookable,
+    outOfWindow,
     onToggle,
     openCounts,
   } = selection
@@ -135,7 +139,24 @@ function VenueContent({
       !!availability.data?.bookingReady &&
       !flow.isSubmitting,
   }
-  const stateMessage = availability.isPending ? (
+  const lastBookableLabel = new Intl.DateTimeFormat("en-PH", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(`${lastBookable}T12:00:00Z`))
+  const stateMessage = outOfWindow ? (
+    <div role="alert" className="flex flex-col gap-1 px-4 py-8 md:px-0">
+      <p className="font-semibold text-destructive">
+        {day.iso < today
+          ? "That date has already passed."
+          : `${venue.name} only takes bookings up to ${venue.horizonDays} days ahead (until ${lastBookableLabel}).`}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Pick a date within the booking period.
+      </p>
+    </div>
+  ) : availability.isPending ? (
     <SlotGridSkeleton />
   ) : availability.isError ? (
     <div role="alert" className="flex flex-col items-start gap-3 px-4 py-8">
@@ -244,7 +265,10 @@ function VenueContent({
               <DateRail
                 days={days}
                 onPick={pickDay}
+                onPickDate={pickDate}
                 openCounts={openCounts}
+                selectedIso={day.iso}
+                todayIso={today}
                 value={dayIndex}
               />
               {stateMessage ?? <CourtSlotPicker {...gridProps} />}
@@ -316,7 +340,10 @@ function VenueContent({
           <DateRail
             days={days}
             onPick={pickDay}
+            onPickDate={pickDate}
             openCounts={openCounts}
+            selectedIso={day.iso}
+            todayIso={today}
             value={dayIndex}
             variant="phone"
           />

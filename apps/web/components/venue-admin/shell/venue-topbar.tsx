@@ -1,17 +1,17 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import {
-  BellIcon,
-  ChevronRightIcon,
-  PanelLeftIcon,
-  SearchIcon,
-} from "lucide-react"
+import { BellIcon, ChevronRightIcon, PanelLeftIcon } from "lucide-react"
 
+import {
+  ThemeToggle,
+  useAutoThemeSync,
+} from "@/components/site/shell/theme-toggle"
 import { AccountMenu } from "@/components/auth/account-menu"
 import { useDashboardUser } from "@/components/dashboard/dashboard-user-provider"
 import { pageLabelFor } from "@/components/venue-admin/shell/nav-config"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { VenueSearch } from "@/components/venue-admin/shell/venue-search"
 import { ComingSoon } from "@/components/venue-admin/ui"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
@@ -30,6 +30,7 @@ function VenueTopbar({
   const pathname = usePathname()
   const user = useDashboardUser()
   const { venue, venues } = useSelectedVenue()
+  useAutoThemeSync()
 
   return (
     <header className="flex min-h-[60px] items-center gap-3.5 border-b border-border bg-card px-4 md:px-7">
@@ -58,17 +59,7 @@ function VenueTopbar({
           {pageLabelFor(pathname)}
         </b>
       </nav>
-      <ComingSoon className="ml-auto hidden w-80 max-w-[40%] md:flex">
-        <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-surface-2 px-2.5 text-[13px] text-subtle">
-          <SearchIcon aria-hidden="true" className="size-[15px]" />
-          <input
-            aria-label="Search (coming soon)"
-            className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
-            disabled
-            placeholder="Search bookings, players, courts"
-          />
-        </div>
-      </ComingSoon>
+      <VenueSearch className="ml-auto hidden w-80 max-w-[40%] md:flex" />
       <ComingSoon className="max-md:ml-auto">
         <button
           aria-label="Notifications (coming soon)"
@@ -79,6 +70,7 @@ function VenueTopbar({
           <BellIcon aria-hidden="true" className="size-[18px]" />
         </button>
       </ComingSoon>
+      <ThemeToggle className="size-9 rounded-lg border border-border bg-card text-muted-foreground hover:bg-card hover:text-foreground focus-visible:ring-ring/40" />
       <div className="flex items-center gap-2.5 border-l border-border pl-3.5 leading-[1.2]">
         <AccountMenu
           contentClassName="site-theme font-workspace"

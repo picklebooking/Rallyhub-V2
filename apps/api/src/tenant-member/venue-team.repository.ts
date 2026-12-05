@@ -7,7 +7,7 @@ const TEAM_MEMBER_SELECT = {
   userId: true,
   role: true,
   venueId: true,
-  user: { select: { name: true, email: true } },
+  user: { select: { name: true, email: true, image: true } },
 } satisfies Prisma.TenantMemberSelect;
 
 type TeamMemberRow = Prisma.TenantMemberGetPayload<{
@@ -19,6 +19,7 @@ export type VenueTeamMemberRecord = {
   userId: string;
   name: string | null;
   email: string;
+  imageUrl: string | null;
   role: 'OWNER' | 'STAFF';
   scope: 'TENANT' | 'VENUE';
 };
@@ -90,6 +91,7 @@ export class VenueTeamRepository {
       userId: row.userId,
       name: row.user.name,
       email: row.user.email,
+      imageUrl: row.user.image,
       role: row.role,
       scope: row.venueId === null ? 'TENANT' : 'VENUE',
     };

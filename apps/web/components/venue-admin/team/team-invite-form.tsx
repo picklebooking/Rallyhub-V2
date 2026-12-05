@@ -52,7 +52,7 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
       />
       <SectionBody>
         <form
-          className="flex flex-wrap items-end gap-4"
+          className={`flex flex-wrap items-end gap-4 ${errors.email ? "pb-5" : ""}`}
           noValidate
           onSubmit={handleSubmit((values) =>
             add.mutate(values.email, { onSuccess: () => reset() })
@@ -61,6 +61,7 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
           <FormField
             className="min-w-[260px] flex-1"
             error={errors.email?.message}
+            floatError
             htmlFor="team-email"
             label="Email address"
           >
@@ -73,11 +74,7 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
               {...register("email")}
             />
           </FormField>
-          <FormField
-            className="w-[180px]"
-            htmlFor="team-role"
-            label="Role"
-          >
+          <FormField className="w-[180px]" htmlFor="team-role" label="Role">
             <ComingSoon block>
               <Select disabled value="staff">
                 <SelectTrigger
@@ -93,11 +90,7 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
               </Select>
             </ComingSoon>
           </FormField>
-          <FormField
-            className="w-[220px]"
-            htmlFor="team-access"
-            label="Access"
-          >
+          <FormField className="w-[220px]" htmlFor="team-access" label="Access">
             <ComingSoon block>
               <Select disabled value="venue">
                 <SelectTrigger

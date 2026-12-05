@@ -169,12 +169,20 @@ function OwnedReservation({ reference }: { reference: string }) {
           <ReservationItems reservation={reservation} />
         </div>
       )}
-      <Link
-        className="min-h-11 content-center self-start rounded-md text-sm font-semibold text-primary underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        href={`/venues/${reservation.venue.slug}`}
-      >
-        Back to venue
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <Link
+          className="min-h-11 content-center rounded-md text-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          href={`/venues/${reservation.venue.slug}`}
+        >
+          Back to venue
+        </Link>
+        <Link
+          className="min-h-11 content-center rounded-md text-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          href="/bookings"
+        >
+          View in My bookings
+        </Link>
+      </div>
     </>
   )
 }

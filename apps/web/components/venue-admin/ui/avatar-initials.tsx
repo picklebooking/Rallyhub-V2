@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -37,6 +40,8 @@ function initialsOf(name: string): string {
 
 type AvatarInitialsProps = VariantProps<typeof avatarVariants> & {
   name: string
+  /** Profile photo (e.g. from Google). Falls back to initials when missing or broken. */
+  imageUrl?: string | null
   className?: string
 }
 
@@ -45,8 +50,11 @@ function AvatarInitials({
   name,
   size,
   tone,
+  imageUrl,
   className,
 }: AvatarInitialsProps): React.JSX.Element {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = !!imageUrl && failedUrl !== imageUrl
   return (
     <span
       aria-hidden="true"
@@ -55,7 +63,18 @@ function AvatarInitials({
         className
       )}
     >
-      {initialsOf(name)}
+      {showImage ? (
+        // eslint-disable-next-line @next/next/no-img-element -- remote avatar of unknown host
+        <img
+          alt=""
+          className="size-full rounded-full object-cover"
+          onError={() => setFailedUrl(imageUrl)}
+          referrerPolicy="no-referrer"
+          src={imageUrl}
+        />
+      ) : (
+        initialsOf(name)
+      )}
     </span>
   )
 }

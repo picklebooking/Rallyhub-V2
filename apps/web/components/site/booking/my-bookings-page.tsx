@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRightIcon } from "lucide-react"
+import { ArrowUpRightIcon, ClockIcon } from "lucide-react"
 import type { PlayerReservationSummary } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -11,7 +11,7 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 import { useMyReservations } from "@/hooks/reservations/use-my-reservations"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { formatPrice } from "@/lib/booking/money"
-import { formatHoldDeadline } from "@/lib/booking/reservation-view"
+import { formatHoldUntil } from "@/lib/booking/reservation-view"
 import { selectMyBookings } from "@/lib/bookings/my-bookings-view"
 
 type Status = PlayerReservationSummary["status"]
@@ -109,10 +109,17 @@ function ReservationCard({
             <p className="mt-1 text-sm text-muted-foreground">
               Ref{" "}
               <span className="font-mono text-foreground">{reservation.reference}</span>
-              {needsPayment && reservation.holdExpiresAt
-                ? ` · Pay by ${formatHoldDeadline(reservation.holdExpiresAt, venue.timezone)}`
-                : null}
             </p>
+            {needsPayment && reservation.holdExpiresAt ? (
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <ClockIcon
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground"
+                />
+                Held until{" "}
+                {formatHoldUntil(reservation.holdExpiresAt, venue.timezone)}
+              </p>
+            ) : null}
           </div>
           <span className="shrink-0 text-right text-lg font-bold tabular-nums">
             {formatPrice(reservation.total)}

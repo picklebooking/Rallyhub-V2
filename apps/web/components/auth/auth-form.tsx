@@ -155,7 +155,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
   const fieldPlaceholders: Record<string, string> = {
     name: "Juan Dela Cruz",
     email: "you@example.com",
-    password: isSignUp ? "At least 8 characters" : "",
+    password: isSignUp ? "At least 8 characters" : "Enter your password",
   }
 
   return (

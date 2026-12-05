@@ -258,7 +258,7 @@ function PulseChart({ pulse }: { pulse: VenuePulseResponse }) {
         </svg>
         {selected && active !== null ? (
           <div
-            className="pointer-events-none absolute top-0 z-10 min-w-40 rounded-xl bg-ink-band px-3 py-2 text-xs text-ink-foreground shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 min-w-40 rounded-xl border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg"
             style={{
               left: Math.max(0, Math.min(width - 160, x(active) - 80)),
             }}
