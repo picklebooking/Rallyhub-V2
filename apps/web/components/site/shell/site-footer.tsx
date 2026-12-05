@@ -18,8 +18,8 @@ const PHONE_LINKS = [
   { label: "Open Play", href: "/open-play" },
   { label: "Venues", href: "/venues" },
   ...(REQUEST_ACCESS_HREF ? [{ label: "Request access", href: REQUEST_ACCESS_HREF }] : []),
-  { label: "Terms", href: null },
-  { label: "Privacy", href: null },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
 ]
 
 function SiteFooter() {
@@ -58,8 +58,12 @@ function SiteFooter() {
         ))}
         <div className="flex flex-col gap-2.5">
           <strong>Legal</strong>
-          <span className="text-muted-foreground">Terms</span>
-          <span className="text-muted-foreground">Privacy</span>
+          <Link className="text-muted-foreground hover:text-foreground outline-none transition-colors focus-visible:underline" href="/terms">
+            Terms
+          </Link>
+          <Link className="text-muted-foreground hover:text-foreground outline-none transition-colors focus-visible:underline" href="/privacy">
+            Privacy
+          </Link>
         </div>
       </div>
       <div className="text-muted-foreground mx-auto hidden max-w-[1280px] px-8 pb-8 text-[13px] md:block">© 2026 RallyHub · Cebu, Philippines</div>

@@ -4,7 +4,12 @@ import type {
   MailTransport,
   MailTransportMessage,
 } from '../mail/mail.transport';
-import { createAuth, getAuthErrorURL, getGoogleProviderConfig } from './auth';
+import {
+  createAuth,
+  getAuthErrorURL,
+  getGoogleProviderConfig,
+  getTurnstilePlugins,
+} from './auth';
 
 describe('getGoogleProviderConfig', () => {
   const initialClientId = process.env.GOOGLE_CLIENT_ID;
@@ -197,5 +202,21 @@ describe('getAuthErrorURL', () => {
     expect(
       getAuthErrorURL({ BETTER_AUTH_URL: 'https://app.example.test/base/' }),
     ).toBe('https://app.example.test/auth/error');
+  });
+});
+
+describe('getTurnstilePlugins', () => {
+  it('is disabled when no secret key is set', () => {
+    expect(getTurnstilePlugins({})).toEqual([]);
+    expect(getTurnstilePlugins({ TURNSTILE_SECRET_KEY: '  ' })).toEqual([]);
+  });
+
+  it('adds the captcha plugin when a secret key is set', () => {
+    const plugins = getTurnstilePlugins({
+      TURNSTILE_SECRET_KEY: 'secret',
+    });
+
+    expect(plugins).toHaveLength(1);
+    expect(plugins[0]?.id).toBe('captcha');
   });
 });
