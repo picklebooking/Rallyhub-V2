@@ -267,6 +267,105 @@ describeIfDb(
       ).toMatchObject({ total: 0 });
       await list(venueId, staff.cookie, 'courtId=bad').expect(400);
     });
+
+    it('matches court and date on the same item of a multi-court reservation', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const courtB = await fixtures.createCourt(venueId);
+      const monday = new Date('2030-01-07T10:00:00+08:00');
+      const tuesday = new Date('2030-01-08T10:00:00+08:00');
+      const referenceA = await seed(venueId, courtId, { start: monday });
+      const referenceB = await seed(venueId, courtB.id, { start: tuesday });
+      const reservationA = await fixtures.db.reservation.findUniqueOrThrow({
+        where: { reference: referenceA },
+      });
+      const reservationB = await fixtures.db.reservation.findUniqueOrThrow({
+        where: { reference: referenceB },
+      });
+      await fixtures.db.courtBooking.updateMany({
+        where: { reservationId: reservationB.id },
+        data: { reservationId: reservationA.id },
+      });
+      await fixtures.db.courtSchedule.updateMany({
+        where: { reservationId: reservationB.id },
+        data: { reservationId: reservationA.id },
+      });
+      await fixtures.db.reservation.delete({ where: { id: reservationB.id } });
+      for (const suffix of ['', '/export']) {
+        const url = `/v1/venues/${venueId}/reservations${suffix}`;
+        const wrong = await request(app.getHttpServer() as Server)
+          .get(url)
+          .query({
+            courtId: courtB.id,
+            from: localDate(monday),
+            to: localDate(monday),
+          })
+          .set('Cookie', staff.cookie)
+          .expect(200);
+        if (suffix) expect(wrong.text).not.toContain(referenceA);
+        else expect(listResponse(wrong.body).total).toBe(0);
+        const matching = await request(app.getHttpServer() as Server)
+          .get(url)
+          .query({
+            courtId: courtB.id,
+            from: localDate(tuesday),
+            to: localDate(tuesday),
+          })
+          .set('Cookie', staff.cookie)
+          .expect(200);
+        if (suffix) expect(matching.text).toContain(referenceA);
+        else
+          expect(
+            listResponse(matching.body).reservations.map(
+              (row) => row.reference,
+            ),
+          ).toEqual([referenceA]);
+      }
+    });
+    it('excludes a confirmed reservation with no schedules from completed', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const emptyRef = await seed(venueId, courtId, {
+        start: localSlot('Asia/Manila', -2, 600),
+      });
+      await fixtures.db.courtSchedule.deleteMany({
+        where: { reservation: { reference: emptyRef } },
+      });
+      const endedRef = await seed(venueId, courtId, {
+        start: localSlot('Asia/Manila', -3, 600),
+      });
+      const response = await list(
+        venueId,
+        staff.cookie,
+        'completed=true',
+      ).expect(200);
+      expect(
+        listResponse(response.body).reservations.map((row) => row.reference),
+      ).toEqual([endedRef]);
+    });
+    it('list and export both break equal start times by reservation id ascending', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const start = localSlot('Asia/Manila', 2, 600);
+      await seed(venueId, courtId, { start });
+      await seed(venueId, courtId, { start });
+      const expected = await fixtures.db.reservation.findMany({
+        where: { venueId },
+        orderBy: { id: 'asc' },
+        select: { reference: true },
+      });
+      const response = await list(venueId, staff.cookie).expect(200);
+      expect(
+        listResponse(response.body).reservations.map((row) => row.reference),
+      ).toEqual(expected.map((row) => row.reference));
+      const exported = await request(app.getHttpServer() as Server)
+        .get(`/v1/venues/${venueId}/reservations/export`)
+        .set('Cookie', staff.cookie)
+        .expect(200);
+      expect(
+        exported.text
+          .split('\r\n')
+          .slice(1, -1)
+          .map((line) => line.split(',')[0]),
+      ).toEqual(expected.map((row) => row.reference));
+    });
     it('completed requires confirmed status and every schedule ended', async () => {
       const { venueId, courtId } = await venueAndCourt();
       const ended = await seed(venueId, courtId, {

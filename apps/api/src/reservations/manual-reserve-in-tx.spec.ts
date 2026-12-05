@@ -27,31 +27,35 @@ function transaction() {
         .mockResolvedValue({ id: 'court' }),
     },
     venue: {
-      findUniqueOrThrow: jest
-        .fn<() => Promise<unknown>>()
-        .mockResolvedValue({
-          id: 'venue',
-          timezone: 'Asia/Manila',
-          hourlyRate: new Prisma.Decimal('800'),
-          eveningRate: null,
-          eveningStartsAtMinute: 1080,
-          bookingSettings: null,
-        }),
+      findUniqueOrThrow: jest.fn<() => Promise<unknown>>().mockResolvedValue({
+        id: 'venue',
+        timezone: 'Asia/Manila',
+        hourlyRate: new Prisma.Decimal('800'),
+        eveningRate: null,
+        eveningStartsAtMinute: 1080,
+        bookingSettings: null,
+      }),
     },
     courtSchedule: {
       count: jest.fn<() => Promise<number>>().mockResolvedValue(0),
-      create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+      create: jest
+        .fn<(args: { data: Record<string, unknown> }) => Promise<unknown>>()
+        .mockResolvedValue({}),
     },
     venueClosure: {
       count: jest.fn<() => Promise<number>>().mockResolvedValue(0),
     },
     reservation: {
       create: jest
-        .fn<() => Promise<{ id: string }>>()
+        .fn<
+          (args: { data: Record<string, unknown> }) => Promise<{ id: string }>
+        >()
         .mockResolvedValue({ id: 'reservation' }),
     },
     courtBooking: {
-      create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+      create: jest
+        .fn<(args: { data: Record<string, unknown> }) => Promise<unknown>>()
+        .mockResolvedValue({}),
     },
   };
   return { tx, client: tx as unknown as Prisma.TransactionClient };
@@ -77,40 +81,28 @@ describe('Manual reservation lock and recheck', () => {
     const { tx, client } = transaction();
     expect(await lockAndReserveManual(client, args)).toBe('reservation');
     expect(tx.court.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
-      tx.courtSchedule.count.mock.invocationCallOrder[0]!,
+      tx.courtSchedule.count.mock.invocationCallOrder[0],
     );
     expect(tx.courtSchedule.count.mock.invocationCallOrder[0]).toBeLessThan(
-      tx.reservation.create.mock.invocationCallOrder[0]!,
+      tx.reservation.create.mock.invocationCallOrder[0],
     );
-    expect(tx.reservation.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          source: 'MANUAL',
-          status: 'CONFIRMED',
-          resolvedById: 'manager',
-          userId: null,
-          total: '800.00',
-        }),
-      }),
-    );
-    expect(tx.courtSchedule.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          userId: null,
-          userEmail: null,
-          isVacant: false,
-        }),
-      }),
-    );
-    expect(tx.courtBooking.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          userId: null,
-          userEmail: null,
-          isPaid: true,
-        }),
-      }),
-    );
+    expect(tx.reservation.create.mock.calls[0]?.[0].data).toMatchObject({
+      source: 'MANUAL',
+      status: 'CONFIRMED',
+      resolvedById: 'manager',
+      userId: null,
+      total: '800.00',
+    });
+    expect(tx.courtSchedule.create.mock.calls[0]?.[0].data).toMatchObject({
+      userId: null,
+      userEmail: null,
+      isVacant: false,
+    });
+    expect(tx.courtBooking.create.mock.calls[0]?.[0].data).toMatchObject({
+      userId: null,
+      userEmail: null,
+      isPaid: true,
+    });
   });
   it.each(['courtSchedule', 'venueClosure'] as const)(
     'rejects occupied %s without inserting',

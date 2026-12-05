@@ -193,7 +193,7 @@ export class ReservationPaymentsService {
     rows.sort(
       (left, right) =>
         earliestItemStart(right) - earliestItemStart(left) ||
-        left.id.localeCompare(right.id),
+        (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
     );
     const page = query.page ?? 1;
     const isLegacyRequest =

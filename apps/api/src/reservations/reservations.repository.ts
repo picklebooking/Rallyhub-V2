@@ -303,25 +303,30 @@ function reservationListWhere(
   return {
     venueId,
     ...(filters.status ? { status: filters.status } : {}),
-    ...(filters.courtId
-      ? { AND: [{ bookings: { some: { courtId: filters.courtId } } }] }
-      : {}),
     ...(filters.completed
       ? {
           status: 'CONFIRMED',
           schedules: {
+            some: {},
             none: { dateTimeVacant: { gt: filters.now ?? new Date() } },
           },
         }
       : {}),
-    ...(filters.from || filters.toExclusive
+    ...(filters.courtId || filters.from || filters.toExclusive
       ? {
           bookings: {
             some: {
-              bookDate: {
-                ...(filters.from ? { gte: filters.from } : {}),
-                ...(filters.toExclusive ? { lt: filters.toExclusive } : {}),
-              },
+              ...(filters.courtId ? { courtId: filters.courtId } : {}),
+              ...(filters.from || filters.toExclusive
+                ? {
+                    bookDate: {
+                      ...(filters.from ? { gte: filters.from } : {}),
+                      ...(filters.toExclusive
+                        ? { lt: filters.toExclusive }
+                        : {}),
+                    },
+                  }
+                : {}),
             },
           },
         }

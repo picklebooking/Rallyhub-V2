@@ -45,3 +45,30 @@ describe('Reservation CSV', () => {
     ).toContain('"Guest,""quoted""\nsecond line"');
   });
 });
+
+describe('CSV phone allow-list', () => {
+  it.each(['+123456', '+639171234567', '+123456789012345'])(
+    'preserves international phone %s only in the phone column',
+    (phone) => {
+      const cells = buildReservationsCsv(
+        [{ ...row, phone, name: phone, courts: [phone] }],
+        'Asia/Manila',
+      )
+        .split('\r\n')[1]
+        ?.split(',');
+      expect(cells?.[4]).toBe(phone);
+      expect(cells?.[3]).toBe(`'${phone}`);
+      expect(cells?.[5]).toBe(`'${phone}`);
+      expect(csvCell(phone)).toBe(`'${phone}`);
+    },
+  );
+  it.each(['+1+1', '+1-1', '+cmd', '=SUM(A1)', '+12345', '+1234567890123456'])(
+    'guards non-allowlisted phone %s',
+    (phone) => {
+      const cells = buildReservationsCsv([{ ...row, phone }], 'Asia/Manila')
+        .split('\r\n')[1]
+        ?.split(',');
+      expect(cells?.[4]).toBe(`'${phone}`);
+    },
+  );
+});

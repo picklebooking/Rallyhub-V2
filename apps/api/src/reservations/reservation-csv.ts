@@ -46,7 +46,10 @@ export function buildReservationsCsv(rows: CsvRow[], timezone: string): string {
           row.total,
           row.isPaid ? 'Yes' : 'No',
         ]
-          .map(csvCell)
+          // Only a phone consisting of + and 6–15 digits bypasses the guard.
+          .map((value, index) =>
+            index === 4 && /^\+\d{6,15}$/.test(value) ? value : csvCell(value),
+          )
           .join(','),
       ),
     ].join('\r\n') + '\r\n'
