@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import type { BookingStartAlignment } from "@workspace/shared"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
 import { DialogFooter } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Select,
   SelectContent,
@@ -26,17 +28,20 @@ import {
   DIALOG_FOOTER,
 } from "@/components/venue-admin/ui/dialog-styles"
 import { useBookingSettings } from "@/hooks/venue-admin/use-booking-settings"
+import { useNow } from "@/hooks/venue-admin/use-now"
 import { useManualBooking } from "@/hooks/venue-admin/use-manual-booking"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import {
   EMPTY_MANUAL_BOOKING,
+  isRealLocalTime,
   manualBookingSchema,
   toManualBookingRequest,
   type ManualBookingValues,
 } from "@/lib/validations/manual-booking"
+import { localDate } from "@/lib/venue-admin/dashboard-view"
 import {
+  availableStartTimes,
   durationOptions,
-  startTimeOptions,
 } from "@/lib/venue-admin/manual-booking-view"
 
 type ManualBookingCourt = { courtId: string; name: string }
@@ -58,16 +63,66 @@ type ManualBookingFormProps = {
 const FIELD_CONTROL = cn(DIALOG_FIELD, "h-[38px] w-full text-[13px]")
 const FIELD_GAP = "gap-3"
 
-function ManualBookingForm({
+/** The venue's own limits decide what can be picked, so the form waits for them. */
+function ManualBookingForm(props: ManualBookingFormProps): React.JSX.Element {
+  const settings = useBookingSettings(props.venueId)
+  if (settings.isPending)
+    return (
+      <div className="flex flex-col gap-4" role="status">
+        <span className="sr-only">Loading booking rules…</span>
+        <Skeleton className="h-[38px] w-full" />
+        <Skeleton className="h-[38px] w-full" />
+        <Skeleton className="h-[38px] w-full" />
+      </div>
+    )
+  if (settings.isError)
+    return (
+      <div className="flex flex-col items-start gap-3" role="alert">
+        <p className="text-[13px] text-muted-foreground">
+          {getApiErrorMessage(
+            settings.error,
+            "Couldn’t load this venue’s booking rules."
+          )}
+        </p>
+        <Button
+          className={DIALOG_BTN_OUTLINE}
+          onClick={() => void settings.refetch()}
+          type="button"
+          variant="outline"
+        >
+          Try again
+        </Button>
+      </div>
+    )
+  return (
+    <ManualBookingFields
+      {...props}
+      alignment={settings.data.startAlignment}
+      maxDuration={settings.data.maxDurationHours}
+      minDuration={settings.data.minDurationHours}
+    />
+  )
+}
+
+function ManualBookingFields({
   venueId,
   timezone,
   courts,
   defaults,
   onDone,
-}: ManualBookingFormProps): React.JSX.Element {
+  alignment,
+  minDuration,
+  maxDuration,
+}: ManualBookingFormProps & {
+  alignment: BookingStartAlignment
+  minDuration: number
+  maxDuration: number
+}): React.JSX.Element {
   const create = useManualBooking(venueId)
-  const settings = useBookingSettings(venueId)
+  const now = useNow() ?? new Date()
+  const today = localDate(now, timezone)
   const [problem, setProblem] = useState<string | null>(null)
+  const durations = durationOptions(minDuration, maxDuration)
   const form = useForm<ManualBookingValues>({
     resolver: zodResolver(manualBookingSchema),
     defaultValues: {
@@ -75,19 +130,29 @@ function ManualBookingForm({
       courtId: defaults?.courtId ?? courts[0]?.courtId ?? "",
       date: defaults?.date ?? "",
       startTime: defaults?.startTime ?? "",
+      durationHours: durations[0] ?? 1,
     },
   })
   const { control, register, formState } = form
   const errors = formState.errors
+  const date = useWatch({ control, name: "date" })
+  const startTime = useWatch({ control, name: "startTime" })
+  const times = availableStartTimes(alignment, date, timezone, now)
 
-  const durations = durationOptions(
-    settings.data?.minDurationHours ?? 1,
-    settings.data?.maxDurationHours ?? 8
-  )
-  const times = startTimeOptions(settings.data?.startAlignment ?? "HALF_HOUR")
+  // A chosen time that has since passed (or does not fit the new date) is cleared.
+  useEffect(() => {
+    if (startTime && !times.includes(startTime))
+      form.setValue("startTime", "", { shouldValidate: false })
+  }, [form, startTime, times])
 
   const onSubmit = form.handleSubmit(async (values) => {
     setProblem(null)
+    if (!isRealLocalTime(values, timezone)) {
+      form.setError("startTime", {
+        message: "That time doesn’t exist on this date (clocks change).",
+      })
+      return
+    }
     try {
       const reservation = await create.mutateAsync(
         toManualBookingRequest(values, timezone)
@@ -137,6 +202,7 @@ function ManualBookingForm({
           <Input
             className={FIELD_CONTROL}
             id="manual-date"
+            min={today}
             type="date"
             {...register("date")}
           />
@@ -144,6 +210,11 @@ function ManualBookingForm({
         <FormField
           className={FIELD_GAP}
           error={errors.startTime?.message}
+          hint={
+            date === today
+              ? "Times that already started are hidden."
+              : undefined
+          }
           htmlFor="manual-start"
           label="Start"
         >

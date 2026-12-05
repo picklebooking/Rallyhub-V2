@@ -34,7 +34,36 @@ function startTimeOptions(alignment: BookingStartAlignment): string[] {
   })
 }
 
+/** "HH:mm" on the venue's clock for an instant. */
+function venueClock(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now)
+}
+
+/**
+ * Start times a booking can still use. For today (on the venue's calendar) the
+ * times that have already begun are dropped, since the API rejects a start in
+ * the past; any other date keeps the whole grid.
+ */
+function availableStartTimes(
+  alignment: BookingStartAlignment,
+  date: string,
+  timeZone: string,
+  now: Date
+): string[] {
+  const all = startTimeOptions(alignment)
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(now)
+  if (date !== today) return all
+  const clock = venueClock(now, timeZone)
+  return all.filter((time) => time > clock)
+}
+
 export {
+  availableStartTimes,
   durationOptions,
   manualPaymentChip,
   playerDisplayName,

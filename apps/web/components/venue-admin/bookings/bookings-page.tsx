@@ -61,6 +61,11 @@ function BookingsPage(): React.JSX.Element {
 
   const dashboard = useVenueDashboard(venue?.id)
   const courtsQuery = useCourts(venue?.id)
+  const allCourts = (courtsQuery.data ?? []).map((court) => ({
+    courtId: court.id,
+    name: court.name,
+  }))
+  // Only active courts can take a new booking; history can be filtered by any court.
   const activeCourts = (courtsQuery.data ?? [])
     .filter((court) => court.status === "ACTIVE")
     .map((court) => ({ courtId: court.id, name: court.name }))
@@ -82,10 +87,11 @@ function BookingsPage(): React.JSX.Element {
 
   const error = rangeError(filters.from, filters.to)
   const effective: BookingsFilters = { ...filters, q: debouncedSearch }
-  const query = useVenueBookings(
-    venue?.id,
-    toQuery(error ? { ...effective, from: "", to: "" } : effective)
-  )
+  // An inverted range is shown as an error and ignored by the list and the export.
+  const guarded: BookingsFilters = error
+    ? { ...effective, from: "", to: "" }
+    : effective
+  const query = useVenueBookings(venue?.id, toQuery(guarded))
   const data = query.data
   const exporting = useExportBookings(venue?.id)
   const active = hasActiveFilters({ ...filters, q: search })
@@ -107,8 +113,8 @@ function BookingsPage(): React.JSX.Element {
           <>
             <Button
               className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-              disabled={!venue || exporting.isPending}
-              onClick={() => exporting.mutate(toExportQuery(effective))}
+              disabled={!venue || exporting.isPending || error !== null}
+              onClick={() => exporting.mutate(toExportQuery(guarded))}
               type="button"
               variant="outline"
             >
@@ -161,7 +167,7 @@ function BookingsPage(): React.JSX.Element {
           <>
             <BookingsToolbar
               courtId={filters.courtId}
-              courts={activeCourts}
+              courts={allCourts}
               from={filters.from}
               onCourtChange={(courtId) => change({ courtId })}
               onRangeChange={(range) => change(range)}

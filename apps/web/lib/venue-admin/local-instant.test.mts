@@ -34,6 +34,36 @@ test("Manila wall time maps to the right UTC instant", () => {
   )
 })
 
+test("a wall time skipped by spring-forward does not exist", () => {
+  assert.equal(localInstant("2027-03-14", "02:30", "America/New_York"), null)
+  assert.equal(localInstant("2027-03-14", "02:00", "America/New_York"), null)
+})
+
+test("times either side of the spring-forward gap resolve normally", () => {
+  assert.equal(
+    localInstant("2027-03-14", "01:30", "America/New_York"),
+    "2027-03-14T01:30:00-05:00"
+  )
+  assert.equal(
+    localInstant("2027-03-14", "03:00", "America/New_York"),
+    "2027-03-14T03:00:00-04:00"
+  )
+})
+
+test("a repeated fall-back wall time uses the earlier instant", () => {
+  assert.equal(
+    localInstant("2026-11-01", "01:30", "America/New_York"),
+    "2026-11-01T01:30:00-04:00"
+  )
+  assert.equal(
+    localInstant("2026-11-01", "03:00", "America/New_York"),
+    "2026-11-01T03:00:00-05:00"
+  )
+})
+
 test("an unknown zone throws", () => {
-  assert.throws(() => localInstant("2026-12-05", "10:00", "Not/AZone"), RangeError)
+  assert.throws(
+    () => localInstant("2026-12-05", "10:00", "Not/AZone"),
+    RangeError
+  )
 })

@@ -33,17 +33,35 @@ function formatOffset(minutes: number): string {
 /**
  * Venue-local wall time as an ISO string with the zone's offset, e.g.
  * ("2026-12-05", "19:30", "Asia/Manila") gives "2026-12-05T19:30:00+08:00".
- * Resolves the offset at the resulting instant, so a DST change between the
- * guess and the answer is handled. Throws RangeError for an unknown zone.
+ *
+ * Returns null when that wall time does not exist in the zone (the hour
+ * skipped when clocks spring forward), so a booking can never land on a
+ * different hour than the one typed. When a wall time happens twice (clocks
+ * fall back) the earlier instant is used. Throws RangeError for an unknown zone.
  */
-function localInstant(date: string, time: string, timeZone: string): string {
+function localInstant(
+  date: string,
+  time: string,
+  timeZone: string
+): string | null {
   const [year, month, day] = date.split("-").map(Number)
   const [hour, minute] = time.split(":").map(Number)
   const wall = Date.UTC(year!, month! - 1, day, hour, minute)
-  let offset = offsetMinutes(new Date(wall), timeZone)
-  const corrected = offsetMinutes(new Date(wall - offset * 60_000), timeZone)
-  if (corrected !== offset) offset = corrected
-  return `${date}T${time}:00${formatOffset(offset)}`
+  const DAY_MS = 86_400_000
+  // The offsets in force a day either side cover both sides of any transition.
+  const candidates = new Set([
+    offsetMinutes(new Date(wall - DAY_MS), timeZone),
+    offsetMinutes(new Date(wall + DAY_MS), timeZone),
+  ])
+  const valid = [...candidates]
+    .map((offset) => ({ offset, instant: wall - offset * 60_000 }))
+    .filter(
+      ({ offset, instant }) =>
+        offsetMinutes(new Date(instant), timeZone) === offset
+    )
+    .sort((a, b) => a.instant - b.instant)
+  const first = valid[0]
+  return first ? `${date}T${time}:00${formatOffset(first.offset)}` : null
 }
 
 export { localInstant }

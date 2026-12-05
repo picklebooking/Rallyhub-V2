@@ -36,7 +36,11 @@ import { ReservationApiError } from "@/lib/api/api-error"
 import { formatPrice } from "@/lib/booking/money"
 import { formatReservationTime } from "@/lib/booking/reservation-view"
 import { STATUS_LABELS } from "@/lib/venue-admin/bookings-filters"
-import { playerDisplayName } from "@/lib/venue-admin/manual-booking-view"
+import { StatusChip } from "@/components/venue-admin/ui"
+import {
+  manualPaymentChip,
+  playerDisplayName,
+} from "@/lib/venue-admin/manual-booking-view"
 import { isSlotTakenError, proofLabel } from "@/lib/venue-admin/review-view"
 
 type AdminReservation = ListVenueReservationsResponse["reservations"][number]
@@ -97,6 +101,8 @@ function ReviewBody({
   const [reason, setReason] = useState("")
 
   const timezone = reservation.venue.timezone
+  const isManual = reservation.source === "MANUAL"
+  const manualPayment = manualPaymentChip(reservation.isPaid)
   const held = reservation.status === "AWAITING_PAYMENT"
   const canResolve = reservation.status === "PAYMENT_SUBMITTED" || held
   const slotTaken =
@@ -128,6 +134,17 @@ function ReviewBody({
           {reservation.player.name && reservation.player.email
             ? ` · ${reservation.player.email}`
             : ""}
+          {isManual && reservation.guestPhone ? (
+            <>
+              {" · "}
+              <a
+                className="underline underline-offset-2"
+                href={`tel:${reservation.guestPhone}`}
+              >
+                {reservation.guestPhone}
+              </a>
+            </>
+          ) : null}
         </DialogDescription>
       </DialogHeader>
 
@@ -158,7 +175,7 @@ function ReviewBody({
             </ul>
             <p className="flex items-center justify-between gap-3 border-t border-border bg-tray px-4 py-3">
               <span className="text-muted-foreground">
-                Total to match in your account
+                {isManual ? "Total" : "Total to match in your account"}
               </span>
               <span className="text-sm font-semibold tabular-nums">
                 {formatPrice(reservation.total)}
@@ -167,28 +184,42 @@ function ReviewBody({
           </div>
         </section>
 
-        <section aria-label="Payment proof" className="flex flex-col gap-3">
-          <h3 className={DIALOG_SECTION_LABEL}>Proof from the player</h3>
-          <p
-            className={
-              reservation.needsProof ? "text-muted-foreground" : undefined
-            }
-          >
-            {proofLabel(reservation.proof)}
-          </p>
-          {reservation.proof.hasReceipt ? (
-            <Button
-              className={cn(DIALOG_BTN_OUTLINE, "self-start")}
-              isLoading={receipt.isPending}
-              onClick={() => receipt.mutate(reservation.reference)}
-              type="button"
-              variant="outline"
+        {isManual ? (
+          <section aria-label="Payment" className="flex flex-col gap-3">
+            <h3 className={DIALOG_SECTION_LABEL}>Payment</h3>
+            <p>
+              <StatusChip tone={manualPayment.tone}>
+                {manualPayment.label}
+              </StatusChip>
+              <span className="ml-2 text-muted-foreground">
+                Added by the venue, so there is no payment proof.
+              </span>
+            </p>
+          </section>
+        ) : (
+          <section aria-label="Payment proof" className="flex flex-col gap-3">
+            <h3 className={DIALOG_SECTION_LABEL}>Proof from the player</h3>
+            <p
+              className={
+                reservation.needsProof ? "text-muted-foreground" : undefined
+              }
             >
-              <ExternalLinkIcon data-icon="inline-start" />
-              {receipt.isPending ? "Opening…" : "View receipt"}
-            </Button>
-          ) : null}
-        </section>
+              {proofLabel(reservation.proof)}
+            </p>
+            {reservation.proof.hasReceipt ? (
+              <Button
+                className={cn(DIALOG_BTN_OUTLINE, "self-start")}
+                isLoading={receipt.isPending}
+                onClick={() => receipt.mutate(reservation.reference)}
+                type="button"
+                variant="outline"
+              >
+                <ExternalLinkIcon data-icon="inline-start" />
+                {receipt.isPending ? "Opening…" : "View receipt"}
+              </Button>
+            ) : null}
+          </section>
+        )}
 
         {held ? (
           <Alert className="rounded-lg border-warn/30 bg-warn-soft text-warn *:data-[slot=alert-description]:text-warn">

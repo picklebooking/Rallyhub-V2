@@ -3,6 +3,7 @@ import test from "node:test"
 
 import {
   EMPTY_MANUAL_BOOKING,
+  isRealLocalTime,
   manualBookingSchema,
   toManualBookingRequest,
 } from "./manual-booking.ts"
@@ -55,4 +56,18 @@ test("the request carries the venue offset and omits an empty phone", () => {
     guestName: "Maria Santos",
     paidAtCounter: false,
   })
+})
+
+test("a time in a DST gap is not real and the request builder refuses it", () => {
+  const gap = { ...valid, date: "2027-03-14", startTime: "02:30" }
+  assert.equal(isRealLocalTime(gap, "America/New_York"), false)
+  assert.equal(isRealLocalTime(gap, "Asia/Manila"), true)
+  assert.throws(
+    () =>
+      toManualBookingRequest(
+        manualBookingSchema.parse(gap),
+        "America/New_York"
+      ),
+    RangeError
+  )
 })

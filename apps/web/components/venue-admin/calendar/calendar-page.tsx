@@ -14,7 +14,7 @@ import { useNow } from "@/hooks/venue-admin/use-now"
 import { useVenueClosures } from "@/hooks/venue-admin/use-venue-closures"
 import { useVenueSchedule } from "@/hooks/venue-admin/use-venue-schedule"
 import { getApiErrorMessage } from "@/lib/api/api-error"
-import { weekRange } from "@/lib/venue-admin/calendar-view"
+import { bookingPrefillDate, weekRange } from "@/lib/venue-admin/calendar-view"
 import { localDate, shiftDate } from "@/lib/venue-admin/dashboard-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
 
@@ -91,12 +91,20 @@ function CalendarPage(): React.JSX.Element {
     )
   }
 
-  const courts = (data?.days[0]?.courts ?? []).map((c) => ({
+  const scheduleCourts = data?.days[0]?.courts ?? []
+  const courts = scheduleCourts.map((c) => ({
     courtId: c.courtId,
     name: c.name,
   }))
+  // Only active courts can be booked; the grid and week picker keep them all.
+  const bookableCourts = scheduleCourts
+    .filter((c) => c.status === "ACTIVE")
+    .map((c) => ({ courtId: c.courtId, name: c.name }))
   const courtId =
     courts.find((c) => c.courtId === pickedCourt)?.courtId ?? courts[0]?.courtId
+  const bookingCourtId = bookableCourts.some((c) => c.courtId === courtId)
+    ? courtId
+    : bookableCourts[0]?.courtId
   const model = data ? buildCalendarModel(data, view, courtId, now) : null
   const hasEvents = model?.columns.some((c) => c.events.length > 0) ?? false
   const courtNames = new Map(courts.map((c) => [c.courtId, c.name]))
@@ -108,7 +116,7 @@ function CalendarPage(): React.JSX.Element {
       <PageHeader
         actions={
           <CalendarActions
-            canAddBooking={!!data && courts.length > 0}
+            canAddBooking={!!data && bookableCourts.length > 0}
             onAddBooking={() => setAdding(true)}
             onBlockCourt={() => setEditor({ closure: null })}
           />
@@ -220,8 +228,11 @@ function CalendarPage(): React.JSX.Element {
       ) : null}
       {venue && data ? (
         <ManualBookingDialog
-          courts={courts}
-          defaults={{ courtId, date: view === "day" ? date : (today ?? undefined) }}
+          courts={bookableCourts}
+          defaults={{
+            courtId: bookingCourtId,
+            date: bookingPrefillDate(view, date, range, today),
+          }}
           onOpenChange={setAdding}
           open={adding}
           timezone={data.timezone}

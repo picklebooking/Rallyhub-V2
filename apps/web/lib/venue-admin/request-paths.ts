@@ -29,8 +29,23 @@ function filenameFromDisposition(
   return match?.[1] ?? fallback
 }
 
+/**
+ * A request made with `responseType: "blob"` gets its error body as a Blob
+ * too, so the server's message is unreadable until it is parsed. Returns the
+ * parsed JSON, or undefined when the body is not a JSON Blob.
+ */
+async function readBlobErrorBody(data: unknown): Promise<unknown> {
+  if (!(data instanceof Blob)) return undefined
+  try {
+    return JSON.parse(await data.text())
+  } catch {
+    return undefined
+  }
+}
+
 export {
   exportReservationsPath,
+  readBlobErrorBody,
   filenameFromDisposition,
   manualReservationPath,
   scheduleParams,
