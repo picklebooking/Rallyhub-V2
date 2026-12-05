@@ -61,6 +61,9 @@ export class ErrorConstant {
     PROOF_INVALID: 'Add a valid receipt image or reference number.',
     TOO_MANY_HOLDS:
       'Finish payment on an existing reservation or wait for a hold to expire before reserving another court.',
+    EQUIPMENT_UNAVAILABLE:
+      'Some equipment you picked is no longer available for this time. Change the quantity or remove it.',
+    EQUIPMENT_DISABLED: "This venue isn't renting equipment right now.",
   };
 
   public static readonly OPEN_PLAY_MESSAGES = {

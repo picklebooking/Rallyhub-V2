@@ -128,6 +128,29 @@ export class HttpFixtures {
     return venue;
   }
 
+  async createEquipment(
+    venueId: string,
+    opts: {
+      name?: string;
+      price?: string;
+      quantity?: number;
+      isActive?: boolean;
+    } = {},
+  ): Promise<{ id: string; name: string }> {
+    const name = opts.name ?? `Paddle ${randomUUID().slice(0, 8)}`;
+    return this.db.equipment.create({
+      data: {
+        venueId,
+        name,
+        nameKey: name.toLowerCase(),
+        price: opts.price ?? '150.00',
+        quantity: opts.quantity ?? 4,
+        isActive: opts.isActive ?? true,
+      },
+      select: { id: true, name: true },
+    });
+  }
+
   async createBookableCourt(
     opts: { timezone?: string } = {},
   ): Promise<{ tenantId: string; venueId: string; courtId: string }> {

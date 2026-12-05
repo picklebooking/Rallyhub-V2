@@ -25,7 +25,8 @@ export function requireUpdatedReservation(
     statusCode: 409,
     code: outcome.kind,
     message: ErrorConstant.RESERVATION_MESSAGES[outcome.kind],
-    ...(outcome.kind === 'SLOT_TAKEN_AFTER_EXPIRY'
+    ...(outcome.kind === 'SLOT_TAKEN_AFTER_EXPIRY' ||
+    outcome.kind === 'EQUIPMENT_UNAVAILABLE'
       ? {
           venue: {
             name: record.venue.name,

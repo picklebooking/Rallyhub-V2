@@ -131,3 +131,18 @@ export type {
   ListActivityLogResponse,
   ActivityLogFiltersResponse,
 } from "./api/activity-log"
+export type {
+  EquipmentItem,
+  EquipmentStats,
+  EquipmentRentalSettingResponse,
+  PublicEquipmentItem,
+  PublicEquipmentQuery,
+  PublicEquipmentResponse,
+  RemoveEquipmentResponse,
+  ReservationEquipmentLine,
+  ReservationEquipmentRequest,
+  SaveEquipmentRequest,
+  SetEquipmentActiveRequest,
+  SetEquipmentRentalRequest,
+  VenueEquipmentResponse,
+} from "./api/equipment"

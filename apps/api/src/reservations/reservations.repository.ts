@@ -83,6 +83,7 @@ export const RESERVATION_INCLUDE = {
     orderBy: { referenceId: 'asc' },
   },
   schedules: true,
+  equipment: { orderBy: [{ nameSnapshot: 'asc' }, { id: 'asc' }] },
 } satisfies Prisma.ReservationInclude;
 export type ReservationRecord = Prisma.ReservationGetPayload<{
   include: typeof RESERVATION_INCLUDE;

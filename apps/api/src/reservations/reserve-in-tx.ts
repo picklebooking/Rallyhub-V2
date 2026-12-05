@@ -10,6 +10,8 @@ import {
 import { occupiedOverlapWhere } from '../court-book/court-book.repository';
 import { priceBooking } from '../court-book/pricing';
 import { DEFAULT_OPEN_PLAY_CAPACITY } from '../open-play/open-play.rules';
+import { lockAndPriceEquipment } from '../equipment/equipment-stock';
+import { reservationWindow } from '../equipment/equipment.rules';
 import {
   ReservationRejected,
   RESERVATION_HOLD_MINUTES,
@@ -39,6 +41,7 @@ export async function lockAndReserveCourts(
   args: CreateReservationArgs,
 ): Promise<string> {
   const { items, now, venueId, owner, reference, openPlay, joinToken } = args;
+  // Lock order everywhere: user -> sorted courts -> sorted equipment.
   // Serialize this user's hold creation across all courts/venues and API instances.
   // User -> sorted courts -> reservation -> bookings; transitions never lock users.
   await tx.user.update({
@@ -107,14 +110,37 @@ export async function lockAndReserveCourts(
       }),
     );
   }
+  const window = reservationWindow(items);
+  const equipment = await lockAndPriceEquipment(tx, {
+    venue,
+    requests: args.equipment ?? [],
+    startsAt: window.startsAt,
+    endsAt: window.endsAt,
+    now,
+  });
   const reservation = await tx.reservation.create({
     data: {
       reference,
       venueId,
       userId: owner.id,
       status: 'AWAITING_PAYMENT',
-      total: prices.reduce((sum, p) => sum.plus(p), new Prisma.Decimal(0)),
+      total: prices
+        .reduce((sum, p) => sum.plus(p), new Prisma.Decimal(0))
+        .plus(equipment.subtotal),
       holdExpiresAt: new Date(+now + RESERVATION_HOLD_MINUTES * 60_000),
+      ...(equipment.lines.length
+        ? {
+            equipment: {
+              createMany: {
+                data: equipment.lines.map((line) => ({
+                  ...line,
+                  startsAt: window.startsAt,
+                  endsAt: window.endsAt,
+                })),
+              },
+            },
+          }
+        : {}),
     },
     select: { id: true },
   });

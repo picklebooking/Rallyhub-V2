@@ -1,4 +1,8 @@
 import type { VenueStatus } from "./venues"
+import type {
+  ReservationEquipmentLine,
+  ReservationEquipmentRequest,
+} from "./equipment"
 
 export type ReservationStatus =
   | "AWAITING_PAYMENT"
@@ -14,6 +18,8 @@ export type ReservationItemRequest = {
 export type CreateReservationRequest = {
   items: ReservationItemRequest[]
   openPlay?: { capacity?: number; isPublic?: boolean }
+  /** Optional rentals for the whole reservation. Prices are set by the server. */
+  equipment?: ReservationEquipmentRequest[]
 }
 export type CreateManualReservationRequest = {
   courtId: string
@@ -45,6 +51,8 @@ export type ReservationResponse = {
     email: string | null
   }
   items: ReservationItem[]
+  equipment: ReservationEquipmentLine[]
+  /** Court prices plus the equipment subtotal. */
   total: string
   holdExpiresAt: string | null
   qrUrl: string | null
@@ -59,6 +67,7 @@ export type PlayerReservationSummary = {
   status: ReservationStatus
   venue: { id: string; name: string; slug: string; timezone: string }
   items: ReservationItem[]
+  equipment: ReservationEquipmentLine[]
   total: string
   holdExpiresAt: string | null
 }
@@ -91,12 +100,16 @@ export type ReservationErrorCode =
   | "PROOF_INVALID"
   | "TOO_MANY_HOLDS"
   | "EMAIL_NOT_VERIFIED"
+  | "EQUIPMENT_UNAVAILABLE"
+  | "EQUIPMENT_DISABLED"
 export type ReservationErrorBody = {
   statusCode: number
   message: string
   code: ReservationErrorCode
   courtId?: string
   start?: string
+  /** Present on EQUIPMENT_UNAVAILABLE: the item to fix. */
+  equipmentId?: string
   venue?: { name: string; phone: string | null; email: string | null } // present on SLOT_TAKEN_AFTER_EXPIRY
 }
 export type ManagedVenue = {

@@ -12,7 +12,10 @@ import {
   INTERACTIVE_TX_OPTIONS,
   isRetryableTransactionError,
 } from '../prisma/interactive-transaction';
-import { occupiedOverlapWhere } from '../court-book/court-book.repository';
+import {
+  isBlockingReservation,
+  occupiedOverlapWhere,
+} from '../court-book/court-book.repository';
 import { bookableCourtWhere } from '../courts/court-bookability';
 import {
   bookingRulesFromRecord,
@@ -21,6 +24,7 @@ import {
   type BookingRuleViolation,
 } from '../court-book/booking-rules';
 import { lockCourts } from './reserve-in-tx';
+import { recheckReservationEquipment } from '../equipment/equipment-stock';
 import { ReservationRejected } from './reservation-types';
 import {
   RESERVATION_INCLUDE,
@@ -42,6 +46,7 @@ export type MutationOutcome =
       kind:
         | 'INVALID_TRANSITION'
         | 'SLOT_TAKEN_AFTER_EXPIRY'
+        | 'EQUIPMENT_UNAVAILABLE'
         | 'BUSY'
         | 'NOT_BOOKABLE';
     }
@@ -151,6 +156,18 @@ export class ReservationTransitionsRepository {
             mutation.kind === 'confirm' &&
               current.status === 'PAYMENT_SUBMITTED',
           );
+        // A lapsed hold (relabelled EXPIRED or not yet swept) released its
+        // rental units; take them back only if they are still free.
+        if (
+          !isBlockingReservation(current.status, current.holdExpiresAt, now) &&
+          (mutation.kind === 'mark-paid' || mutation.kind === 'confirm') &&
+          !(await recheckReservationEquipment(tx, {
+            reservationId: current.id,
+            venueId: current.venueId,
+            now,
+          }))
+        )
+          throw new TransitionRejected({ kind: 'EQUIPMENT_UNAVAILABLE' });
         const data: Prisma.ReservationUpdateManyMutationInput =
           mutation.kind === 'mark-paid'
             ? {

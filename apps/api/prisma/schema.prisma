@@ -191,6 +191,9 @@ model Venue {
   paymentQrKey          String?
   paymentMode           PaymentMode @default(MANUAL_QR)
 
+  // Feature switches (Settings > Features). Off until the venue opts in.
+  equipmentRentalEnabled Boolean @default(false)
+
   // Metadata
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -201,6 +204,7 @@ model Venue {
   bookingSettings VenueBookingSettings?
   reservations    Reservation[]
   closures        VenueClosure[]
+  equipment       Equipment[]
 
   @@index([tenantId])
   @@index([slug])
@@ -394,10 +398,11 @@ model Reservation {
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
 
-  venue     Venue           @relation(fields: [venueId], references: [id], onDelete: Restrict)
-  user      User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  venue     Venue                  @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  user      User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
   bookings  CourtBooking[]
   schedules CourtSchedule[]
+  equipment ReservationEquipment[]
 
   @@index([venueId, status])
   @@index([userId])
@@ -547,4 +552,53 @@ model ActivityLogArchive {
   @@index([tenantId, actorId, seq(sort: Desc)])
   @@index([tenantId, action, seq(sort: Desc)])
   @@index([entityType, entityId])
+}
+
+// ============================================================================
+// EQUIPMENT RENTAL
+// ============================================================================
+
+/// Rentable gear a venue lists (paddles, balls). One stock pool per venue.
+model Equipment {
+  id          String    @id @default(uuid())
+  venueId     String
+  name        String
+  /// lower(trim(name)); the case-insensitive uniqueness key among live items.
+  nameKey     String
+  description String?
+  price       Decimal   @db.Decimal(10, 2) // PHP per unit per booking
+  quantity    Int // total units the venue owns
+  isActive    Boolean   @default(true)
+  /// Set instead of deleting once the item has been rented, so past bookings keep it.
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  venue   Venue                  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  rentals ReservationEquipment[]
+
+  @@unique([venueId, nameKey], where: { archivedAt: null }, map: "Equipment_venue_name_live_key")
+  @@index([venueId, archivedAt])
+}
+
+/// One equipment line on a reservation. Name and price are snapshotted at
+/// booking time; units are held while the reservation blocks its courts.
+model ReservationEquipment {
+  id                String   @id @default(uuid())
+  reservationId     String
+  equipmentId       String
+  nameSnapshot      String
+  unitPriceSnapshot Decimal  @db.Decimal(10, 2)
+  quantity          Int
+  /// Reservation window (earliest item start to latest item end), denormalized
+  /// so the stock check is one indexed range query.
+  startsAt          DateTime
+  endsAt            DateTime
+  createdAt         DateTime @default(now())
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  equipment   Equipment   @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  @@unique([reservationId, equipmentId])
+  @@index([equipmentId, startsAt, endsAt])
 }
