@@ -5,10 +5,17 @@ import Link from "next/link"
 import { ArrowRightIcon, ClockIcon, MapPinIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { VenueGridCard } from "@/components/site/venues/venue-grid-card"
 import { VenueGridSkeleton } from "@/components/site/venues/venue-grid-skeleton"
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
+
+import {
+  VenueChip,
+  VenueTicketFoot,
+  VenueTimes,
+} from "@/components/site/cards/venue-ticket"
 
 import { useHomeFilters } from "./home-filter-context"
 import { SampleTag } from "./sample-tag"
@@ -49,45 +56,38 @@ function CourtArt({ tone }: { tone: SampleVenue["tone"] }) {
   )
 }
 
+/** Sample venue on the same ticket shell as `VenueGridCard`; links to the booking preview. */
 function SampleVenueCard({ venue }: { venue: SampleVenue }) {
   return (
-    <Link
-      className="grid overflow-hidden rounded-[20px] border border-border bg-card text-card-foreground transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
-      href="#book"
-    >
-      <div className="relative aspect-video">
-        <CourtArt tone={venue.tone} />
-        <span className="absolute top-3 left-3 rounded-full bg-card px-2.5 py-1 text-[13px] font-semibold text-card-foreground">
-          {venue.tags.join(" · ")}
-        </span>
+    <Link className="rh-ticket group" href="#book">
+      <div className="relative p-2 pb-0">
+        <div className="relative h-[190px] overflow-hidden rounded-2xl md:h-[210px]">
+          <CourtArt tone={venue.tone} />
+        </div>
+        <VenueChip>{venue.tags.join(" · ")}</VenueChip>
       </div>
-      <div className="grid gap-2 p-4">
-        <h3 className="text-lg leading-snug font-semibold">{venue.name}</h3>
-        <p className="flex items-center gap-1.5 text-base text-muted-foreground">
-          <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
-          {venue.city} · {venue.courts} courts
-        </p>
-        <p className="flex items-center gap-1.5 text-base text-muted-foreground">
-          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-          {venue.hours}
-        </p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-sm font-medium text-muted-foreground">
+      <div className="grid content-start gap-3 px-[18px] pt-3.5 pb-4">
+        <div className="grid gap-1">
+          <h3 className="font-heading text-lg leading-tight font-bold tracking-[-0.01em] group-hover:text-primary md:text-xl">
+            {venue.name}
+          </h3>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
+            {venue.city} · {venue.courts} courts
+          </p>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+            {venue.hours}
+          </p>
+        </div>
+        <div className="grid gap-1.5">
+          <span className="text-[13px] font-semibold text-muted-foreground">
             Open tonight
           </span>
-          {venue.tonight.map((hour) => (
-            <span
-              className="rounded-[10px] bg-blue-soft px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-blue-soft-foreground"
-              key={hour}
-            >
-              {formatHour(hour)}
-            </span>
-          ))}
+          <VenueTimes times={venue.tonight.map(formatHour)} />
         </div>
-        <p className="text-base">
-          From <span className="font-bold">₱{venue.fromPrice} / hour</span>
-        </p>
       </div>
+      <VenueTicketFoot action="Book now" price={`₱${venue.fromPrice}`} />
     </Link>
   )
 }
@@ -160,7 +160,7 @@ function VenuesRail() {
           ) : useReal ? (
             <div
               aria-label="Venues"
-              className={RAIL_CLASS}
+              className={cn(RAIL_CLASS, "-mt-2 pt-3 pb-6")}
               onKeyDown={onKeyDown}
               onScroll={update}
               ref={railRef}
@@ -172,7 +172,7 @@ function VenuesRail() {
               ))}
             </div>
           ) : matchingVenues.length === 0 ? (
-            <div className="grid justify-items-start gap-3 rounded-[20px] border border-border bg-card p-6">
+            <div className="grid justify-items-start gap-3 rounded-3xl border border-border bg-card p-6">
               <p className="text-base">
                 No sample venues match these filters
                 {activeFilters.length > 0
@@ -192,7 +192,7 @@ function VenuesRail() {
           ) : (
             <div
               aria-label="Sample venues"
-              className={RAIL_CLASS}
+              className={cn(RAIL_CLASS, "-mt-2 pt-3 pb-6")}
               onKeyDown={onKeyDown}
               onScroll={update}
               ref={railRef}

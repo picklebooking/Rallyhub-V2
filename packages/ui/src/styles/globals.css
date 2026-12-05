@@ -537,16 +537,21 @@ body:has(.site-theme) {
 }
 .rh-ticket-tear::before { left: -11px; clip-path: inset(0 0 0 50%) }
 .rh-ticket-tear::after { right: -11px; clip-path: inset(0 50% 0 0) }
+/* :focus-visible on the ticket itself covers cards that are one link (venue cards). */
 @media (hover: hover) {
   .rh-ticket:hover,
+  .rh-ticket:focus-visible,
   .rh-ticket:has(:focus-visible) { --ticket-border: var(--input) }
   .rh-ticket:not([data-state="full"]):hover,
+  .rh-ticket:not([data-state="full"]):focus-visible,
   .rh-ticket:not([data-state="full"]):has(:focus-visible) { box-shadow: var(--card-shadow-hover) }
 }
+.rh-ticket:focus-visible,
 .rh-ticket:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .rh-ticket { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1) }
   .rh-ticket:hover,
+  .rh-ticket:focus-visible,
   .rh-ticket:has(:focus-visible) { transform: translateY(-4px) }
   .rh-ticket:active { transform: translateY(-1px) }
 }

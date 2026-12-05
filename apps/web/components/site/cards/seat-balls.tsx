@@ -4,6 +4,7 @@ import { cn } from "@workspace/ui/lib/utils"
 /** Most seat tokens drawn; larger games show the cap plus a numeric count. */
 const MAX_SEATS = 8
 
+/** Pickleball drawn in `currentColor`; holes use `--hole`. Decorative only. */
 function Ball({ className }: { className?: string }) {
   return (
     <svg
@@ -111,4 +112,4 @@ function SeatBalls({
   )
 }
 
-export { SeatBalls }
+export { Ball, SeatBalls }
