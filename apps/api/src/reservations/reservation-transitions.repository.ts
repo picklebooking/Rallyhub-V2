@@ -156,15 +156,21 @@ export class ReservationTransitionsRepository {
             mutation.kind === 'confirm' &&
               current.status === 'PAYMENT_SUBMITTED',
           );
-        // A lapsed hold (relabelled EXPIRED or not yet swept) released its
-        // rental units; take them back only if they are still free.
+        // Always lock rentals on hold-to-paid and judge the hold's liveness
+        // under that lock: a hold that lapses mid-transaction must not keep
+        // units a concurrent checkout already took. A lapsed hold (relabelled
+        // EXPIRED or not yet swept) takes its units back only if still free.
         if (
-          !isBlockingReservation(current.status, current.holdExpiresAt, now) &&
           (mutation.kind === 'mark-paid' || mutation.kind === 'confirm') &&
           !(await recheckReservationEquipment(tx, {
             reservationId: current.id,
             venueId: current.venueId,
-            now,
+            isHeldAt: (lockedAt) =>
+              isBlockingReservation(
+                current.status,
+                current.holdExpiresAt,
+                lockedAt,
+              ),
           }))
         )
           throw new TransitionRejected({ kind: 'EQUIPMENT_UNAVAILABLE' });

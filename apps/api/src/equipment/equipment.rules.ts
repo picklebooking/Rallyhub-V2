@@ -56,3 +56,41 @@ export function holdingReservationWhere(
     ],
   };
 }
+
+export type HeldInterval = {
+  startsAt: Date;
+  endsAt: Date;
+  quantity: number;
+};
+
+/**
+ * Most units in use at any single instant of [startsAt, endsAt). Rentals are
+ * half-open, so one ending at 11:00 and another starting at 11:00 never
+ * overlap. Summing every overlapping rental would overcount back-to-back
+ * rentals; stock is only exceeded when concurrent use is.
+ */
+export function peakConcurrentUnits(
+  intervals: readonly HeldInterval[],
+  startsAt: Date,
+  endsAt: Date,
+): number {
+  const windowStart = +startsAt;
+  const windowEnd = +endsAt;
+  const events: { at: number; delta: number }[] = [];
+  for (const interval of intervals) {
+    const from = Math.max(+interval.startsAt, windowStart);
+    const to = Math.min(+interval.endsAt, windowEnd);
+    if (from >= to || interval.quantity <= 0) continue;
+    events.push({ at: from, delta: interval.quantity });
+    events.push({ at: to, delta: -interval.quantity });
+  }
+  // Releases sort before takes at the same instant (half-open intervals).
+  events.sort((a, b) => a.at - b.at || a.delta - b.delta);
+  let current = 0;
+  let peak = 0;
+  for (const event of events) {
+    current += event.delta;
+    peak = Math.max(peak, current);
+  }
+  return peak;
+}

@@ -51,6 +51,35 @@ function reconcileCart(
   return result
 }
 
+/**
+ * Whether free units are known for the current window:
+ * - `ready`: the catalog matches the selected window.
+ * - `checking`: still loading, or showing the previous window's stock.
+ * - `error`: the stock check failed; the player's selections are kept.
+ */
+type EquipmentStockStatus = "ready" | "checking" | "error"
+
+function stockStatus(query: {
+  isError: boolean
+  isSuccess: boolean
+  isPlaceholderData: boolean
+}): EquipmentStockStatus {
+  if (query.isError) return "error"
+  return query.isSuccess && !query.isPlaceholderData ? "ready" : "checking"
+}
+
+/**
+ * The cart checkout sends. Only stock for the current window may trim it;
+ * a pending or failed check keeps the player's picks untouched.
+ */
+function effectiveCart(
+  picked: EquipmentCart,
+  catalog: readonly PublicEquipmentItem[],
+  status: EquipmentStockStatus
+): EquipmentCart {
+  return status === "ready" ? reconcileCart(picked, catalog) : picked
+}
+
 function sameCart(left: EquipmentCart, right: EquipmentCart): boolean {
   const keys = Object.keys(left)
   return (
@@ -84,8 +113,10 @@ export {
   cartSubtotal,
   cartToRequest,
   cartWindow,
+  effectiveCart,
   reconcileCart,
   sameCart,
   setQuantity,
+  stockStatus,
 }
-export type { EquipmentCart }
+export type { EquipmentCart, EquipmentStockStatus }

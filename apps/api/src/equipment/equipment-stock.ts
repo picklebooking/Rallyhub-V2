@@ -1,7 +1,11 @@
 import type { ReservationEquipmentRequest } from '@workspace/shared';
 import { Prisma } from '../generated/prisma/client';
 import { ReservationRejected } from '../reservations/reservation-types';
-import { holdingReservationWhere, lineSubtotal } from './equipment.rules';
+import {
+  holdingReservationWhere,
+  lineSubtotal,
+  peakConcurrentUnits,
+} from './equipment.rules';
 
 /**
  * Row-locks equipment in a global id order. Every writer that changes held
@@ -25,7 +29,10 @@ export async function lockEquipment(
   }
 }
 
-/** Units of one item held by other live reservations overlapping the window. */
+/**
+ * Peak units of one item held by other live reservations at any instant of
+ * the window. Back-to-back rentals do not add up; only concurrent ones do.
+ */
 export async function heldUnits(
   tx: Prisma.TransactionClient,
   args: {
@@ -36,8 +43,7 @@ export async function heldUnits(
     excludeReservationId?: string;
   },
 ): Promise<number> {
-  const held = await tx.reservationEquipment.aggregate({
-    _sum: { quantity: true },
+  const rentals = await tx.reservationEquipment.findMany({
     where: {
       equipmentId: args.equipmentId,
       startsAt: { lt: args.endsAt },
@@ -47,8 +53,9 @@ export async function heldUnits(
         ? { reservationId: { not: args.excludeReservationId } }
         : {}),
     },
+    select: { startsAt: true, endsAt: true, quantity: true },
   });
-  return held._sum.quantity ?? 0;
+  return peakConcurrentUnits(rentals, args.startsAt, args.endsAt);
 }
 
 export type PricedEquipmentLine = {
@@ -124,13 +131,22 @@ export async function lockAndPriceEquipment(
 }
 
 /**
- * Reviving an expired hold: its units were released, so another booking may
- * have taken them. Locks the reservation's items and rechecks stock.
+ * Called on every hold-to-paid transition (mark-paid, confirm). Locks the
+ * reservation's items first, then reads the clock: a checkout that saw this
+ * hold as lapsed has either committed before the lock (and is counted below)
+ * or waits behind it (and will count this reservation once it commits).
+ * A hold still live at that instant keeps its units without a stock check.
+ * A lapsed hold released its units, so they are taken back only if free.
  * Catalog edits after booking (price, active flag) do not void a paid line.
  */
 export async function recheckReservationEquipment(
   tx: Prisma.TransactionClient,
-  args: { reservationId: string; venueId: string; now: Date },
+  args: {
+    reservationId: string;
+    venueId: string;
+    /** Whether the hold still counts against stock at the given instant. */
+    isHeldAt: (now: Date) => boolean;
+  },
 ): Promise<boolean> {
   const lines = await tx.reservationEquipment.findMany({
     where: { reservationId: args.reservationId },
@@ -145,8 +161,10 @@ export async function recheckReservationEquipment(
   await lockEquipment(tx, {
     equipmentIds: lines.map((line) => line.equipmentId),
     venueId: args.venueId,
-    now: args.now,
+    now: new Date(),
   });
+  const now = new Date();
+  if (args.isHeldAt(now)) return true;
   const stock = await tx.equipment.findMany({
     where: { id: { in: lines.map((line) => line.equipmentId) } },
     select: { id: true, quantity: true },
@@ -157,7 +175,7 @@ export async function recheckReservationEquipment(
       equipmentId: line.equipmentId,
       startsAt: line.startsAt,
       endsAt: line.endsAt,
-      now: args.now,
+      now,
       excludeReservationId: args.reservationId,
     });
     if (held + line.quantity > (quantities.get(line.equipmentId) ?? 0))

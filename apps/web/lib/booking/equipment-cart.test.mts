@@ -5,9 +5,11 @@ import {
   cartSubtotal,
   cartToRequest,
   cartWindow,
+  effectiveCart,
   reconcileCart,
   sameCart,
   setQuantity,
+  stockStatus,
 } from "./equipment-cart.ts"
 
 const paddle = {
@@ -57,4 +59,24 @@ test("subtotal is exact in centavos and the request skips zero lines", () => {
   assert.deepEqual(cartToRequest({ p: 2, b: 0 }), [
     { equipmentId: "p", quantity: 2 },
   ])
+})
+
+test("only stock for the current window may trim the cart", () => {
+  const query = { isError: false, isSuccess: true, isPlaceholderData: false }
+  assert.equal(stockStatus(query), "ready")
+  assert.equal(stockStatus({ ...query, isPlaceholderData: true }), "checking")
+  assert.equal(stockStatus({ ...query, isSuccess: false }), "checking")
+  assert.equal(
+    stockStatus({ isError: true, isSuccess: false, isPlaceholderData: false }),
+    "error"
+  )
+
+  const picked = { p: 2, b: 1 }
+  // A failed or pending check has no catalog; the picks must survive it.
+  assert.deepEqual(effectiveCart(picked, [], "error"), picked)
+  assert.deepEqual(effectiveCart(picked, [], "checking"), picked)
+  assert.deepEqual(
+    effectiveCart(picked, [{ ...paddle, available: 1 }], "ready"),
+    { p: 1 }
+  )
 })

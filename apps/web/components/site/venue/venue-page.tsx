@@ -96,14 +96,22 @@ function VenueContent({
     subtotal === undefined
       ? undefined
       : formatPrice(sumPrices([subtotal, equipment.subtotal]))
-  const showEquipment = venue.bookingReady && count > 0 && equipment.offered
+  // A failed stock check stays visible with a retry, so selected rentals are
+  // never silently dropped from checkout.
+  const showEquipment =
+    venue.bookingReady &&
+    count > 0 &&
+    (equipment.offered || equipment.status === "error")
   const equipmentPicker = showEquipment ? (
     <EquipmentPicker
       cart={equipment.cart}
       catalog={equipment.catalog}
       disabled={flow.isSubmitting}
       onChange={equipment.setQuantity}
+      onRetry={equipment.retry}
       problemId={flow.equipmentProblemId}
+      retrying={equipment.query.isFetching}
+      status={equipment.status}
     />
   ) : null
   const bookingOptions = (

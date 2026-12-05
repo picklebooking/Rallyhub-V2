@@ -475,6 +475,46 @@ describeIfDb('Equipment rental HTTP (requires TEST_DATABASE_URL)', () => {
       ).expect(201);
     });
 
+    it('counts peak concurrent use, so back-to-back rentals do not block an overlapping one', async () => {
+      const { venueId, slug, courts } = await venue();
+      const paddle = await fixtures.createEquipment(venueId, { quantity: 2 });
+      // 10:00-12:00 and 12:00-14:00 never overlap each other.
+      await reserve(players[0], venueId, courts[0].id, [
+        { equipmentId: paddle.id, quantity: 1 },
+      ]).expect(201);
+      await reserve(
+        players[1],
+        venueId,
+        courts[0].id,
+        [{ equipmentId: paddle.id, quantity: 1 }],
+        localSlot('Asia/Manila', 3, 720).toISOString(),
+      ).expect(201);
+      const middle = localSlot('Asia/Manila', 3, 660).toISOString();
+      const middleEnd = localSlot('Asia/Manila', 3, 780).toISOString();
+      const free = (
+        await catalog(
+          slug,
+          `?start=${encodeURIComponent(middle)}&end=${encodeURIComponent(middleEnd)}`,
+        ).expect(200)
+      ).body as PublicEquipmentResponse;
+      expect(free.items[0].available).toBe(1);
+      // 11:00-13:00 overlaps both, but only one unit is in use at any instant.
+      await reserve(
+        players[2],
+        venueId,
+        courts[1].id,
+        [{ equipmentId: paddle.id, quantity: 1 }],
+        middle,
+      ).expect(201);
+      const after = (
+        await catalog(
+          slug,
+          `?start=${encodeURIComponent(middle)}&end=${encodeURIComponent(middleEnd)}`,
+        ).expect(200)
+      ).body as PublicEquipmentResponse;
+      expect(after.items[0].available).toBe(0);
+    });
+
     it('lets only one of two concurrent checkouts take the last unit', async () => {
       const { venueId, courts } = await venue();
       const paddle = await fixtures.createEquipment(venueId, { quantity: 1 });

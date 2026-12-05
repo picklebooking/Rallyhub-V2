@@ -3,11 +3,20 @@
 import { Minus, Plus } from "lucide-react"
 import type { PublicEquipmentItem } from "@workspace/shared"
 
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
+import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatPrice } from "@/lib/booking/money"
-import type { EquipmentCart } from "@/lib/booking/equipment-cart"
+import type {
+  EquipmentCart,
+  EquipmentStockStatus,
+} from "@/lib/booking/equipment-cart"
 
 type EquipmentPickerProps = {
   catalog: readonly PublicEquipmentItem[]
@@ -16,6 +25,12 @@ type EquipmentPickerProps = {
   disabled: boolean
   /** Item the server just rejected; highlighted so the player can fix it. */
   problemId?: string | null
+  /** Stock for the selected time: steppers lock until it is known. */
+  status: EquipmentStockStatus
+  /** Re-runs a failed stock check. */
+  onRetry: () => void
+  /** A retry is in flight. */
+  retrying: boolean
   className?: string
 }
 
@@ -26,14 +41,50 @@ function EquipmentPicker({
   onChange,
   disabled,
   problemId,
+  status,
+  onRetry,
+  retrying,
   className,
 }: EquipmentPickerProps): React.JSX.Element {
+  const picked = Object.values(cart).reduce((sum, n) => sum + n, 0)
+  const locked = disabled || status !== "ready"
   return (
     <fieldset className={cn("grid gap-2", className)}>
       <legend className="mb-2 text-sm font-semibold">
         Add equipment{" "}
         <span className="font-normal text-muted-foreground">(optional)</span>
       </legend>
+      {status === "error" ? (
+        <Alert variant="destructive">
+          <AlertTitle>Couldn&apos;t check equipment for this time</AlertTitle>
+          <AlertDescription className="grid gap-2">
+            <p>
+              {picked > 0
+                ? `Your ${picked === 1 ? "rental is" : `${picked} rentals are`} kept. Try again to confirm they're free before you reserve.`
+                : "Try again to see what you can rent with this booking."}
+            </p>
+            <Button
+              className="w-fit"
+              disabled={retrying}
+              onClick={onRetry}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {retrying ? <Spinner aria-hidden="true" /> : null}
+              Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : status === "checking" && picked > 0 ? (
+        <p
+          aria-live="polite"
+          className="flex items-center gap-2 text-xs text-muted-foreground"
+        >
+          <Spinner aria-hidden="true" className="size-3" />
+          Checking equipment for this time…
+        </p>
+      ) : null}
       <ul className="grid gap-2">
         {catalog.map((item) => {
           const quantity = cart[item.id] ?? 0
@@ -68,7 +119,7 @@ function EquipmentPicker({
                 <Button
                   aria-label={`Remove one ${item.name}`}
                   className="size-9 rounded-full"
-                  disabled={disabled || quantity === 0}
+                  disabled={locked || quantity === 0}
                   onClick={() => onChange(item, quantity - 1)}
                   size="icon"
                   type="button"
@@ -85,7 +136,7 @@ function EquipmentPicker({
                 <Button
                   aria-label={`Add one ${item.name}`}
                   className="size-9 rounded-full"
-                  disabled={disabled || soldOut || quantity >= item.available}
+                  disabled={locked || soldOut || quantity >= item.available}
                   onClick={() => onChange(item, quantity + 1)}
                   size="icon"
                   type="button"

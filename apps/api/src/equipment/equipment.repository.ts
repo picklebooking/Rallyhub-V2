@@ -6,7 +6,11 @@ import type {
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
-import { holdingReservationWhere } from './equipment.rules';
+import {
+  holdingReservationWhere,
+  peakConcurrentUnits,
+  type HeldInterval,
+} from './equipment.rules';
 
 export type EquipmentVenue = {
   id: string;
@@ -66,6 +70,7 @@ export class EquipmentRepository {
   }
 
   /** Held units per item for a window. A read-only view; checkout re-checks under lock. */
+  /** Peak concurrent units held per item within the window. */
   async heldUnitsByItem(
     equipmentIds: string[],
     startsAt: Date,
@@ -73,18 +78,31 @@ export class EquipmentRepository {
     now: Date,
   ): Promise<Map<string, number>> {
     if (!equipmentIds.length) return new Map();
-    const rows = await this.prisma.db.reservationEquipment.groupBy({
-      by: ['equipmentId'],
-      _sum: { quantity: true },
+    const rentals = await this.prisma.db.reservationEquipment.findMany({
       where: {
         equipmentId: { in: equipmentIds },
         startsAt: { lt: endsAt },
         endsAt: { gt: startsAt },
         reservation: { is: holdingReservationWhere(now) },
       },
+      select: {
+        equipmentId: true,
+        startsAt: true,
+        endsAt: true,
+        quantity: true,
+      },
     });
+    const byItem = new Map<string, HeldInterval[]>();
+    for (const rental of rentals) {
+      const list = byItem.get(rental.equipmentId) ?? [];
+      list.push(rental);
+      byItem.set(rental.equipmentId, list);
+    }
     return new Map(
-      rows.map((row) => [row.equipmentId, row._sum.quantity ?? 0]),
+      [...byItem].map(([id, list]) => [
+        id,
+        peakConcurrentUnits(list, startsAt, endsAt),
+      ]),
     );
   }
 

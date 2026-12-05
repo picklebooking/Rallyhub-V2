@@ -40,7 +40,9 @@ export function useReserveFlow(
     selection.selected.length > 0 &&
     selection.converted.errors.length === 0 &&
     !selection.availability.isFetching &&
-    // Wait for stock that matches the current window before pricing a rental.
+    // Selected rentals must be confirmed free for the current window first;
+    // a failed stock check blocks checkout instead of dropping the rentals.
+    !equipment.unverified &&
     !(equipment.hasItems && equipment.query.isFetching) &&
     !session.isPending &&
     !isSubmitting
