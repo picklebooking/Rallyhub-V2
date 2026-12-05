@@ -4,6 +4,7 @@ import { useState } from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useForm } from "react-hook-form"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@workspace/ui/components/button"
@@ -290,6 +291,25 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
             ? (submitLabel ?? "Create account")
             : "Sign in"}
       </Button>
+      {isSignUp ? (
+        <p className="text-center text-xs text-muted-foreground">
+          By continuing, you agree to the{" "}
+          <Link
+            className="font-medium text-foreground underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            href="/terms"
+          >
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link
+            className="font-medium text-foreground underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            href="/privacy"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      ) : null}
     </form>
   )
 }
