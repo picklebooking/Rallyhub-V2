@@ -29,6 +29,7 @@ import { MailModule } from './mail/mail.module';
 import { MailService } from './mail/mail.service';
 import { OwnerInvitesModule } from './owner-invites/owner-invites.module';
 import { VenueClosuresModule } from './venue-closures/venue-closures.module';
+import { ActivityLogModule } from './activity-log/activity-log.module';
 
 const devAuthBypassEnabled = Boolean(process.env.AUTH_DEV_BYPASS_EMAIL);
 
@@ -71,6 +72,7 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
     TenantMemberModule,
     OwnerInvitesModule,
     VenueClosuresModule,
+    ActivityLogModule,
   ],
   controllers: [AppController],
   providers: [

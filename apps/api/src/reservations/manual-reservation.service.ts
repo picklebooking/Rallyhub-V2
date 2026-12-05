@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { manualReservationActivity } from './reservation-audit.builders';
 import {
   BadRequestException,
   ConflictException,
@@ -21,6 +23,7 @@ export class ManualReservationService {
     private readonly repository: ReservationsRepository,
     private readonly access: ReservationAccessService,
     private readonly pnr: PNRHelper,
+    private readonly activity: ActivityLogService,
   ) {}
   async create(
     venueId: string,
@@ -30,14 +33,19 @@ export class ManualReservationService {
     const venue = await this.repository.findVenue(venueId);
     if (!venue) throw new NotFoundException('Venue not found');
     await this.access.assertManager(actorId, venue.tenantId, venue.id);
-    const outcome = await this.repository.createManual({
-      ...dto,
-      venueId,
-      actorId,
-      guestPhone: dto.guestPhone ?? null,
-      reference: await this.pnr.generateUniqueRefId(),
-      now: new Date(),
-    });
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    const outcome = await this.repository.createManual(
+      {
+        ...dto,
+        venueId,
+        actorId,
+        guestPhone: dto.guestPhone ?? null,
+        reference: await this.pnr.generateUniqueRefId(),
+        now: new Date(),
+      },
+      ({ record }) => manualReservationActivity(record),
+      actor,
+    );
     switch (outcome.kind) {
       case 'CREATED': {
         const record = await this.repository.findById(outcome.reservationId);

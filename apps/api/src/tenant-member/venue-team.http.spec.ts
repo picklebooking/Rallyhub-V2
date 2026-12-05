@@ -143,6 +143,20 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
       .send({ email: player.email })
       .expect(201);
     const member = added.body as VenueTeamMember;
+    expect(
+      await fixtures.db.activityLog.findMany({
+        where: { entityId: member.id },
+      }),
+    ).toMatchObject([
+      {
+        action: 'TEAM_MEMBER_ADDED',
+        entityLabel: 'Team Player',
+        after: { memberName: 'Team Player', memberEmail: player.email },
+        venueId,
+        actorId: owner.userId,
+        actorRole: 'OWNER',
+      },
+    ]);
     expect(member).toMatchObject({
       name: 'Team Player',
       email: player.email,
@@ -183,6 +197,13 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
       select: { isActive: true },
     });
     expect(reactivatedRow.isActive).toBe(true);
+    expect(
+      await fixtures.db.activityLog.findMany({
+        where: { entityId: inactiveMemberId },
+      }),
+    ).toMatchObject([
+      { action: 'TEAM_MEMBER_REACTIVATED', venueId, actorId: owner.userId },
+    ]);
   });
 
   it('allows tenant owners to deactivate venue-scoped staff only', async () => {
@@ -211,6 +232,13 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
       select: { isActive: true },
     });
     expect(inactive.isActive).toBe(false);
+    expect(
+      await fixtures.db.activityLog.findMany({
+        where: { entityId: staffMemberId },
+      }),
+    ).toMatchObject([
+      { action: 'TEAM_MEMBER_REMOVED', venueId, actorId: owner.userId },
+    ]);
     const listed = response((await get(owner.cookie).expect(200)).body);
     expect(listed.canManage).toBe(true);
     const currentOwner = listed.members.find(

@@ -1,3 +1,4 @@
+import type { ActivityLogService } from '../activity-log/activity-log.service';
 import { jest } from '@jest/globals';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ReservationsRepository } from './reservations.repository';
@@ -10,9 +11,12 @@ describe('Bounded reservation export reader', () => {
     const findMany = jest
       .fn<() => Promise<{ id: string }[]>>()
       .mockResolvedValue([{ id: 'a' }, { id: 'b' }]);
-    const repository = new ReservationsRepository({
-      db: { courtBooking: { groupBy }, reservation: { findMany } },
-    } as unknown as PrismaService);
+    const repository = new ReservationsRepository(
+      {
+        db: { courtBooking: { groupBy }, reservation: { findMany } },
+      } as unknown as PrismaService,
+      {} as ActivityLogService,
+    );
     expect(
       (await repository.listExport('venue', { courtId: 'court' }, 3)).map(
         (row) => row.id,
@@ -40,9 +44,12 @@ describe('Reservation list predicates shared with export', () => {
     const findMany = jest
       .fn<(args: unknown) => Promise<never[]>>()
       .mockResolvedValue([]);
-    const repository = new ReservationsRepository({
-      db: { reservation: { findMany } },
-    } as unknown as PrismaService);
+    const repository = new ReservationsRepository(
+      {
+        db: { reservation: { findMany } },
+      } as unknown as PrismaService,
+      {} as ActivityLogService,
+    );
     await repository.list('venue', { courtId: 'court-b', from, toExclusive });
     const call: unknown = findMany.mock.calls[0]?.[0];
     expect(call).toMatchObject({
@@ -60,9 +67,12 @@ describe('Reservation list predicates shared with export', () => {
     const findMany = jest
       .fn<(args: unknown) => Promise<never[]>>()
       .mockResolvedValue([]);
-    const repository = new ReservationsRepository({
-      db: { reservation: { findMany } },
-    } as unknown as PrismaService);
+    const repository = new ReservationsRepository(
+      {
+        db: { reservation: { findMany } },
+      } as unknown as PrismaService,
+      {} as ActivityLogService,
+    );
     await repository.list('venue', { completed: true, now: from });
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({
       where: {

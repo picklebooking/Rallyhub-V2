@@ -1,3 +1,4 @@
+import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { Module } from '@nestjs/common';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { TenantService } from './tenant.service';
@@ -6,7 +7,7 @@ import { TenantRepository } from './tenant.repository';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
-  imports: [AuthorizationModule],
+  imports: [ActivityLogModule, AuthorizationModule],
   controllers: [TenantController],
   providers: [TenantService, TenantRepository, PrismaService],
 })

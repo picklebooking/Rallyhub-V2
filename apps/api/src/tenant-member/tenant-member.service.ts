@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { memberActivity } from './member-activity';
 import {
   BadRequestException,
   ConflictException,
@@ -36,6 +38,7 @@ export class TenantMemberService {
   constructor(
     private readonly tenantMemberRepository: TenantMemberRepository,
     private readonly authorizationRepository: AuthorizationRepository,
+    private readonly activity: ActivityLogService,
   ) {}
 
   public async create(
@@ -46,10 +49,18 @@ export class TenantMemberService {
     const isPlatformAdmin = await this.authorizationRepository.isPlatformAdmin(
       actor.id,
     );
+    const auditActor = await this.activity.resolveActor(actor.id, tenantId);
     const outcome = await this.tenantMemberRepository.withTenantLock(
       tenantId,
+      auditActor,
       async (store) => {
         await this.authorizeMutation(store, actor, isPlatformAdmin, dto);
+        if (
+          !isPlatformAdmin &&
+          dto.role === 'OWNER' &&
+          dto.email.toLowerCase() === actor.email.toLowerCase()
+        )
+          auditActor.role = 'OWNER';
         const { email, role } = dto;
         const venueId = dto.venueId ?? null;
         const userId = await store.findUserIdByEmail(email);
@@ -70,15 +81,29 @@ export class TenantMemberService {
             ErrorConstant.TENANT_MEMBER_MESSAGES.INVALID_DATA,
           );
         }
+        const identity = await store.memberIdentity(userId);
         if (existing) {
+          const content = await store.reactivate(existing.id, role);
+          await store.audit(
+            memberActivity(
+              'TEAM_MEMBER_REACTIVATED',
+              existing,
+              content,
+              identity,
+            ),
+          );
           return {
             message: ErrorConstant.TENANT_MEMBER_MESSAGES.REACTIVATE,
-            content: await store.reactivate(existing.id, role),
+            content,
           };
         }
+        const content = await store.insert(userId, role, venueId);
+        await store.audit(
+          memberActivity('TEAM_MEMBER_ADDED', null, content, identity),
+        );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.CREATED,
-          content: await store.insert(userId, role, venueId),
+          content,
         };
       },
     );
@@ -129,8 +154,10 @@ export class TenantMemberService {
     const isPlatformAdmin = await this.authorizationRepository.isPlatformAdmin(
       actor.id,
     );
+    const auditActor = await this.activity.resolveActor(actor.id, tenantId);
     const outcome = await this.tenantMemberRepository.withTenantLock(
       tenantId,
+      auditActor,
       async (store) => {
         await this.authorizeMutation(store, actor, isPlatformAdmin);
         const target = await store.findActive(memberId);
@@ -168,12 +195,32 @@ export class TenantMemberService {
           throw new ConflictException(
             ErrorConstant.TENANT_MEMBER_MESSAGES.ALREADY_EXISTS,
           );
+        const identity = await store.memberIdentity(target.userId);
+        const content = await store.update(target.id, {
+          role: next.role,
+          venueId: next.venueId,
+        });
+        if (target.role !== next.role)
+          await store.audit(
+            memberActivity(
+              'TEAM_MEMBER_ROLE_CHANGED',
+              target,
+              content,
+              identity,
+            ),
+          );
+        if (target.venueId !== next.venueId)
+          await store.audit(
+            memberActivity(
+              'TEAM_MEMBER_SCOPE_CHANGED',
+              target,
+              content,
+              identity,
+            ),
+          );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.UPDATED,
-          content: await store.update(target.id, {
-            role: next.role,
-            venueId: next.venueId,
-          }),
+          content,
         };
       },
     );
@@ -188,8 +235,10 @@ export class TenantMemberService {
     const isPlatformAdmin = await this.authorizationRepository.isPlatformAdmin(
       actor.id,
     );
+    const auditActor = await this.activity.resolveActor(actor.id, tenantId);
     const outcome = await this.tenantMemberRepository.withTenantLock(
       tenantId,
+      auditActor,
       async (store) => {
         await this.authorizeMutation(store, actor, isPlatformAdmin);
         const target = await store.findActive(memberId);
@@ -207,9 +256,14 @@ export class TenantMemberService {
           throw new ConflictException(
             ErrorConstant.TENANT_MEMBER_MESSAGES.LAST_OWNER,
           );
+        const identity = await store.memberIdentity(target.userId);
+        const content = await store.softDelete(target.id);
+        await store.audit(
+          memberActivity('TEAM_MEMBER_REMOVED', target, content, identity),
+        );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.DELETED,
-          content: await store.softDelete(target.id),
+          content,
         };
       },
     );

@@ -1,3 +1,5 @@
+import { jest } from '@jest/globals';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type {
@@ -161,5 +163,50 @@ describeIfDb('Owner invite admin API (requires TEST_DATABASE_URL)', () => {
       .delete(`${path}/${created.id}`)
       .set('Cookie', admin.cookie)
       .expect(409);
+  });
+  it('records platform-scoped invite creation/revocation without storing capabilities', async () => {
+    const invite = await mint({ note: 'n'.repeat(300) });
+    await agent()
+      .delete(`${path}/${invite.id}`)
+      .set('Cookie', admin.cookie)
+      .expect(204);
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { entityId: invite.id },
+      orderBy: { seq: 'asc' },
+    });
+    expect(entries.map((e) => e.action)).toEqual([
+      'OWNER_INVITE_CREATED',
+      'OWNER_INVITE_REVOKED',
+    ]);
+    for (const entry of entries) {
+      expect(entry).toMatchObject({
+        tenantId: null,
+        actorRole: 'PLATFORM_ADMIN',
+        actorId: admin.userId,
+      });
+      expect(
+        JSON.stringify({
+          before: entry.before,
+          after: entry.after,
+          metadata: entry.metadata,
+        }),
+      ).not.toContain(invite.token);
+    }
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      const before = await fixtures.db.ownerInvite.count({
+        where: { createdById: admin.userId },
+      });
+      await agent().post(path).set('Cookie', admin.cookie).send({}).expect(500);
+      expect(
+        await fixtures.db.ownerInvite.count({
+          where: { createdById: admin.userId },
+        }),
+      ).toBe(before);
+    } finally {
+      record.mockRestore();
+    }
   });
 });

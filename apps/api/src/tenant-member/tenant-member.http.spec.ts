@@ -1,3 +1,4 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { randomUUID } from 'node:crypto';
 import { jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
@@ -724,5 +725,114 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         ).isActive,
       ).toBe(false);
     });
+  });
+  it('audits add, scope move, role change, removal and reactivation using the old scope', async () => {
+    const tenant = await ownedTenant();
+    const a = await fixtures.createVenue(tenant.id);
+    const b = await fixtures.createVenue(tenant.id);
+    const created = await post(tenant.id, owner, {
+      email: target.email,
+      role: 'STAFF',
+      venueId: a.id,
+    }).expect(201);
+    const memberId = (created.body as ResponseBody).content.id;
+    await patch(tenant.id, owner, memberId, { venueId: b.id }).expect(200);
+    await patch(tenant.id, owner, memberId, {
+      role: 'OWNER',
+      venueId: null,
+    }).expect(200);
+    await remove(tenant.id, owner, memberId).expect(200);
+    await post(tenant.id, owner, { email: target.email, role: 'STAFF' }).expect(
+      201,
+    );
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { tenantId: tenant.id, entityId: memberId },
+      orderBy: { seq: 'asc' },
+    });
+    expect(entries.map((e) => e.action)).toEqual([
+      'TEAM_MEMBER_ADDED',
+      'TEAM_MEMBER_SCOPE_CHANGED',
+      'TEAM_MEMBER_ROLE_CHANGED',
+      'TEAM_MEMBER_SCOPE_CHANGED',
+      'TEAM_MEMBER_REMOVED',
+      'TEAM_MEMBER_REACTIVATED',
+    ]);
+    for (const entry of entries)
+      expect(entry).toMatchObject({
+        actorId: owner.userId,
+        actorRole: 'OWNER',
+        entityLabel: 'Harness user',
+        after: { memberName: 'Harness user', memberEmail: target.email },
+      });
+    expect(entries[1]).toMatchObject({
+      venueId: a.id,
+      before: { venueId: a.id },
+      after: { venueId: b.id },
+    });
+    expect(entries[3]).toMatchObject({
+      venueId: b.id,
+      after: { venueId: null },
+    });
+    await fixtures.db.user.update({
+      where: { id: owner.userId },
+      data: { name: 'Renamed owner' },
+    });
+    const saved = await fixtures.db.activityLog.findUniqueOrThrow({
+      where: { id: entries[0].id },
+    });
+    expect(saved.actorName).toBe(entries[0].actorName);
+  });
+  it('does not log last-owner removal and rolls back a member add if audit fails', async () => {
+    const tenant = await ownedTenant();
+    await remove(tenant.id, owner, tenant.ownerId).expect(409);
+    expect(
+      await fixtures.db.activityLog.count({ where: { tenantId: tenant.id } }),
+    ).toBe(0);
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      await post(tenant.id, owner, {
+        email: target.email,
+        role: 'STAFF',
+      }).expect(500);
+      expect(
+        await fixtures.db.tenantMember.count({
+          where: { tenantId: tenant.id, userId: target.userId },
+        }),
+      ).toBe(0);
+      expect(
+        await fixtures.db.activityLog.count({ where: { tenantId: tenant.id } }),
+      ).toBe(0);
+    } finally {
+      record.mockRestore();
+    }
+  });
+  it('keeps the pre-removal actor snapshot after self-removal and physical user deletion', async () => {
+    const actor = await fixtures.signUp(app, { name: 'Departing owner' });
+    const tenant = await fixtures.createTenant();
+    const membership = await fixtures.addMember(
+      actor.userId,
+      tenant.id,
+      'OWNER',
+    );
+    await fixtures.addMember(owner.userId, tenant.id, 'OWNER');
+    await remove(tenant.id, actor, membership.id).expect(200);
+    await fixtures.db.user.delete({ where: { id: actor.userId } });
+    expect(
+      await fixtures.db.activityLog.findMany({
+        where: { tenantId: tenant.id },
+      }),
+    ).toMatchObject([
+      {
+        action: 'TEAM_MEMBER_REMOVED',
+        actorId: actor.userId,
+        actorName: 'Departing owner',
+        actorRole: 'OWNER',
+        entityLabel: 'Departing owner',
+        before: { memberName: 'Departing owner', memberEmail: actor.email },
+        after: { memberName: 'Departing owner', memberEmail: actor.email },
+      },
+    ]);
   });
 });

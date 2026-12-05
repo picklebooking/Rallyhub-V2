@@ -2,6 +2,7 @@ import {
   CalendarIcon,
   ClipboardListIcon,
   CreditCardIcon,
+  HistoryIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
   LayoutGridIcon,
@@ -48,6 +49,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Equipment", path: "/venue-admin/equipment", icon: PackageIcon },
       { label: "Memberships", path: "/venue-admin/memberships", icon: TicketPercentIcon },
       { label: "Collaterals", path: "/venue-admin/collaterals", icon: QrCodeIcon },
+      { label: "Activity", path: "/venue-admin/activity", icon: HistoryIcon },
     ],
   },
   {

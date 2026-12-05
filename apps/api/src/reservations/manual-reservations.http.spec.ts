@@ -7,6 +7,7 @@ import { createHttpTestApp } from '../test-support/http-app';
 import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
 import type { HttpTestSession } from '../test-support/auth-session';
 import { localSlot } from '../test-support/booking-times';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
@@ -81,6 +82,38 @@ describeIfDb('Manual reservations HTTP', () => {
     });
     expect(email).not.toHaveBeenCalled();
     email.mockRestore();
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { tenantId, entityId: row.id },
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      action: 'RESERVATION_MANUAL_CREATED',
+      actorId: manager.userId,
+      actorRole: 'STAFF',
+      actorEmail: manager.email,
+      venueId,
+      entityLabel: row.reference,
+      after: { guestName: 'Walk In', guestPhone: '••••2345', total: '800.00' },
+    });
+    expect(JSON.stringify(entries[0].after)).not.toContain('12345');
+  });
+  it('rolls back the entire manual booking when its audit insert fails', async () => {
+    const { venueId, courtId } = await ready();
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      await post(venueId, body(courtId)).expect(500);
+      for (const count of [
+        fixtures.db.reservation.count({ where: { venueId } }),
+        fixtures.db.courtBooking.count({ where: { venueId } }),
+        fixtures.db.courtSchedule.count({ where: { venueId } }),
+        fixtures.db.activityLog.count({ where: { venueId } }),
+      ])
+        expect(await count).toBe(0);
+    } finally {
+      record.mockRestore();
+    }
   });
   it('sets isPaid from paidAtCounter', async () => {
     const { venueId, courtId } = await ready();

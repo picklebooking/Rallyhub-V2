@@ -76,3 +76,4 @@ export type OwnerInviteErrorCode =
   | "INVITE_USED"
   | "INVITE_EMAIL_MISMATCH"
   | "SLUG_TAKEN"
+  | "BUSY"

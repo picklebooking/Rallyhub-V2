@@ -122,3 +122,12 @@ export type {
   RedeemOwnerInviteResponse,
   OwnerInviteErrorCode,
 } from "./api/owner-invites"
+
+export type {
+  ActivityActorRole,
+  ActivityCategory,
+  ActivityLogEntry,
+  ListActivityLogQuery,
+  ListActivityLogResponse,
+  ActivityLogFiltersResponse,
+} from "./api/activity-log"

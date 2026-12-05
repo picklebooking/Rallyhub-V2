@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type { ActivityActor } from '../activity-log/activity-log.types';
 import { jest } from '@jest/globals';
 import {
   BadRequestException,
@@ -40,6 +42,8 @@ describe('TenantMemberService', () => {
     venueId: 'venue-1',
   };
   const store = {
+    memberIdentity: jest.fn<LockedMembershipStore['memberIdentity']>(),
+    audit: jest.fn<LockedMembershipStore['audit']>(),
     isActiveOwner: jest.fn<LockedMembershipStore['isActiveOwner']>(),
     hasAnyMember: jest.fn<LockedMembershipStore['hasAnyMember']>(),
     findTenantEmail: jest.fn<LockedMembershipStore['findTenantEmail']>(),
@@ -75,12 +79,17 @@ describe('TenantMemberService', () => {
     repo.withTenantLock.mockImplementation(
       async <T>(
         _tenantId: string,
+        _actor: ActivityActor,
         work: (locked: LockedMembershipStore) => Promise<T>,
       ): Promise<TenantLockOutcome<T>> => ({
         kind: 'DONE',
         value: await work(store),
       }),
     );
+    store.memberIdentity.mockResolvedValue({
+      name: 'Target member',
+      email: dto.email,
+    });
     store.isActiveOwner.mockResolvedValue(true);
     store.hasAnyMember.mockResolvedValue(false);
     store.findTenantEmail.mockResolvedValue(actor.email);
@@ -99,6 +108,19 @@ describe('TenantMemberService', () => {
     const module = await Test.createTestingModule({
       providers: [
         TenantMemberService,
+        {
+          provide: ActivityLogService,
+          useValue: {
+            resolveActor: jest
+              .fn<() => Promise<ActivityActor>>()
+              .mockResolvedValue({
+                userId: actor.id,
+                name: 'Owner',
+                email: actor.email,
+                role: 'OWNER',
+              }),
+          },
+        },
         { provide: TenantMemberRepository, useValue: repo },
         { provide: AuthorizationRepository, useValue: authorization },
       ],

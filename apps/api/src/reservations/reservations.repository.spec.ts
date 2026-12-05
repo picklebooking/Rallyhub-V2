@@ -1,3 +1,4 @@
+import type { ActivityLogService } from '../activity-log/activity-log.service';
 import { jest } from '@jest/globals';
 import { Prisma } from '../generated/prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -16,9 +17,12 @@ const args: CreateReservationArgs = {
 };
 describe('ReservationsRepository transaction failures', () => {
   const transaction = jest.fn<() => Promise<never>>();
-  const repository = new ReservationsRepository({
-    db: { $transaction: transaction },
-  } as unknown as PrismaService);
+  const repository = new ReservationsRepository(
+    {
+      db: { $transaction: transaction },
+    } as unknown as PrismaService,
+    {} as ActivityLogService,
+  );
   it.each(['P2002', 'P2028', 'P2034'])(
     'maps %s to BUSY after transaction rollback',
     async (code) => {

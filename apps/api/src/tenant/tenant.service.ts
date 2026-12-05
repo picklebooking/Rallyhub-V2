@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { tenantActivity } from './tenant-activity';
 import {
   BadRequestException,
   Injectable,
@@ -24,6 +26,7 @@ export class TenantService {
   constructor(
     private readonly tenantRepository: TenantRepository,
     private readonly authorizationService: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   /**
@@ -40,12 +43,15 @@ export class TenantService {
 
     const { email, tenantName, phone, primaryColor, tenantOwnerName } = payload;
 
+    const actor = await this.activity.resolveActor(actorId, null);
     const newTenant = await this.tenantRepository.insert(
       email,
       tenantName,
       phone,
       primaryColor,
       tenantOwnerName,
+      actor,
+      ({ before, after }) => tenantActivity('TENANT_CREATED', before, after),
     );
 
     return new TenantResponse(
@@ -134,7 +140,12 @@ export class TenantService {
       );
     }
 
-    const deleted = await this.tenantRepository.delete(tenantId);
+    const actor = await this.activity.resolveActor(actorId, tenantId);
+    const deleted = await this.tenantRepository.delete(
+      tenantId,
+      actor,
+      ({ before, after }) => tenantActivity('TENANT_DELETED', before, after),
+    );
 
     return new TenantResponse<ITenant>(
       true,
@@ -166,9 +177,13 @@ export class TenantService {
 
     await this.authorizationService.assertPlatformAdmin(actorId);
 
+    const actor = await this.activity.resolveActor(actorId, tenantId);
     const updateStatus = await this.tenantRepository.updateStatus(
       tenantId,
       status,
+      actor,
+      ({ before, after }) =>
+        tenantActivity('TENANT_STATUS_CHANGED', before, after),
     );
 
     return new TenantResponse<ITenant>(
@@ -200,6 +215,7 @@ export class TenantService {
     );
     await this.authorizationService.assertCanEditTenant(actorId, tenantId);
 
+    const actor = await this.activity.resolveActor(actorId, tenantId);
     const updateTenant = await this.tenantRepository.updateTenant(
       tenantId,
       email,
@@ -207,6 +223,8 @@ export class TenantService {
       phone,
       primaryColor,
       tenantOwnerName,
+      actor,
+      ({ before, after }) => tenantActivity('TENANT_UPDATED', before, after),
     );
 
     return new TenantResponse<ITenant>(
