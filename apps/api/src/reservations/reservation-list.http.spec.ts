@@ -1,3 +1,6 @@
+import { jest } from '@jest/globals';
+import { ReservationExportSettings } from './reservation-export-settings';
+import { ReservationsRepository } from './reservations.repository';
 import type { INestApplication } from '@nestjs/common';
 import type { ListVenueReservationsResponse } from '@workspace/shared';
 import type { Server } from 'node:http';
@@ -325,6 +328,69 @@ describeIfDb(
       expect(response.body.days[0].courts[0].blocks[0].playerName).toBe(
         'Guest Example',
       );
+    });
+
+    it('exports current filters, safe cells and a venue-local filename; manager only', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const reference = await seed(venueId, courtId);
+      await fixtures.db.reservation.update({
+        where: { reference },
+        data: { userId: null, source: 'MANUAL', guestName: '=Guest' },
+      });
+      const url = `/v1/venues/${venueId}/reservations/export`;
+      await request(app.getHttpServer() as Server)
+        .get(url)
+        .set('Cookie', player.cookie)
+        .expect(403);
+      const venue = await fixtures.db.venue.findUniqueOrThrow({
+        where: { id: venueId },
+      });
+      const response = await request(app.getHttpServer() as Server)
+        .get(url)
+        .query({ courtId, q: '=Guest' })
+        .set('Cookie', staff.cookie)
+        .expect(200);
+      expect(response.headers['content-type']).toContain('text/csv');
+      expect(response.headers['content-disposition']).toBe(
+        `attachment; filename="bookings-${venue.slug}-${localDate(new Date())}.csv"`,
+      );
+      expect(response.text).toContain("'=Guest");
+      expect(response.text).toContain(reference);
+      expect(response.headers['x-truncated']).toBeUndefined();
+      const empty = await request(app.getHttpServer() as Server)
+        .get(url)
+        .query({ q: 'no-matching-reference' })
+        .set('Cookie', staff.cookie)
+        .expect(200);
+      expect(empty.text.split('\r\n')).toHaveLength(2);
+    });
+    it('export fetches at most cap plus one and marks truncation only for an extra row', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const settings = app.get(ReservationExportSettings);
+      const cap = jest.spyOn(settings, 'limit', 'get');
+      cap.mockReturnValue(2);
+      const reader = jest.spyOn(app.get(ReservationsRepository), 'listExport');
+      try {
+        await seed(venueId, courtId);
+        await seed(venueId, courtId);
+        const url = `/v1/venues/${venueId}/reservations/export`;
+        const exact = await request(app.getHttpServer() as Server)
+          .get(url)
+          .set('Cookie', staff.cookie)
+          .expect(200);
+        expect(exact.headers['x-truncated']).toBeUndefined();
+        await seed(venueId, courtId);
+        const extra = await request(app.getHttpServer() as Server)
+          .get(url)
+          .set('Cookie', staff.cookie)
+          .expect(200);
+        expect(extra.headers['x-truncated']).toBe('true');
+        expect(extra.text.split('\r\n')).toHaveLength(4);
+        expect(reader).toHaveBeenLastCalledWith(venueId, expect.anything(), 3);
+      } finally {
+        cap.mockRestore();
+        reader.mockRestore();
+      }
     });
   },
 );

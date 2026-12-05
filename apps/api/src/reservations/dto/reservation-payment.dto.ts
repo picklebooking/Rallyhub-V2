@@ -50,7 +50,10 @@ export class RejectReservationDto implements RejectReservationRequest {
   @MaxLength(1000)
   reason?: string;
 }
-export class ListVenueReservationsDto implements ListVenueReservationsQuery {
+export class ExportVenueReservationsDto implements Omit<
+  ListVenueReservationsQuery,
+  'page' | 'pageSize'
+> {
   @IsOptional()
   @IsUUID()
   courtId?: string;
@@ -94,7 +97,12 @@ export class ListVenueReservationsDto implements ListVenueReservationsQuery {
   @IsString()
   @MaxLength(100)
   q?: string;
+}
 
+export class ListVenueReservationsDto
+  extends ExportVenueReservationsDto
+  implements ListVenueReservationsQuery
+{
   @IsOptional()
   @Type(() => Number)
   @IsInt()

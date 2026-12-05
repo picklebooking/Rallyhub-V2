@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type {
   DownloadUrlResponse,
+  ExportVenueReservationsQuery,
   ListVenueReservationsQuery,
   ListVenueReservationsResponse,
   ReservationErrorBody,
@@ -40,6 +41,8 @@ import {
 } from './reservation-transitions.repository';
 import { ReservationAccessService } from './reservation-access.service';
 import { requireUpdatedReservation } from './reservation-transition-errors';
+import { ReservationExportSettings } from './reservation-export-settings';
+import { buildReservationsCsv, csvLocalDate } from './reservation-csv';
 import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 @Injectable()
@@ -51,6 +54,7 @@ export class ReservationPaymentsService {
     private readonly access: ReservationAccessService,
     private readonly storage: StorageService,
     private readonly emails: ReservationEmailNotifications,
+    private readonly exportSettings: ReservationExportSettings,
   ) {}
 
   expire(): Promise<number> {
@@ -181,32 +185,7 @@ export class ReservationPaymentsService {
     actorId: string,
     query: ListVenueReservationsQuery,
   ): Promise<ListVenueReservationsResponse> {
-    const venue = await this.repository.findVenue(venueId);
-    if (!venue) throw new NotFoundException('Venue not found');
-    await this.access.assertManager(actorId, venue.tenantId, venue.id);
-    if (query.completed && query.status && query.status !== 'CONFIRMED')
-      throw new BadRequestException('completed requires CONFIRMED status');
-    if (query.from && query.to && query.from > query.to)
-      throw new BadRequestException('from must be on or before to');
-    const parseDate = (value: string): LocalDate => {
-      const [year, month, day] = value.split('-').map(Number);
-      return { year, month, day };
-    };
-    const from = query.from
-      ? toInstant(parseDate(query.from), 0, venue.timezone)
-      : undefined;
-    const toExclusive = query.to
-      ? toInstant(shiftDate(parseDate(query.to), 1), 0, venue.timezone)
-      : undefined;
-    const rows = await this.repository.list(venueId, {
-      status: query.status,
-      from,
-      toExclusive,
-      query: query.q,
-      courtId: query.courtId,
-      completed: query.completed,
-      now: new Date(),
-    });
+    const { rows } = await this.findListRows(venueId, actorId, query);
     const earliestItemStart = (row: (typeof rows)[number]): number =>
       row.bookings.length
         ? Math.min(...row.bookings.map((booking) => booking.bookDate.getTime()))
@@ -246,6 +225,90 @@ export class ReservationPaymentsService {
       total,
       page,
       pageSize,
+    };
+  }
+
+  private async findListRows(
+    venueId: string,
+    actorId: string,
+    query: ExportVenueReservationsQuery,
+    forExport = false,
+  ) {
+    const venue = await this.repository.findVenue(venueId);
+    if (!venue) throw new NotFoundException('Venue not found');
+    await this.access.assertManager(actorId, venue.tenantId, venue.id);
+    if (query.completed && query.status && query.status !== 'CONFIRMED')
+      throw new BadRequestException('completed requires CONFIRMED status');
+    if (query.from && query.to && query.from > query.to)
+      throw new BadRequestException('from must be on or before to');
+    const parseDate = (value: string): LocalDate => {
+      const [year, month, day] = value.split('-').map(Number);
+      return { year, month, day };
+    };
+    const from = query.from
+      ? toInstant(parseDate(query.from), 0, venue.timezone)
+      : undefined;
+    const toExclusive = query.to
+      ? toInstant(shiftDate(parseDate(query.to), 1), 0, venue.timezone)
+      : undefined;
+    const filters = {
+      status: query.status,
+      from,
+      toExclusive,
+      query: query.q,
+      courtId: query.courtId,
+      completed: query.completed,
+      now: new Date(),
+    };
+    const rows = forExport
+      ? await this.repository.listExport(
+          venueId,
+          filters,
+          this.exportSettings.limit + 1,
+        )
+      : await this.repository.list(venueId, filters);
+    return { venue, rows };
+  }
+
+  async exportCsv(
+    venueId: string,
+    actorId: string,
+    query: ExportVenueReservationsQuery,
+  ): Promise<{ csv: string; filename: string; truncated: boolean }> {
+    const { venue, rows } = await this.findListRows(
+      venueId,
+      actorId,
+      query,
+      true,
+    );
+    const truncated = rows.length > this.exportSettings.limit;
+    const csv = buildReservationsCsv(
+      rows.slice(0, this.exportSettings.limit).map((row) => ({
+        reference: row.reference,
+        status: row.status,
+        source: row.source,
+        name: row.user?.name ?? row.guestName ?? 'Walk-in',
+        phone: row.guestPhone ?? '',
+        courts: [...new Set(row.bookings.map((booking) => booking.court.name))],
+        start: new Date(
+          Math.min(...row.bookings.map((booking) => +booking.bookDate)),
+        ).toISOString(),
+        end: new Date(
+          Math.max(
+            ...row.schedules.map((schedule) => +schedule.dateTimeVacant),
+          ),
+        ).toISOString(),
+        total: row.total.toFixed(2),
+        isPaid:
+          row.bookings.length > 0 &&
+          row.bookings.every((booking) => booking.isPaid),
+      })),
+      venue.timezone,
+    );
+    return {
+      csv,
+      filename: `bookings-${venue.slug}-${csvLocalDate(new Date(), venue.timezone)}.csv`,
+      truncated,
     };
   }
 

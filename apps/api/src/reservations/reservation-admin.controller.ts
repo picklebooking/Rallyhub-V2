@@ -1,7 +1,9 @@
+import type { Response } from 'express';
 import {
   Controller,
   Body,
   Post,
+  Res,
   Get,
   Headers,
   Param,
@@ -20,7 +22,10 @@ import { ManualReservationService } from './manual-reservation.service';
 import { CreateManualReservationDto } from './dto/create-manual-reservation.dto';
 import type { ReservationResponse } from '@workspace/shared';
 import { ReservationPaymentsService } from './reservation-payments.service';
-import { ListVenueReservationsDto } from './dto/reservation-payment.dto';
+import {
+  ExportVenueReservationsDto,
+  ListVenueReservationsDto,
+} from './dto/reservation-payment.dto';
 
 @Controller({ path: 'venues/:venueId/reservations', version: '1' })
 export class ReservationAdminController {
@@ -35,6 +40,26 @@ export class ReservationAdminController {
     @Session() session: UserSession,
   ): Promise<ReservationResponse> {
     return this.manual.create(venueId, dto, session.user.id);
+  }
+  @Get('export')
+  async exportCsv(
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @Query() query: ExportVenueReservationsDto,
+    @Session() session: UserSession,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    const result = await this.service.exportCsv(
+      venueId,
+      session.user.id,
+      query,
+    );
+    response.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${result.filename}"`,
+    );
+    if (result.truncated) response.setHeader('X-Truncated', 'true');
+    return result.csv;
   }
   @Get()
   list(

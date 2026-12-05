@@ -1,3 +1,4 @@
+import { ReservationExportSettings } from './reservation-export-settings';
 import { ManualReservationService } from './manual-reservation.service';
 import { StorageModule } from '../storage/storage.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
@@ -32,6 +33,7 @@ import { ReservationEmailNotifications } from './reservation-email-notifications
     VenueScheduleController,
   ],
   providers: [
+    ReservationExportSettings,
     ManualReservationService,
     ReservationAccessService,
     ReservationPaymentsService,

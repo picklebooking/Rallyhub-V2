@@ -32,6 +32,7 @@ async function bootstrap() {
     app.enableCors({
       origin: corsOrigin.split(',').map((origin) => origin.trim()),
       credentials: true,
+      exposedHeaders: ['Content-Disposition', 'X-Truncated'],
     });
   }
 

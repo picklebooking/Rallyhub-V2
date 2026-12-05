@@ -149,10 +149,15 @@ export class ReservationsRepository {
 
   findVenue(
     venueId: string,
-  ): Promise<{ id: string; tenantId: string; timezone: string } | null> {
+  ): Promise<{
+    id: string;
+    tenantId: string;
+    timezone: string;
+    slug: string;
+  } | null> {
     return this.prisma.db.venue.findUnique({
       where: { id: venueId },
-      select: { id: true, tenantId: true, timezone: true },
+      select: { id: true, tenantId: true, timezone: true, slug: true },
     });
   }
 
@@ -193,88 +198,46 @@ export class ReservationsRepository {
 
   list(
     venueId: string,
-    filters: {
-      status?: import('@workspace/shared').ReservationStatus;
-      from?: Date;
-      toExclusive?: Date;
-      query?: string;
-      courtId?: string;
-      completed?: boolean;
-      now?: Date;
-    },
+    filters: ReservationListFilters,
   ): Promise<
     (ReservationRecord & {
       user: { id: string; email: string; name: string } | null;
     })[]
   > {
-    const query = filters.query?.trim();
     return this.prisma.db.reservation.findMany({
-      where: {
-        venueId,
-        ...(filters.status ? { status: filters.status } : {}),
-        ...(filters.courtId
-          ? { AND: [{ bookings: { some: { courtId: filters.courtId } } }] }
-          : {}),
-        ...(filters.completed
-          ? {
-              status: 'CONFIRMED',
-              schedules: {
-                none: { dateTimeVacant: { gt: filters.now ?? new Date() } },
-              },
-            }
-          : {}),
-        ...(filters.from || filters.toExclusive
-          ? {
-              bookings: {
-                some: {
-                  bookDate: {
-                    ...(filters.from ? { gte: filters.from } : {}),
-                    ...(filters.toExclusive ? { lt: filters.toExclusive } : {}),
-                  },
-                },
-              },
-            }
-          : {}),
-        ...(query
-          ? {
-              OR: [
-                { guestName: { contains: query, mode: 'insensitive' } },
-                { guestPhone: { contains: query, mode: 'insensitive' } },
-                {
-                  reference: {
-                    contains: query,
-                    mode: 'insensitive',
-                  },
-                },
-                {
-                  user: {
-                    is: {
-                      name: { contains: query, mode: 'insensitive' },
-                    },
-                  },
-                },
-                {
-                  user: {
-                    is: {
-                      email: { contains: query, mode: 'insensitive' },
-                    },
-                  },
-                },
-                {
-                  bookings: {
-                    some: {
-                      userEmail: { contains: query, mode: 'insensitive' },
-                    },
-                  },
-                },
-              ],
-            }
-          : {}),
-      },
+      where: reservationListWhere(venueId, filters),
       include: {
         ...RESERVATION_INCLUDE,
         user: { select: { id: true, email: true, name: true } },
       },
+    });
+  }
+
+  /** Aggregate item dates before limiting, so the cap follows list order. */
+  async listExport(
+    venueId: string,
+    filters: ReservationListFilters,
+    limit: number,
+  ): Promise<ReservationRecord[]> {
+    const groups = await this.prisma.db.courtBooking.groupBy({
+      by: ['reservationId'],
+      where: { reservation: { is: reservationListWhere(venueId, filters) } },
+      _min: { bookDate: true },
+      orderBy: [{ _min: { bookDate: 'desc' } }, { reservationId: 'asc' }],
+      take: limit,
+    });
+    const ids = groups.flatMap((group) =>
+      group.reservationId ? [group.reservationId] : [],
+    );
+    const rows = await this.prisma.db.reservation.findMany({
+      where: { venueId, id: { in: ids } },
+      include: RESERVATION_INCLUDE,
+      take: limit,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return ids.flatMap((id) => {
+      const row = byId.get(id);
+      return row ? [row] : [];
     });
   }
 
@@ -305,4 +268,83 @@ export class ReservationsRepository {
       take: 50,
     });
   }
+}
+
+type ReservationListFilters = {
+  status?: import('@workspace/shared').ReservationStatus;
+  from?: Date;
+  toExclusive?: Date;
+  query?: string;
+  courtId?: string;
+  completed?: boolean;
+  now?: Date;
+};
+
+function reservationListWhere(
+  venueId: string,
+  filters: ReservationListFilters,
+): Prisma.ReservationWhereInput {
+  const query = filters.query?.trim();
+  return {
+    venueId,
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.courtId
+      ? { AND: [{ bookings: { some: { courtId: filters.courtId } } }] }
+      : {}),
+    ...(filters.completed
+      ? {
+          status: 'CONFIRMED',
+          schedules: {
+            none: { dateTimeVacant: { gt: filters.now ?? new Date() } },
+          },
+        }
+      : {}),
+    ...(filters.from || filters.toExclusive
+      ? {
+          bookings: {
+            some: {
+              bookDate: {
+                ...(filters.from ? { gte: filters.from } : {}),
+                ...(filters.toExclusive ? { lt: filters.toExclusive } : {}),
+              },
+            },
+          },
+        }
+      : {}),
+    ...(query
+      ? {
+          OR: [
+            { guestName: { contains: query, mode: 'insensitive' } },
+            { guestPhone: { contains: query, mode: 'insensitive' } },
+            {
+              reference: {
+                contains: query,
+                mode: 'insensitive',
+              },
+            },
+            {
+              user: {
+                is: {
+                  name: { contains: query, mode: 'insensitive' },
+                },
+              },
+            },
+            {
+              user: {
+                is: {
+                  email: { contains: query, mode: 'insensitive' },
+                },
+              },
+            },
+            {
+              bookings: {
+                some: {
+                  userEmail: { contains: query, mode: 'insensitive' },
+                },
+              },
+            },
+          ],
+        }
+      : {}),
+  };
 }
