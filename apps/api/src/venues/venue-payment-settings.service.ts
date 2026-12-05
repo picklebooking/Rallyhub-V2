@@ -1,3 +1,6 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { changedFields } from '../activity-log/activity-log.redact';
+import type { ActivityEntryInput } from '../activity-log/activity-log.types';
 import {
   BadRequestException,
   Injectable,
@@ -32,6 +35,7 @@ export class VenuePaymentSettingsService {
     private readonly authorization: AuthorizationService,
     private readonly storage: StorageService,
     private readonly venueActivation: VenueActivationService,
+    private readonly activity: ActivityLogService,
   ) {}
   async get(
     actorId: string,
@@ -45,7 +49,23 @@ export class VenuePaymentSettingsService {
     dto: PutVenuePaymentSettingsDto,
   ): Promise<VenuePaymentSettingsResponse> {
     const venue = await this.managed(actorId, venueId);
-    const updated = await this.venues.update(venue.id, venue.tenantId, dto);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    const updated = await this.payments.updateSettings(
+      venue.id,
+      venue.tenantId,
+      dto,
+      actor,
+      ({ before, after }) => ({
+        ...this.subject(after),
+        action: 'PAYMENT_SETTINGS_UPDATED',
+        summary: 'Payment settings updated',
+        ...changedFields(
+          this.paymentFields(before),
+          this.paymentFields(after),
+          ['hourlyRate', 'eveningRate', 'eveningStartsAtMinute', 'paymentMode'],
+        ),
+      }),
+    );
     await this.venueActivation.activateIfReady(venue.id);
     return this.response(updated);
   }
@@ -77,7 +97,20 @@ export class VenuePaymentSettingsService {
     const object = await this.storage.headObject(key);
     if (!object) throw new BadRequestException('QR upload is missing');
     validateUpload(object.contentType, object.sizeBytes);
-    const result = await this.payments.replaceQr(venue.id, venue.tenantId, key);
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    const result = await this.payments.replaceQr(
+      venue.id,
+      venue.tenantId,
+      key,
+      actor,
+      ({ before, after }) => ({
+        ...this.subject(after),
+        action: 'PAYMENT_QR_UPDATED',
+        summary: 'Payment QR updated',
+        before: { hasQr: before.paymentQrKey !== null },
+        after: { hasQr: true, qrChanged: true },
+      }),
+    );
     await this.venueActivation.activateIfReady(venue.id);
     if (result.oldKey && result.oldKey !== key) {
       try {
@@ -89,6 +122,28 @@ export class VenuePaymentSettingsService {
       }
     }
     return this.response(result.venue);
+  }
+  private subject(
+    venue: Venue,
+  ): Pick<
+    ActivityEntryInput,
+    'tenantId' | 'venueId' | 'entityType' | 'entityId' | 'metadata'
+  > {
+    return {
+      tenantId: venue.tenantId,
+      venueId: venue.id,
+      entityType: 'Venue',
+      entityId: venue.id,
+      metadata: { venueName: venue.name, venueTimezone: venue.timezone },
+    };
+  }
+  private paymentFields(venue: Venue) {
+    return {
+      hourlyRate: venue.hourlyRate?.toFixed(2) ?? null,
+      eveningRate: venue.eveningRate?.toFixed(2) ?? null,
+      eveningStartsAtMinute: venue.eveningStartsAtMinute,
+      paymentMode: venue.paymentMode,
+    };
   }
   private async managed(actorId: string, venueId: string): Promise<Venue> {
     const venue = await this.venues.findById(venueId);

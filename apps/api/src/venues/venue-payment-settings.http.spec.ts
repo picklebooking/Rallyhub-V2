@@ -9,6 +9,7 @@ import request from 'supertest';
 import { createHttpTestApp } from '../test-support/http-app';
 import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
 import type { HttpTestSession } from '../test-support/auth-session';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { StorageService } from '../storage/storage.service';
 import { qrKey } from '../storage/storage.rules';
 
@@ -81,6 +82,35 @@ describeIfDb('Venue payment settings HTTP (requires TEST_DATABASE_URL)', () => {
         await fixtures.db.venue.findUniqueOrThrow({ where: { id: venueId } })
       ).hourlyRate!.toFixed(2),
     ).toBe('800.10');
+  });
+  it('logs changed allowlisted payment fields without QR keys and rolls back on failure', async () => {
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { venueId, action: 'PAYMENT_SETTINGS_UPDATED' },
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      actorId: owner.userId,
+      actorRole: 'OWNER',
+      after: { hourlyRate: '800.10', eveningRate: '1000.20' },
+    });
+    expect(JSON.stringify(entries[0].after)).not.toContain('paymentQrKey');
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      await agent()
+        .put(`/venues/${venueId}/payment-settings`)
+        .set('Cookie', owner.cookie)
+        .send({ hourlyRate: '999.00' })
+        .expect(500);
+      expect(
+        (
+          await fixtures.db.venue.findUniqueOrThrow({ where: { id: venueId } })
+        ).hourlyRate!.toFixed(2),
+      ).toBe('800.10');
+    } finally {
+      record.mockRestore();
+    }
   });
   it.each(['0', '0.00', '-1', 'free', '1.001', '100000000.00', 8, null])(
     'rate validation rejects %j',
@@ -169,6 +199,29 @@ describeIfDb('Venue payment settings HTTP (requires TEST_DATABASE_URL)', () => {
       .set('Cookie', owner.cookie)
       .send({ key: first })
       .expect(200);
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { venueId, action: 'PAYMENT_QR_UPDATED' },
+    });
+    expect(entries).toHaveLength(1);
+    expect(JSON.stringify(entries[0].after)).not.toContain(first);
+    expect(entries[0]).toMatchObject({ after: { qrChanged: true } });
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    const failedKey = await upload();
+    try {
+      await agent()
+        .put(`/venues/${venueId}/payment-qr`)
+        .set('Cookie', owner.cookie)
+        .send({ key: failedKey })
+        .expect(500);
+      expect(
+        (await fixtures.db.venue.findUniqueOrThrow({ where: { id: venueId } }))
+          .paymentQrKey,
+      ).toBe(first);
+    } finally {
+      record.mockRestore();
+    }
     expect(await app.get(StorageService).headObject(first)).not.toBeNull();
     const second = await upload();
     await agent()

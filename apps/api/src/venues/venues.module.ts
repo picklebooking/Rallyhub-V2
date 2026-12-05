@@ -1,3 +1,4 @@
+import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { StorageModule } from '../storage/storage.module';
 import { VenuePaymentSettingsService } from './venue-payment-settings.service';
 import { VenuePaymentSettingsRepository } from './venue-payment-settings.repository';
@@ -13,7 +14,7 @@ import { VenueActivationRepository } from './venue-activation.repository';
 import { VenueImagesService } from './venue-images.service';
 
 @Module({
-  imports: [AuthorizationModule, StorageModule],
+  imports: [ActivityLogModule, AuthorizationModule, StorageModule],
   controllers: [VenuesController],
   providers: [
     VenuePaymentSettingsService,

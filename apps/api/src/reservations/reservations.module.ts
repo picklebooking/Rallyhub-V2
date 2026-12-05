@@ -1,3 +1,4 @@
+import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { ReservationExportSettings } from './reservation-export-settings';
 import { ManualReservationService } from './manual-reservation.service';
 import { StorageModule } from '../storage/storage.module';
@@ -24,7 +25,7 @@ import { MailModule } from '../mail/mail.module';
 import { ReservationEmailNotifications } from './reservation-email-notifications';
 
 @Module({
-  imports: [StorageModule, AuthorizationModule, MailModule],
+  imports: [ActivityLogModule, StorageModule, AuthorizationModule, MailModule],
   controllers: [
     ReservationsController,
     ReservationAdminController,

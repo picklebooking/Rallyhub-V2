@@ -1,3 +1,8 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import {
+  paymentDecisionActivity,
+  reservationActivitySubject,
+} from './reservation-audit.builders';
 import {
   BadRequestException,
   ConflictException,
@@ -55,6 +60,7 @@ export class ReservationPaymentsService {
     private readonly storage: StorageService,
     private readonly emails: ReservationEmailNotifications,
     private readonly exportSettings: ReservationExportSettings,
+    private readonly activity: ActivityLogService,
   ) {}
 
   expire(): Promise<number> {
@@ -90,12 +96,23 @@ export class ReservationPaymentsService {
       record.venue.tenantId,
       record.venueId,
     );
-    const mutation: ReservationMutation =
+    const actor = await this.activity.resolveActor(
+      actorId,
+      record.venue.tenantId,
+    );
+    const mutation: Extract<
+      ReservationMutation,
+      { kind: 'confirm' | 'reject' }
+    > =
       action === 'confirm'
         ? { kind: 'confirm', actorId }
         : { kind: 'reject', actorId, reason };
     const updated = requireUpdatedReservation(
-      await this.transitions.mutate(record.id, mutation, record.status),
+      await this.transitions.mutate(record.id, mutation, record.status, {
+        actor,
+        build: ({ before, after }) =>
+          paymentDecisionActivity(before, after, action),
+      }),
       record,
     );
     if (action === 'confirm') await this.emails.confirmed(updated);
@@ -177,7 +194,21 @@ export class ReservationPaymentsService {
     const record = await this.access.accessible(reference, actorId);
     if (!record.proofReceiptKey)
       throw new NotFoundException('Receipt not found');
-    return this.storage.createDownloadUrl(record.proofReceiptKey);
+    const result = await this.storage.createDownloadUrl(record.proofReceiptKey);
+    if (record.userId !== actorId) {
+      const actor = await this.activity.resolveActor(
+        actorId,
+        record.venue.tenantId,
+      );
+      const subject = reservationActivitySubject(record);
+      await this.repository.recordRead(actor, {
+        ...subject,
+        action: 'RECEIPT_VIEWED',
+        summary: 'Receipt link issued',
+        metadata: { ...subject.metadata, reference: record.reference },
+      });
+    }
+    return result;
   }
 
   async list(
@@ -305,6 +336,28 @@ export class ReservationPaymentsService {
       })),
       venue.timezone,
     );
+    const actor = await this.activity.resolveActor(actorId, venue.tenantId);
+    await this.repository.recordRead(actor, {
+      tenantId: venue.tenantId,
+      venueId: venue.id,
+      action: 'RESERVATIONS_EXPORTED',
+      entityType: 'Reservation',
+      summary: 'Reservations exported',
+      metadata: {
+        filters: {
+          status: query.status,
+          from: query.from,
+          to: query.to,
+          courtId: query.courtId,
+          completed: query.completed,
+          hasSearch: Boolean(query.q),
+        },
+        rowCount: Math.min(rows.length, this.exportSettings.limit),
+        truncated,
+        venueTimezone: venue.timezone,
+        venueName: venue.name,
+      },
+    });
     return {
       csv,
       filename: `bookings-${venue.slug}-${csvLocalDate(new Date(), venue.timezone)}.csv`,

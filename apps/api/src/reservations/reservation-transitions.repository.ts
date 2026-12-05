@@ -1,3 +1,8 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  AuditBuilder,
+} from '../activity-log/activity-log.types';
 import type { ReservationStatus } from '@workspace/shared';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
@@ -65,13 +70,43 @@ export function otherReservationOverlapWhere(
 
 @Injectable()
 export class ReservationTransitionsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
+  mutate(
+    id: string,
+    mutation: Extract<ReservationMutation, { kind: 'mark-paid' | 'proof' }>,
+    expectedStatus?: ReservationStatus,
+  ): Promise<MutationOutcome>;
+  mutate(
+    id: string,
+    mutation: Extract<ReservationMutation, { kind: 'confirm' | 'reject' }>,
+    expectedStatus: ReservationStatus | undefined,
+    audit: {
+      actor: ActivityActor;
+      build: AuditBuilder<{
+        before: ReservationRecord;
+        after: ReservationRecord;
+      }>;
+    },
+  ): Promise<MutationOutcome>;
   async mutate(
     id: string,
     mutation: ReservationMutation,
     expectedStatus?: ReservationStatus,
+    audit?: {
+      actor: ActivityActor;
+      build: AuditBuilder<{
+        before: ReservationRecord;
+        after: ReservationRecord;
+      }>;
+    },
   ): Promise<MutationOutcome> {
+    if ((mutation.kind === 'confirm' || mutation.kind === 'reject') && !audit)
+      throw new Error('Staff payment mutations require an audit context');
+    let auditFailed = false;
     try {
       return await this.prisma.db.$transaction(async (tx) => {
         // The immutable court set can be read before locking. Re-read state after locks.
@@ -169,16 +204,30 @@ export class ReservationTransitionsRepository {
             data: { isActive: true },
           });
         }
+        const after = await tx.reservation.findUniqueOrThrow({
+          where: { id },
+          include: RESERVATION_INCLUDE,
+        });
+        if (audit) {
+          try {
+            await this.activity.record(
+              tx,
+              audit.actor,
+              audit.build({ before: current, after }),
+            );
+          } catch (error) {
+            auditFailed = true;
+            throw error;
+          }
+        }
         return {
           kind: 'UPDATED',
-          record: await tx.reservation.findUniqueOrThrow({
-            where: { id },
-            include: RESERVATION_INCLUDE,
-          }),
+          record: after,
           oldReceiptKey: current.proofReceiptKey,
         };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error: unknown) {
+      if (auditFailed) throw error;
       if (error instanceof TransitionRejected) return error.outcome;
       if (error instanceof ReservationRejected) return { kind: 'NOT_BOOKABLE' };
       if (isRetryableTransactionError(error)) return { kind: 'BUSY' };

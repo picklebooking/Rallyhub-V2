@@ -1,3 +1,9 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  ActivityEntryInput,
+  AuditBuilder,
+} from '../activity-log/activity-log.types';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -84,7 +90,10 @@ export type ReservationRecord = Prisma.ReservationGetPayload<{
 
 @Injectable()
 export class ReservationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   listClosures(venueId: string, start: Date, end: Date) {
     return this.prisma.db.venueClosure.findMany({
@@ -121,14 +130,32 @@ export class ReservationsRepository {
 
   async createManual(
     args: CreateManualArgs,
+    audit: AuditBuilder<{ reservationId: string; record: ReservationRecord }>,
+    actor: ActivityActor,
   ): Promise<CreateReservationOutcome> {
+    let auditFailed = false;
     try {
-      const reservationId = await this.prisma.db.$transaction(
-        (tx) => lockAndReserveManual(tx, args),
-        INTERACTIVE_TX_OPTIONS,
-      );
+      const reservationId = await this.prisma.db.$transaction(async (tx) => {
+        const reservationId = await lockAndReserveManual(tx, args);
+        const record = await tx.reservation.findUniqueOrThrow({
+          where: { id: reservationId },
+          include: RESERVATION_INCLUDE,
+        });
+        try {
+          await this.activity.record(
+            tx,
+            actor,
+            audit({ reservationId, record }),
+          );
+        } catch (error) {
+          auditFailed = true;
+          throw error;
+        }
+        return reservationId;
+      }, INTERACTIVE_TX_OPTIONS);
       return { kind: 'CREATED', reservationId };
     } catch (error: unknown) {
+      if (auditFailed) throw error;
       if (error instanceof ReservationRejected) return error.outcome;
       if (
         isRetryableTransactionError(error) ||
@@ -138,6 +165,13 @@ export class ReservationsRepository {
         return { kind: 'BUSY' };
       throw error;
     }
+  }
+
+  recordRead(actor: ActivityActor, entry: ActivityEntryInput): Promise<void> {
+    return this.prisma.db.$transaction(
+      (tx) => this.activity.record(tx, actor, entry),
+      INTERACTIVE_TX_OPTIONS,
+    );
   }
 
   findByReference(reference: string): Promise<ReservationRecord | null> {
@@ -152,10 +186,17 @@ export class ReservationsRepository {
     tenantId: string;
     timezone: string;
     slug: string;
+    name: string;
   } | null> {
     return this.prisma.db.venue.findUnique({
       where: { id: venueId },
-      select: { id: true, tenantId: true, timezone: true, slug: true },
+      select: {
+        id: true,
+        tenantId: true,
+        timezone: true,
+        slug: true,
+        name: true,
+      },
     });
   }
 

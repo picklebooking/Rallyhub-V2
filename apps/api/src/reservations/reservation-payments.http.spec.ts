@@ -8,6 +8,7 @@ import { createHttpTestApp } from '../test-support/http-app';
 import { HttpFixtures, teardownHttpSuite } from '../test-support/fixtures';
 import type { HttpTestSession } from '../test-support/auth-session';
 import { localSlot } from '../test-support/booking-times';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { StorageService } from '../storage/storage.service';
 
 const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
@@ -308,6 +309,25 @@ describeIfDb(
           .set('Cookie', user.cookie)
           .set('X-Venue-Id', foreignVenue)
           .expect(200);
+      const entries = await fixtures.db.activityLog.findMany({
+        where: { entityId: r.id },
+      });
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({
+        action: 'RECEIPT_VIEWED',
+        actorId: staff.userId,
+      });
+      const record = jest
+        .spyOn(app.get(ActivityLogService), 'record')
+        .mockRejectedValueOnce(new Error('audit unavailable'));
+      try {
+        await agent()
+          .get(path(r, '/proof/receipt-url'))
+          .set('Cookie', staff.cookie)
+          .expect(500);
+      } finally {
+        record.mockRestore();
+      }
       for (const user of [stranger, foreignStaff]) {
         await agent()
           .get(path(r, '/proof/receipt-url'))
