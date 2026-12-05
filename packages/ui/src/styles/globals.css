@@ -264,6 +264,9 @@
   --bad-soft: #FDECEB;
   --info: #0B5CAD;
   --info-soft: #E6F2FD;
+  --card-shadow: 0 1px 2px rgb(18 24 51 / .06);
+  --card-shadow-hover: 0 14px 30px -14px rgb(18 24 51 / .30);
+  --ticket-line: #D3DBFF;
   --font-heading: var(--font-sans);
   /* The boards never set line-height on running text, so it renders at the
      font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
@@ -345,6 +348,9 @@
   --bad-soft: #3A1614;
   --info: #7DB9F5;
   --info-soft: #0F2A47;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / .45);
+  --card-shadow-hover: 0 18px 34px -14px rgb(0 0 0 / .70);
+  --ticket-line: #2A3A7A;
 }
 
 /* Site routes: paint the canvas (overscroll, short pages) with the site
@@ -460,3 +466,108 @@ body:has(.site-theme) {
 
 /* Landing hero ball drifts gently; the utility is applied with motion-safe: so reduced motion stays still. */
 @keyframes rh-ball-float { from { transform: translateY(-6px) rotate(-8deg) } to { transform: translateY(8px) rotate(10deg) } }
+
+/* Ticket cards (Open Play games). State picks the stub colours; `full` is calmer
+   (no shadow, muted text). --ticket-ground is what shows through the tear
+   notches: set it to the surface the card sits on (background by default). */
+.rh-ticket {
+  --ticket-ground: var(--background);
+  --stub-bg: var(--secondary);
+  --stub-time: var(--foreground);
+  --stub-day: var(--secondary-foreground);
+  --stub-art: var(--ticket-line);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--card-shadow);
+}
+.rh-ticket[data-state="last-seat"] {
+  --stub-bg: var(--ball);
+  --stub-time: var(--ball-foreground);
+  --stub-day: var(--ball-foreground);
+  --stub-art: var(--ball-deep);
+}
+.rh-ticket[data-state="full"] {
+  --stub-bg: var(--muted-deep);
+  --stub-time: var(--muted-foreground);
+  --stub-day: var(--muted-foreground);
+  --stub-art: var(--input);
+  --seat-ball: var(--input);
+  --seat-hole: var(--muted-deep);
+  background: var(--surface-soft);
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+.rh-ticket[data-state="own"] {
+  --stub-bg: var(--hero);
+  --stub-time: var(--hero-foreground);
+  --stub-day: var(--hero-muted);
+  --stub-art: var(--hero-deep);
+}
+.rh-ticket-stub {
+  position: relative;
+  overflow: hidden;
+  border-radius: 23px 23px 0 0;
+  background: var(--stub-bg);
+}
+.rh-ticket-art { color: var(--stub-art) }
+/* Torn edge: dashed line with a half-circle notch cut into each side. */
+.rh-ticket-tear {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--ticket-line);
+}
+.rh-ticket-tear::before,
+.rh-ticket-tear::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ticket-ground);
+  border: 1px solid var(--border);
+}
+.rh-ticket-tear::before { left: -11px; clip-path: inset(0 0 0 50%) }
+.rh-ticket-tear::after { right: -11px; clip-path: inset(0 50% 0 0) }
+@media (hover: hover) {
+  .rh-ticket:hover,
+  .rh-ticket:focus-within { border-color: var(--input) }
+  .rh-ticket:not([data-state="full"]):hover,
+  .rh-ticket:not([data-state="full"]):focus-within { box-shadow: var(--card-shadow-hover) }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rh-ticket { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1) }
+  .rh-ticket:hover,
+  .rh-ticket:focus-within { transform: translateY(-4px) }
+  .rh-ticket:active { transform: translateY(-1px) }
+}
+
+/* Seat balls: lime pickleballs for taken seats, dashed rings for open ones. */
+.rh-seat-ball {
+  color: var(--seat-ball, var(--ball));
+  --hole: var(--seat-hole, var(--ball-deep));
+}
+.rh-seat-ball::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ball-foreground) 35%, transparent);
+}
+.rh-ticket[data-state="full"] .rh-seat-ball::after { box-shadow: none }
+.rh-seat-ghost { opacity: 0; transform: scale(.4) }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rh-seat-open, .rh-seat-plus { transition: transform .5s cubic-bezier(.22, 1, .36, 1) }
+  .rh-seat-ghost { transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s cubic-bezier(.22, 1, .36, 1) }
+  .rh-ticket:hover .rh-seat-open,
+  .rh-ticket:focus-within .rh-seat-open { transform: rotate(45deg) }
+  .rh-ticket:hover .rh-seat-plus,
+  .rh-ticket:focus-within .rh-seat-plus { transform: rotate(-45deg) }
+  .rh-ticket:hover .rh-seat-first .rh-seat-ghost,
+  .rh-ticket:focus-within .rh-seat-first .rh-seat-ghost { opacity: .55; transform: scale(1) }
+}
