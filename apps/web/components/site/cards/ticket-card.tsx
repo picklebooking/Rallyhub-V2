@@ -12,8 +12,8 @@ type TicketCardProps = {
   stub: ReactNode
   /** Body below the torn edge. */
   children: ReactNode
-  /** Surface the card sits on, shown through the tear notches. */
-  ground?: "background" | "muted"
+  /** Shorthand for `--ticket-ground`: the surface the card sits on. */
+  ground?: "background" | "muted" | "surface-soft" | "secondary"
   as?: "article" | "li" | "div"
   className?: string
 }
@@ -23,11 +23,23 @@ type TicketCardProps = {
  * (hover devices, motion-safe), `full` is calmer. Keep one primary link in
  * the body; do not nest interactive elements.
  *
+ * The tear notches are painted with `--ticket-ground`, so it must equal the
+ * surface behind the card. Default is `--background`. Set it with the `ground`
+ * shorthand, or any custom surface via `className="[--ticket-ground:...]"` or
+ * an inline style. Note `--muted` and `--surface-soft` are the same in light
+ * mode but differ in dark mode, so pick the token the parent really uses.
+ *
  * @example
  * <TicketCard state="open" stub={<TicketWhen time="7:00 PM" day="Today" />}>
  *   ...venue, seats, action
  * </TicketCard>
  */
+const GROUND_CLASS = {
+  muted: "[--ticket-ground:var(--muted)]",
+  "surface-soft": "[--ticket-ground:var(--surface-soft)]",
+  secondary: "[--ticket-ground:var(--secondary)]",
+} as const
+
 function TicketCard({
   state,
   stub,
@@ -40,7 +52,7 @@ function TicketCard({
     <Tag
       className={cn(
         "rh-ticket",
-        ground === "muted" && "[--ticket-ground:var(--muted)]",
+        ground !== "background" && GROUND_CLASS[ground],
         className
       )}
       data-state={state}

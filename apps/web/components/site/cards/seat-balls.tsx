@@ -46,7 +46,7 @@ type SeatBallsProps = {
 /**
  * Seat tokens for one game: a lime pickleball per taken seat, a dashed ring
  * per open seat. Visuals are `aria-hidden`; screen readers get "3 of 4 seats
- * taken". Open seats rotate and the first previews a ball on hover/focus of
+ * taken". Open seats rotate and the first previews a ball on hover/keyboard focus of
  * the enclosing `.rh-ticket` (motion-safe only, see globals.css).
  *
  * @example <SeatBalls capacity={4} taken={3} />
@@ -71,13 +71,16 @@ function SeatBalls({
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
       <span className="sr-only">
-        {filled} of {total} seats taken
+        {filled} of {total} {total === 1 ? "seat" : "seats"} taken
       </span>
       <div aria-hidden="true" className="flex flex-wrap items-center gap-1.5">
         {Array.from({ length: shownTotal }, (_, i) =>
           i < shownTaken ? (
             <span
-              className={cn("rh-seat-ball relative flex-none rounded-full", dim)}
+              className={cn(
+                "rh-seat-ball relative flex-none rounded-full",
+                dim
+              )}
               key={i}
             >
               <Ball />

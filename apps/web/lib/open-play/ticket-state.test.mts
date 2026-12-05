@@ -33,7 +33,10 @@ test("getDayLabel formats later days as weekday, month and day", () => {
     getDayLabel("2026-12-12T10:00:00.000Z", MANILA, NOW),
     "Sat · Dec 12"
   )
-  assert.equal(getDayLabel("2027-01-02T04:00:00.000Z", MANILA, NOW), "Sat · Jan 2")
+  assert.equal(
+    getDayLabel("2027-01-02T04:00:00.000Z", MANILA, NOW),
+    "Sat · Jan 2"
+  )
 })
 
 test("getDayLabel uses the venue zone at the midnight boundary", () => {
@@ -48,4 +51,27 @@ test("getDayLabel treats a past day as a dated label", () => {
     getDayLabel("2026-12-04T10:00:00.000Z", MANILA, NOW),
     "Fri · Dec 4"
   )
+})
+
+test("getTicketState guards negative, NaN and infinite input", () => {
+  assert.equal(getTicketState(-2, 0), "full")
+  assert.equal(getTicketState(Number.NaN, 0), "full")
+  assert.equal(getTicketState(Number.POSITIVE_INFINITY, 1), "full")
+  assert.equal(getTicketState(4, Number.NaN), "open")
+})
+
+test("getDayLabel flips exactly at Manila midnight", () => {
+  const now = new Date("2026-12-05T02:00:00.000Z")
+  assert.equal(getDayLabel("2026-12-05T15:59:59.999Z", MANILA, now), "Today")
+  assert.equal(getDayLabel("2026-12-05T16:00:00.000Z", MANILA, now), "Tomorrow")
+})
+
+test("getDayLabel says Tomorrow across a year boundary", () => {
+  const now = new Date("2026-12-31T10:00:00.000Z")
+  assert.equal(getDayLabel("2027-01-01T04:00:00.000Z", MANILA, now), "Tomorrow")
+})
+
+test("getDayLabel returns an empty string for an invalid ISO string", () => {
+  assert.equal(getDayLabel("not a date", MANILA, NOW), "")
+  assert.equal(getDayLabel("", MANILA, NOW), "")
 })

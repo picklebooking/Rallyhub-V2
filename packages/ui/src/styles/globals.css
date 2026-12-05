@@ -472,6 +472,7 @@ body:has(.site-theme) {
    notches: set it to the surface the card sits on (background by default). */
 .rh-ticket {
   --ticket-ground: var(--background);
+  --ticket-border: var(--border);
   --stub-bg: var(--secondary);
   --stub-time: var(--foreground);
   --stub-day: var(--secondary-foreground);
@@ -479,7 +480,7 @@ body:has(.site-theme) {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ticket-border);
   border-radius: 24px;
   background: var(--card);
   color: var(--card-foreground);
@@ -530,20 +531,21 @@ body:has(.site-theme) {
   height: 20px;
   border-radius: 50%;
   background: var(--ticket-ground);
-  border: 1px solid var(--border);
+  border: 1px solid var(--ticket-border);
 }
 .rh-ticket-tear::before { left: -11px; clip-path: inset(0 0 0 50%) }
 .rh-ticket-tear::after { right: -11px; clip-path: inset(0 50% 0 0) }
 @media (hover: hover) {
   .rh-ticket:hover,
-  .rh-ticket:focus-within { border-color: var(--input) }
+  .rh-ticket:has(:focus-visible) { --ticket-border: var(--input) }
   .rh-ticket:not([data-state="full"]):hover,
-  .rh-ticket:not([data-state="full"]):focus-within { box-shadow: var(--card-shadow-hover) }
+  .rh-ticket:not([data-state="full"]):has(:focus-visible) { box-shadow: var(--card-shadow-hover) }
 }
+.rh-ticket:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .rh-ticket { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1) }
   .rh-ticket:hover,
-  .rh-ticket:focus-within { transform: translateY(-4px) }
+  .rh-ticket:has(:focus-visible) { transform: translateY(-4px) }
   .rh-ticket:active { transform: translateY(-1px) }
 }
 
@@ -565,9 +567,9 @@ body:has(.site-theme) {
   .rh-seat-open, .rh-seat-plus { transition: transform .5s cubic-bezier(.22, 1, .36, 1) }
   .rh-seat-ghost { transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s cubic-bezier(.22, 1, .36, 1) }
   .rh-ticket:hover .rh-seat-open,
-  .rh-ticket:focus-within .rh-seat-open { transform: rotate(45deg) }
+  .rh-ticket:has(:focus-visible) .rh-seat-open { transform: rotate(45deg) }
   .rh-ticket:hover .rh-seat-plus,
-  .rh-ticket:focus-within .rh-seat-plus { transform: rotate(-45deg) }
+  .rh-ticket:has(:focus-visible) .rh-seat-plus { transform: rotate(-45deg) }
   .rh-ticket:hover .rh-seat-first .rh-seat-ghost,
-  .rh-ticket:focus-within .rh-seat-first .rh-seat-ghost { opacity: .55; transform: scale(1) }
+  .rh-ticket:has(:focus-visible) .rh-seat-first .rh-seat-ghost { opacity: .55; transform: scale(1) }
 }

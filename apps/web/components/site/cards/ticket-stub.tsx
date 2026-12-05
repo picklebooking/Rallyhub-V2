@@ -42,10 +42,10 @@ function TicketStub({
 function TicketWhen({ time, day }: { time: string; day: string }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-      <b className="text-[34px] leading-none font-extrabold tracking-tight whitespace-nowrap text-(--stub-time) tabular-nums">
+      <b className="text-[34px] leading-none font-extrabold tracking-tight whitespace-nowrap text-(color:--stub-time) tabular-nums">
         {time}
       </b>
-      <span className="text-[15px] font-semibold whitespace-nowrap text-(--stub-day)">
+      <span className="text-[15px] font-semibold whitespace-nowrap text-(color:--stub-day)">
         {day}
       </span>
     </p>
