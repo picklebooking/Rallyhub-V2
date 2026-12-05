@@ -25,6 +25,8 @@ type ActivityFiltersBarProps = {
   onChange: (patch: Partial<ActivityFilters>) => void
   onClear: () => void
   hasActive: boolean
+  optionsFailed?: boolean
+  onRetryOptions?: () => void
 }
 
 const TRIGGER =
@@ -37,6 +39,8 @@ function ActivityFiltersBar({
   onChange,
   onClear,
   hasActive,
+  optionsFailed = false,
+  onRetryOptions,
 }: ActivityFiltersBarProps): React.JSX.Element {
   const venues = options?.venues ?? []
   const actors = options?.actors ?? []
@@ -110,6 +114,22 @@ function ActivityFiltersBar({
             ))}
           </SelectContent>
         </Select>
+      ) : null}
+      {optionsFailed ? (
+        <span
+          className="flex items-center gap-2 text-[13px] text-bad"
+          role="alert"
+        >
+          Couldn’t load the people and venue lists.
+          <Button
+            className="h-[30px] rounded-[7px] px-2.5 text-xs font-medium"
+            onClick={onRetryOptions}
+            type="button"
+            variant="outline"
+          >
+            Retry
+          </Button>
+        </span>
       ) : null}
       {hasActive ? (
         <Button

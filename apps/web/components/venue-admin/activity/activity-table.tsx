@@ -2,6 +2,7 @@ import { Fragment, useState } from "react"
 import { ChevronRight } from "lucide-react"
 import type { ActivityActorRole, ActivityLogEntry } from "@workspace/shared"
 
+import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { ActivityDiff } from "@/components/venue-admin/activity/activity-diff"
@@ -45,18 +46,15 @@ function formatWhen(iso: string, timeZone: string | null): string {
   }).format(new Date(iso))
 }
 
+/** The name recorded with the entry wins; a later rename must not rewrite history. */
 function venueLabel(
   entry: ActivityLogEntry,
   venueNames: ReadonlyMap<string, string>
 ): string {
-  if (entry.venueId)
-    return (
-      venueNames.get(entry.venueId) ??
-      (typeof entry.metadata?.venueName === "string"
-        ? entry.metadata.venueName
-        : "Removed venue")
-    )
-  return "Whole business"
+  if (!entry.venueId) return "Whole business"
+  return typeof entry.metadata?.venueName === "string"
+    ? entry.metadata.venueName
+    : (venueNames.get(entry.venueId) ?? "Removed venue")
 }
 
 function ActivityRow({
@@ -69,23 +67,25 @@ function ActivityRow({
   timeZone: string | null
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
+  const when = formatWhen(entry.createdAt, timeZone)
   return (
     <Fragment>
       <tr className={TR_CLASS}>
         <td className={`${TD_CLASS} whitespace-nowrap`}>
-          <button
+          <Button
             aria-expanded={open}
-            aria-label={`${open ? "Hide" : "Show"} details for ${entry.actionLabel}`}
-            className="flex items-center gap-1.5 rounded-md text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            aria-label={`${open ? "Hide" : "Show"} details: ${when}, ${entry.actionLabel}`}
+            className="h-auto gap-1.5 rounded-md p-0 text-left font-medium hover:bg-transparent"
             onClick={() => setOpen((value) => !value)}
             type="button"
+            variant="ghost"
           >
             <ChevronRight
               aria-hidden="true"
               className={`size-[15px] text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
             />
-            {formatWhen(entry.createdAt, timeZone)}
-          </button>
+            {when}
+          </Button>
         </td>
         <td className={TD_CLASS}>
           <div className="flex flex-wrap items-center gap-2">

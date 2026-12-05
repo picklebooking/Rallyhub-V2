@@ -11,8 +11,12 @@ function formatTime(entry: ActivityLogEntry): string {
   const tz = entry.metadata?.venueTimezone;
   const at = new Date(entry.createdAt);
   if (typeof tz === 'string' && tz) {
-    const p = localParts(at, tz);
-    return `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}`;
+    try {
+      const p = localParts(at, tz);
+      return `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}`;
+    } catch {
+      // A malformed stored timezone must not break the whole export; use UTC.
+    }
   }
   const iso = at.toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)}Z`;

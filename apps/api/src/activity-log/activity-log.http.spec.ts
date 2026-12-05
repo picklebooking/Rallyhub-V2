@@ -319,4 +319,82 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
       expect(summaries(res.body)).toEqual([]);
     });
   });
+
+  describe('scoped readers across venues', () => {
+    let t3: string;
+    let a3: string;
+    let b3: string;
+    const bOnly = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const tenantOnly = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const aActor = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    let scopedStaff: HttpTestSession;
+    const at = (path: string, session: HttpTestSession) =>
+      request(app.getHttpServer() as Server)
+        .get(`/v1/tenants/${t3}/activity-log${path}`)
+        .set('Cookie', session.cookie);
+
+    beforeAll(async () => {
+      scopedStaff = await fixtures.signUp(app, { name: 'ScopedStaff' });
+      t3 = (await fixtures.createTenant('ACTIVE')).id;
+      a3 = (await fixtures.createVenue(t3)).id;
+      b3 = (await fixtures.createVenue(t3)).id;
+      await fixtures.addMember(owner.userId, t3, 'OWNER');
+      await fixtures.addMember(scopedStaff.userId, t3, 'STAFF', a3);
+      const base = { tenantId: t3, actorRole: 'STAFF', entityType: 'X' };
+      await fixtures.db.activityLog.createMany({
+        data: [
+          {
+            ...base,
+            venueId: a3,
+            actorId: aActor,
+            actorName: 'A actor',
+            action: 'COURT_CREATED',
+            summary: 'a-row',
+          },
+          {
+            ...base,
+            venueId: b3,
+            actorId: bOnly,
+            actorName: 'B actor',
+            action: 'COURT_CREATED',
+            summary: 'b-row',
+          },
+          {
+            ...base,
+            venueId: null,
+            actorId: tenantOnly,
+            actorName: 'Tenant actor',
+            action: 'TEAM_MEMBER_ADDED',
+            summary: 'tenant-row',
+          },
+        ],
+      });
+    });
+    afterAll(() =>
+      fixtures.db.activityLog.deleteMany({ where: { tenantId: t3 } }),
+    );
+
+    it('options never reveal actors or venues outside the scope', async () => {
+      const res = await at('/filters', scopedStaff).expect(200);
+      const body = res.body as ActivityLogFiltersResponse;
+      expect(body.actors.map((a) => a.id)).toEqual([aActor]);
+      expect(body.venues.map((v) => v.id)).toEqual([a3]);
+    });
+
+    it('an owner cursor cannot page a scoped reader into other venues', async () => {
+      const ownerPage = await at('?limit=1', owner).expect(200);
+      const cursor = (ownerPage.body as ListActivityLogResponse).nextCursor;
+      expect(cursor).not.toBeNull();
+      const res = await at(`?cursor=${cursor}&limit=10`, scopedStaff).expect(
+        200,
+      );
+      expect(summaries(res.body)).toEqual(['a-row']);
+    });
+
+    it('a scoped export with an out-of-scope venueId has no data rows', async () => {
+      const res = await at(`/export?venueId=${b3}`, scopedStaff).expect(200);
+      expect(res.text.trim().split('\r\n')).toHaveLength(1);
+      expect(res.text).not.toContain('b-row');
+    });
+  });
 });

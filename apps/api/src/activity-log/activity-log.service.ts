@@ -145,6 +145,8 @@ export class ActivityLogService {
     const { cursor: _cursor, limit: _limit, ...filters } = query;
     void _cursor;
     void _limit;
+    // Build the file first: a failed export must never leave a success entry.
+    const csv = buildActivityLogCsv(exported);
     await this.prisma.db.$transaction((tx) =>
       this.record(tx, actor, {
         tenantId,
@@ -155,7 +157,7 @@ export class ActivityLogService {
       }),
     );
     return {
-      csv: buildActivityLogCsv(exported),
+      csv,
       filename: `activity-log-${new Date().toISOString().slice(0, 10)}.csv`,
       truncated,
     };

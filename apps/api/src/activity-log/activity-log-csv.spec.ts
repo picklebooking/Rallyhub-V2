@@ -42,6 +42,13 @@ describe('buildActivityLogCsv', () => {
     expect(csv).toContain('2026-01-01 00:30Z');
   });
 
+  it('falls back to UTC when the stored timezone is invalid', () => {
+    const csv = buildActivityLogCsv([
+      entry({ metadata: { venueName: 'X', venueTimezone: 'Not/AZone' } }),
+    ]);
+    expect(csv).toContain('2026-01-01 00:30Z');
+  });
+
   it('neutralises formula injection in actor, summary and label', () => {
     const csv = buildActivityLogCsv([
       entry({ actorName: '=cmd|x', summary: '+1+1', entityLabel: '@SUM(A1)' }),

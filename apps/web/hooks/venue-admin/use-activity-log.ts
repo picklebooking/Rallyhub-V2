@@ -1,6 +1,11 @@
 "use client"
 
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query"
 import type { ListActivityLogQuery } from "@workspace/shared"
 import { toast } from "sonner"
 
@@ -18,7 +23,9 @@ const activityKey = (tenantId: string, query: ListActivityLogQuery) =>
 /** Newest-first pages; the cursor is the previous page's last seq. */
 function useActivityLog(
   tenantId: string | undefined,
-  query: Omit<ListActivityLogQuery, "cursor">
+  query: Omit<ListActivityLogQuery, "cursor">,
+  /** False while the filters are invalid: keep showing the last good results. */
+  enabled = true
 ) {
   return useInfiniteQuery({
     queryKey: activityKey(tenantId ?? "", query),
@@ -30,7 +37,8 @@ function useActivityLog(
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    enabled: !!tenantId,
+    enabled: !!tenantId && enabled,
+    placeholderData: keepPreviousData,
     staleTime: 15_000,
     retry: false,
   })

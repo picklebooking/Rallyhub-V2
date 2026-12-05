@@ -22,9 +22,40 @@ import {
   type ActivityFilters,
 } from "@/lib/validations/activity-log"
 
+/** Keyed by tenant so filters from one business never leak into another. */
 function ActivityPage(): React.JSX.Element {
-  const { venue, isPending: venuePending } = useSelectedVenue()
+  const { venue, isPending } = useSelectedVenue()
   const tenantId = venue?.tenantId
+  if (!isPending && !tenantId)
+    return (
+      <>
+        <PageHeader
+          description="Who did what, and when. Entries can’t be edited or deleted."
+          eyebrow="Manage"
+          title="Activity"
+        />
+        <p className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
+          Couldn’t find a venue for this account, so there is no activity to
+          show. Reload the page, or pick a venue from the sidebar.
+        </p>
+      </>
+    )
+  return (
+    <ActivityContent
+      key={tenantId ?? "pending"}
+      tenantId={tenantId}
+      venuePending={isPending}
+    />
+  )
+}
+
+function ActivityContent({
+  tenantId,
+  venuePending,
+}: {
+  tenantId: string | undefined
+  venuePending: boolean
+}): React.JSX.Element {
   const timeZone = useViewerTimeZone()
   const [filters, setFilters] = useState<ActivityFilters>({})
 
@@ -32,18 +63,16 @@ function ActivityPage(): React.JSX.Element {
   const rangeError = parsed.success
     ? null
     : (parsed.error.issues[0]?.message ?? null)
-  // An inverted range is shown as an error and ignored by the list and the export.
-  const effective: ActivityFilters = parsed.success
-    ? parsed.data
-    : { ...filters, from: undefined, to: undefined }
+  // While the filters are invalid the list keeps its last good results and
+  // Export is disabled, so what is shown always matches what is exported.
   const query = {
-    venueId: effective.venueId,
-    actorId: effective.actorId,
-    category: effective.category,
-    ...toApiRange(effective),
+    venueId: filters.venueId,
+    actorId: filters.actorId,
+    category: filters.category,
+    ...toApiRange(filters),
   }
 
-  const log = useActivityLog(tenantId, query)
+  const log = useActivityLog(tenantId, query, parsed.success)
   const options = useActivityFilterOptions(tenantId)
   const exporting = useExportActivityLog(tenantId)
   const entries = useMemo(
@@ -64,7 +93,7 @@ function ActivityPage(): React.JSX.Element {
         actions={
           <Button
             className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-            disabled={!tenantId || exporting.isPending}
+            disabled={!tenantId || !parsed.success || exporting.isPending}
             onClick={() => exporting.mutate(query)}
             type="button"
             variant="outline"
@@ -115,7 +144,9 @@ function ActivityPage(): React.JSX.Element {
             hasActive={hasActive}
             onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
             onClear={() => setFilters({})}
+            onRetryOptions={() => void options.refetch()}
             options={options.data}
+            optionsFailed={options.isError}
             rangeError={rangeError}
           />
         }
