@@ -42,6 +42,7 @@ describe('TenantMemberService', () => {
     venueId: 'venue-1',
   };
   const store = {
+    memberIdentity: jest.fn<LockedMembershipStore['memberIdentity']>(),
     audit: jest.fn<LockedMembershipStore['audit']>(),
     isActiveOwner: jest.fn<LockedMembershipStore['isActiveOwner']>(),
     hasAnyMember: jest.fn<LockedMembershipStore['hasAnyMember']>(),
@@ -85,6 +86,10 @@ describe('TenantMemberService', () => {
         value: await work(store),
       }),
     );
+    store.memberIdentity.mockResolvedValue({
+      name: 'Target member',
+      email: dto.email,
+    });
     store.isActiveOwner.mockResolvedValue(true);
     store.hasAnyMember.mockResolvedValue(false);
     store.findTenantEmail.mockResolvedValue(actor.email);

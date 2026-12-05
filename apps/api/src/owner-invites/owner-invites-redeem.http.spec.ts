@@ -1,3 +1,4 @@
+import { Prisma } from '../generated/prisma/client';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
@@ -691,5 +692,41 @@ describeIfDb('Owner invite redemption API (requires TEST_DATABASE_URL)', () => {
       venueId: result.venue.id,
       after: { tenantId: result.tenantId, venueId: result.venue.id },
     });
+  });
+  it('returns BUSY and leaves an invite unused when the audit transaction times out', async () => {
+    const invite = await mint();
+    const slug = `audit-busy-${randomUUID().slice(0, 8)}`;
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('audit timeout', {
+          code: 'P2028',
+          clientVersion: '7',
+        }),
+      );
+    try {
+      const response = await agent()
+        .post(redeemPath)
+        .set('Cookie', owner.cookie)
+        .set('X-Forwarded-For', nextClientIp())
+        .send(redeemBody(invite.token, slug))
+        .expect(409);
+      expect(response.body).toMatchObject({ code: 'BUSY' });
+      expect(
+        await fixtures.db.ownerInvite.findUniqueOrThrow({
+          where: { id: invite.id },
+        }),
+      ).toMatchObject({ redeemedAt: null, tenantId: null });
+      expect(
+        await fixtures.db.venue.findUnique({ where: { slug } }),
+      ).toBeNull();
+      expect(
+        await fixtures.db.activityLog.count({
+          where: { entityId: invite.id, action: 'OWNER_INVITE_REDEEMED' },
+        }),
+      ).toBe(0);
+    } finally {
+      record.mockRestore();
+    }
   });
 });

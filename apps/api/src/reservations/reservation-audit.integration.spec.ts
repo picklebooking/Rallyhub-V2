@@ -94,7 +94,7 @@ describeIfDb('Reservation audit transactions', () => {
     });
   });
   it.each(['plain', 'constraint', 'timeout'] as const)(
-    'audit %s failure rolls back confirmation and is not BUSY',
+    'audit %s failure rolls back confirmation and preserves retryable BUSY handling',
     async (kind) => {
       const { reservation: r } = await ready();
       const failure =
@@ -108,7 +108,11 @@ describeIfDb('Reservation audit transactions', () => {
         .spyOn(app.get(ActivityLogService), 'record')
         .mockRejectedValueOnce(failure);
       try {
-        await confirm(r).expect(500);
+        const response = await confirm(r).expect(
+          kind === 'timeout' ? 409 : 500,
+        );
+        if (kind === 'timeout')
+          expect(response.body).toMatchObject({ code: 'BUSY' });
         expect(
           await fixtures.db.reservation.findUnique({ where: { id: r.id } }),
         ).toMatchObject({ status: 'AWAITING_PAYMENT', confirmedAt: null });

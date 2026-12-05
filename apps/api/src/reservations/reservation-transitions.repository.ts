@@ -227,7 +227,7 @@ export class ReservationTransitionsRepository {
         };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error: unknown) {
-      if (auditFailed) throw error;
+      if (auditFailed && !isRetryableTransactionError(error)) throw error;
       if (error instanceof TransitionRejected) return error.outcome;
       if (error instanceof ReservationRejected) return { kind: 'NOT_BOOKABLE' };
       if (isRetryableTransactionError(error)) return { kind: 'BUSY' };

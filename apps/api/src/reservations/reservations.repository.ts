@@ -155,7 +155,7 @@ export class ReservationsRepository {
       }, INTERACTIVE_TX_OPTIONS);
       return { kind: 'CREATED', reservationId };
     } catch (error: unknown) {
-      if (auditFailed) throw error;
+      if (auditFailed && !isRetryableTransactionError(error)) throw error;
       if (error instanceof ReservationRejected) return error.outcome;
       if (
         isRetryableTransactionError(error) ||

@@ -167,6 +167,13 @@ export class OwnerInvitesService {
           },
         }),
       );
+      if (outcome.kind === 'BUSY') {
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'BUSY',
+          message: 'The invite is busy. Please try again.',
+        });
+      }
       if (outcome.kind === 'REDEEMED') {
         this.logger.log(
           `Owner invite ${invite.id} redeemed by actor ${actor.id} for tenant ${outcome.response.tenantId}.`,

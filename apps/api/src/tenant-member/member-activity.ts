@@ -3,13 +3,19 @@ import {
   type ActivityAction,
 } from '../activity-log/activity-log.actions';
 import type { ActivityEntryInput } from '../activity-log/activity-log.types';
-import { changedFields } from '../activity-log/activity-log.redact';
+import {
+  changedFields,
+  truncateText,
+} from '../activity-log/activity-log.redact';
 import type { ITenantGeneric } from '../interface/ITenantMember.interface';
+
+export type MemberIdentity = { name: string; email: string };
 
 export function memberActivity(
   action: ActivityAction,
   before: ITenantGeneric | null,
   after: ITenantGeneric | null,
+  identity: MemberIdentity,
 ): ActivityEntryInput {
   const member = after ?? before;
   if (!member) throw new Error('Membership snapshot is required');
@@ -28,13 +34,20 @@ export function memberActivity(
       : action === 'TEAM_MEMBER_SCOPE_CHANGED'
         ? (['venueId'] as const)
         : (['userId', 'role', 'venueId', 'isActive'] as const);
+  const diff = changedFields(snapshot(before), snapshot(after), fields);
+  const subject = {
+    memberName: truncateText(identity.name),
+    memberEmail: identity.email,
+  };
   return {
     tenantId: member.tenantId,
     venueId: before ? before.venueId : member.venueId,
     action,
     entityType: 'TenantMember',
     entityId: member.id,
+    entityLabel: identity.name || identity.email,
     summary: ACTION_LABEL[action],
-    ...changedFields(snapshot(before), snapshot(after), fields),
+    before: diff.before ? { ...diff.before, ...subject } : null,
+    after: diff.after ? { ...diff.after, ...subject } : null,
   };
 }

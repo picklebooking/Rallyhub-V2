@@ -81,10 +81,16 @@ export class TenantMemberService {
             ErrorConstant.TENANT_MEMBER_MESSAGES.INVALID_DATA,
           );
         }
+        const identity = await store.memberIdentity(userId);
         if (existing) {
           const content = await store.reactivate(existing.id, role);
           await store.audit(
-            memberActivity('TEAM_MEMBER_REACTIVATED', existing, content),
+            memberActivity(
+              'TEAM_MEMBER_REACTIVATED',
+              existing,
+              content,
+              identity,
+            ),
           );
           return {
             message: ErrorConstant.TENANT_MEMBER_MESSAGES.REACTIVATE,
@@ -92,7 +98,9 @@ export class TenantMemberService {
           };
         }
         const content = await store.insert(userId, role, venueId);
-        await store.audit(memberActivity('TEAM_MEMBER_ADDED', null, content));
+        await store.audit(
+          memberActivity('TEAM_MEMBER_ADDED', null, content, identity),
+        );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.CREATED,
           content,
@@ -187,17 +195,28 @@ export class TenantMemberService {
           throw new ConflictException(
             ErrorConstant.TENANT_MEMBER_MESSAGES.ALREADY_EXISTS,
           );
+        const identity = await store.memberIdentity(target.userId);
         const content = await store.update(target.id, {
           role: next.role,
           venueId: next.venueId,
         });
         if (target.role !== next.role)
           await store.audit(
-            memberActivity('TEAM_MEMBER_ROLE_CHANGED', target, content),
+            memberActivity(
+              'TEAM_MEMBER_ROLE_CHANGED',
+              target,
+              content,
+              identity,
+            ),
           );
         if (target.venueId !== next.venueId)
           await store.audit(
-            memberActivity('TEAM_MEMBER_SCOPE_CHANGED', target, content),
+            memberActivity(
+              'TEAM_MEMBER_SCOPE_CHANGED',
+              target,
+              content,
+              identity,
+            ),
           );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.UPDATED,
@@ -237,9 +256,10 @@ export class TenantMemberService {
           throw new ConflictException(
             ErrorConstant.TENANT_MEMBER_MESSAGES.LAST_OWNER,
           );
+        const identity = await store.memberIdentity(target.userId);
         const content = await store.softDelete(target.id);
         await store.audit(
-          memberActivity('TEAM_MEMBER_REMOVED', target, content),
+          memberActivity('TEAM_MEMBER_REMOVED', target, content, identity),
         );
         return {
           message: ErrorConstant.TENANT_MEMBER_MESSAGES.DELETED,

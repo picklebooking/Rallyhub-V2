@@ -1,3 +1,4 @@
+import type { MemberIdentity } from './member-activity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import type {
   ActivityActor,
@@ -15,6 +16,7 @@ import type { ITenantGeneric } from '../interface/ITenantMember.interface';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface LockedMembershipStore {
+  memberIdentity(userId: string): Promise<MemberIdentity>;
   audit(entry: ActivityEntryInput): Promise<void>;
   isActiveOwner(userId: string): Promise<boolean>;
   hasAnyMember(): Promise<boolean>;
@@ -110,7 +112,7 @@ export class TenantMemberRepository {
         };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error: unknown) {
-      if (auditFailed) throw error;
+      if (auditFailed && !isRetryableTransactionError(error)) throw error;
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -126,6 +128,11 @@ export class TenantMemberRepository {
     tenantId: string,
   ): Omit<LockedMembershipStore, 'audit'> {
     return {
+      memberIdentity: (userId) =>
+        tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { name: true, email: true },
+        }),
       isActiveOwner: async (userId) =>
         (await tx.tenantMember.findFirst({
           where: {

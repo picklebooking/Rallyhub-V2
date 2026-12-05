@@ -64,18 +64,26 @@ export class VenueTeamService {
           throw new ConflictException(MESSAGES.ALREADY_EXISTS);
         }
         const sameScope = await store.findSameScope(userId, venue.id);
+        const identity = await store.memberIdentity(userId);
         if (sameScope) {
           const content = await store.reactivate(
             sameScope.id,
             TenantRole.STAFF,
           );
           await store.audit(
-            memberActivity('TEAM_MEMBER_REACTIVATED', sameScope, content),
+            memberActivity(
+              'TEAM_MEMBER_REACTIVATED',
+              sameScope,
+              content,
+              identity,
+            ),
           );
           return content.id;
         }
         const content = await store.insert(userId, TenantRole.STAFF, venue.id);
-        await store.audit(memberActivity('TEAM_MEMBER_ADDED', null, content));
+        await store.audit(
+          memberActivity('TEAM_MEMBER_ADDED', null, content, identity),
+        );
         return content.id;
       },
     );
@@ -114,8 +122,11 @@ export class VenueTeamService {
       if (member.venueId !== venue.id) {
         throw new NotFoundException(MESSAGES.NOT_FOUND);
       }
+      const identity = await store.memberIdentity(member.userId);
       const after = await store.softDelete(member.id);
-      await store.audit(memberActivity('TEAM_MEMBER_REMOVED', member, after));
+      await store.audit(
+        memberActivity('TEAM_MEMBER_REMOVED', member, after, identity),
+      );
     });
   }
 

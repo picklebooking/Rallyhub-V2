@@ -150,6 +150,8 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
     ).toMatchObject([
       {
         action: 'TEAM_MEMBER_ADDED',
+        entityLabel: 'Team Player',
+        after: { memberName: 'Team Player', memberEmail: player.email },
         venueId,
         actorId: owner.userId,
         actorRole: 'OWNER',

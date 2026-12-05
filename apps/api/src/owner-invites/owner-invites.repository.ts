@@ -6,7 +6,10 @@ import type {
 import type { OwnerInvite } from '../generated/prisma/client';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
-import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
+import {
+  INTERACTIVE_TX_OPTIONS,
+  isRetryableTransactionError,
+} from '../prisma/interactive-transaction';
 import { weeklyWindowsToRows } from '../court-book/booking-rules';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -69,7 +72,8 @@ export type RedeemOwnerInviteOutcome =
         venue: { id: string; slug: string; name: string };
       };
     }
-  | { kind: 'NOT_CLAIMED' };
+  | { kind: 'NOT_CLAIMED' }
+  | { kind: 'BUSY' };
 
 @Injectable()
 export class OwnerInvitesRepository {
@@ -242,6 +246,7 @@ export class OwnerInvitesRepository {
         return { kind: 'REDEEMED', response: { tenantId: tenant.id, venue } };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error) {
+      if (isRetryableTransactionError(error)) return { kind: 'BUSY' };
       if (auditFailed)
         throw new Error('Owner invite audit failed', { cause: error });
       throw error;

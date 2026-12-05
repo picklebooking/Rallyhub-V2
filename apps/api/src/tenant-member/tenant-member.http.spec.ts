@@ -761,6 +761,8 @@ describeIfDb('Tenant membership HTTP integrity', () => {
       expect(entry).toMatchObject({
         actorId: owner.userId,
         actorRole: 'OWNER',
+        entityLabel: 'Harness user',
+        after: { memberName: 'Harness user', memberEmail: target.email },
       });
     expect(entries[1]).toMatchObject({
       venueId: a.id,
@@ -827,6 +829,9 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         actorId: actor.userId,
         actorName: 'Departing owner',
         actorRole: 'OWNER',
+        entityLabel: 'Departing owner',
+        before: { memberName: 'Departing owner', memberEmail: actor.email },
+        after: { memberName: 'Departing owner', memberEmail: actor.email },
       },
     ]);
   });
