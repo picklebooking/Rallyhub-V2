@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { Reveal } from "./reveal"
 import { SectionDecor } from "./section-decor"
 
 function FinalCta() {
@@ -11,7 +12,7 @@ function FinalCta() {
     >
       <div className="relative isolate grid items-center gap-8 overflow-clip rounded-[28px] bg-hero p-8 text-hero-foreground md:rounded-[40px] md:p-[clamp(32px,6vw,80px)] lg:grid-cols-[1.4fr_1fr]">
         <SectionDecor zone="finalCta" />
-        <div className="relative">
+        <Reveal className="relative">
           <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
             Your next game is one tap away.
           </h2>
@@ -19,8 +20,8 @@ function FinalCta() {
             One account for every venue on the network. Players book faster,
             venues stay full.
           </p>
-        </div>
-        <div className="relative flex flex-wrap gap-3">
+        </Reveal>
+        <Reveal className="relative flex flex-wrap gap-3">
           <Link
             className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
             href="/venues"
@@ -37,7 +38,7 @@ function FinalCta() {
           >
             Browse Open Play
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

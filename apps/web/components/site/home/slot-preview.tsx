@@ -14,6 +14,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { Reveal } from "./reveal"
 import { SampleTag } from "./sample-tag"
 import { SectionDecor } from "./section-decor"
 import { SAMPLE_VENUES } from "./sample-venues"
@@ -139,7 +140,7 @@ function SlotPreviewContent() {
     >
       <SectionDecor zone="book" />
       <div className="relative mx-auto max-w-[1280px] px-4 pt-20 md:px-8 md:pt-28">
-        <div className="mb-9 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <h2
             className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
             id="slot-preview-heading"
@@ -153,7 +154,7 @@ function SlotPreviewContent() {
               spare spots fill while you get ready.
             </p>
           </div>
-        </div>
+        </Reveal>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="grid min-w-0 gap-4 rounded-[28px] border border-border bg-card p-4 md:p-7">
             <div

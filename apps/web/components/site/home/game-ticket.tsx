@@ -69,7 +69,7 @@ function GameTicket() {
   return (
     <article
       aria-label="Sample Open Play game"
-      className="self-start rounded-[28px] bg-card p-3.5 text-card-foreground shadow-xl"
+      className="rh-rise self-start rounded-[28px] bg-card p-3.5 text-card-foreground shadow-xl [--rise-delay:210ms]"
     >
       <div className="aspect-[44/20] overflow-hidden rounded-[18px] bg-primary">
         <CourtFromAbove />

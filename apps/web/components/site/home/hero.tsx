@@ -68,18 +68,18 @@ function HeroContent() {
       <div className="relative mx-auto grid max-w-[1280px] gap-7 px-4 pt-7 pb-10 md:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:gap-14 lg:pt-16 lg:pb-20">
         <div className="min-w-0">
           <h1
-            className="font-heading text-[clamp(40px,10.5vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
+            className="rh-rise font-heading text-[clamp(40px,10.5vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
             id="home-hero-title"
           >
             Book the court. Fill the game.
           </h1>
-          <p className="mt-3.5 max-w-[46ch] text-base text-hero-muted md:text-[17px]">
+          <p className="rh-rise mt-3.5 max-w-[46ch] text-base text-hero-muted [--rise-delay:70ms] md:text-[17px]">
             One account for every venue on RallyHub. Reserve a slot, open the
             spare spots, and players join before you arrive.
           </p>
 
           <form
-            className="mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-lg lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+            className="rh-rise mt-6 grid gap-2 rounded-3xl bg-card p-2 text-card-foreground shadow-lg [--rise-delay:140ms] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
             id="hero-search"
             onSubmit={onSubmit}
             role="search"
@@ -131,7 +131,7 @@ function HeroContent() {
               Find courts
             </Button>
           </form>
-          <p className="mt-3 text-sm text-hero-muted">
+          <p className="rh-rise mt-3 text-sm text-hero-muted [--rise-delay:140ms]">
             Day chips are a preview. They don&apos;t filter results yet.
           </p>
 

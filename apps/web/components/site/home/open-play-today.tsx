@@ -13,6 +13,7 @@ import { startsWithinWeek } from "@/lib/open-play/home-query"
 import { SAMPLE_VENUES } from "./sample-venues"
 import { SampleTag } from "./sample-tag"
 import { SectionDecor } from "./section-decor"
+import { Reveal } from "./reveal"
 import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
 const MAX_DOTS = 8
@@ -250,7 +251,7 @@ function OpenPlayToday() {
     >
       <SectionDecor zone="games" />
       <div className="relative mx-auto max-w-[1280px] px-4 md:px-8">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h2
               className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
@@ -272,34 +273,36 @@ function OpenPlayToday() {
               onScroll={scrollRail}
             />
           </div>
-        </div>
-        {isPending ? (
-          <RailSkeleton />
-        ) : (
-          <div
-            aria-label="Open Play games"
-            className={RAIL_CLASS}
-            onKeyDown={onKeyDown}
-            onScroll={update}
-            ref={railRef}
-            role="region"
-            tabIndex={0}
+        </Reveal>
+        <Reveal variant="fade">
+          {isPending ? (
+            <RailSkeleton />
+          ) : (
+            <div
+              aria-label="Open Play games"
+              className={RAIL_CLASS}
+              onKeyDown={onKeyDown}
+              onScroll={update}
+              ref={railRef}
+              role="region"
+              tabIndex={0}
+            >
+              {games.map((game) => (
+                <GameCard game={game} key={game.key} />
+              ))}
+            </div>
+          )}
+          <Button
+            asChild
+            className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
+            variant="outline"
           >
-            {games.map((game) => (
-              <GameCard game={game} key={game.key} />
-            ))}
-          </div>
-        )}
-        <Button
-          asChild
-          className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
-          variant="outline"
-        >
-          <Link href="/open-play">
-            Browse all games
-            <ArrowRightIcon aria-hidden="true" className="size-4" />
-          </Link>
-        </Button>
+            <Link href="/open-play">
+              Browse all games
+              <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
+        </Reveal>
       </div>
     </section>
   )

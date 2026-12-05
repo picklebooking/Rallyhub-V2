@@ -14,6 +14,7 @@ import { useHomeFilters } from "./home-filter-context"
 import { SampleTag } from "./sample-tag"
 import { SectionDecor } from "./section-decor"
 import { formatHour, type SampleVenue } from "./sample-venues"
+import { Reveal } from "./reveal"
 import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
 const TONE_FILL = {
@@ -117,7 +118,7 @@ function VenuesRail() {
     >
       <SectionDecor zone="venues" />
       <div className="relative mx-auto max-w-[1280px] px-4 pt-14 md:px-8 md:pt-24">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h2
               className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
@@ -141,74 +142,79 @@ function VenuesRail() {
               />
             ) : null}
           </div>
-        </div>
-        {venues.isError ? (
-          <div className="grid justify-items-start gap-3" role="alert">
-            <p className="text-base">Couldn&apos;t load venues.</p>
-            <Button
-              className="min-h-11"
-              onClick={() => venues.refetch()}
-              variant="outline"
+        </Reveal>
+        <Reveal variant="fade">
+          {venues.isError ? (
+            <div className="grid justify-items-start gap-3" role="alert">
+              <p className="text-base">Couldn&apos;t load venues.</p>
+              <Button
+                className="min-h-11"
+                onClick={() => venues.refetch()}
+                variant="outline"
+              >
+                Try again
+              </Button>
+            </div>
+          ) : showSkeleton ? (
+            <VenueGridSkeleton count={3} />
+          ) : useReal ? (
+            <div
+              aria-label="Venues"
+              className={RAIL_CLASS}
+              onKeyDown={onKeyDown}
+              onScroll={update}
+              ref={railRef}
+              role="region"
+              tabIndex={0}
             >
-              Try again
-            </Button>
-          </div>
-        ) : showSkeleton ? (
-          <VenueGridSkeleton count={3} />
-        ) : useReal ? (
-          <div
-            aria-label="Venues"
-            className={RAIL_CLASS}
-            onKeyDown={onKeyDown}
-            onScroll={update}
-            ref={railRef}
-            role="region"
-            tabIndex={0}
-          >
-            {real.slice(0, 6).map((venue) => (
-              <VenueGridCard key={venue.id} venue={venue} />
-            ))}
-          </div>
-        ) : matchingVenues.length === 0 ? (
-          <div className="grid justify-items-start gap-3 rounded-[20px] border border-border bg-card p-6">
-            <p className="text-base">
-              No sample venues match these filters
-              {activeFilters.length > 0 ? `: ${activeFilters.join(", ")}` : ""}.
-            </p>
-            <Button
-              className="min-h-11 rounded-full px-6"
-              onClick={clearFilters}
-              type="button"
-              variant="outline"
+              {real.slice(0, 6).map((venue) => (
+                <VenueGridCard key={venue.id} venue={venue} />
+              ))}
+            </div>
+          ) : matchingVenues.length === 0 ? (
+            <div className="grid justify-items-start gap-3 rounded-[20px] border border-border bg-card p-6">
+              <p className="text-base">
+                No sample venues match these filters
+                {activeFilters.length > 0
+                  ? `: ${activeFilters.join(", ")}`
+                  : ""}
+                .
+              </p>
+              <Button
+                className="min-h-11 rounded-full px-6"
+                onClick={clearFilters}
+                type="button"
+                variant="outline"
+              >
+                Clear filters
+              </Button>
+            </div>
+          ) : (
+            <div
+              aria-label="Sample venues"
+              className={RAIL_CLASS}
+              onKeyDown={onKeyDown}
+              onScroll={update}
+              ref={railRef}
+              role="region"
+              tabIndex={0}
             >
-              Clear filters
-            </Button>
-          </div>
-        ) : (
-          <div
-            aria-label="Sample venues"
-            className={RAIL_CLASS}
-            onKeyDown={onKeyDown}
-            onScroll={update}
-            ref={railRef}
-            role="region"
-            tabIndex={0}
+              {matchingVenues.map((venue) => (
+                <SampleVenueCard key={venue.name} venue={venue} />
+              ))}
+            </div>
+          )}
+          <Button
+            asChild
+            className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
+            variant="outline"
           >
-            {matchingVenues.map((venue) => (
-              <SampleVenueCard key={venue.name} venue={venue} />
-            ))}
-          </div>
-        )}
-        <Button
-          asChild
-          className="mt-3 min-h-11 rounded-full px-6 text-[15px]"
-          variant="outline"
-        >
-          <Link href="/venues">
-            See all courts
-            <ArrowRightIcon aria-hidden="true" className="size-4" />
-          </Link>
-        </Button>
+            <Link href="/venues">
+              See all courts
+              <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
+        </Reveal>
       </div>
     </section>
   )
