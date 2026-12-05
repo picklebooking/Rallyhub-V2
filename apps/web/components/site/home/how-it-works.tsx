@@ -52,7 +52,7 @@ function HowItWorks() {
             return (
               <Reveal
                 as="li"
-                className="relative grid grid-cols-[auto_1fr] gap-x-5 pb-10 last:pb-0 md:block md:pb-0"
+                className="relative grid grid-cols-[auto_1fr] gap-x-5 pb-10 last:pb-0 md:flex md:flex-col md:pb-0"
                 key={step.title}
               >
                 {/* connector: vertical on phones, horizontal from md; draws in after its step */}
@@ -65,14 +65,14 @@ function HowItWorks() {
                 <span className="relative z-10 grid size-12 place-items-center rounded-full bg-ball text-ball-foreground">
                   <Icon aria-hidden className="size-5" />
                 </span>
-                <div className="md:mt-5">
+                <div className="md:mt-5 md:flex md:flex-1 md:flex-col">
                   <h3 className="flex min-h-12 items-center font-heading text-2xl font-bold md:min-h-0">
                     {step.title}
                   </h3>
                   <p className="mt-1 max-w-[40ch] text-base text-muted-foreground">
                     {step.body}
                   </p>
-                  <ul className="mt-4 flex flex-wrap gap-2">
+                  <ul className="mt-4 flex flex-wrap gap-2 md:mt-auto md:pt-4">
                     {step.chips.map((chip) => (
                       <li
                         className="rounded-full bg-blue-soft px-3 py-1.5 text-sm font-medium text-blue-soft-foreground"
