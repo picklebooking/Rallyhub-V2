@@ -1,3 +1,4 @@
+import type { ReservationResponse } from '@workspace/shared';
 import { jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
 import type { Server } from 'node:http';
@@ -58,7 +59,7 @@ describeIfDb('Manual reservations HTTP', () => {
       total: '800.00',
     });
     const row = await fixtures.db.reservation.findUniqueOrThrow({
-      where: { reference: result.body.reference as string },
+      where: { reference: (result.body as ReservationResponse).reference },
       include: { bookings: true, schedules: true },
     });
     expect(row).toMatchObject({
@@ -89,7 +90,7 @@ describeIfDb('Manual reservations HTTP', () => {
     }).expect(201);
     expect(
       await fixtures.db.courtBooking.findFirst({
-        where: { reservationId: result.body.id as string },
+        where: { reservationId: (result.body as ReservationResponse).id },
       }),
     ).toMatchObject({ isPaid: true });
   });
@@ -143,9 +144,9 @@ describeIfDb('Manual reservations HTTP', () => {
         updatedById: manager.userId,
       },
     });
-    expect((await post(venueId, data).expect(409)).body.code).toBe(
-      'SLOT_TAKEN',
-    );
+    expect((await post(venueId, data).expect(409)).body).toMatchObject({
+      code: 'SLOT_TAKEN',
+    });
     expect(await fixtures.db.reservation.count({ where: { venueId } })).toBe(0);
   });
   it('rejects an inactive court', async () => {
@@ -180,8 +181,8 @@ describeIfDb('Manual reservations HTTP', () => {
             start: start(),
             durationHours,
           }).expect(400)
-        ).body.code,
-      ).toBe('RULE_VIOLATION');
+        ).body,
+      ).toMatchObject({ code: 'RULE_VIOLATION' });
     },
   );
   it('ignores max advance and does not require QR, but requires hourly rate', async () => {
@@ -198,8 +199,8 @@ describeIfDb('Manual reservations HTTP', () => {
       where: { id: venueId },
       data: { hourlyRate: null },
     });
-    expect((await post(venueId, body(courtId)).expect(409)).body.code).toBe(
-      'VENUE_NOT_READY',
+    expect((await post(venueId, body(courtId)).expect(409)).body).toMatchObject(
+      { code: 'VENUE_NOT_READY' },
     );
   });
 });

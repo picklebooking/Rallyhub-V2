@@ -2,7 +2,10 @@ import { jest } from '@jest/globals';
 import { ReservationExportSettings } from './reservation-export-settings';
 import { ReservationsRepository } from './reservations.repository';
 import type { INestApplication } from '@nestjs/common';
-import type { ListVenueReservationsResponse } from '@workspace/shared';
+import type {
+  ListVenueReservationsResponse,
+  VenueScheduleResponse,
+} from '@workspace/shared';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { localParts } from '../court-book/booking-rules';
@@ -260,8 +263,8 @@ describeIfDb(
             staff.cookie,
             `courtId=${foreign.courtId}`,
           ).expect(200)
-        ).body.total,
-      ).toBe(0);
+        ).body,
+      ).toMatchObject({ total: 0 });
       await list(venueId, staff.cookie, 'courtId=bad').expect(400);
     });
     it('completed requires confirmed status and every schedule ended', async () => {
@@ -289,9 +292,8 @@ describeIfDb(
       ).expect(400);
       await list(venueId, staff.cookie, 'completed=maybe').expect(400);
       expect(
-        (await list(venueId, staff.cookie, 'completed=false').expect(200)).body
-          .total,
-      ).toBe(3);
+        (await list(venueId, staff.cookie, 'completed=false').expect(200)).body,
+      ).toMatchObject({ total: 3 });
     });
     it('searches guest name and phone and returns source, guest name and paid state', async () => {
       const { venueId, courtId } = await venueAndCourt();
@@ -325,9 +327,10 @@ describeIfDb(
         )
         .set('Cookie', staff.cookie)
         .expect(200);
-      expect(response.body.days[0].courts[0].blocks[0].playerName).toBe(
-        'Guest Example',
-      );
+      expect(
+        (response.body as VenueScheduleResponse).days[0]?.courts[0]?.blocks[0]
+          ?.playerName,
+      ).toBe('Guest Example');
     });
 
     it('exports current filters, safe cells and a venue-local filename; manager only', async () => {
