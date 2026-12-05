@@ -1,6 +1,7 @@
 import type { ActivityLogFiltersResponse } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
+import { Label } from "@workspace/ui/components/label"
 import {
   Select,
   SelectContent,
@@ -8,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { Switch } from "@workspace/ui/components/switch"
 
 import { DateRangePopover } from "@/components/venue-admin/bookings/date-range-popover"
 import {
@@ -115,6 +117,22 @@ function ActivityFiltersBar({
           </SelectContent>
         </Select>
       ) : null}
+      <div className="flex items-center gap-2">
+        <Switch
+          checked={filters.includeArchived === true}
+          id="activity-include-archived"
+          onCheckedChange={(checked) =>
+            onChange({ includeArchived: checked ? true : undefined })
+          }
+          size="sm"
+        />
+        <Label
+          className="text-[13px] font-normal text-muted-foreground"
+          htmlFor="activity-include-archived"
+        >
+          Include archived
+        </Label>
+      </div>
       {optionsFailed ? (
         <span
           className="flex items-center gap-2 text-[13px] text-bad"
