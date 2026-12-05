@@ -5,10 +5,11 @@ import {
   INTERACTIVE_TX_OPTIONS,
   isRetryableTransactionError,
 } from '../prisma/interactive-transaction';
-import { lockAndReserveCourts } from './reserve-in-tx';
+import { lockAndReserveCourts, lockAndReserveManual } from './reserve-in-tx';
 import {
   ReservationRejected,
   type CreateReservationArgs,
+  type CreateManualArgs,
   type CreateReservationOutcome,
 } from './reservation-types';
 import { blockingScheduleWhere } from '../court-book/court-book.repository';
@@ -102,6 +103,27 @@ export class ReservationsRepository {
     try {
       const reservationId = await this.prisma.db.$transaction(
         (tx) => lockAndReserveCourts(tx, args),
+        INTERACTIVE_TX_OPTIONS,
+      );
+      return { kind: 'CREATED', reservationId };
+    } catch (error: unknown) {
+      if (error instanceof ReservationRejected) return error.outcome;
+      if (
+        isRetryableTransactionError(error) ||
+        (error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002')
+      )
+        return { kind: 'BUSY' };
+      throw error;
+    }
+  }
+
+  async createManual(
+    args: CreateManualArgs,
+  ): Promise<CreateReservationOutcome> {
+    try {
+      const reservationId = await this.prisma.db.$transaction(
+        (tx) => lockAndReserveManual(tx, args),
         INTERACTIVE_TX_OPTIONS,
       );
       return { kind: 'CREATED', reservationId };

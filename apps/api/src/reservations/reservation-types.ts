@@ -30,3 +30,16 @@ export class ReservationRejected extends Error {
     super(outcome.kind);
   }
 }
+
+export type CreateManualArgs = {
+  venueId: string;
+  courtId: string;
+  start: string;
+  durationHours: number;
+  guestName: string;
+  guestPhone: string | null;
+  paidAtCounter: boolean;
+  actorId: string;
+  reference: string;
+  now: Date;
+};

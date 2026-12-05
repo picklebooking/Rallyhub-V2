@@ -5,6 +5,7 @@ import {
   evaluateBookingRules,
   isValidTimeZone,
   localParts,
+  type BookingRules,
 } from '../court-book/booking-rules';
 import { occupiedOverlapWhere } from '../court-book/court-book.repository';
 import { priceBooking } from '../court-book/pricing';
@@ -14,6 +15,7 @@ import {
   RESERVATION_HOLD_MINUTES,
   MAX_ACTIVE_HOLDS_PER_USER,
   type CreateReservationArgs,
+  type CreateManualArgs,
 } from './reservation-types';
 
 /** All occupancy writers take these row locks in the same global order. */
@@ -93,57 +95,15 @@ export async function lockAndReserveCourts(
   const prices: string[] = [];
   for (const item of items) {
     const start = new Date(item.start);
-    const end = new Date(+start + item.durationHours * 3_600_000);
-    const code = evaluateBookingRules({
-      start,
-      durationHours: item.durationHours,
-      now,
-      timeZone: venue.timezone,
-      rules,
-    });
-    if (code)
-      throw new ReservationRejected({
-        kind: 'RULE_VIOLATION',
-        code,
-        courtId: item.courtId,
-      });
-    if (
-      await tx.courtSchedule.count({
-        where: occupiedOverlapWhere(item.courtId, start, end, now),
-      })
-    )
-      throw new ReservationRejected({
-        kind: 'SLOT_TAKEN',
-        courtId: item.courtId,
-        start: item.start,
-      });
-    if (
-      await tx.venueClosure.count({
-        where: {
-          venueId,
-          removedAt: null,
-          startsAt: { lt: end },
-          endsAt: { gt: start },
-          OR: [
-            { scope: 'VENUE' },
-            { scope: 'COURTS', courtIds: { has: item.courtId } },
-          ],
-        },
-      })
-    )
-      throw new ReservationRejected({
-        kind: 'SLOT_TAKEN',
-        courtId: item.courtId,
-        start: item.start,
-      });
-    const local = localParts(start, venue.timezone);
     prices.push(
-      priceBooking({
-        startMinuteOfDay: local.hour * 60 + local.minute,
+      await checkSlotAndPrice(tx, {
+        venue,
+        courtId: item.courtId,
+        start,
         durationHours: item.durationHours,
-        hourlyRate: venue.hourlyRate.toFixed(2),
-        eveningRate: venue.eveningRate?.toFixed(2) ?? null,
-        eveningStartsAtMinute: venue.eveningStartsAtMinute,
+        now,
+        rules,
+        startInput: item.start,
       }),
     );
   }
@@ -197,5 +157,167 @@ export async function lockAndReserveCourts(
       },
     });
   }
+  return reservation.id;
+}
+
+type VenueForPricing = Prisma.VenueGetPayload<{
+  include: { bookingSettings: { include: { openingHours: true } } };
+}>;
+
+async function checkSlotAndPrice(
+  tx: Prisma.TransactionClient,
+  args: {
+    venue: VenueForPricing;
+    courtId: string;
+    start: Date;
+    durationHours: number;
+    now: Date;
+    rules: BookingRules;
+    skipLeadRules?: boolean;
+    startInput?: string;
+  },
+): Promise<string> {
+  const { venue, courtId, start, durationHours, now, rules, skipLeadRules } =
+    args;
+  const end = new Date(+start + durationHours * 3_600_000);
+  const code = evaluateBookingRules(
+    {
+      start,
+      durationHours: durationHours,
+      now,
+      timeZone: venue.timezone,
+      rules,
+    },
+    { skipLeadRules },
+  );
+  if (code)
+    throw new ReservationRejected({
+      kind: 'RULE_VIOLATION',
+      code,
+      courtId: courtId,
+    });
+  if (
+    await tx.courtSchedule.count({
+      where: occupiedOverlapWhere(courtId, start, end, now),
+    })
+  )
+    throw new ReservationRejected({
+      kind: 'SLOT_TAKEN',
+      courtId: courtId,
+      start: args.startInput ?? start.toISOString(),
+    });
+  if (
+    await tx.venueClosure.count({
+      where: {
+        venueId: venue.id,
+        removedAt: null,
+        startsAt: { lt: end },
+        endsAt: { gt: start },
+        OR: [
+          { scope: 'VENUE' },
+          { scope: 'COURTS', courtIds: { has: courtId } },
+        ],
+      },
+    })
+  )
+    throw new ReservationRejected({
+      kind: 'SLOT_TAKEN',
+      courtId: courtId,
+      start: args.startInput ?? start.toISOString(),
+    });
+  const local = localParts(start, venue.timezone);
+  return priceBooking({
+    startMinuteOfDay: local.hour * 60 + local.minute,
+    durationHours: durationHours,
+    hourlyRate: venue.hourlyRate!.toFixed(2),
+    eveningRate: venue.eveningRate?.toFixed(2) ?? null,
+    eveningStartsAtMinute: venue.eveningStartsAtMinute,
+  });
+}
+
+export async function lockAndReserveManual(
+  tx: Prisma.TransactionClient,
+  args: CreateManualArgs,
+): Promise<string> {
+  await lockCourts(tx, {
+    venueId: args.venueId,
+    courtIds: [args.courtId],
+    now: args.now,
+  });
+  const now = new Date();
+  const court = await tx.court.findFirst({
+    where: { id: args.courtId, venueId: args.venueId, ...bookableCourtWhere() },
+    select: { id: true },
+  });
+  if (!court)
+    throw new ReservationRejected({
+      kind: 'COURT_NOT_BOOKABLE',
+      courtId: args.courtId,
+    });
+  const venue = await tx.venue.findUniqueOrThrow({
+    where: { id: args.venueId },
+    include: { bookingSettings: { include: { openingHours: true } } },
+  });
+  if (!isValidTimeZone(venue.timezone))
+    throw new ReservationRejected({
+      kind: 'COURT_NOT_BOOKABLE',
+      courtId: args.courtId,
+    });
+  if (venue.hourlyRate === null)
+    throw new ReservationRejected({ kind: 'VENUE_NOT_READY' });
+  const start = new Date(args.start);
+  const total = await checkSlotAndPrice(tx, {
+    venue,
+    courtId: args.courtId,
+    start,
+    durationHours: args.durationHours,
+    now,
+    rules: bookingRulesFromRecord(venue.bookingSettings),
+    skipLeadRules: true,
+    startInput: args.start,
+  });
+  const reservation = await tx.reservation.create({
+    data: {
+      reference: args.reference,
+      venueId: args.venueId,
+      userId: null,
+      source: 'MANUAL',
+      guestName: args.guestName,
+      guestPhone: args.guestPhone,
+      status: 'CONFIRMED',
+      confirmedAt: now,
+      resolvedById: args.actorId,
+      holdExpiresAt: null,
+      total,
+    },
+    select: { id: true },
+  });
+  const common = {
+    reservationId: reservation.id,
+    venueId: args.venueId,
+    courtId: args.courtId,
+    userId: null,
+    userEmail: null,
+    referenceId: `${args.reference}-1`,
+    isActive: true,
+  };
+  await tx.courtSchedule.create({
+    data: {
+      ...common,
+      bookedDate: start,
+      dateTimeVacant: new Date(+start + args.durationHours * 3600000),
+      hoursBooked: args.durationHours,
+      isVacant: false,
+    },
+  });
+  await tx.courtBooking.create({
+    data: {
+      ...common,
+      bookDate: start,
+      isOpenPlay: false,
+      totalPrice: total,
+      isPaid: args.paidAtCounter,
+    },
+  });
   return reservation.id;
 }
