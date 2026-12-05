@@ -439,7 +439,7 @@ body:has(.site-theme) {
    (never in server HTML) and flips it to "shown" on scroll. Reduced motion skips all of it. */
 @keyframes rh-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: no-preference) {
-  .rh-rise { animation: rh-rise 600ms cubic-bezier(.16, 1, .3, 1) var(--rise-delay, 0ms) both }
+  .rh-rise { animation: rh-rise 600ms cubic-bezier(.16, 1, .3, 1) var(--rise-delay, 0ms) backwards }
 }
 .rh-connector { transform-origin: top }
 @media (min-width: 48rem) { .rh-connector { transform-origin: left } }

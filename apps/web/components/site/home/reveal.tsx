@@ -31,21 +31,33 @@ function byDocumentOrder(a: HTMLElement, b: HTMLElement): number {
 }
 
 function show(elements: HTMLElement[]) {
-  elements.sort(byDocumentOrder).forEach((el, i) => {
+  // Only elements in view take part in the stagger; ones already above it show at once.
+  let step = 0
+  elements.sort(byDocumentOrder).forEach((el) => {
     pending.delete(el)
     observer?.unobserve(el)
-    el.style.setProperty(
-      "--reveal-delay",
-      `${Math.min(i * STAGGER_MS, STAGGER_CAP_MS)}ms`
-    )
+    const delay =
+      el.getBoundingClientRect().top < 0
+        ? 0
+        : Math.min(step++ * STAGGER_MS, STAGGER_CAP_MS)
+    el.style.setProperty("--reveal-delay", `${delay}ms`)
     el.dataset.reveal = "shown"
   })
   if (pending.size === 0) stop()
 }
 
+/** At the end of the page the shrunk root margin may never reach the last blocks. */
+function atPageEnd(): boolean {
+  return (
+    window.scrollY + window.innerHeight >=
+    document.documentElement.scrollHeight - 2
+  )
+}
+
 /** Reveal everything whose top is above `limit` (px from the viewport top). */
 function sweep(limit: number) {
-  show([...pending].filter((el) => el.getBoundingClientRect().top < limit))
+  const bottom = atPageEnd() ? window.innerHeight : limit
+  show([...pending].filter((el) => el.getBoundingClientRect().top < bottom))
 }
 
 /** Fast scrolls can skip past an element without it ever intersecting. */
@@ -79,7 +91,8 @@ function start(): IntersectionObserver {
           .filter((entry) => entry.isIntersecting)
           .map((entry) => entry.target as HTMLElement)
       ),
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.15 }
+    // threshold 0 so elements taller than the viewport still trigger.
+    { rootMargin: "0px 0px -8% 0px", threshold: 0 }
   )
   window.addEventListener("scroll", onScroll, { passive: true })
   window.addEventListener("hashchange", onJump)
