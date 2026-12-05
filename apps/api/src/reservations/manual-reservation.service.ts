@@ -2,8 +2,6 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  HttpException,
-  HttpStatus,
   NotFoundException,
 } from '@nestjs/common';
 import type {
@@ -45,15 +43,13 @@ export class ManualReservationService {
         const record = await this.repository.findById(outcome.reservationId);
         return toReservationResponse(record);
       }
-      case 'TOO_MANY_HOLDS':
-        throw new HttpException(
-          {
-            statusCode: 429,
-            code: 'TOO_MANY_HOLDS',
-            message: ErrorConstant.RESERVATION_MESSAGES.TOO_MANY_HOLDS,
-          } satisfies ReservationErrorBody,
-          HttpStatus.TOO_MANY_REQUESTS,
-        );
+      case 'VENUE_NOT_READY':
+        // Manual bookings need a price, not the player payment QR.
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'VENUE_NOT_READY',
+          message: 'Set an hourly rate before adding bookings.',
+        } satisfies ReservationErrorBody);
       case 'RULE_VIOLATION':
         throw new BadRequestException({
           statusCode: 400,

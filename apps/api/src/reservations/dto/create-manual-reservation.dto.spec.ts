@@ -17,6 +17,17 @@ describe('CreateManualReservationDto', () => {
     expect(dto.guestName).toBe('Guest');
     expect(dto.guestPhone).toBe('123');
   });
+  it.each(['', '   '])(
+    'treats a blank phone (%j) as not given',
+    (guestPhone) => {
+      const dto = plainToInstance(CreateManualReservationDto, {
+        ...body,
+        guestPhone,
+      });
+      expect(validateSync(dto)).toHaveLength(0);
+      expect(dto.guestPhone).toBeUndefined();
+    },
+  );
   it.each([
     { guestName: '' },
     { guestName: '   ' },
