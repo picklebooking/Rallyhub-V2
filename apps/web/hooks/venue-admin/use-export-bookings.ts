@@ -6,18 +6,7 @@ import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { exportVenueReservations } from "@/lib/api/venue-admin"
-
-/** Saves the blob through a temporary link, then frees the object URL. */
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
-}
+import { saveBlob } from "@/lib/download-blob"
 
 /** Downloads every booking that matches the current filters as a CSV. */
 function useExportBookings(venueId: string | undefined) {
