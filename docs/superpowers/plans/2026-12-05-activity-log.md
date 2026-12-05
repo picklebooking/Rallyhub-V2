@@ -92,7 +92,7 @@ Task 1–3 are sequential foundation (one lane). After Task 3: Lane A = Tasks 4,
   - `type ActivityActor = { userId: string | null; name: string; email: string | null; role: ActivityActorRole }`
   - `type ActivityEntryInput = { tenantId: string | null; venueId?: string | null; action: ActivityAction; entityType: string; entityId?: string | null; entityLabel?: string | null; summary: string; before?: Record<string, unknown> | null; after?: Record<string, unknown> | null; metadata?: Record<string, unknown> | null }`
   - `type AuditBuilder<S> = (state: S) => ActivityEntryInput` (callback a transactional repository invokes with its locked/updated rows)
-  - `ActivityLogService.resolveActor(userId: string, tenantId: string | null, venueId?: string | null): Promise<ActivityActor>`: reads the user row and membership; role precedence PLATFORM_ADMIN, then tenant-wide OWNER, then STAFF; not run inside a transaction.
+  - `ActivityLogService.resolveActor(userId: string, tenantId: string | null): Promise<ActivityActor>`: reads the user row and membership; role precedence PLATFORM_ADMIN, then tenant-wide OWNER, then STAFF; not run inside a transaction.
   - `ActivityLogService.systemActor(): ActivityActor` (`SYSTEM`, name `System`)
   - `ActivityLogService.record(tx: Prisma.TransactionClient, actor: ActivityActor, entry: ActivityEntryInput): Promise<void>`: applies `truncateText` to `summary`/`entityLabel`, inserts one row.
   - `ActivityLogModule` exports `ActivityLogService`; imported by feature modules that audit.
