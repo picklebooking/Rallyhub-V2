@@ -56,16 +56,13 @@ function OpenPlayList({
 
   function actionFor(listing: OpenPlayListing) {
     if (listingState(listing) === "full") {
-      // On the venue's own page a link back to it is pointless: show the state only.
+      // On the venue's own page a link back to it is pointless, and the
+      // status already says "Full", so there is no action.
       return linkFullGames ? (
         <Button asChild className={TICKET_ACTION_CLASS} variant="outline">
           <Link href={`/venues/${listing.venue.slug}`}>View venue</Link>
         </Button>
-      ) : (
-        <Button className={TICKET_ACTION_CLASS} disabled variant="outline">
-          Full
-        </Button>
-      )
+      ) : null
     }
     if (!session) {
       return (

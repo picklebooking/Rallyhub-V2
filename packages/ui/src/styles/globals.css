@@ -504,6 +504,8 @@ body:has(.site-theme) {
   background: var(--surface-soft);
   box-shadow: none;
   color: var(--muted-foreground);
+  /* Stronger edge: surface-soft equals the muted rail ground in light mode. */
+  --ticket-border: var(--input);
 }
 .rh-ticket[data-state="own"] {
   --stub-bg: var(--hero);
@@ -546,14 +548,20 @@ body:has(.site-theme) {
   .rh-ticket:not([data-state="full"]):focus-visible,
   .rh-ticket:not([data-state="full"]):has(:focus-visible) { box-shadow: var(--card-shadow-hover) }
 }
-.rh-ticket:focus-visible,
-.rh-ticket:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px }
+/* Only a card that is itself the link draws the ring; a card holding controls
+   leaves the ring to the focused control so it is never ambiguous. */
+.rh-ticket:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .rh-ticket { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1) }
   .rh-ticket:hover,
   .rh-ticket:focus-visible,
   .rh-ticket:has(:focus-visible) { transform: translateY(-4px) }
   .rh-ticket:active { transform: translateY(-1px) }
+  /* Full games stay put: no lift. */
+  .rh-ticket[data-state="full"]:hover,
+  .rh-ticket[data-state="full"]:focus-visible,
+  .rh-ticket[data-state="full"]:has(:focus-visible),
+  .rh-ticket[data-state="full"]:active { transform: none }
 }
 
 /* Seat balls: lime pickleballs for taken seats, dashed rings for open ones. */

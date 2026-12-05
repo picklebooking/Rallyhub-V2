@@ -29,6 +29,11 @@ type TicketCardProps = {
  * an inline style. Note `--muted` and `--surface-soft` are the same in light
  * mode but differ in dark mode, so pick the token the parent really uses.
  *
+ * The `.rh-ticket` rules in globals.css are unlayered, so they beat Tailwind
+ * utilities: background, border, radius, shadow, display/flex and transform
+ * classes passed in `className` have no effect. Use it for spacing, sizing,
+ * scroll margin or custom properties only.
+ *
  * @example
  * <TicketCard state="open" stub={<TicketWhen time="7:00 PM" day="Today" />}>
  *   ...venue, seats, action

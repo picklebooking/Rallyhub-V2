@@ -75,8 +75,8 @@ test("groupGamesByDay groups by venue-local day in day order", () => {
   assert.deepEqual(
     days.map((d) => [d.key, d.label, d.date]),
     [
-      ["2026-12-05", "Today", "Sat, Dec 5"],
-      ["2026-12-06", "Tomorrow", "Sun, Dec 6"],
+      ["2026-12-05", "Today", "Sat · Dec 5"],
+      ["2026-12-06", "Tomorrow", "Sun · Dec 6"],
       ["2026-12-12", "Sat · Dec 12", ""],
     ]
   )

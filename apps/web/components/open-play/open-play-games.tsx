@@ -65,14 +65,18 @@ function OpenPlayGames({
   if (!groupByDay) {
     const { open, full } = orderGames(games)
     return (
-      <GameGrid
-        actionFor={actionFor}
-        dayFor={(listing) =>
-          getDayLabel(listing.startsAt, listing.venue.timezone, now)
-        }
-        games={[...open, ...full]}
-        onVenueClick={onVenueClick}
-      />
+      <div>
+        {/* Keeps the outline h1 -> h2 -> h3 (card venues) with no day headers. */}
+        <h2 className="sr-only">Games</h2>
+        <GameGrid
+          actionFor={actionFor}
+          dayFor={(listing) =>
+            getDayLabel(listing.startsAt, listing.venue.timezone, now)
+          }
+          games={[...open, ...full]}
+          onVenueClick={onVenueClick}
+        />
+      </div>
     )
   }
 

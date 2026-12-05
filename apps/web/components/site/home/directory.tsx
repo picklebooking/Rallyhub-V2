@@ -22,7 +22,7 @@ const BENTO_CLASS = "grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5"
 
 /** Card system for one-link tiles: 24px radius, border to --input and a 4px lift on hover, 3px focus ring. */
 const TILE_CLASS =
-  "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border shadow-(--card-shadow) transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:shadow-(--card-shadow-hover) focus-visible:shadow-(--card-shadow-hover) focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 motion-safe:focus-visible:-translate-y-1 motion-safe:active:-translate-y-px motion-reduce:transition-none"
+  "group relative flex h-full flex-col justify-end overflow-hidden rounded-3xl border shadow-(--card-shadow) transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:shadow-(--card-shadow-hover) focus-visible:shadow-(--card-shadow-hover) focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 [@media(hover:hover)]:motion-safe:focus-visible:-translate-y-1 [@media(hover:hover)]:motion-safe:active:-translate-y-px motion-reduce:transition-none"
 
 /**
  * Grid placement for tile `i` of `n`. Phone: 2 columns, the first tile full

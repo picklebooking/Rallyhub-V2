@@ -73,7 +73,7 @@ function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
       </div>
       <VenueTicketFoot
         action={ready ? "Book now" : "View venue"}
-        label={ready ? undefined : "Not taking bookings"}
+        label={ready ? "Choose a time" : "Not taking bookings"}
         price={
           ready && venue.hourlyRate !== null
             ? formatPrice(venue.hourlyRate)

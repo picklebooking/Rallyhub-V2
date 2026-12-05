@@ -11,9 +11,15 @@ import { formatGameTime } from "@/lib/open-play/game-time"
 import { listingState } from "@/lib/open-play/list-order"
 import type { TicketState } from "@/lib/open-play/ticket-state"
 
+/**
+ * One clear 3px ring on the focused control (replaces the faint button halo);
+ * the ticket itself only lifts. Scroll margin clears the sticky headers.
+ */
+const TICKET_FOCUS_CLASS =
+  "scroll-mt-40 focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+
 /** Classes for the ticket's action button: 44px, full round, pressed scale. */
-const TICKET_ACTION_CLASS =
-  "min-h-11 scroll-mt-32 rounded-full px-5 text-[15px] motion-safe:active:scale-[.97]"
+const TICKET_ACTION_CLASS = `min-h-11 rounded-full px-5 text-[15px] motion-safe:active:scale-[.97] ${TICKET_FOCUS_CLASS}`
 
 type Ground = ComponentProps<typeof TicketCard>["ground"]
 
@@ -70,6 +76,8 @@ type OpenPlayTicketProps = {
   action: ReactNode
   ground?: Ground
   as?: "article" | "li" | "div"
+  /** Venue heading level; 3 under a section heading, 2 when the card stands alone. */
+  headingLevel?: 2 | 3
   className?: string
 }
 
@@ -89,21 +97,23 @@ function OpenPlayTicket({
   action,
   ground,
   as,
+  headingLevel = 3,
   className,
 }: OpenPlayTicketProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3"
   return (
     <TicketCard
       as={as}
       // Keeps a focused card clear of the sticky site and day headers.
-      className={cn("scroll-mt-32", className)}
+      className={cn("scroll-mt-40", className)}
       ground={ground}
       state={state}
       stub={<TicketWhen day={day} time={time} />}
     >
       <div className="min-w-0">
-        <h3 className="text-[19px] leading-tight font-bold tracking-[-0.01em] text-pretty">
+        <Heading className="text-[19px] leading-tight font-bold tracking-[-0.01em] text-pretty">
           {venue}
-        </h3>
+        </Heading>
         <p className="mt-0.5 text-[15px] text-muted-foreground">{meta}</p>
       </div>
       <SeatBalls
@@ -128,6 +138,7 @@ type OpenPlayCardProps = {
   day: string
   ground?: Ground
   as?: "article" | "li" | "div"
+  headingLevel?: 2 | 3
 }
 
 /** Open Play listing rendered as a ticket. The caller supplies the action. */
@@ -138,6 +149,7 @@ function OpenPlayCard({
   day,
   ground,
   as,
+  headingLevel,
 }: OpenPlayCardProps) {
   const viewerZone = useViewerTimeZone()
   const { time, zone } = formatGameTime(
@@ -154,6 +166,7 @@ function OpenPlayCard({
       capacity={listing.capacity}
       day={[day, zone].filter(Boolean).join(" · ")}
       ground={ground}
+      headingLevel={headingLevel}
       meta={[listing.court.name, listing.venue.city].filter(Boolean).join(" · ")}
       state={state}
       taken={state === "full" ? listing.capacity : listing.confirmedSeats}
@@ -162,7 +175,8 @@ function OpenPlayCard({
         onVenueClick ? (
           <Button
             className={cn(
-              "h-auto scroll-mt-32 rounded-sm p-0 text-left text-[length:inherit] leading-[inherit] font-[inherit] whitespace-normal text-inherit shadow-none",
+              TICKET_FOCUS_CLASS,
+              "h-auto rounded-sm p-0 text-left text-[length:inherit] leading-[inherit] font-[inherit] whitespace-normal text-inherit shadow-none",
               "underline-offset-3 hover:text-primary"
             )}
             onClick={() => onVenueClick(listing.venue.id, listing.venue.name)}

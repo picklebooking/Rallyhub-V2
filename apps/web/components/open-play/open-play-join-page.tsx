@@ -9,10 +9,10 @@ import {
   AlertTitle,
 } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { SiteFooter } from "@/components/site/shell/site-footer"
 import { SiteHeader } from "@/components/site/shell/site-header"
+import { OpenPlayCardSkeleton } from "@/components/open-play/open-play-card-skeleton"
 import { OpenPlayBookerControls } from "@/components/open-play/open-play-booker-controls"
 import {
   OpenPlayCard,
@@ -47,7 +47,9 @@ function OpenPlayJoinPage() {
           </div>
 
           {isPending ? (
-            <Skeleton className="h-24 w-full rounded-xl" aria-busy="true" />
+            <div aria-busy="true" aria-label="Loading game" role="status">
+              <OpenPlayCardSkeleton />
+            </div>
           ) : isError ? (
             <Alert>
               <AlertTitle>This game isn&apos;t available</AlertTitle>
@@ -62,6 +64,7 @@ function OpenPlayJoinPage() {
           ) : (
             <>
               <OpenPlayCard
+                headingLevel={2}
                 listing={data.listing}
                 day={getDayLabel(
                   data.listing.startsAt,
@@ -69,20 +72,10 @@ function OpenPlayJoinPage() {
                   now
                 )}
                 action={
-                  data.viewer === null ? (
-                    <Button asChild className={TICKET_ACTION_CLASS}>
-                      <Link href="/sign-in">Sign in to join</Link>
-                    </Button>
-                  ) : data.viewer.isBooker ? null : data.viewer.hasSeat ? (
-                    <Button
-                      className={TICKET_ACTION_CLASS}
-                      variant="outline"
-                      isLoading={leave.isPending}
-                      onClick={() => leave.mutate(data.listing.id)}
-                    >
-                      Leave
-                    </Button>
-                  ) : data.listing.isFull ? (
+                  data.viewer?.isBooker ? null : data.listing.isFull &&
+                    !data.viewer?.hasSeat ? (
+                    // Full games show "View venue" to everyone, signed in or
+                    // not, as on the Open Play list.
                     <Button
                       asChild
                       className={TICKET_ACTION_CLASS}
@@ -91,6 +84,19 @@ function OpenPlayJoinPage() {
                       <Link href={`/venues/${data.listing.venue.slug}`}>
                         View venue
                       </Link>
+                    </Button>
+                  ) : data.viewer === null ? (
+                    <Button asChild className={TICKET_ACTION_CLASS}>
+                      <Link href="/sign-in">Sign in to join</Link>
+                    </Button>
+                  ) : data.viewer.hasSeat ? (
+                    <Button
+                      className={TICKET_ACTION_CLASS}
+                      variant="outline"
+                      isLoading={leave.isPending}
+                      onClick={() => leave.mutate(data.listing.id)}
+                    >
+                      Leave
                     </Button>
                   ) : (
                     <Button

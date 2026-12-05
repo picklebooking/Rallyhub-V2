@@ -40,7 +40,7 @@ export type GameDay<T> = {
   key: string
   /** "Today", "Tomorrow" or "Sat · Dec 12". */
   label: string
-  /** "Sat, Dec 5": the date under a Today/Tomorrow label, "" otherwise. */
+  /** "Sat · Dec 5": the date beside a Today/Tomorrow label, "" otherwise. */
   date: string
   open: T[]
   full: T[]
@@ -56,12 +56,21 @@ function safeZone(timeZone: string): string {
   }
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
+  timeZone: "UTC",
+})
+const MONTH_DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   timeZone: "UTC",
 })
+
+/** "Sat · Dec 5" for a `YYYY-MM-DD` key, the same style as `getDayLabel`. */
+function formatDateKey(key: string): string {
+  const noon = Date.parse(`${key}T12:00:00Z`)
+  return `${WEEKDAY_FORMAT.format(noon)} · ${MONTH_DAY_FORMAT.format(noon)}`
+}
 
 /**
  * Groups games by the calendar day at their venue, days in order, and orders
@@ -96,7 +105,7 @@ export function groupGamesByDay<T extends OrderableGame>(
     return {
       key,
       label,
-      date: friendly ? DATE_FORMAT.format(Date.parse(`${key}T12:00:00Z`)) : "",
+      date: friendly ? formatDateKey(key) : "",
       ...orderGames(dayGames),
     }
   })
