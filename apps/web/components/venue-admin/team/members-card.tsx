@@ -169,7 +169,7 @@ function MemberRow({
     <tr className={TR_CLASS}>
       <td className={TD_CLASS}>
         <div className="flex min-w-0 items-center gap-2.5">
-          <AvatarInitials name={display} size="lg" />
+          <AvatarInitials imageUrl={member.imageUrl} name={display} size="lg" />
           <div className="min-w-0">
             <b className="block leading-[1.25] font-semibold">
               {display}

@@ -148,6 +148,7 @@ export class VenueTeamService {
       id: member.id,
       name: member.name,
       email: member.email,
+      imageUrl: member.imageUrl,
       role: member.role,
       scope: member.scope,
       canRemove:

@@ -8,6 +8,12 @@ type FormFieldProps = {
   hint?: ReactNode
   error?: string
   addon?: ReactNode
+  /**
+   * Show the error below the field without adding to its height. Use in
+   * bottom-aligned rows (a button beside inputs) so an error doesn't push the
+   * siblings down.
+   */
+  floatError?: boolean
   children: ReactNode
   className?: string
 }
@@ -19,12 +25,17 @@ function FormField({
   hint,
   error,
   addon,
+  floatError,
   children,
   className,
 }: FormFieldProps): React.JSX.Element {
   return (
     <div
-      className={cn("flex min-w-0 flex-col gap-1.5 text-[13px] font-medium", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-1.5 text-[13px] font-medium",
+        floatError && "relative",
+        className
+      )}
     >
       <div className="flex items-center gap-2">
         <label htmlFor={htmlFor}>{label}</label>
@@ -32,7 +43,13 @@ function FormField({
       </div>
       {children}
       {error ? (
-        <p className="text-xs font-normal text-bad" role="alert">
+        <p
+          className={cn(
+            "text-xs font-normal text-bad",
+            floatError && "absolute top-full left-0 mt-1.5"
+          )}
+          role="alert"
+        >
           {error}
         </p>
       ) : hint ? (

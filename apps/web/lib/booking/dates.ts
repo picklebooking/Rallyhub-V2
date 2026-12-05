@@ -86,3 +86,26 @@ export function buildVenueDateRail(
     }
   })
 }
+
+/** Adds calendar days to a "YYYY-MM-DD" string without any timezone involved. */
+export function addDaysIso(iso: string, days: number): string {
+  return new Date(Date.parse(`${iso}T12:00:00Z`) + days * DAY_MS)
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** A rail-shaped day for any date, used when the picked date is outside the rail. */
+export function railDayForIso(iso: string, today: string): RailDay {
+  const d = new Date(`${iso}T12:00:00Z`)
+  const index = Math.round(
+    (d.getTime() - Date.parse(`${today}T12:00:00Z`)) / DAY_MS
+  )
+  const dow = DOW[d.getUTCDay()]!
+  return {
+    index,
+    iso,
+    dow,
+    num: String(d.getUTCDate()),
+    longLabel: `${dow}, ${MONTH[d.getUTCMonth()]} ${d.getUTCDate()}`,
+  }
+}

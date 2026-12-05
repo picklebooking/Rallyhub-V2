@@ -2,7 +2,11 @@
 import { useEffect, useRef, useState } from "react"
 import type { PublicVenueResponse } from "@workspace/shared"
 import { useVenueAvailability } from "@/hooks/public/use-venue-availability"
-import { buildVenueDateRail } from "@/lib/booking/dates"
+import {
+  addDaysIso,
+  buildVenueDateRail,
+  railDayForIso,
+} from "@/lib/booking/dates"
 import {
   clearPendingSelection,
   readPendingSelection,
@@ -25,17 +29,24 @@ export function useVenueSelection(
     venue.timezone,
     Math.min(14, venue.horizonDays + 1)
   )
-  const [dayIndex, setDayIndex] = useState(() =>
-    Math.max(
-      0,
-      days.findIndex((d) => d.iso === initialDate)
-    )
+  const today = days[0]!.iso
+  const lastBookable = addDaysIso(today, venue.horizonDays)
+  const [dateIso, setDateIso] = useState(() =>
+    initialDate && initialDate >= today && initialDate <= lastBookable
+      ? initialDate
+      : today
   )
+  // -1 when the picked date is outside the 14-day rail (chosen from the calendar).
+  const dayIndex = days.findIndex((d) => d.iso === dateIso)
+  const outOfWindow = dateIso < today || dateIso > lastBookable
   const [selection, setSelection] = useState<SelectedCell[]>([])
   const [resumeNotice, setResumeNotice] = useState<string | null>(null)
   const restored = useRef(false)
-  const day = days[dayIndex] ?? days[0]!
-  const availability = useVenueAvailability(venue.slug, day.iso)
+  const day = days[dayIndex] ?? railDayForIso(dateIso, today)
+  const availability = useVenueAvailability(
+    venue.slug,
+    outOfWindow ? "" : day.iso
+  )
   const refetch = availability.refetch
   useEffect(() => {
     if (!resume || restored.current) return
@@ -95,10 +106,14 @@ export function useVenueSelection(
         `${courts.find((c) => c.courtId === cell.courtId)?.name ?? "Court"} · ${new Intl.DateTimeFormat("en-PH", { timeZone: venue.timezone, hour: "numeric", minute: "2-digit" }).format(new Date(cell.start))}`
     )
     .join(" · ")
-  const pickDay = (index: number) => {
-    setDayIndex(index)
+  const pickDate = (iso: string) => {
+    setDateIso(iso)
     setSelection([])
     setResumeNotice(null)
+  }
+  const pickDay = (index: number) => {
+    const target = days[index]
+    if (target) pickDate(target.iso)
   }
   const onToggle = (cell: SelectedCell) =>
     setSelection((cells) => toggleCell(cells, cell))
@@ -123,6 +138,10 @@ export function useVenueSelection(
     total,
     detail,
     pickDay,
+    pickDate,
+    today,
+    lastBookable,
+    outOfWindow,
     onToggle,
     openCounts,
     resumeNotice,

@@ -1,3 +1,4 @@
+import { venueDate } from "./dates.ts"
 import type {
   ReservationErrorBody,
   ReservationResponse,
@@ -47,6 +48,17 @@ export function formatHoldDeadline(iso: string, timezone: string): string {
     minute: "2-digit",
     hour12: true,
   })
+}
+/** "3:42 PM", or "Dec 7, 3:42 PM" when the hold ends on another day in the venue zone. */
+export function formatHoldUntil(
+  iso: string,
+  timezone: string,
+  now: Date = new Date()
+): string {
+  const time = formatHoldDeadline(iso, timezone)
+  const sameDay = venueDate(new Date(iso), timezone) === venueDate(now, timezone)
+  if (sameDay) return time
+  return `${venueTime(iso, timezone, { month: "short", day: "numeric" })}, ${time}`
 }
 export function formatReservationTime(iso: string, timezone: string): string {
   return venueTime(iso, timezone, {
