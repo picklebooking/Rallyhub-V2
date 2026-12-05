@@ -51,6 +51,20 @@ function ReservationItems({
               <span className="font-semibold">{formatPrice(item.price)}</span>
             </li>
           ))}
+          {reservation.equipment.map((line) => (
+            <li
+              className="flex flex-wrap items-start justify-between gap-3 py-4"
+              key={line.equipmentId}
+            >
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="font-semibold break-words">{line.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  Equipment · {line.quantity} × {formatPrice(line.unitPrice)}
+                </span>
+              </div>
+              <span className="font-semibold">{formatPrice(line.subtotal)}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

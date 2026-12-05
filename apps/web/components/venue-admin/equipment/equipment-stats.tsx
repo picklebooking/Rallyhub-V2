@@ -1,30 +1,36 @@
+import type { EquipmentStats as EquipmentStatsData } from "@workspace/shared"
 import { Banknote, Package, PackageCheck } from "lucide-react"
 
 import { StatCard, StatGrid } from "@/components/venue-admin/ui"
+import { formatPrice } from "@/lib/booking/money"
 
-/** Equipment KPIs. Values stay "—" until an equipment endpoint exists. */
-function EquipmentStats(): React.JSX.Element {
+/** Equipment KPIs. Shows "—" while the catalog loads or fails. */
+function EquipmentStats({
+  stats,
+}: {
+  stats: EquipmentStatsData | undefined
+}): React.JSX.Element {
   return (
     <StatGrid label="Equipment totals">
       <StatCard
         footnote="Listed for rent"
         icon={<Package />}
         label="Total items"
-        value="—"
+        value={stats ? stats.totalItems.toLocaleString("en-PH") : "—"}
       />
       <StatCard
-        footnote="Shown at checkout"
+        footnote="On bookings that overlap today"
         icon={<PackageCheck />}
-        label="Active"
+        label="Units out today"
         tone="ok"
-        value="—"
+        value={stats ? stats.unitsOutToday.toLocaleString("en-PH") : "—"}
       />
       <StatCard
-        footnote="From equipment rentals"
+        footnote="Confirmed bookings only"
         icon={<Banknote />}
         label="Rental revenue this month"
         tone="info"
-        value="—"
+        value={stats ? formatPrice(stats.revenueThisMonth) : "—"}
       />
     </StatGrid>
   )

@@ -13,12 +13,14 @@ import { SiteHeader } from "@/components/site/shell/site-header"
 import { usePublicVenue } from "@/hooks/public/use-public-venue"
 import { useVenueSelection } from "@/hooks/booking/use-venue-selection"
 import { useReserveFlow } from "@/hooks/booking/use-reserve-flow"
+import { useEquipmentCart } from "@/hooks/booking/use-equipment-cart"
 import { OpenPlayChoice } from "./open-play-choice"
-import { formatPrice } from "@/lib/booking/money"
+import { formatPrice, sumPrices } from "@/lib/booking/money"
 import { CourtSlotPicker } from "./court-slot-picker"
 import { DateRail } from "./date-rail"
 import { MobileBooking } from "./mobile-booking"
 import { BookingSummary } from "./booking-summary"
+import { EquipmentPicker } from "./equipment-picker"
 import { SelectionBar } from "./selection-bar"
 import { VenueAbout, VenueAboutPhone, VenueLocation } from "./venue-about"
 import { VenueHero, VenueHeroPhone } from "./venue-hero"
@@ -72,7 +74,8 @@ function VenueContent({
   resume?: boolean
 }) {
   const selection = useVenueSelection(venue, nowMs, initialDate, resume)
-  const flow = useReserveFlow(venue, selection)
+  const equipment = useEquipmentCart(venue.slug, selection.converted.items)
+  const flow = useReserveFlow(venue, selection, equipment)
   const {
     days,
     dayIndex,
@@ -81,13 +84,39 @@ function VenueContent({
     courts,
     selected,
     converted,
-    total,
+    subtotal,
     detail,
     pickDay,
     onToggle,
     openCounts,
   } = selection
   const count = selected.length
+  // Court prices plus rentals; display only, the server prices the booking.
+  const total =
+    subtotal === undefined
+      ? undefined
+      : formatPrice(sumPrices([subtotal, equipment.subtotal]))
+  const showEquipment = venue.bookingReady && count > 0 && equipment.offered
+  const equipmentPicker = showEquipment ? (
+    <EquipmentPicker
+      cart={equipment.cart}
+      catalog={equipment.catalog}
+      disabled={flow.isSubmitting}
+      onChange={equipment.setQuantity}
+      problemId={flow.equipmentProblemId}
+    />
+  ) : null
+  const bookingOptions = (
+    <>
+      {flow.allowOpenPlay ? (
+        <OpenPlayChoice
+          checked={flow.openPlay}
+          disabled={flow.isSubmitting}
+          onChange={flow.setOpenPlay}
+        />
+      ) : null}
+    </>
+  )
   const [tab, setTab] = useState("book")
   const gridProps = {
     courts,
@@ -244,13 +273,10 @@ function VenueContent({
                 onClear={() => selection.setSelection([])}
                 onReserve={() => void flow.reserve()}
                 option={
-                  flow.allowOpenPlay ? (
-                    <OpenPlayChoice
-                      checked={flow.openPlay}
-                      disabled={flow.isSubmitting}
-                      onChange={flow.setOpenPlay}
-                    />
-                  ) : null
+                  <>
+                    {bookingOptions}
+                    {equipmentPicker}
+                  </>
                 }
                 title={`${count} slot${count === 1 ? "" : "s"} selected · ${day.longLabel}`}
                 total={total}
@@ -287,6 +313,9 @@ function VenueContent({
             variant="phone"
           />
           {stateMessage ?? <MobileBooking {...gridProps} />}
+          {equipmentPicker ? (
+            <div className="px-4">{equipmentPicker}</div>
+          ) : null}
           {converted.errors.map((error) => (
             <p
               className="px-4 text-sm text-destructive"
@@ -314,15 +343,7 @@ function VenueContent({
           onReserve={() => void flow.reserve()}
           disabled={!flow.enabled}
           isSubmitting={flow.isSubmitting}
-          option={
-            flow.allowOpenPlay ? (
-              <OpenPlayChoice
-                checked={flow.openPlay}
-                disabled={flow.isSubmitting}
-                onChange={flow.setOpenPlay}
-              />
-            ) : null
-          }
+          option={bookingOptions}
           phoneVisible={tab === "book"}
           title={`${count} slot${count === 1 ? "" : "s"} selected · ${day.longLabel}`}
           total={total}

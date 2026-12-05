@@ -83,10 +83,12 @@ export function useVenueSelection(
         .find((c) => c.courtId === cell.courtId)
         ?.slots.find((s) => s.start === cell.start)?.price
   )
-  const total =
+  /** Raw court subtotal ("1234.50"), or undefined until every slot has a price. */
+  const subtotal =
     prices.length > 0 && prices.every((p): p is string => p != null)
-      ? formatPrice(sumPrices(prices))
+      ? sumPrices(prices)
       : undefined
+  const total = subtotal === undefined ? undefined : formatPrice(subtotal)
   const detail = selected
     .map(
       (cell) =>
@@ -117,6 +119,7 @@ export function useVenueSelection(
     selected,
     setSelection,
     converted,
+    subtotal,
     total,
     detail,
     pickDay,
