@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { memberActivity } from './member-activity';
 import {
   ConflictException,
   ForbiddenException,
@@ -21,6 +23,7 @@ export class VenueTeamService {
     private readonly teamRepository: VenueTeamRepository,
     private readonly memberRepository: TenantMemberRepository,
     private readonly authorization: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   async list(venueId: string, userId: string): Promise<VenueTeamResponse> {
@@ -62,9 +65,18 @@ export class VenueTeamService {
         }
         const sameScope = await store.findSameScope(userId, venue.id);
         if (sameScope) {
-          return (await store.reactivate(sameScope.id, TenantRole.STAFF)).id;
+          const content = await store.reactivate(
+            sameScope.id,
+            TenantRole.STAFF,
+          );
+          await store.audit(
+            memberActivity('TEAM_MEMBER_REACTIVATED', sameScope, content),
+          );
+          return content.id;
         }
-        return (await store.insert(userId, TenantRole.STAFF, venue.id)).id;
+        const content = await store.insert(userId, TenantRole.STAFF, venue.id);
+        await store.audit(memberActivity('TEAM_MEMBER_ADDED', null, content));
+        return content.id;
       },
     );
     const member = await this.teamRepository.findMember(
@@ -102,7 +114,8 @@ export class VenueTeamService {
       if (member.venueId !== venue.id) {
         throw new NotFoundException(MESSAGES.NOT_FOUND);
       }
-      await store.softDelete(member.id);
+      const after = await store.softDelete(member.id);
+      await store.audit(memberActivity('TEAM_MEMBER_REMOVED', member, after));
     });
   }
 
@@ -137,8 +150,10 @@ export class VenueTeamService {
     ownerId: string,
     work: (store: LockedMembershipStore) => Promise<T>,
   ): Promise<T> {
+    const actor = await this.activity.resolveActor(ownerId, tenantId);
     const outcome = await this.memberRepository.withTenantLock(
       tenantId,
+      actor,
       async (store) => {
         if (!(await store.isActiveOwner(ownerId))) {
           throw new ForbiddenException(MESSAGES.FORBIDDEN);

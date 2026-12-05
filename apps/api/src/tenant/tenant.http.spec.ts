@@ -1,5 +1,8 @@
+import { jest } from '@jest/globals';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
 import request from 'supertest';
 import { createHttpTestApp } from '../test-support/http-app';
 import type { HttpTestSession } from '../test-support/auth-session';
@@ -64,7 +67,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
     'denies tenant creation by %s, including spoofed authority',
     async (role) => {
       const email = `tenant-${randomUUID()}@example.com`;
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .post('/v1/tenant/create')
         .set('Cookie', actors[role].cookie)
         .send({
@@ -86,7 +89,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
 
   it('allows a platform admin to create a tenant', async () => {
     const email = `tenant-${randomUUID()}@example.com`;
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .post('/v1/tenant/create')
       .set('Cookie', actors.admin.cookie)
       .send({ email, tenantName: 'Admin tenant', phone: '123456789' });
@@ -115,7 +118,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
       const before = await fixtures.db.tenant.findUniqueOrThrow({
         where: { id },
       });
-      const agent = request(app.getHttpServer());
+      const agent = request(app.getHttpServer() as Server);
       const response =
         operation === 'status'
           ? await agent
@@ -133,7 +136,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
 
     it('allows platform admins', async () => {
       const { id } = await fixtures.createTenant();
-      const agent = request(app.getHttpServer());
+      const agent = request(app.getHttpServer() as Server);
       const response =
         operation === 'status'
           ? await agent
@@ -151,7 +154,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
 
     it('returns 404 before checking permissions for an unknown tenant', async () => {
       const id = randomUUID();
-      const agent = request(app.getHttpServer());
+      const agent = request(app.getHttpServer() as Server);
       const response =
         operation === 'status'
           ? await agent
@@ -171,7 +174,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
       const before = await fixtures.db.tenant.findUniqueOrThrow({
         where: { id: tenantId },
       });
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .patch(`/v1/tenant/patch/${tenantId}`)
         .set('Cookie', actors[role].cookie)
         .send({ tenantName: 'Forbidden rename', actorId: actors.admin.userId });
@@ -189,7 +192,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
         where: { id: tenantId },
         data: { status: 'PENDING' },
       });
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .patch(`/v1/tenant/patch/${tenantId}`)
         .set('Cookie', actors[role].cookie)
         .send({ tenantName: `Updated by ${role}` })
@@ -205,7 +208,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
   );
 
   it('returns 404 for unknown tenant details before checking permissions', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .patch(`/v1/tenant/patch/${randomUUID()}`)
       .set('Cookie', actors.customer.cookie)
       .send({ tenantName: 'Missing' })
@@ -222,7 +225,7 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
     ] as const;
 
     it.each(readable)('lets %s read the tenant', async (role) => {
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/`)
         .set('Cookie', actors[role].cookie);
       expect(response.status).toBe(200);
@@ -231,34 +234,34 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
     });
 
     it.each(refused)('denies %s reading the tenant', async (role) => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/`)
         .set('Cookie', actors[role].cookie)
         .expect(403);
     });
 
     it('requires a session', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/`)
         .expect(401);
     });
 
     it('returns 404 for a platform admin and an unknown tenant', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${randomUUID()}/`)
         .set('Cookie', actors.admin.cookie)
         .expect(404);
     });
 
     it('returns 403 for a non-admin and an unknown tenant', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${randomUUID()}/`)
         .set('Cookie', actors.owner.cookie)
         .expect(403);
     });
 
     it('rejects an invalid status filter with 400 listing the allowed values', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/?status=BOGUS`)
         .set('Cookie', actors.admin.cookie);
       expect(response.status).toBe(400);
@@ -270,14 +273,93 @@ describeIfDb('Tenant HTTP authorization (requires TEST_DATABASE_URL)', () => {
         where: { id: tenantId },
       });
       const other = status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/?status=${status}`)
         .set('Cookie', actors.admin.cookie)
         .expect(200);
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(`/v1/tenant/find/${tenantId}/?status=${other}`)
         .set('Cookie', actors.admin.cookie)
         .expect(404);
+    });
+  });
+  it('audits all tenant writes and rolls back status when the audit fails', async () => {
+    const result = await request(app.getHttpServer() as Server)
+      .post('/v1/tenant/create')
+      .set('Cookie', actors.admin.cookie)
+      .send({
+        email: `audit-${randomUUID()}@example.com`,
+        tenantName: 'Audited tenant',
+        phone: '+639171234567',
+      })
+      .expect(201);
+    const created = (result.body as { data: { id: string } }).data;
+    // The existing response wrapper stores its payload under data.
+    fixtures.trackTenant(created.id);
+    await request(app.getHttpServer() as Server)
+      .patch(`/v1/tenant/patch/${created.id}`)
+      .set('Cookie', actors.admin.cookie)
+      .send({ tenantName: 'Updated tenant', phone: '+639171234568' })
+      .expect(200);
+    await request(app.getHttpServer() as Server)
+      .patch(`/v1/tenant/patch/${created.id}`)
+      .set('Cookie', actors.admin.cookie)
+      .send({ phone: '+639181234568' })
+      .expect(200);
+    const record = jest
+      .spyOn(app.get(ActivityLogService), 'record')
+      .mockRejectedValueOnce(new Error('audit unavailable'));
+    try {
+      await request(app.getHttpServer() as Server)
+        .patch(`/v1/tenant/patch/${created.id}/status`)
+        .set('Cookie', actors.admin.cookie)
+        .send({ status: 'ACTIVE' })
+        .expect(500);
+      expect(
+        (
+          await fixtures.db.tenant.findUniqueOrThrow({
+            where: { id: created.id },
+          })
+        ).status,
+      ).toBe('PENDING');
+    } finally {
+      record.mockRestore();
+    }
+    await request(app.getHttpServer() as Server)
+      .patch(`/v1/tenant/patch/${created.id}/status`)
+      .set('Cookie', actors.admin.cookie)
+      .send({ status: 'ACTIVE' })
+      .expect(200);
+    await request(app.getHttpServer() as Server)
+      .delete(`/v1/tenant/delete/${created.id}`)
+      .set('Cookie', actors.admin.cookie)
+      .expect(200);
+    const entries = await fixtures.db.activityLog.findMany({
+      where: { tenantId: created.id },
+      orderBy: { seq: 'asc' },
+    });
+    expect(entries.map((e) => e.action)).toEqual([
+      'TENANT_CREATED',
+      'TENANT_UPDATED',
+      'TENANT_UPDATED',
+      'TENANT_STATUS_CHANGED',
+      'TENANT_DELETED',
+    ]);
+    for (const entry of entries) {
+      expect(entry).toMatchObject({
+        actorRole: 'PLATFORM_ADMIN',
+        actorId: actors.admin.userId,
+        venueId: null,
+      });
+      expect(JSON.stringify(entry.after)).not.toContain('+63917123456');
+    }
+    expect(entries[2]).toMatchObject({
+      before: { phone: '••••4568' },
+      after: { phone: '••••4568' },
+    });
+    expect(entries[4]).toMatchObject({
+      before: { status: 'ACTIVE' },
+      after: { status: 'INACTIVE' },
     });
   });
 });

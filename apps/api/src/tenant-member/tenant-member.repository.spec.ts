@@ -1,3 +1,5 @@
+import type { ActivityLogService } from '../activity-log/activity-log.service';
+import type { ActivityActor } from '../activity-log/activity-log.types';
 import { jest } from '@jest/globals';
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
@@ -39,7 +41,16 @@ describe('TenantMemberRepository tenant scoping', () => {
       work(prisma.db as unknown as Prisma.TransactionClient),
   );
   Object.assign(prisma.db, { $transaction: transaction });
-  const repository = new TenantMemberRepository(prisma);
+  const actor: ActivityActor = {
+    userId: 'owner',
+    name: 'Owner',
+    email: null,
+    role: 'OWNER',
+  };
+  const repository = new TenantMemberRepository(
+    prisma,
+    {} as ActivityLogService,
+  );
 
   beforeEach(() => {
     count.mockReset().mockResolvedValue(0);
@@ -82,7 +93,7 @@ describe('TenantMemberRepository tenant scoping', () => {
   });
 
   it('scopes locked reads, owner counts and writes to active tenant records', async () => {
-    await repository.withTenantLock('tenant-1', async (store) => {
+    await repository.withTenantLock('tenant-1', actor, async (store) => {
       await store.findActive('member-1');
       expect(findFirst).toHaveBeenCalledWith({
         where: { id: 'member-1', tenantId: 'tenant-1', isActive: true },
@@ -119,7 +130,7 @@ describe('TenantMemberRepository tenant scoping', () => {
       expect(findFirst).not.toHaveBeenCalled();
       return Promise.resolve('result');
     });
-    expect(await repository.withTenantLock('tenant-1', work)).toEqual({
+    expect(await repository.withTenantLock('tenant-1', actor, work)).toEqual({
       kind: 'DONE',
       value: 'result',
     });
@@ -132,7 +143,7 @@ describe('TenantMemberRepository tenant scoping', () => {
   it('returns missing tenant without running work', async () => {
     tenantUpdateMany.mockResolvedValue({ count: 0 });
     const work = jest.fn(() => Promise.resolve('unused'));
-    expect(await repository.withTenantLock('tenant-1', work)).toEqual({
+    expect(await repository.withTenantLock('tenant-1', actor, work)).toEqual({
       kind: 'TENANT_NOT_FOUND',
     });
     expect(work).not.toHaveBeenCalled();
@@ -148,19 +159,21 @@ describe('TenantMemberRepository tenant scoping', () => {
       clientVersion: 'test',
     });
     expect(
-      await repository.withTenantLock('tenant-1', () => Promise.reject(error)),
+      await repository.withTenantLock('tenant-1', actor, () =>
+        Promise.reject(error),
+      ),
     ).toEqual({ kind });
   });
 
   it('rethrows service rejections after transaction rollback', async () => {
     const error = new ForbiddenException();
     await expect(
-      repository.withTenantLock('tenant-1', () => Promise.reject(error)),
+      repository.withTenantLock('tenant-1', actor, () => Promise.reject(error)),
     ).rejects.toBe(error);
   });
 
   it('queries the exact scope including null and optional exclusion', async () => {
-    await repository.withTenantLock('tenant-1', async (store) => {
+    await repository.withTenantLock('tenant-1', actor, async (store) => {
       await store.findSameScope('u', null);
       expect(findFirst).toHaveBeenLastCalledWith({
         where: { tenantId: 'tenant-1', userId: 'u', venueId: null },
@@ -178,7 +191,7 @@ describe('TenantMemberRepository tenant scoping', () => {
   });
 
   it('binds inserts and reactivation to the locked tenant', async () => {
-    await repository.withTenantLock('tenant-1', async (store) => {
+    await repository.withTenantLock('tenant-1', actor, async (store) => {
       await store.insert('u', TenantRole.STAFF, null);
       expect(create).toHaveBeenCalledWith({
         data: {

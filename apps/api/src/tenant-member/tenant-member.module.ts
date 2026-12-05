@@ -1,3 +1,4 @@
+import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { Module } from '@nestjs/common';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { TenantMemberController } from './tenant-member.controller';
@@ -8,7 +9,7 @@ import { VenueTeamRepository } from './venue-team.repository';
 import { VenueTeamService } from './venue-team.service';
 
 @Module({
-  imports: [AuthorizationModule],
+  imports: [ActivityLogModule, AuthorizationModule],
   controllers: [TenantMemberController, VenueTeamController],
   providers: [
     TenantMemberService,

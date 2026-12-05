@@ -1,3 +1,8 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  ActivityEntryInput,
+} from '../activity-log/activity-log.types';
 import { Injectable } from '@nestjs/common';
 import { TenantRole } from '../generated/prisma/enums';
 import { Prisma } from '../generated/prisma/client';
@@ -10,6 +15,7 @@ import type { ITenantGeneric } from '../interface/ITenantMember.interface';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface LockedMembershipStore {
+  audit(entry: ActivityEntryInput): Promise<void>;
   isActiveOwner(userId: string): Promise<boolean>;
   hasAnyMember(): Promise<boolean>;
   findTenantEmail(): Promise<string | null>;
@@ -52,7 +58,10 @@ export class TenantMemberRepository {
    *
    * @param {PrismaService} prismaService Service responsible with interacting in the database.
    */
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   /**
    * Every membership write must go through this tenant lock. Rejections must
@@ -60,8 +69,10 @@ export class TenantMemberRepository {
    */
   public async withTenantLock<T>(
     tenantId: string,
+    actor: ActivityActor,
     work: (store: LockedMembershipStore) => Promise<T>,
   ): Promise<TenantLockOutcome<T>> {
+    let auditFailed = false;
     try {
       return await this.prismaService.db.$transaction(async (tx) => {
         const lock = await tx.tenant.updateMany({
@@ -71,10 +82,35 @@ export class TenantMemberRepository {
         if (lock.count === 0) return { kind: 'TENANT_NOT_FOUND' };
         return {
           kind: 'DONE',
-          value: await work(this.lockedStore(tx, tenantId)),
+          value: await work({
+            ...this.lockedStore(tx, tenantId),
+            audit: async (entry) => {
+              try {
+                const venue = entry.venueId
+                  ? await tx.venue.findUnique({
+                      where: { id: entry.venueId },
+                      select: { name: true, timezone: true },
+                    })
+                  : null;
+                await this.activity.record(tx, actor, {
+                  ...entry,
+                  metadata: {
+                    ...entry.metadata,
+                    ...(venue
+                      ? { venueName: venue.name, venueTimezone: venue.timezone }
+                      : {}),
+                  },
+                });
+              } catch (error) {
+                auditFailed = true;
+                throw error;
+              }
+            },
+          }),
         };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error: unknown) {
+      if (auditFailed) throw error;
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -88,7 +124,7 @@ export class TenantMemberRepository {
   private lockedStore(
     tx: Prisma.TransactionClient,
     tenantId: string,
-  ): LockedMembershipStore {
+  ): Omit<LockedMembershipStore, 'audit'> {
     return {
       isActiveOwner: async (userId) =>
         (await tx.tenantMember.findFirst({

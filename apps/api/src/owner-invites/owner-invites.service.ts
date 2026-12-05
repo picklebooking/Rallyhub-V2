@@ -1,3 +1,5 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import { truncateText } from '../activity-log/activity-log.redact';
 import {
   BadRequestException,
   ConflictException,
@@ -40,6 +42,7 @@ export class OwnerInvitesService {
   constructor(
     private readonly repository: OwnerInvitesRepository,
     private readonly authorization: AuthorizationService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   async create(
@@ -51,13 +54,29 @@ export class OwnerInvitesService {
     const expiresAt = new Date(
       Date.now() + (input.expiresInDays ?? DEFAULT_EXPIRY_DAYS) * DAY_MS,
     );
-    const invite = await this.repository.create({
-      tokenHash,
-      email: input.email?.trim().toLowerCase() || null,
-      note: input.note?.trim() || null,
-      createdById: actorId,
-      expiresAt,
-    });
+    const actor = await this.activity.resolveActor(actorId, null);
+    const invite = await this.repository.create(
+      {
+        tokenHash,
+        email: input.email?.trim().toLowerCase() || null,
+        note: input.note?.trim() || null,
+        createdById: actorId,
+        expiresAt,
+      },
+      actor,
+      (row) => ({
+        tenantId: null,
+        action: 'OWNER_INVITE_CREATED',
+        entityType: 'OwnerInvite',
+        entityId: row.id,
+        summary: 'Owner invite created',
+        after: {
+          email: row.email,
+          note: truncateText(row.note),
+          expiresAt: row.expiresAt.toISOString(),
+        },
+      }),
+    );
     this.logger.log(`Owner invite ${invite.id} created by actor ${actorId}.`);
     return {
       id: invite.id,
@@ -117,13 +136,37 @@ export class OwnerInvitesService {
         message: 'This invite is linked to a different email address.',
       });
 
+    const auditActor = await this.activity.resolveActor(actor.id, null);
+    if (auditActor.role !== 'PLATFORM_ADMIN') auditActor.role = 'OWNER';
     try {
-      const outcome = await this.repository.redeem({
-        tokenHash,
-        now: new Date(),
-        actor: { ...actor, email },
-        input: normalized.value,
-      });
+      const outcome = await this.repository.redeem(
+        {
+          tokenHash,
+          now: new Date(),
+          actor: { ...actor, email },
+          input: normalized.value,
+        },
+        auditActor,
+        ({ tenantId, venue, courts }) => ({
+          tenantId,
+          venueId: venue.id,
+          action: 'OWNER_INVITE_REDEEMED',
+          entityType: 'OwnerInvite',
+          entityId: invite.id,
+          summary: 'Owner invite redeemed',
+          after: {
+            tenantId,
+            tenantName: normalized.value.businessName,
+            venueId: venue.id,
+            venueName: venue.name,
+            courts,
+          },
+          metadata: {
+            venueName: venue.name,
+            venueTimezone: normalized.value.timezone,
+          },
+        }),
+      );
       if (outcome.kind === 'REDEEMED') {
         this.logger.log(
           `Owner invite ${invite.id} redeemed by actor ${actor.id} for tenant ${outcome.response.tenantId}.`,
@@ -165,7 +208,21 @@ export class OwnerInvitesService {
     if (!invite) throw new NotFoundException('Owner invite not found.');
     this.assertRevocable(invite, new Date());
 
-    const changed = await this.repository.revoke(id, new Date());
+    const actor = await this.activity.resolveActor(actorId, null);
+    const changed = await this.repository.revoke(
+      id,
+      new Date(),
+      actor,
+      (row) => ({
+        tenantId: null,
+        action: 'OWNER_INVITE_REVOKED',
+        entityType: 'OwnerInvite',
+        entityId: row.id,
+        summary: 'Owner invite revoked',
+        before: { revokedAt: null },
+        after: { revokedAt: row.revokedAt.toISOString() },
+      }),
+    );
     if (changed !== 1) {
       const current = await this.repository.findState(id);
       if (!current) throw new NotFoundException('Owner invite not found.');

@@ -1,3 +1,10 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
+import type {
+  ActivityActor,
+  AuditBuilder,
+} from '../activity-log/activity-log.types';
+import { INTERACTIVE_TX_OPTIONS } from '../prisma/interactive-transaction';
+import type { Prisma } from '../generated/prisma/client';
 import { Injectable } from '@nestjs/common';
 import { TenantStatus } from '../generated/prisma/enums';
 import { ITenant } from '../interface/ITenant.interface';
@@ -10,7 +17,10 @@ export class TenantRepository {
    *
    * @param {PrismaService} prismaService The service responsible for interacting with the database.
    */
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   /**
    * Inserts the given tenant data to the database.
@@ -28,16 +38,22 @@ export class TenantRepository {
     phone: string,
     primaryColor: string | undefined,
     tenantOwnerName: string | undefined,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: ITenant | null; after: ITenant }>,
   ): Promise<ITenant> {
-    return await this.prismaService.db.tenant.create({
-      data: {
-        email: email,
-        name: tenantName,
-        phone: phone,
-        primaryColor: primaryColor,
-        tenantOwnerName: tenantOwnerName,
-      },
-    });
+    return this.prismaService.db.$transaction(async (tx) => {
+      const after = await tx.tenant.create({
+        data: {
+          email: email,
+          name: tenantName,
+          phone: phone,
+          primaryColor: primaryColor,
+          tenantOwnerName: tenantOwnerName,
+        },
+      });
+      await this.activity.record(tx, actor, audit({ before: null, after }));
+      return after;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   /**
@@ -67,13 +83,17 @@ export class TenantRepository {
    * @param    {string}           tenantId The unique tenant id.
    * @returns  {Promise<ITenant>}          The object containing the soft-deleted tenant in the database.
    */
-  public async delete(tenantId: string): Promise<ITenant> {
-    return await this.prismaService.db.tenant.update({
-      where: { id: tenantId },
-      data: {
-        status: TenantStatus.INACTIVE,
-      },
-    });
+  public delete(
+    tenantId: string,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: ITenant | null; after: ITenant }>,
+  ): Promise<ITenant> {
+    return this.mutate(
+      tenantId,
+      { status: TenantStatus.INACTIVE },
+      actor,
+      audit,
+    );
   }
 
   /**
@@ -83,16 +103,13 @@ export class TenantRepository {
    * @param    {TenantStatus}      status   The tenant status.
    * @returns  {Promise<ITenant>}           The object containing the updated tenant in the database.
    */
-  public async updateStatus(
+  public updateStatus(
     tenantId: string,
     status: TenantStatus,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: ITenant | null; after: ITenant }>,
   ): Promise<ITenant> {
-    return await this.prismaService.db.tenant.update({
-      where: { id: tenantId },
-      data: {
-        status: status,
-      },
-    });
+    return this.mutate(tenantId, { status }, actor, audit);
   }
 
   /**
@@ -113,16 +130,38 @@ export class TenantRepository {
     phone: string | undefined,
     primaryColor: string | undefined,
     tenantOwnerName: string | undefined,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: ITenant | null; after: ITenant }>,
   ): Promise<ITenant> {
-    return await this.prismaService.db.tenant.update({
-      where: { id: tenantId },
-      data: {
+    return this.mutate(
+      tenantId,
+      {
         email: email,
         name: tenantName,
         phone: phone,
         primaryColor: primaryColor,
         tenantOwnerName: tenantOwnerName,
       },
-    });
+      actor,
+      audit,
+    );
+  }
+  private mutate(
+    tenantId: string,
+    data: Prisma.TenantUpdateInput,
+    actor: ActivityActor,
+    audit: AuditBuilder<{ before: ITenant | null; after: ITenant }>,
+  ): Promise<ITenant> {
+    return this.prismaService.db.$transaction(async (tx) => {
+      const before = await tx.tenant.update({
+        where: { id: tenantId },
+        data: { updatedAt: new Date() },
+      });
+      const after = await tx.tenant.update({ where: { id: tenantId }, data });
+      const entry = audit({ before, after });
+      if (entry.before || entry.after)
+        await this.activity.record(tx, actor, entry);
+      return after;
+    }, INTERACTIVE_TX_OPTIONS);
   }
 }

@@ -1,3 +1,4 @@
+import { ActivityLogService } from '../activity-log/activity-log.service';
 import { jest } from '@jest/globals';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -29,6 +30,7 @@ describe('TenantService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TenantService,
+        { provide: ActivityLogService, useValue: { resolveActor: jest.fn() } },
         { provide: AuthorizationService, useValue: authorizationService },
         {
           provide: TenantRepository,
