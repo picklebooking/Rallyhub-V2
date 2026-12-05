@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -24,9 +23,9 @@ type CalendarToolbarProps = {
   view: CalendarView
   onViewChange: (view: CalendarView) => void
   rangeLabel: string
-  previousHref: string
-  nextHref: string
-  todayHref: string
+  onPrevious: () => void
+  onNext: () => void
+  onToday: () => void
   /** Week view shows one court at a time. */
   courts: readonly CourtOption[]
   courtId: string | undefined
@@ -50,9 +49,9 @@ function CalendarToolbar({
   view,
   onViewChange,
   rangeLabel,
-  previousHref,
-  nextHref,
-  todayHref,
+  onPrevious,
+  onNext,
+  onToday,
   courts,
   courtId,
   onCourtChange,
@@ -95,26 +94,37 @@ function CalendarToolbar({
         ) : null}
       </div>
       <nav aria-label={`Change ${unit}`} className="flex items-center gap-2">
-        <Button asChild className={NAV_BUTTON} size="icon" variant="outline">
-          <Link aria-label={`Previous ${unit}`} href={previousHref}>
-            <ChevronLeftIcon className="size-[18px]" />
-          </Link>
+        <Button
+          aria-label={`Previous ${unit}`}
+          className={NAV_BUTTON}
+          onClick={onPrevious}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <ChevronLeftIcon className="size-[18px]" />
         </Button>
         <div className="inline-flex h-9 min-w-[218px] items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 text-[13px] font-medium">
           <CalendarIcon aria-hidden="true" className="size-4" />
           {rangeLabel}
         </div>
-        <Button asChild className={NAV_BUTTON} size="icon" variant="outline">
-          <Link aria-label={`Next ${unit}`} href={nextHref}>
-            <ChevronRightIcon className="size-[18px]" />
-          </Link>
-        </Button>
         <Button
-          asChild
-          className="h-9 rounded-lg px-3.5 text-[13px] font-medium"
+          aria-label={`Next ${unit}`}
+          className={NAV_BUTTON}
+          onClick={onNext}
+          size="icon"
+          type="button"
           variant="outline"
         >
-          <Link href={todayHref}>Today</Link>
+          <ChevronRightIcon className="size-[18px]" />
+        </Button>
+        <Button
+          className="h-9 rounded-lg px-3.5 text-[13px] font-medium"
+          onClick={onToday}
+          type="button"
+          variant="outline"
+        >
+          Today
         </Button>
       </nav>
     </div>

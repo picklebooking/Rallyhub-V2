@@ -467,6 +467,27 @@ body:has(.site-theme) {
 /* Landing hero ball drifts gently; the utility is applied with motion-safe: so reduced motion stays still. */
 @keyframes rh-ball-float { from { transform: translateY(-6px) rotate(-8deg) } to { transform: translateY(8px) rotate(10deg) } }
 
+/* Loading indicator: a pickleball bouncing with a squash on each hit, its shadow breathing with the height. */
+@keyframes rh-ball-bounce {
+  0%, 100% { transform: translateY(0) scale(1.14, .86); animation-timing-function: cubic-bezier(.2, .7, .4, 1) }
+  14% { transform: translateY(-6px) scale(.97, 1.03); animation-timing-function: cubic-bezier(.2, .7, .4, 1) }
+  50% { transform: translateY(-46px) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .3) }
+  86% { transform: translateY(-6px) scale(.97, 1.03); animation-timing-function: cubic-bezier(.6, 0, .8, .3) }
+}
+@keyframes rh-ball-shadow {
+  0%, 100% { transform: scaleX(1.1); opacity: .32 }
+  50% { transform: scaleX(.55); opacity: .12 }
+}
+@keyframes rh-ball-spin { to { transform: rotate(360deg) } }
+@keyframes rh-ball-pulse { from { opacity: .55 } to { opacity: 1 } }
+.rh-loader-ball { animation: rh-ball-bounce 0.85s infinite; transform-origin: 50% 100% }
+.rh-loader-spin { animation: rh-ball-spin 1.7s linear infinite }
+.rh-loader-shadow { animation: rh-ball-shadow 0.85s infinite }
+@media (prefers-reduced-motion: reduce) {
+  .rh-loader-ball, .rh-loader-spin, .rh-loader-shadow { animation: none }
+  .rh-loader-ball { animation: rh-ball-pulse 0.9s ease-in-out infinite alternate }
+}
+
 /* Ticket cards (Open Play games). State picks the stub colours; `full` is calmer
    (no shadow, muted text). --ticket-ground is what shows through the tear
    notches: set it to the surface the card sits on (background by default).
