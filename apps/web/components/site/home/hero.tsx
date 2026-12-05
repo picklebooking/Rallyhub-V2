@@ -11,6 +11,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { GameTicket } from "./game-ticket"
 import { useHomeFilters } from "./home-filter-context"
+import { SectionDecor } from "./section-decor"
 import { FILTER_OPTIONS } from "./sample-venues"
 
 const BASE_DAYS = ["Today", "Tomorrow"]
@@ -61,9 +62,10 @@ function HeroContent() {
   return (
     <section
       aria-labelledby="home-hero-title"
-      className="bg-hero text-hero-foreground"
+      className="relative isolate overflow-clip bg-hero text-hero-foreground"
     >
-      <div className="mx-auto grid max-w-[1280px] gap-7 px-4 pt-7 pb-10 md:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:gap-14 lg:pt-16 lg:pb-20">
+      <SectionDecor zone="hero" />
+      <div className="relative mx-auto grid max-w-[1280px] gap-7 px-4 pt-7 pb-10 md:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-center lg:gap-14 lg:pt-16 lg:pb-20">
         <div className="min-w-0">
           <h1
             className="font-heading text-[clamp(40px,10.5vw,76px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"

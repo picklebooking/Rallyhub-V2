@@ -111,6 +111,13 @@
     --color-blue-soft-foreground: var(--blue-soft-foreground);
     --color-ball: var(--ball);
     --color-ball-foreground: var(--ball-foreground);
+    --color-ball-deep: var(--ball-deep);
+    --color-hero-deep: var(--hero-deep);
+    --color-muted-deep: var(--muted-deep);
+    --color-bg-tint: var(--bg-tint);
+    --color-bg-line: var(--bg-line);
+    --color-ink-band-tint: var(--ink-band-tint);
+    --animate-ball-float: rh-ball-float 7s cubic-bezier(.45, 0, .55, 1) infinite alternate;
     --color-success: var(--success);
     --color-success-soft: var(--success-soft);
     --color-success-soft-foreground: var(--success-soft-foreground);
@@ -219,6 +226,12 @@
   --blue-soft-foreground: #1F3FBF;
   --ball: #D7F205;
   --ball-foreground: #141600;
+  --ball-deep: #B4CA04;
+  --hero-deep: #1A35C2;
+  --muted-deep: #E8ECF8;
+  --bg-tint: #F2F5FF;
+  --bg-line: #E3E9FD;
+  --ink-band-tint: #1D2547;
   --success: #1F9D63;
   --success-soft: #E6F6EC;
   --success-soft-foreground: #136B42;
@@ -294,6 +307,12 @@
   --blue-soft-foreground: #B7C4FF;
   --ball: #D7F205;
   --ball-foreground: #141600;
+  --ball-deep: #B4CA04;
+  --hero-deep: #172E9E;
+  --muted-deep: #232B52;
+  --bg-tint: #141A38;
+  --bg-line: #1C2448;
+  --ink-band-tint: #121834;
   --success: #3FCB8A;
   --success-soft: #10301F;
   --success-soft-foreground: #7CE0B0;
@@ -413,3 +432,6 @@ body:has(.site-theme) {
 @keyframes rh-seat { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: scale(1) } }
 .rh-seat { animation: rh-seat .5s cubic-bezier(.16, 1, .3, 1) both }
 @media (prefers-reduced-motion: reduce) { .rh-seat { animation: none } }
+
+/* Landing hero ball drifts gently; the utility is applied with motion-safe: so reduced motion stays still. */
+@keyframes rh-ball-float { from { transform: translateY(-6px) rotate(-8deg) } to { transform: translateY(8px) rotate(10deg) } }

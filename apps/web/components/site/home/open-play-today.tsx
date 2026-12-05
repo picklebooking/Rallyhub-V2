@@ -12,6 +12,7 @@ import { startsWithinWeek } from "@/lib/open-play/home-query"
 
 import { SAMPLE_VENUES } from "./sample-venues"
 import { SampleTag } from "./sample-tag"
+import { SectionDecor } from "./section-decor"
 import { RAIL_CLASS, RailButtons, useSnapRail } from "./snap-rail"
 
 const MAX_DOTS = 8
@@ -244,10 +245,11 @@ function OpenPlayToday() {
   return (
     <section
       aria-labelledby="open-play-heading"
-      className="bg-muted py-12 md:py-20"
+      className="relative isolate overflow-clip bg-muted py-12 md:py-20"
       id="games"
     >
-      <div className="mx-auto max-w-[1280px] px-4 md:px-8">
+      <SectionDecor zone="games" />
+      <div className="relative mx-auto max-w-[1280px] px-4 md:px-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h2
