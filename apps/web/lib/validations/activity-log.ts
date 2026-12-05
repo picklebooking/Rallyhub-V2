@@ -34,7 +34,8 @@ const activityFiltersSchema = z
       .optional(),
     category: z.enum(CATEGORIES).optional(),
     venueId: optionalUuid,
-    actorId: optionalUuid,
+    // Better Auth user ids are not UUIDs.
+    actorId: z.string().min(1).max(64).optional(),
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to, {
     message: "The start date must be on or before the end date.",

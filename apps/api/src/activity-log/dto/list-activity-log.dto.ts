@@ -29,8 +29,10 @@ export class ListActivityLogDto implements ListActivityLogQuery {
   @IsUUID()
   venueId?: string;
 
+  // Better Auth user ids are 32-char alphanumeric strings, not UUIDs.
   @IsOptional()
-  @IsUUID()
+  @IsString()
+  @MaxLength(64)
   actorId?: string;
 
   @IsOptional()

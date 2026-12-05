@@ -190,6 +190,18 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
     ]);
   });
 
+  it('filters by a real signed-up user id (not a UUID)', async () => {
+    await fixtures.db.activityLog.create({
+      data: {
+        ...row({ venueId: venueA, summary: 'by real user' }),
+        actorId: venueStaffA.userId,
+        actorName: 'VenueStaffA',
+      },
+    });
+    const res = await get(`?actorId=${venueStaffA.userId}`, owner).expect(200);
+    expect(summaries(res.body)).toEqual(['by real user']);
+  });
+
   it('rejects malformed filters', async () => {
     await get('?venueId=nope', owner).expect(400);
     await get('?action=NOT_AN_ACTION', owner).expect(400);
@@ -201,11 +213,15 @@ describeIfDb('Activity log HTTP (requires TEST_DATABASE_URL)', () => {
     const ownerRes = await get('/filters', owner).expect(200);
     const all = ownerRes.body as ActivityLogFiltersResponse;
     expect(all.venues.map((v) => v.id).sort()).toEqual([venueA, venueB].sort());
-    expect(all.actors.map((a) => a.id).sort()).toEqual([ana, ben].sort());
+    expect(all.actors.map((a) => a.id).sort()).toEqual(
+      [ana, ben, venueStaffA.userId].sort(),
+    );
     const scoped = (await get('/filters', venueStaffA).expect(200))
       .body as ActivityLogFiltersResponse;
     expect(scoped.venues.map((v) => v.id)).toEqual([venueA]);
-    expect(scoped.actors.map((a) => a.id).sort()).toEqual([ana, ben].sort());
+    expect(scoped.actors.map((a) => a.id).sort()).toEqual(
+      [ana, ben, venueStaffA.userId].sort(),
+    );
     await get('/filters', outsider).expect(403);
   });
 

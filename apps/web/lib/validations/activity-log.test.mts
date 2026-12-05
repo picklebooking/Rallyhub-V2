@@ -15,6 +15,15 @@ test("rejects a start date after the end date", () => {
   assert.equal(result.success, false)
 })
 
+test("accepts a Better Auth style actor id", () => {
+  assert.equal(
+    activityFiltersSchema.safeParse({
+      actorId: "aB3dE5gH7jK9mN1pQ3sT5vX7zA9cD1fG",
+    }).success,
+    true
+  )
+})
+
 test("rejects a non-uuid venue id and an unknown category", () => {
   assert.equal(
     activityFiltersSchema.safeParse({ venueId: "nope" }).success,

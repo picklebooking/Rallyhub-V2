@@ -128,6 +128,7 @@ function ActivityPage(): React.JSX.Element {
               : "No activity has been recorded yet."
           }
           entries={entries}
+          hasError={failed}
           isLoading={isLoading}
           timeZone={timeZone}
           venueNames={venueNames}

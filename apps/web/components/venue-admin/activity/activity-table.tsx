@@ -32,6 +32,8 @@ type ActivityTableProps = {
   venueNames: ReadonlyMap<string, string>
   timeZone: string | null
   isLoading: boolean
+  /** When the list failed to load, show no empty-state text under the error. */
+  hasError?: boolean
   emptyMessage: string
 }
 
@@ -119,6 +121,7 @@ function ActivityTable({
   venueNames,
   timeZone,
   isLoading,
+  hasError = false,
   emptyMessage,
 }: ActivityTableProps): React.JSX.Element {
   return (
@@ -143,7 +146,7 @@ function ActivityTable({
               ))}
             </tr>
           ))
-        ) : entries.length === 0 ? (
+        ) : entries.length === 0 && hasError ? null : entries.length === 0 ? (
           <tr>
             <td
               className="px-5 py-12 text-center text-muted-foreground"
