@@ -2,6 +2,7 @@
 import Link from "next/link"
 import { ArrowUpRightIcon } from "lucide-react"
 import type { PublicVenueListItem } from "@workspace/shared"
+import { cn } from "@workspace/ui/lib/utils"
 import { VenueCover } from "@/components/site/venue/venue-cover"
 import { formatPrice } from "@/lib/booking/money"
 
@@ -67,15 +68,22 @@ function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
             ) : null}
           </div>
         ) : null}
-        <div className="mt-1 flex items-center justify-between border-t border-border pt-3">
-          <span className="text-sm text-muted-foreground">
+        <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-3">
+          <span className="min-w-0 text-sm text-muted-foreground">
             {venue.bookingReady
               ? "Choose a time that works"
               : "Booking unavailable"}
           </span>
-          <span className="rounded-full border border-border px-3.5 py-2 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-            {venue.bookingReady ? "Book now" : "View venue"}{" "}
-            <ArrowUpRightIcon aria-hidden="true" className="ml-0.5 inline size-4 align-[-0.15em]" />
+          <span
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none",
+              venue.bookingReady
+                ? "bg-primary text-primary-foreground group-hover:bg-primary/90"
+                : "border border-border group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+            )}
+          >
+            {venue.bookingReady ? "Book now" : "View venue"}
+            <ArrowUpRightIcon aria-hidden="true" className="size-4" />
           </span>
         </div>
       </div>
