@@ -23,6 +23,7 @@ import { OpenPlayGames } from "@/components/open-play/open-play-games"
 import { useOpenPlayListings } from "@/hooks/open-play/use-open-play-listings"
 import { useJoinOpenPlay } from "@/hooks/open-play/use-open-play-mutations"
 import { authClient } from "@/lib/auth/auth-client"
+import { listingState } from "@/lib/open-play/list-order"
 
 type OpenPlayListProps = {
   query: ListOpenPlayQuery
@@ -34,7 +35,7 @@ type OpenPlayListProps = {
   groupByDay?: boolean
   /** One clock for the page's Today/Tomorrow labels. Defaults to mount time. */
   now?: Date
-  /** Full games link to their venue; off on that venue's own page. */
+  /** A full game's action links to its venue; off on that venue's own page. */
   linkFullGames?: boolean
 }
 
@@ -53,8 +54,19 @@ function OpenPlayList({
   const [mountedAt] = useState(() => new Date())
   const now = nowProp ?? mountedAt
 
-  // Full games render as rows linking to the venue, so this only sees open games.
   function actionFor(listing: OpenPlayListing) {
+    if (listingState(listing) === "full") {
+      // On the venue's own page a link back to it is pointless: show the state only.
+      return linkFullGames ? (
+        <Button asChild className={TICKET_ACTION_CLASS} variant="outline">
+          <Link href={`/venues/${listing.venue.slug}`}>View venue</Link>
+        </Button>
+      ) : (
+        <Button className={TICKET_ACTION_CLASS} disabled variant="outline">
+          Full
+        </Button>
+      )
+    }
     if (!session) {
       return (
         <Button asChild className={TICKET_ACTION_CLASS}>
@@ -126,7 +138,6 @@ function OpenPlayList({
         actionFor={actionFor}
         games={data.items}
         groupByDay={groupByDay}
-        linkFullGames={linkFullGames}
         now={now}
         onVenueClick={onVenueClick}
       />
