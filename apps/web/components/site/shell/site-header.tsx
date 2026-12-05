@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowRightIcon, Building2Icon, CalendarCheckIcon, ChevronRightIcon, MapPinIcon, MenuIcon, UsersIcon, XIcon, type LucideIcon } from "lucide-react"
@@ -49,7 +49,13 @@ type SiteHeaderProps = {
   /** Compact variant only: which nav item is the current page. */
   active?: (typeof COMPACT_LINKS)[number]["id"]
   variant?: "default" | "compact"
-  announcement?: { text: string; shortText?: string; href: string }
+  announcement?: {
+    text: string
+    shortText?: string
+    href: string
+    /** Extra messages to cycle through after the first (each may carry its own link). */
+    more?: { text: string; shortText?: string; href?: string }[]
+  }
 }
 
 function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
@@ -58,6 +64,23 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [announcementDismissed, setAnnouncementDismissed] = useState(false)
+  const announcementMessages = announcement
+    ? [announcement, ...(announcement.more ?? []).map((m) => ({ ...m, href: m.href ?? announcement.href }))]
+    : []
+  const [announcementIndex, setAnnouncementIndex] = useState(0)
+  const cycling = announcementMessages.length > 1 && !announcementDismissed
+  const [announcementPaused, setAnnouncementPaused] = useState(false)
+
+  useEffect(() => {
+    if (!cycling || announcementPaused) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = window.setInterval(
+      () => setAnnouncementIndex((i) => (i + 1) % announcementMessages.length),
+      4500,
+    )
+    return () => window.clearInterval(id)
+  }, [cycling, announcementPaused, announcementMessages.length])
+  const currentAnnouncement = announcementMessages[announcementIndex % Math.max(announcementMessages.length, 1)]
   const user = session?.user
   const navRef = useRef<HTMLElement>(null)
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
@@ -111,14 +134,32 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
   // `contents` lets the sticky <header> stick for the whole page, not just its own wrapper.
   return (
     <div className="site-theme bg-background text-foreground contents font-sans">
-      {announcement && !announcementDismissed ? (
-        <div className="bg-ball text-ball-foreground flex items-center text-sm font-semibold">
+      {announcement && currentAnnouncement && !announcementDismissed ? (
+        <div
+          className="bg-ball text-ball-foreground flex items-center overflow-hidden text-sm font-semibold"
+          onBlur={() => setAnnouncementPaused(false)}
+          onFocus={() => setAnnouncementPaused(true)}
+          onMouseEnter={() => setAnnouncementPaused(true)}
+          onMouseLeave={() => setAnnouncementPaused(false)}
+        >
           <Link
             className="flex min-h-11 flex-1 items-center justify-center gap-1.5 py-2 pr-2 pl-11 text-center outline-none focus-visible:underline"
-            href={announcement.href}
+            href={currentAnnouncement.href}
           >
-            {announcement.shortText ? <><span className="md:hidden">{announcement.shortText}</span><span className="hidden md:inline">{announcement.text}</span></> : announcement.text}
-            <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
+            <span
+              className={cn("flex items-center gap-1.5", announcementIndex > 0 && "rh-announce")}
+              key={announcementIndex}
+            >
+              {currentAnnouncement.shortText ? (
+                <>
+                  <span className="md:hidden">{currentAnnouncement.shortText}</span>
+                  <span className="hidden md:inline">{currentAnnouncement.text}</span>
+                </>
+              ) : (
+                currentAnnouncement.text
+              )}
+              <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0" />
+            </span>
           </Link>
           <button
             aria-label="Dismiss announcement"

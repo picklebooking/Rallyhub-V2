@@ -8,7 +8,6 @@ import { HomeFilterProvider } from "./home-filter-context"
 import { Hero } from "./hero"
 import { HowItWorks } from "./how-it-works"
 import { OpenPlayToday } from "./open-play-today"
-import { SampleNote } from "./sample-note"
 import { SlotPreview } from "./slot-preview"
 import { SlotSelectionProvider } from "./slot-selection-context"
 import { StickyCtaBar } from "./sticky-cta-bar"
@@ -18,12 +17,23 @@ function HomePage() {
   return (
     <HomeFilterProvider>
       <SlotSelectionProvider>
-        <SampleNote />
         <SiteHeader
           announcement={{
             text: "Open Play join links make it easy to invite players",
             shortText: "Invite players to Open Play",
             href: "/open-play",
+            more: [
+              {
+                text: "One account books courts at every venue on RallyHub",
+                shortText: "One account, every venue",
+                href: "/venues",
+              },
+              {
+                text: "Pay the venue directly. The venue confirms your booking.",
+                shortText: "Pay the venue directly",
+                href: "/venues",
+              },
+            ],
           }}
         />
         <main className="site-theme bg-background font-sans text-foreground">
