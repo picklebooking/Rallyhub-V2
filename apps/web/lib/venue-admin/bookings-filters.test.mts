@@ -3,9 +3,11 @@ import test from "node:test"
 
 import {
   EMPTY_FILTERS,
+  applyFilterPatch,
   hasActiveFilters,
   rangeError,
   rangeLabel,
+  toExportQuery,
   toQuery,
   totalPages,
 } from "./bookings-filters.ts"
@@ -18,6 +20,7 @@ test("set filters are sent, search is trimmed, blanks are dropped", () => {
   assert.deepEqual(
     toQuery({
       status: "CONFIRMED",
+      courtId: "",
       from: "2026-11-01",
       to: "",
       q: "  mandal ",
@@ -51,4 +54,34 @@ test("an inverted date range is an error", () => {
   assert.equal(rangeError("2026-11-10", "2026-11-01") !== null, true)
   assert.equal(rangeError("2026-11-01", "2026-11-01"), null)
   assert.equal(rangeError("", "2026-11-01"), null)
+})
+
+test("a court is sent only when one is chosen and counts as an active filter", () => {
+  assert.deepEqual(toQuery({ ...EMPTY_FILTERS, courtId: "c-1" }), {
+    courtId: "c-1",
+    page: 1,
+    pageSize: 25,
+  })
+  assert.equal(hasActiveFilters({ ...EMPTY_FILTERS, courtId: "c-1" }), true)
+})
+
+test("the export query carries the filters but never paging", () => {
+  assert.deepEqual(
+    toExportQuery({
+      ...EMPTY_FILTERS,
+      status: "CONFIRMED",
+      courtId: "c-1",
+      q: " ana ",
+      page: 4,
+    }),
+    { status: "CONFIRMED", courtId: "c-1", q: "ana" }
+  )
+  assert.deepEqual(toExportQuery(EMPTY_FILTERS), {})
+})
+
+test("any filter patch returns to the first page", () => {
+  assert.deepEqual(
+    applyFilterPatch({ ...EMPTY_FILTERS, page: 3 }, { courtId: "c-2" }),
+    { ...EMPTY_FILTERS, courtId: "c-2", page: 1 }
+  )
 })

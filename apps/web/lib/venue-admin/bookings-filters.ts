@@ -1,10 +1,13 @@
 import type {
+  ExportVenueReservationsQuery,
   ListVenueReservationsQuery,
   ReservationStatus,
 } from "@workspace/shared"
 
 type BookingsFilters = {
   status: ReservationStatus | "ALL"
+  /** Empty means every court. */
+  courtId: string
   from: string
   to: string
   q: string
@@ -14,6 +17,7 @@ type BookingsFilters = {
 const PAGE_SIZE = 25
 const EMPTY_FILTERS: BookingsFilters = {
   status: "ALL",
+  courtId: "",
   from: "",
   to: "",
   q: "",
@@ -33,6 +37,7 @@ function toQuery(filters: BookingsFilters): ListVenueReservationsQuery {
   const q = filters.q.trim()
   return {
     ...(filters.status !== "ALL" ? { status: filters.status } : {}),
+    ...(filters.courtId ? { courtId: filters.courtId } : {}),
     ...(filters.from ? { from: filters.from } : {}),
     ...(filters.to ? { to: filters.to } : {}),
     ...(q ? { q } : {}),
@@ -41,9 +46,26 @@ function toQuery(filters: BookingsFilters): ListVenueReservationsQuery {
   }
 }
 
+/** The list query without paging: an export covers every page of the current filters. */
+function toExportQuery(filters: BookingsFilters): ExportVenueReservationsQuery {
+  const query = toQuery(filters)
+  delete query.page
+  delete query.pageSize
+  return query
+}
+
+/** Any filter change goes back to the first page. */
+function applyFilterPatch(
+  filters: BookingsFilters,
+  patch: Partial<BookingsFilters>
+): BookingsFilters {
+  return { ...filters, ...patch, page: 1 }
+}
+
 function hasActiveFilters(filters: BookingsFilters): boolean {
   return (
     filters.status !== "ALL" ||
+    filters.courtId !== "" ||
     filters.from !== "" ||
     filters.to !== "" ||
     filters.q.trim() !== ""
@@ -69,11 +91,13 @@ function rangeError(from: string, to: string): string | null {
 
 export {
   EMPTY_FILTERS,
+  applyFilterPatch,
   PAGE_SIZE,
   STATUS_LABELS,
   hasActiveFilters,
   rangeError,
   rangeLabel,
+  toExportQuery,
   toQuery,
   totalPages,
 }

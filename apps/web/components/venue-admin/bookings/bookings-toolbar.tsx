@@ -2,7 +2,15 @@
 
 import { Search } from "lucide-react"
 
-import { ComingSoon, SegmentedControl } from "@/components/venue-admin/ui"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
+
+import { SegmentedControl } from "@/components/venue-admin/ui"
 import { DateRangePopover } from "@/components/venue-admin/bookings/date-range-popover"
 
 type BookingsToolbarProps = {
@@ -12,7 +20,13 @@ type BookingsToolbarProps = {
   to: string
   rangeError: string | null
   onRangeChange: (range: { from: string; to: string }) => void
+  courts: readonly { courtId: string; name: string }[]
+  /** Empty means every court. */
+  courtId: string
+  onCourtChange: (courtId: string) => void
 }
+
+const ALL_COURTS = "all"
 
 /** Only the list view is built; Card and Calendar show "Coming soon". */
 const VIEW_OPTIONS = [
@@ -28,6 +42,9 @@ function BookingsToolbar({
   to,
   rangeError,
   onRangeChange,
+  courts,
+  courtId,
+  onCourtChange,
 }: BookingsToolbarProps): React.JSX.Element {
   return (
     <div className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -48,16 +65,27 @@ function BookingsToolbar({
         onChange={onRangeChange}
         to={to}
       />
-      <ComingSoon>
-        <select
-          aria-disabled="true"
+      <Select
+        onValueChange={(value) =>
+          onCourtChange(value === ALL_COURTS ? "" : value)
+        }
+        value={courtId || ALL_COURTS}
+      >
+        <SelectTrigger
           aria-label="Court"
-          className="h-[38px] w-[150px] rounded-lg border border-border bg-card px-3 text-sm opacity-60"
-          disabled
+          className="h-[38px] w-[150px] rounded-lg border-border bg-card text-sm shadow-none"
         >
-          <option>All courts</option>
-        </select>
-      </ComingSoon>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="site-theme font-workspace">
+          <SelectItem value={ALL_COURTS}>All courts</SelectItem>
+          {courts.map((court) => (
+            <SelectItem key={court.courtId} value={court.courtId}>
+              {court.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <div className="ml-auto">
         <SegmentedControl
           label="View"

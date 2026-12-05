@@ -17,13 +17,13 @@ import {
 } from "@/components/venue-admin/reservation-review-dialog"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoon,
   PageHeader,
   PaginationBar,
   TableCard,
   UnderlineTabs,
 } from "@/components/venue-admin/ui"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useExportBookings } from "@/hooks/venue-admin/use-export-bookings"
 import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { useVenueBookings } from "@/hooks/venue-admin/use-venue-bookings"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
@@ -32,9 +32,11 @@ import {
   EMPTY_FILTERS,
   PAGE_SIZE,
   STATUS_LABELS,
+  applyFilterPatch,
   hasActiveFilters,
   rangeError,
   rangeLabel,
+  toExportQuery,
   toQuery,
   totalPages,
   type BookingsFilters,
@@ -71,6 +73,12 @@ function BookingsPage(): React.JSX.Element {
     page: 1,
     pageSize: 1,
   })
+  const completed = useVenueBookings(month ? venue?.id : undefined, {
+    completed: true,
+    ...month,
+    page: 1,
+    pageSize: 1,
+  })
 
   const error = rangeError(filters.from, filters.to)
   const effective: BookingsFilters = { ...filters, q: debouncedSearch }
@@ -79,10 +87,11 @@ function BookingsPage(): React.JSX.Element {
     toQuery(error ? { ...effective, from: "", to: "" } : effective)
   )
   const data = query.data
+  const exporting = useExportBookings(venue?.id)
   const active = hasActiveFilters({ ...filters, q: search })
 
   const change = (patch: Partial<BookingsFilters>): void =>
-    setFilters((prev) => ({ ...prev, ...patch, page: 1 }))
+    setFilters((prev) => applyFilterPatch(prev, patch))
 
   const tabs = TAB_ORDER.map((value) => ({
     value,
@@ -96,18 +105,16 @@ function BookingsPage(): React.JSX.Element {
       <PageHeader
         actions={
           <>
-            <ComingSoon>
-              <Button
-                aria-disabled="true"
-                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-                disabled
-                type="button"
-                variant="outline"
-              >
-                <Download className="size-4" />
-                Export CSV
-              </Button>
-            </ComingSoon>
+            <Button
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled={!venue || exporting.isPending}
+              onClick={() => exporting.mutate(toExportQuery(effective))}
+              type="button"
+              variant="outline"
+            >
+              <Download className="size-4" />
+              {exporting.isPending ? "Exporting…" : "Export CSV"}
+            </Button>
             <Button
               className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
               disabled={!venue || !timezone || activeCourts.length === 0}
@@ -125,6 +132,7 @@ function BookingsPage(): React.JSX.Element {
       />
 
       <BookingsKpis
+        completedThisMonth={completed.data?.total}
         confirmedThisMonth={monthly.data?.total}
         notYetPaid={dashboard.data?.kpis.bookings.notYetPaid}
         today={dashboard.data?.kpis.bookings.total}
@@ -152,7 +160,10 @@ function BookingsPage(): React.JSX.Element {
         header={
           <>
             <BookingsToolbar
+              courtId={filters.courtId}
+              courts={activeCourts}
               from={filters.from}
+              onCourtChange={(courtId) => change({ courtId })}
               onRangeChange={(range) => change(range)}
               onSearchChange={(value) => {
                 setSearch(value)
