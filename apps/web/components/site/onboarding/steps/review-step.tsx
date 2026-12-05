@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import Link from "next/link"
 import { useFormContext, useWatch } from "react-hook-form"
 
 import { Button } from "@workspace/ui/components/button"
@@ -196,8 +197,15 @@ function ReviewStep({ onEdit }: { onEdit: (index: number) => void }) {
                 }
               />
               <span>
-                I agree to the RallyHub Venue Terms, and that RallyHub may
-                contact me about my venue.
+                I agree to the RallyHub{" "}
+                <Link className="underline" href="/terms" target="_blank">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link className="underline" href="/privacy" target="_blank">
+                  Privacy Policy
+                </Link>
+                , and that RallyHub may contact me about my venue.
               </span>
             </label>
             <FieldError errors={[termsError]} />

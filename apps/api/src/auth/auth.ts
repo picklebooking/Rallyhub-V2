@@ -1,5 +1,6 @@
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { betterAuth } from 'better-auth';
+import { captcha } from 'better-auth/plugins';
 import {
   getAuthIpAddressHeader,
   getAuthRateLimitOptions,
@@ -29,6 +30,24 @@ function getGoogleProviderConfig(): GoogleProviderConfig {
   }
 
   return { clientId, clientSecret };
+}
+
+/**
+ * Cloudflare Turnstile bot check on email sign-in, sign-up and password reset.
+ * Off unless TURNSTILE_SECRET_KEY is set, so local dev and tests need no keys.
+ * The web app must have NEXT_PUBLIC_TURNSTILE_SITE_KEY set to match, or those
+ * requests are rejected for a missing captcha token.
+ */
+export function getTurnstilePlugins(
+  env: NodeJS.ProcessEnv = process.env,
+): ReturnType<typeof captcha>[] {
+  const secretKey = env.TURNSTILE_SECRET_KEY?.trim();
+
+  if (!secretKey) {
+    return [];
+  }
+
+  return [captcha({ provider: 'cloudflare-turnstile', secretKey })];
 }
 
 export function getAuthErrorURL(env: NodeJS.ProcessEnv = process.env): string {
@@ -74,6 +93,7 @@ export function createAuth(
         });
       },
     },
+    plugins: getTurnstilePlugins(),
     socialProviders: { google },
     account: {
       accountLinking: {

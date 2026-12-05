@@ -14,6 +14,7 @@ import { authClient } from "@/lib/auth/auth-client"
 import { safeReturnTo } from "@/lib/auth/safe-return-to"
 import { startGoogleSignIn } from "@/lib/auth/google-oauth"
 import { verificationCallbackURL } from "@/lib/auth/email-verification"
+import { TurnstileWidget } from "@/components/auth/turnstile-widget"
 import { signInSchema, signUpSchema } from "@/lib/validations/auth"
 
 type AuthFormProps = {
@@ -24,6 +25,8 @@ type AuthFormProps = {
   /** Sign-up only: called with the email instead of redirecting. */
   onSignedUp?: (email: string) => void
 }
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null
 
 type AuthFormValues = {
   email: string
@@ -59,6 +62,8 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
   const [googleIsPending, setGoogleIsPending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
   const isSignUp = mode === "sign-up"
   const form = useForm<AuthFormValues>({
     defaultValues: { name: "", email: "", password: "" },
@@ -80,20 +85,32 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
       return
     }
 
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setServerError("Please wait for the security check to finish.")
+      return
+    }
+
+    const fetchOptions = captchaToken
+      ? { headers: { "x-captcha-response": captchaToken } }
+      : undefined
     const result = isSignUp
       ? await authClient.signUp.email({
           name: values.name,
           email: values.email,
           password: values.password,
           callbackURL: verificationCallbackURL(returnTo),
+          fetchOptions,
         })
       : await authClient.signIn.email({
           email: values.email,
           password: values.password,
+          fetchOptions,
         })
 
     if (result.error) {
       setServerError(result.error.message ?? "Authentication failed.")
+      // A Turnstile token is single-use, so get a fresh one for the retry.
+      if (TURNSTILE_SITE_KEY) setCaptchaResetKey((key) => key + 1)
       return
     }
 
@@ -250,12 +267,20 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
           </motion.p>
         ) : null}
       </AnimatePresence>
+      {TURNSTILE_SITE_KEY ? (
+        <TurnstileWidget
+          onToken={setCaptchaToken}
+          resetKey={captchaResetKey}
+          siteKey={TURNSTILE_SITE_KEY}
+        />
+      ) : null}
       <Button
         className={`h-14 w-full rounded-full border-transparent text-base font-bold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
           isSignUp
             ? "bg-ball text-ball-foreground hover:bg-ball/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90"
         }`}
+        disabled={Boolean(TURNSTILE_SITE_KEY) && !captchaToken}
         isLoading={form.formState.isSubmitting}
         type="submit"
       >
