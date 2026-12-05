@@ -1,4 +1,5 @@
 const timeFormats = new Map<string, Intl.DateTimeFormat>()
+const zoneFormats = new Map<string, Intl.DateTimeFormat>()
 const offsetFormats = new Map<string, Intl.DateTimeFormat>()
 
 function cached(
@@ -16,7 +17,7 @@ function cached(
 
 function zoneName(date: Date, timeZone: string): string {
   return (
-    cached(offsetFormats, timeZone, { timeZoneName: "short" })
+    cached(zoneFormats, timeZone, { timeZoneName: "short" })
       .formatToParts(date)
       .find((part) => part.type === "timeZoneName")?.value ?? ""
   )
@@ -24,7 +25,7 @@ function zoneName(date: Date, timeZone: string): string {
 
 function offsetOf(date: Date, timeZone: string): string {
   return (
-    new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })
+    cached(offsetFormats, timeZone, { timeZoneName: "longOffset" })
       .formatToParts(date)
       .find((part) => part.type === "timeZoneName")?.value ?? ""
   )

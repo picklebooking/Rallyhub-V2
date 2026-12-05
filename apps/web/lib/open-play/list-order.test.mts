@@ -138,3 +138,44 @@ test("formatGameTime never throws on bad input", () => {
     { time: "7:00 PM", zone: null }
   )
 })
+
+test("orderGames keeps input order for games with the same start", () => {
+  const at = "2026-12-05T10:00:00.000Z"
+  const { open, full } = orderGames([
+    game("open-1", at, 1),
+    game("full-1", at, 4),
+    game("open-2", at, 2),
+    game("full-2", at, 4),
+  ])
+  assert.deepEqual(ids(open), ["open-1", "open-2"])
+  assert.deepEqual(ids(full), ["full-1", "full-2"])
+})
+
+test("groupGamesByDay keys mixed zones by each venue's own date", () => {
+  // 15:00Z Dec 5 is Dec 5, 10:00 in New York and Dec 5, 23:00 in Manila.
+  // 17:00Z Dec 5 is Dec 6, 01:00 in Manila.
+  const days = groupGamesByDay(
+    [
+      game("ny", "2026-12-05T15:00:00.000Z", 1, 4, "America/New_York"),
+      game("mnl-late", "2026-12-05T17:00:00.000Z", 1),
+      game("mnl", "2026-12-05T14:00:00.000Z", 1),
+    ],
+    NOW
+  )
+  assert.deepEqual(
+    days.map((d) => [d.key, ids(d.open)]),
+    [
+      ["2026-12-05", ["mnl", "ny"]],
+      ["2026-12-06", ["mnl-late"]],
+    ]
+  )
+})
+
+test("groupGamesByDay falls back to UTC for an invalid venue zone", () => {
+  const days = groupGamesByDay(
+    [game("bad-zone", "2026-12-05T17:00:00.000Z", 1, 4, "Not/AZone")],
+    NOW
+  )
+  assert.equal(days[0]!.key, "2026-12-05")
+  assert.equal(days[0]!.label, "Today")
+})

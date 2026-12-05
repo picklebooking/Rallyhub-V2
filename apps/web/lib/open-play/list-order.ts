@@ -46,6 +46,16 @@ export type GameDay<T> = {
   full: T[]
 }
 
+/** `timeZone` if Intl accepts it, else "UTC", so grouping never throws. */
+function safeZone(timeZone: string): string {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone })
+    return timeZone
+  } catch {
+    return "UTC"
+  }
+}
+
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
@@ -56,7 +66,13 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 /**
  * Groups games by the calendar day at their venue, days in order, and orders
  * each day with `orderGames`. `now` decides Today and Tomorrow; pass one
- * value from the page so every card agrees.
+ * value from the page so every card agrees. An invalid venue zone falls back
+ * to UTC, like `formatGameTime`.
+ *
+ * Assumes listed venues share one zone (today all are Asia/Manila). Keys are
+ * venue-local dates, so with mixed zones a group still holds one calendar
+ * date, and its Today/Tomorrow label is read in the zone of its first game
+ * in input order.
  */
 export function groupGamesByDay<T extends OrderableGame>(
   games: readonly T[],
@@ -66,7 +82,7 @@ export function groupGamesByDay<T extends OrderableGame>(
   for (const game of games) {
     const start = new Date(game.startsAt)
     if (Number.isNaN(start.getTime())) continue
-    const key = venueDate(start, game.venue.timezone)
+    const key = venueDate(start, safeZone(game.venue.timezone))
     const day = days.get(key)
     if (day) day.push(game)
     else days.set(key, [game])
@@ -75,7 +91,7 @@ export function groupGamesByDay<T extends OrderableGame>(
   return [...days.keys()].sort().map((key) => {
     const dayGames = days.get(key) ?? []
     const first = dayGames[0]!
-    const label = getDayLabel(first.startsAt, first.venue.timezone, now)
+    const label = getDayLabel(first.startsAt, safeZone(first.venue.timezone), now)
     const friendly = label === "Today" || label === "Tomorrow"
     return {
       key,

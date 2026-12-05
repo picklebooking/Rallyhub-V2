@@ -34,6 +34,8 @@ type OpenPlayListProps = {
   groupByDay?: boolean
   /** One clock for the page's Today/Tomorrow labels. Defaults to mount time. */
   now?: Date
+  /** Full games link to their venue; off on that venue's own page. */
+  linkFullGames?: boolean
 }
 
 function OpenPlayList({
@@ -43,6 +45,7 @@ function OpenPlayList({
   viewAllHref,
   groupByDay = false,
   now: nowProp,
+  linkFullGames = true,
 }: OpenPlayListProps) {
   const { data, isPending, isError, refetch } = useOpenPlayListings(query)
   const { data: session } = authClient.useSession()
@@ -123,6 +126,7 @@ function OpenPlayList({
         actionFor={actionFor}
         games={data.items}
         groupByDay={groupByDay}
+        linkFullGames={linkFullGames}
         now={now}
         onVenueClick={onVenueClick}
       />

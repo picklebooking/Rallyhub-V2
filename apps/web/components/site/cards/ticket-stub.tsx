@@ -35,17 +35,18 @@ function TicketStub({
 }
 
 /**
- * Start time as the stub headline, with the day label beside it (omitted
- * when `day` is empty, e.g. under a day header).
+ * Start time as the stub headline, with the day label stacked under it at
+ * every width so stubs in a row share one height (omitted when `day` is
+ * empty, e.g. under a day header).
  *
  * @example <TicketWhen time="7:00 PM" day="Sat · Dec 5" />
  */
 function TicketWhen({ time, day }: { time: string; day: string }) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-      <b className="text-[34px] leading-none font-extrabold tracking-tight whitespace-nowrap text-(color:--stub-time) tabular-nums">
+    <p className="flex flex-col gap-1">
+      <span className="text-[34px] leading-none font-extrabold tracking-tight whitespace-nowrap text-(color:--stub-time) tabular-nums">
         {time}
-      </b>
+      </span>
       {day ? (
         <span className="text-[15px] font-semibold whitespace-nowrap text-(color:--stub-day)">
           {day}

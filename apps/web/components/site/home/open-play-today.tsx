@@ -78,14 +78,22 @@ const SAMPLE_GAMES: readonly SampleGame[] = [
 ]
 
 /** Rail action: a link, since the rail never joins in place. */
-function RailAction({ full, href }: { full: boolean; href: string }) {
+function RailAction({
+  full,
+  href,
+  fullLabel = "View venue",
+}: {
+  full: boolean
+  href: string
+  fullLabel?: string
+}) {
   return (
     <Button
       asChild
       className={TICKET_ACTION_CLASS}
       variant={full ? "outline" : "default"}
     >
-      <Link href={href}>{full ? "View venue" : "Join"}</Link>
+      <Link href={href}>{full ? fullLabel : "Join"}</Link>
     </Button>
   )
 }
@@ -95,7 +103,14 @@ function SampleTicket({ game }: { game: SampleGame }) {
   const full = state === "full"
   return (
     <OpenPlayTicket
-      action={<RailAction full={full} href={full ? "/venues" : "/open-play"} />}
+      action={
+        <RailAction
+          full={full}
+          // Sample venues have no page, so a full sample points at the directory.
+          fullLabel="Browse venues"
+          href={full ? "/venues" : "/open-play"}
+        />
+      }
       capacity={game.capacity}
       day={game.day}
       ground="muted"

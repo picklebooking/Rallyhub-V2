@@ -13,7 +13,7 @@ import type { TicketState } from "@/lib/open-play/ticket-state"
 
 /** Classes for the ticket's action button: 44px, full round, pressed scale. */
 const TICKET_ACTION_CLASS =
-  "min-h-11 rounded-full px-5 text-[15px] motion-safe:active:scale-[.97]"
+  "min-h-11 scroll-mt-32 rounded-full px-5 text-[15px] motion-safe:active:scale-[.97]"
 
 type Ground = ComponentProps<typeof TicketCard>["ground"]
 
@@ -45,12 +45,12 @@ function TicketStatus({
         </span>
       )}
       {/* SeatBalls already tells screen readers the count. */}
-      <small
+      <span
         aria-hidden="true"
         className="text-[13px] font-medium text-muted-foreground tabular-nums"
       >
         {taken} of {capacity} players
-      </small>
+      </span>
     </p>
   )
 }
@@ -94,7 +94,8 @@ function OpenPlayTicket({
   return (
     <TicketCard
       as={as}
-      className={className}
+      // Keeps a focused card clear of the sticky site and day headers.
+      className={cn("scroll-mt-32", className)}
       ground={ground}
       state={state}
       stub={<TicketWhen day={day} time={time} />}
@@ -161,7 +162,7 @@ function OpenPlayCard({
         onVenueClick ? (
           <Button
             className={cn(
-              "h-auto rounded-sm p-0 text-left text-[length:inherit] leading-[inherit] font-[inherit] whitespace-normal text-inherit shadow-none",
+              "h-auto scroll-mt-32 rounded-sm p-0 text-left text-[length:inherit] leading-[inherit] font-[inherit] whitespace-normal text-inherit shadow-none",
               "underline-offset-3 hover:text-primary"
             )}
             onClick={() => onVenueClick(listing.venue.id, listing.venue.name)}

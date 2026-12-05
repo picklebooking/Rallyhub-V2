@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { ChevronRightIcon } from "lucide-react"
 import type { OpenPlayListing } from "@workspace/shared"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { OpenPlayCard } from "@/components/open-play/open-play-card"
 import { OPEN_PLAY_GRID_CLASS } from "@/components/open-play/open-play-card-skeleton"
@@ -18,14 +19,31 @@ type OpenPlayGamesProps = {
   now: Date
   actionFor: (listing: OpenPlayListing) => ReactNode
   onVenueClick?: (venueId: string, venueName: string) => void
+  /** Full rows link to their venue; turn off on that venue's own page. */
+  linkFullGames?: boolean
 }
 
 function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`
 }
 
-/** One quiet row for a full game; links to its venue. */
-function FullGameRow({ listing }: { listing: OpenPlayListing }) {
+const ROW_CLASS =
+  "grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-lg px-1.5 py-2 text-muted-foreground md:gap-x-4"
+
+/**
+ * One quiet row for a full game. Links to its venue, or is plain text when
+ * `linkToVenue` is off (on that venue's own page). `day` prefixes the time
+ * when the row is not under a day header.
+ */
+function FullGameRow({
+  listing,
+  day,
+  linkToVenue,
+}: {
+  listing: OpenPlayListing
+  day: string
+  linkToVenue: boolean
+}) {
   const viewerZone = useViewerTimeZone()
   const { time, zone } = formatGameTime(
     listing.startsAt,
@@ -36,36 +54,56 @@ function FullGameRow({ listing }: { listing: OpenPlayListing }) {
     .filter(Boolean)
     .join(" · ")
 
+  const cells = (
+    <>
+      <span className="text-base font-bold whitespace-nowrap text-foreground tabular-nums">
+        {day ? (
+          // Stacked so the day does not squeeze the venue on phones; reads "Mon · Dec 7 · 6:00 PM".
+          <span className="block text-[13px] font-semibold text-muted-foreground">
+            {day}
+            <span className="sr-only"> · </span>
+          </span>
+        ) : null}
+        {time}
+        {zone ? (
+          <span className="ml-1 text-[13px] font-medium text-muted-foreground">
+            {zone}
+          </span>
+        ) : null}
+      </span>
+      <span className="min-w-0 text-[15px]">
+        <span className="block truncate">{listing.venue.name}</span>
+        {meta ? (
+          <span className="block truncate text-[13px]">{meta}</span>
+        ) : null}
+      </span>
+      <span className="text-sm font-semibold whitespace-nowrap">
+        Full
+        <span className="hidden min-[400px]:inline">
+          {" "}
+          · {listing.capacity} of {listing.capacity}
+        </span>
+        {linkToVenue ? <span className="sr-only">, view venue</span> : null}
+      </span>
+    </>
+  )
+
   return (
     <li className="border-b border-border">
-      <Link
-        className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto_1rem] items-center gap-x-3.5 rounded-lg px-1.5 py-2 text-muted-foreground transition-colors outline-none hover:bg-surface-soft hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:gap-x-4"
-        href={`/venues/${listing.venue.slug}`}
-      >
-        <b className="text-base font-bold whitespace-nowrap text-foreground tabular-nums">
-          {time}
-          {zone ? (
-            <span className="ml-1 text-[13px] font-medium text-muted-foreground">
-              {zone}
-            </span>
-          ) : null}
-        </b>
-        <span className="min-w-0 text-[15px]">
-          <span className="block truncate">{listing.venue.name}</span>
-          {meta ? (
-            <small className="block truncate text-[13px]">{meta}</small>
-          ) : null}
-        </span>
-        <em className="text-sm font-semibold whitespace-nowrap not-italic">
-          Full
-          <span className="hidden min-[400px]:inline">
-            {" "}
-            · {listing.capacity} of {listing.capacity}
-          </span>
-          <span className="sr-only">, view venue</span>
-        </em>
-        <ChevronRightIcon aria-hidden="true" className="size-4" />
-      </Link>
+      {linkToVenue ? (
+        <Link
+          className={cn(
+            ROW_CLASS,
+            "scroll-mt-32 grid-cols-[auto_minmax(0,1fr)_auto_1rem] transition-colors outline-none hover:bg-surface-soft hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+          )}
+          href={`/venues/${listing.venue.slug}`}
+        >
+          {cells}
+          <ChevronRightIcon aria-hidden="true" className="size-4" />
+        </Link>
+      ) : (
+        <div className={ROW_CLASS}>{cells}</div>
+      )}
     </li>
   )
 }
@@ -77,7 +115,9 @@ function GameGroup({
   actionFor,
   onVenueClick,
   emptyText,
+  linkFullGames,
 }: {
+  linkFullGames: boolean
   open: readonly OpenPlayListing[]
   full: readonly OpenPlayListing[]
   dayFor: (listing: OpenPlayListing) => string
@@ -110,7 +150,12 @@ function GameGroup({
           </p>
           <ul className="border-t border-border">
             {full.map((listing) => (
-              <FullGameRow key={listing.id} listing={listing} />
+              <FullGameRow
+                day={dayFor(listing)}
+                key={listing.id}
+                linkToVenue={linkFullGames}
+                listing={listing}
+              />
             ))}
           </ul>
         </div>
@@ -131,6 +176,7 @@ function OpenPlayGames({
   now,
   actionFor,
   onVenueClick,
+  linkFullGames = true,
 }: OpenPlayGamesProps) {
   if (!groupByDay) {
     const { open, full } = orderGames(games)
@@ -142,6 +188,7 @@ function OpenPlayGames({
             getDayLabel(listing.startsAt, listing.venue.timezone, now)
           }
           full={full}
+          linkFullGames={linkFullGames}
           onVenueClick={onVenueClick}
           open={open}
         />
@@ -160,9 +207,9 @@ function OpenPlayGames({
               className="sticky top-16 z-10 mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border bg-background pt-3 pb-2.5 md:top-0"
               id={headingId}
             >
-              <b className="text-[22px] leading-tight font-bold tracking-[-0.01em]">
+              <span className="text-[22px] leading-tight font-bold tracking-[-0.01em]">
                 {day.label}
-              </b>
+              </span>
               <span className="text-sm font-normal text-muted-foreground">
                 {day.date ? `${day.date} · ` : ""}
                 {plural(total, "game")}, {day.open.length} with seats
@@ -173,6 +220,7 @@ function OpenPlayGames({
               dayFor={() => ""}
               emptyText="No seats left this day."
               full={day.full}
+              linkFullGames={linkFullGames}
               onVenueClick={onVenueClick}
               open={day.open}
             />
