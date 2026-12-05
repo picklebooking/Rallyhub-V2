@@ -42,6 +42,7 @@ const DASHBOARD_SCHEDULE_SELECT = {
       reference: true,
       status: true,
       holdExpiresAt: true,
+      guestName: true,
       user: { select: { name: true } },
       bookings: {
         select: { courtId: true, referenceId: true, totalPrice: true },
@@ -197,6 +198,9 @@ export class ReservationsRepository {
       from?: Date;
       toExclusive?: Date;
       query?: string;
+      courtId?: string;
+      completed?: boolean;
+      now?: Date;
     },
   ): Promise<
     (ReservationRecord & {
@@ -208,6 +212,17 @@ export class ReservationsRepository {
       where: {
         venueId,
         ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.courtId
+          ? { AND: [{ bookings: { some: { courtId: filters.courtId } } }] }
+          : {}),
+        ...(filters.completed
+          ? {
+              status: 'CONFIRMED',
+              schedules: {
+                none: { dateTimeVacant: { gt: filters.now ?? new Date() } },
+              },
+            }
+          : {}),
         ...(filters.from || filters.toExclusive
           ? {
               bookings: {
@@ -223,6 +238,8 @@ export class ReservationsRepository {
         ...(query
           ? {
               OR: [
+                { guestName: { contains: query, mode: 'insensitive' } },
+                { guestPhone: { contains: query, mode: 'insensitive' } },
                 {
                   reference: {
                     contains: query,

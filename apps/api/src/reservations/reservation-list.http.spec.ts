@@ -234,5 +234,97 @@ describeIfDb(
         /proofReceiptKey|openPlayJoinToken|joinToken/i,
       );
     });
+
+    it('filters courtId together with dates and rejects malformed court IDs', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const other = await fixtures.createCourt(venueId);
+      const start = localSlot('Asia/Manila', 2, 600);
+      const ref = await seed(venueId, courtId, { start });
+      await seed(venueId, other.id, { start });
+      const response = await list(
+        venueId,
+        staff.cookie,
+        `courtId=${courtId}&from=${localDate(start)}&to=${localDate(start)}`,
+      ).expect(200);
+      expect(
+        listResponse(response.body).reservations.map((r) => r.reference),
+      ).toEqual([ref]);
+      const foreign = await venueAndCourt();
+      expect(
+        (
+          await list(
+            venueId,
+            staff.cookie,
+            `courtId=${foreign.courtId}`,
+          ).expect(200)
+        ).body.total,
+      ).toBe(0);
+      await list(venueId, staff.cookie, 'courtId=bad').expect(400);
+    });
+    it('completed requires confirmed status and every schedule ended', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const ended = await seed(venueId, courtId, {
+        start: localSlot('Asia/Manila', -2, 600),
+      });
+      await seed(venueId, courtId);
+      await seed(venueId, courtId, {
+        start: localSlot('Asia/Manila', -3, 600),
+        status: 'PAYMENT_SUBMITTED',
+      });
+      const response = await list(
+        venueId,
+        staff.cookie,
+        'completed=true',
+      ).expect(200);
+      expect(
+        listResponse(response.body).reservations.map((r) => r.reference),
+      ).toEqual([ended]);
+      await list(
+        venueId,
+        staff.cookie,
+        'completed=true&status=AWAITING_PAYMENT',
+      ).expect(400);
+      await list(venueId, staff.cookie, 'completed=maybe').expect(400);
+      expect(
+        (await list(venueId, staff.cookie, 'completed=false').expect(200)).body
+          .total,
+      ).toBe(3);
+    });
+    it('searches guest name and phone and returns source, guest name and paid state', async () => {
+      const { venueId, courtId } = await venueAndCourt();
+      const reference = await seed(venueId, courtId);
+      await fixtures.db.reservation.update({
+        where: { reference },
+        data: {
+          userId: null,
+          source: 'MANUAL',
+          guestName: 'Guest Example',
+          guestPhone: '5551234',
+        },
+      });
+      for (const q of ['guest example', '5551234']) {
+        const response = await list(
+          venueId,
+          staff.cookie,
+          `q=${encodeURIComponent(q)}`,
+        ).expect(200);
+        expect(listResponse(response.body).reservations[0]).toMatchObject({
+          source: 'MANUAL',
+          guestPhone: '5551234',
+          isPaid: false,
+          player: { name: 'Guest Example', email: '' },
+        });
+      }
+      const start = localSlot('Asia/Manila', 2, 600);
+      const response = await request(app.getHttpServer() as Server)
+        .get(
+          `/v1/venues/${venueId}/schedule?from=${localDate(start)}&to=${localDate(start)}`,
+        )
+        .set('Cookie', staff.cookie)
+        .expect(200);
+      expect(response.body.days[0].courts[0].blocks[0].playerName).toBe(
+        'Guest Example',
+      );
+    });
   },
 );

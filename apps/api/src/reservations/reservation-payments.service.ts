@@ -184,6 +184,8 @@ export class ReservationPaymentsService {
     const venue = await this.repository.findVenue(venueId);
     if (!venue) throw new NotFoundException('Venue not found');
     await this.access.assertManager(actorId, venue.tenantId, venue.id);
+    if (query.completed && query.status && query.status !== 'CONFIRMED')
+      throw new BadRequestException('completed requires CONFIRMED status');
     if (query.from && query.to && query.from > query.to)
       throw new BadRequestException('from must be on or before to');
     const parseDate = (value: string): LocalDate => {
@@ -201,6 +203,9 @@ export class ReservationPaymentsService {
       from,
       toExclusive,
       query: query.q,
+      courtId: query.courtId,
+      completed: query.completed,
+      now: new Date(),
     });
     const earliestItemStart = (row: (typeof rows)[number]): number =>
       row.bookings.length
@@ -227,9 +232,14 @@ export class ReservationPaymentsService {
           ...(await this.access.view(row)),
           player: row.user ?? {
             id: '',
-            email: row.bookings[0]?.userEmail ?? '',
-            name: null,
+            email:
+              row.source === 'MANUAL' ? '' : (row.bookings[0]?.userEmail ?? ''),
+            name: row.guestName,
           },
+          source: row.source,
+          guestPhone: row.guestPhone,
+          isPaid:
+            row.bookings.length > 0 && row.bookings.every((b) => b.isPaid),
           needsProof: !row.proofReferenceNumber && !row.proofReceiptKey,
         })),
       ),

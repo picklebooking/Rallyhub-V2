@@ -1,6 +1,8 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
+  IsBoolean,
+  IsUUID,
   IsIn,
   IsInt,
   IsOptional,
@@ -49,6 +51,17 @@ export class RejectReservationDto implements RejectReservationRequest {
   reason?: string;
 }
 export class ListVenueReservationsDto implements ListVenueReservationsQuery {
+  @IsOptional()
+  @IsUUID()
+  courtId?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  completed?: boolean;
+
   @IsOptional()
   @IsIn([
     'AWAITING_PAYMENT',
