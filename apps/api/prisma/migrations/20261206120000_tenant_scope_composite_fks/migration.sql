@@ -10,8 +10,28 @@ ALTER TABLE "ReservationEquipment" DROP CONSTRAINT "ReservationEquipment_equipme
 -- DropForeignKey
 ALTER TABLE "ReservationEquipment" DROP CONSTRAINT "ReservationEquipment_reservationId_fkey";
 
+-- Hand-edited (Prisma cannot generate a backfill): add the column as nullable,
+-- fill it from the parent reservation, then make it required. A plain
+-- "ADD COLUMN ... NOT NULL" fails on any database that already has rentals.
 -- AlterTable
-ALTER TABLE "ReservationEquipment" ADD COLUMN     "venueId" TEXT NOT NULL;
+ALTER TABLE "ReservationEquipment" ADD COLUMN     "venueId" TEXT;
+
+UPDATE "ReservationEquipment" AS re
+SET "venueId" = r."venueId"
+FROM "Reservation" AS r
+WHERE r."id" = re."reservationId";
+
+ALTER TABLE "ReservationEquipment" ALTER COLUMN "venueId" SET NOT NULL;
+
+-- Hand-edited: memberships pinned to a venue that no longer exists (venues
+-- were hard-deleted with no FK on TenantMember.venueId) grant nothing and
+-- would make the new foreign key fail, so remove them first.
+DELETE FROM "TenantMember" AS tm
+WHERE tm."venueId" IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM "Venue" AS v
+    WHERE v."id" = tm."venueId" AND v."tenantId" = tm."tenantId"
+  );
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Equipment_id_venueId_key" ON "Equipment"("id", "venueId");
