@@ -1,7 +1,7 @@
 "use client"
 import { useState, type CSSProperties, type ReactNode } from "react"
 import Image from "next/image"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, ClockIcon, CopyIcon, MapPinIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { toast } from "sonner"
 import type { ReservationResponse } from "@workspace/shared"
@@ -20,31 +20,59 @@ function rise(delayMs: number): CSSProperties {
   return { "--rise-delay": `${delayMs}ms` } as CSSProperties
 }
 
-/** Blue hero: hold ring on the left, the exact amount to send on the right. */
+/** Blue hero: the exact amount and hold details on the left, the hold ring on the right. */
 function PaymentHero({ reservation }: { reservation: ReservationResponse }) {
   const clock = useHoldClock(reservation.holdExpiresAt)
-  const { timezone } = reservation.venue
+  const { timezone, name } = reservation.venue
+  const until = reservation.holdExpiresAt
+    ? formatHoldUntil(reservation.holdExpiresAt, timezone)
+    : null
   return (
     <section
       aria-label="Amount and hold time"
-      className="rh-rise flex flex-wrap items-center gap-6 rounded-[28px] bg-hero p-6 text-hero-foreground md:gap-8 md:p-8"
+      className="rh-rise relative isolate overflow-hidden rounded-[28px] bg-hero p-5 text-hero-foreground sm:p-6 md:p-8"
       style={rise(60)}
     >
-      <HoldRing clock={clock} />
-      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
-        <p className="text-sm font-semibold text-hero-muted">Send exactly</p>
-        <p className="font-heading text-[clamp(36px,6vw,52px)] leading-[1.05] font-bold tabular-nums">
-          {formatPrice(reservation.total)}
-        </p>
-        <p className="mt-1 max-w-[52ch] text-sm text-hero-muted">
-          {clock.ended
-            ? `${HOLD_ENDED_COPY}.`
-            : `Slot held until ${
-                reservation.holdExpiresAt
-                  ? formatHoldUntil(reservation.holdExpiresAt, timezone)
-                  : "the hold ends"
-              } (${timezone}). Tap "I've paid" before the timer ends.`}
-        </p>
+      {/* Soft decorative rings, behind the content. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full border-[28px] border-hero-foreground/[0.06]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-4 -bottom-28 -z-10 size-64 rounded-full bg-hero-deep/60"
+      />
+      <div className="flex items-center justify-between gap-5 md:gap-10">
+        <div className="flex min-w-0 flex-col gap-3">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-hero-foreground/15 px-3 py-1 text-xs font-semibold tracking-[0.06em] uppercase">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-ball" />
+            Send exactly
+          </span>
+          <p className="font-heading text-[clamp(38px,9vw,56px)] leading-none font-bold tabular-nums">
+            {formatPrice(reservation.total)}
+          </p>
+          <p className="max-w-[40ch] text-sm leading-relaxed text-hero-muted">
+            {clock.ended
+              ? `${HOLD_ENDED_COPY}.`
+              : "Tap “I’ve paid” before the timer ends to keep your slot."}
+          </p>
+        </div>
+        <HoldRing clock={clock} />
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-hero-foreground/15 pt-4 text-[13px]">
+        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-hero-deep/70 px-3 py-1.5 font-semibold">
+          <MapPinIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="truncate">{name}</span>
+        </span>
+        {!clock.ended && until ? (
+          <span className="inline-flex items-center gap-2 rounded-full bg-hero-deep/70 px-3 py-1.5 font-semibold">
+            <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            Held until {until}
+          </span>
+        ) : null}
+        <span className="inline-flex items-center rounded-full px-1 py-1.5 text-hero-muted">
+          {timezone}
+        </span>
       </div>
     </section>
   )
