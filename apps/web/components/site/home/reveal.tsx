@@ -142,8 +142,11 @@ function useReveal<T extends HTMLElement>() {
 
 type RevealProps = HTMLAttributes<HTMLElement> & {
   as?: "div" | "li" | "h2"
-  /** up: fade and rise (default). fade: opacity only. scale: rise with a slight scale. */
-  variant?: "up" | "fade" | "scale"
+  /**
+   * up: fade and rise (default). fade: opacity only. scale: rise with a slight scale.
+   * left / right: slide in sideways from md up (phones rise instead, so nothing overhangs the screen).
+   */
+  variant?: "up" | "fade" | "scale" | "left" | "right"
   children: ReactNode
 }
 

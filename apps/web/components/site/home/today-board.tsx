@@ -169,8 +169,12 @@ function TodayBoard() {
 
       {shown.length > 0 ? (
         <ul className="grid gap-3">
-          {shown.map((venue) => (
-            <Reveal as="li" key={venue.id}>
+          {shown.map((venue, index) => (
+            <Reveal
+              as="li"
+              key={venue.id}
+              variant={index % 2 === 0 ? "left" : "right"}
+            >
               <BoardRow venue={venue} />
             </Reveal>
           ))}

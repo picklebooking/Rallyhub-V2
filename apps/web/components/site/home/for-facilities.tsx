@@ -64,7 +64,7 @@ function ForFacilities() {
           </Reveal>
           <ul className="mt-8 grid gap-5">
             {CAPABILITIES.map(({ icon: Icon, title, body }) => (
-              <Reveal as="li" className="flex gap-4" key={title}>
+              <Reveal as="li" className="flex gap-4" key={title} variant="left">
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-hero-foreground/10">
                   <Icon aria-hidden className="size-5" />
                 </span>
@@ -100,7 +100,7 @@ function ForFacilities() {
           aria-label="Venue settings preview"
           className="relative rounded-3xl border border-hero-foreground/15 bg-hero-foreground/5 p-5 shadow-lg md:p-6"
           role="group"
-          variant="scale"
+          variant="right"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
             <p className="font-heading text-lg font-bold">Venue settings</p>

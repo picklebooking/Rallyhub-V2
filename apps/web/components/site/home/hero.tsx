@@ -10,6 +10,7 @@ import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { GameTicket } from "./game-ticket"
+import { Parallax } from "./scroll-fx"
 import { useHomeFilters } from "./home-filter-context"
 import { SectionDecor } from "./section-decor"
 import { FILTER_OPTIONS } from "./sample-venues"
@@ -175,7 +176,9 @@ function HeroContent() {
             </>
           ) : null}
         </div>
-        <GameTicket />
+        <Parallax distance={28}>
+          <GameTicket />
+        </Parallax>
       </div>
     </section>
   )

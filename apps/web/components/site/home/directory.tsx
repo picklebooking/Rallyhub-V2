@@ -226,6 +226,7 @@ function Directory() {
               <Reveal
                 className={cn("grid", tileSpan(i, rows.length))}
                 key={city}
+                variant={i % 2 === 0 ? "left" : "right"}
               >
                 {i === 0 ? (
                   <BigCityTile {...props} cover={cover} />

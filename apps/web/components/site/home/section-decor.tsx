@@ -1,5 +1,7 @@
 import { cn } from "@workspace/ui/lib/utils"
 
+import { ParallaxLayer } from "./scroll-fx"
+
 type Zone =
   | "hero"
   | "games"
@@ -341,9 +343,17 @@ function SectionDecor({ zone }: { zone: Zone }) {
         BLEED_ZONES.has(zone) ? "overflow-x-clip" : "overflow-clip"
       )}
     >
-      {DECOR[zone].map((shape, index) => (
-        <Shape key={index} {...shape} />
-      ))}
+      {/* Two layers drift at different speeds, which reads as depth behind the content. */}
+      <ParallaxLayer direction="down" distance={36}>
+        {DECOR[zone].map((shape, index) =>
+          index % 2 === 0 ? <Shape key={index} {...shape} /> : null
+        )}
+      </ParallaxLayer>
+      <ParallaxLayer direction="up" distance={56}>
+        {DECOR[zone].map((shape, index) =>
+          index % 2 === 1 ? <Shape key={index} {...shape} /> : null
+        )}
+      </ParallaxLayer>
     </div>
   )
 }
