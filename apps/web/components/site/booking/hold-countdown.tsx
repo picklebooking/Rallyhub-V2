@@ -59,7 +59,7 @@ function HoldRing({ clock }: { clock: HoldClock }) {
   return (
     <div
       className={cn(
-        "relative grid size-28 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] transition-colors duration-500 md:size-32",
+        "relative grid size-28 shrink-0 place-items-center rounded-full ring-1 ring-inset ring-hero-foreground/15 transition-colors duration-500 md:size-32",
         warn ? "bg-card text-card-foreground" : "bg-hero-deep text-hero-foreground"
       )}
     >
