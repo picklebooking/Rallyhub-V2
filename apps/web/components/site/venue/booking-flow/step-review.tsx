@@ -3,6 +3,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import type { Variants } from "framer-motion"
 
+import { Checkbox } from "@workspace/ui/components/checkbox"
+import { Label } from "@workspace/ui/components/label"
+
 import { buildSummaryLines } from "@/lib/booking/summary-lines"
 import { centavos, formatPrice } from "@/lib/booking/money"
 
@@ -30,7 +33,14 @@ function hoursLabel(hours: number): string {
 }
 
 /** Review step body: a ticket-style summary of everything the player is about to reserve. */
-function StepReview({ ctx }: BookingStepProps): React.JSX.Element {
+function StepReview({
+  ctx,
+  waiverAccepted,
+  onWaiverChange,
+}: BookingStepProps & {
+  waiverAccepted: boolean
+  onWaiverChange: (accepted: boolean) => void
+}): React.JSX.Element {
   const reduceMotion = useReducedMotion()
   const { venue, selection, equipment, flow, total } = ctx
   const courtLines = buildSummaryLines(
@@ -157,6 +167,26 @@ function StepReview({ ctx }: BookingStepProps): React.JSX.Element {
           </span>
         </div>
       </article>
+
+      {/* UI-only for now: the API stores no waiver text or acceptance yet. */}
+      <div className="flex items-start gap-3.5 rounded-2xl border border-border bg-card p-4">
+        <Checkbox
+          checked={waiverAccepted}
+          className="mt-0.5 size-[22px] rounded-md"
+          id="booking-waiver"
+          onCheckedChange={(checked) => onWaiverChange(checked === true)}
+        />
+        <Label
+          className="block cursor-pointer text-sm leading-relaxed font-normal"
+          htmlFor="booking-waiver"
+        >
+          <span className="font-semibold">I accept the venue waiver.</span>{" "}
+          <span className="text-muted-foreground">
+            I understand pickleball carries a risk of injury and I agree to the
+            venue&apos;s rules and cancellation policy.
+          </span>
+        </Label>
+      </div>
 
       <p className="px-1 text-[13px] text-muted-foreground">
         Your slot is held while you pay. You&apos;ll get the venue&apos;s

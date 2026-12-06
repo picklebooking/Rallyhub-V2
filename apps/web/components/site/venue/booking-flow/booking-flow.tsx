@@ -73,6 +73,7 @@ function BookingFlow({
     setAnnouncement(`Step ${nextPosition} of ${steps.length}: ${STEP_COPY[next].title}`)
   }
 
+  const [waiverAccepted, setWaiverAccepted] = useState(false)
   const [wasSubmitting, setWasSubmitting] = useState(false)
   const [resumeHandled, setResumeHandled] = useState(false)
 
@@ -155,8 +156,12 @@ function BookingFlow({
     bar = {
       label: "Reserve and hold slot",
       shortLabel: "Reserve",
-      hint: equipment.unverified ? "Checking rental stock…" : hours,
-      disabled: !flow.enabled,
+      hint: equipment.unverified
+        ? "Checking rental stock…"
+        : !waiverAccepted
+          ? "Accept the waiver to continue"
+          : hours,
+      disabled: !flow.enabled || !waiverAccepted,
       onCta: () => void flow.reserve(),
     }
   }
@@ -223,7 +228,13 @@ function BookingFlow({
 
                 {step === "time" ? <StepTime ctx={ctx} /> : null}
                 {step === "addons" ? <StepAddons ctx={ctx} /> : null}
-                {step === "review" ? <StepReview ctx={ctx} /> : null}
+                {step === "review" ? (
+                  <StepReview
+                    ctx={ctx}
+                    onWaiverChange={setWaiverAccepted}
+                    waiverAccepted={waiverAccepted}
+                  />
+                ) : null}
               </div>
             </BookingStepPanel>
 
