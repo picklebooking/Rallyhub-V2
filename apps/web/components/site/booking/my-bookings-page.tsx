@@ -7,6 +7,14 @@ import { ArrowUpRightIcon, ClockIcon, PackageIcon } from "lucide-react"
 import type { PlayerReservationSummary } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 import { SiteFooter } from "@/components/site/shell/site-footer"
 import { SiteHeader } from "@/components/site/shell/site-header"
@@ -76,266 +84,184 @@ function timeRange(start: string, end: string, timezone: string): string {
   return `${zoned(start, timezone, time)} – ${zoned(end, timezone, time)}`
 }
 
-function DateTile({
-  iso,
-  timezone,
-  muted,
-}: {
-  iso: string
-  timezone: string
-  muted: boolean
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "flex size-[72px] shrink-0 flex-col items-center justify-center rounded-2xl",
-        muted
-          ? "bg-muted text-muted-foreground"
-          : "bg-blue-soft text-blue-soft-foreground"
-      )}
-    >
-      <span className="text-[11px] font-semibold tracking-[.08em] uppercase">
-        {zoned(iso, timezone, { weekday: "short" })}
-      </span>
-      <span className="font-heading text-[28px] leading-none font-semibold tabular-nums">
-        {zoned(iso, timezone, { day: "numeric" })}
-      </span>
-      <span className="text-[11px] font-semibold tracking-[.08em] uppercase">
-        {zoned(iso, timezone, { month: "short" })}
-      </span>
-    </div>
-  )
-}
-
-/** Live countdown strip on bookings that are still waiting for payment. */
-function HoldStrip({
-  holdExpiresAt,
-  timezone,
-}: {
-  holdExpiresAt: string | null
-  timezone: string
-}) {
+/** Live "mm:ss left" under an unpaid booking's status, red in the last two minutes. */
+function HoldTimer({ holdExpiresAt }: { holdExpiresAt: string | null }) {
   const clock = useHoldClock(holdExpiresAt)
   if (!holdExpiresAt) return null
   return (
-    <div
+    <span
       className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm font-semibold md:px-6",
+        "inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums",
         clock.ended
-          ? "bg-muted text-muted-foreground"
+          ? "text-muted-foreground"
           : clock.warning
-            ? "bg-destructive/10 text-destructive"
-            : "bg-blue-soft text-blue-soft-foreground"
+            ? "text-destructive"
+            : "text-blue-soft-foreground"
       )}
     >
-      <ClockIcon aria-hidden="true" className="size-4" />
+      <ClockIcon aria-hidden="true" className="size-3.5" />
       {clock.ended ? (
-        <span>Hold ended. Open the booking to see if you can still pay.</span>
+        "Hold ended"
       ) : (
-        <>
-          <span className="tabular-nums" role="timer">
-            {clock.clock} left
-          </span>
-          <span className="font-normal opacity-80">
-            to pay · held until{" "}
-            {zoned(holdExpiresAt, timezone, {
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true,
-            })}
-          </span>
-        </>
+        <span role="timer">{clock.clock} left</span>
       )}
-    </div>
+    </span>
   )
 }
 
-function ReservationCard({
+function StatusBadge({ status }: { status: Status }) {
+  const badge = STATUS[status]
+  return (
+    <span
+      className={cn(
+        "inline-flex min-h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold whitespace-nowrap",
+        badge.className
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-1.5 rounded-full",
+          badge.dot,
+          badge.pulse && "motion-safe:animate-pulse"
+        )}
+      />
+      {badge.label}
+    </span>
+  )
+}
+
+function ReservationRow({
   reservation,
-  index,
   nowMs,
 }: {
   reservation: PlayerReservationSummary
-  index: number
   nowMs: number
 }) {
-  const reduce = useReducedMotion()
   const { venue, items, status } = reservation
   const first = items[0]
-  const badge = STATUS[status]
   const needsPayment = status === "AWAITING_PAYMENT"
   const ended = status === "CANCELLED" || status === "EXPIRED"
   const when = first ? relativeDayLabel(first.start, venue.timezone, nowMs) : ""
-  const isPast = when === "Past"
   const href = `/bookings/confirmed?ref=${encodeURIComponent(reservation.reference)}`
 
   return (
-    <motion.li
-      animate={{ opacity: 1, y: 0 }}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      transition={{ duration: 0.5, ease: EASE, delay: Math.min(index, 6) * 0.06 }}
-    >
-      <article
-        className={cn(
-          "overflow-hidden rounded-[28px] border bg-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:transform-none",
-          needsPayment ? "border-primary" : "border-border",
-          ended && "opacity-80"
-        )}
-      >
-        {needsPayment ? (
-          <HoldStrip
-            holdExpiresAt={reservation.holdExpiresAt}
-            timezone={venue.timezone}
-          />
-        ) : null}
-        <div className="flex flex-col gap-5 p-5 md:p-6">
-          <div className="flex items-start gap-4">
-            {first ? (
-              <DateTile
-                iso={first.start}
-                muted={ended || isPast}
-                timezone={venue.timezone}
-              />
-            ) : null}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <h3 className="font-heading text-lg leading-tight font-semibold md:text-xl">
-                  <Link
-                    className="rounded-sm outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                    href={`/venues/${venue.slug}`}
-                  >
-                    {venue.name}
-                  </Link>
-                </h3>
-                <span
-                  className={cn(
-                    "inline-flex min-h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold",
-                    badge.className
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      badge.dot,
-                      badge.pulse && "motion-safe:animate-pulse"
-                    )}
-                  />
-                  {badge.label}
-                </span>
-              </div>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <span>
-                  Ref{" "}
-                  <span className="font-mono text-foreground">
-                    {reservation.reference}
-                  </span>
-                </span>
-                {when && !ended ? (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span
-                      className={cn(
-                        "font-semibold",
-                        when === "Today" || when === "Tomorrow"
-                          ? "text-foreground"
-                          : undefined
-                      )}
-                    >
-                      {when}
-                    </span>
-                  </>
-                ) : null}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <div className="text-xs text-muted-foreground">Total</div>
-              <div className="font-heading text-xl font-semibold tabular-nums md:text-2xl">
-                {formatPrice(reservation.total)}
-              </div>
-            </div>
-          </div>
-
-          <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border">
-            {items.map((item) => (
-              <li
-                className="flex flex-col gap-0.5 bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                key={item.bookingId}
-              >
-                <span className="font-semibold">{item.courtName}</span>
-                <span className="text-sm text-muted-foreground tabular-nums">
-                  {zoned(item.start, venue.timezone, {
-                    weekday: "short",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                  {" · "}
-                  {timeRange(item.start, item.end, venue.timezone)}
-                </span>
-              </li>
-            ))}
-            {reservation.equipment.map((line) => (
-              <li
-                className="flex items-center justify-between gap-3 bg-card px-4 py-3"
-                key={line.equipmentId}
-              >
-                <span className="flex min-w-0 items-center gap-2 font-semibold">
-                  <PackageIcon
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground"
-                  />
-                  <span className="break-words">{line.name}</span>
-                </span>
-                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                  {line.quantity} × {formatPrice(line.unitPrice)}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-xs text-muted-foreground">
-              Times shown in {venue.timezone}
+    <TableRow className={cn(ended && "opacity-70")}>
+      <TableCell className="min-w-[132px] align-top">
+        {first ? (
+          <div className="grid gap-0.5">
+            <span className="font-heading font-semibold">
+              {zoned(first.start, venue.timezone, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })}
             </span>
-            <Button
-              asChild
-              className="min-h-11 rounded-full px-5"
-              variant={needsPayment ? "default" : "outline"}
-            >
-              <Link href={href}>
-                {needsPayment ? "Pay now" : "View booking"}{" "}
-                <ArrowUpRightIcon
-                  aria-hidden="true"
-                  className="size-4"
-                  data-icon="inline-end"
-                />
-              </Link>
-            </Button>
+            {when && !ended ? (
+              <span
+                className={cn(
+                  "text-xs font-semibold",
+                  when === "Today" || when === "Tomorrow"
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                )}
+              >
+                {when}
+              </span>
+            ) : null}
           </div>
+        ) : null}
+      </TableCell>
+      <TableCell className="min-w-[200px] align-top">
+        <div className="grid gap-0.5">
+          <Link
+            className="w-fit rounded-sm font-semibold outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            href={`/venues/${venue.slug}`}
+          >
+            {venue.name}
+          </Link>
+          <span className="font-mono text-xs text-muted-foreground">
+            {reservation.reference}
+          </span>
         </div>
-      </article>
-    </motion.li>
+      </TableCell>
+      <TableCell className="hidden min-w-[220px] align-top md:table-cell">
+        <ul className="grid gap-1.5">
+          {items.map((item) => (
+            <li className="grid gap-0.5" key={item.bookingId}>
+              <span className="font-semibold">{item.courtName}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {timeRange(item.start, item.end, venue.timezone)}
+              </span>
+            </li>
+          ))}
+          {reservation.equipment.map((line) => (
+            <li
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+              key={line.equipmentId}
+            >
+              <PackageIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="break-words">
+                {line.quantity} × {line.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </TableCell>
+      <TableCell className="align-top">
+        <div className="grid justify-items-start gap-1.5">
+          <StatusBadge status={status} />
+          {needsPayment ? (
+            <HoldTimer holdExpiresAt={reservation.holdExpiresAt} />
+          ) : null}
+        </div>
+      </TableCell>
+      <TableCell className="text-right align-top font-heading font-semibold tabular-nums">
+        {formatPrice(reservation.total)}
+      </TableCell>
+      <TableCell className="text-right align-top">
+        <Button
+          asChild
+          className="rounded-full"
+          size="sm"
+          variant={needsPayment ? "default" : "outline"}
+        >
+          <Link href={href}>
+            {needsPayment ? "Pay now" : "View"}{" "}
+            <ArrowUpRightIcon
+              aria-hidden="true"
+              className="size-4"
+              data-icon="inline-end"
+            />
+          </Link>
+        </Button>
+      </TableCell>
+    </TableRow>
   )
 }
 
 function GroupSection({
   group,
-  offset,
+  index,
   nowMs,
 }: {
   group: MyBookingsGroup
-  offset: number
+  index: number
   nowMs: number
 }) {
+  const reduce = useReducedMotion()
   const count = group.reservations.length
+  const timezones = new Set(group.reservations.map((r) => r.venue.timezone))
   return (
-    <section
+    <motion.section
+      animate={{ opacity: 1, y: 0 }}
       aria-labelledby={`group-${group.id}`}
       className="scroll-mt-24"
       id={group.id}
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      transition={{ duration: 0.5, ease: EASE, delay: Math.min(index, 4) * 0.08 }}
     >
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2
           className="font-heading text-xl font-semibold md:text-2xl"
           id={`group-${group.id}`}
@@ -349,17 +275,48 @@ function GroupSection({
           {group.description}
         </p>
       </div>
-      <ul className="flex flex-col gap-4">
-        {group.reservations.map((reservation, i) => (
-          <ReservationCard
-            index={offset + i}
-            key={reservation.reference}
-            nowMs={nowMs}
-            reservation={reservation}
-          />
-        ))}
-      </ul>
-    </section>
+      <div
+        className={cn(
+          "overflow-hidden rounded-3xl border bg-card",
+          group.id === "payment" ? "border-primary" : "border-border"
+        )}
+      >
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="h-11 px-4">Date</TableHead>
+              <TableHead className="h-11 px-4">Venue</TableHead>
+              <TableHead className="hidden h-11 px-4 md:table-cell">
+                Courts
+              </TableHead>
+              <TableHead className="h-11 px-4">Status</TableHead>
+              <TableHead className="h-11 px-4 text-right">Total</TableHead>
+              <TableHead className="h-11 px-4">
+                <span className="sr-only">Action</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {group.reservations.map((reservation) => (
+              <ReservationRow
+                key={reservation.reference}
+                nowMs={nowMs}
+                reservation={reservation}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {timezones.size === 1 ? (
+        <p className="mt-2 px-2 text-xs text-muted-foreground">
+          Times shown in {[...timezones][0]}
+        </p>
+      ) : (
+        <p className="mt-2 px-2 text-xs text-muted-foreground">
+          Times are shown in each venue&apos;s own time zone.
+        </p>
+      )}
+    </motion.section>
   )
 }
 
@@ -391,24 +348,20 @@ function Overview({ groups }: { groups: MyBookingsGroup[] }) {
 
 function LoadingList() {
   return (
-    <div aria-label="Loading your bookings" className="space-y-4" role="status">
+    <div aria-label="Loading your bookings" role="status">
       <span className="sr-only">Loading your bookings…</span>
-      {[0, 1, 2].map((row) => (
-        <div
-          className="space-y-5 rounded-[28px] border border-border bg-card p-6"
-          key={row}
-        >
-          <div className="flex gap-4">
-            <Skeleton className="size-[72px] rounded-2xl" />
-            <div className="flex-1 space-y-2.5">
-              <Skeleton className="h-6 w-56 max-w-full" />
-              <Skeleton className="h-4 w-40" />
-            </div>
-            <Skeleton className="h-10 w-20" />
+      <Skeleton className="mb-3 h-7 w-56" />
+      <div className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
+        {[0, 1, 2, 3].map((row) => (
+          <div className="flex items-center gap-4 px-4 py-5" key={row}>
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-5 w-40 max-w-full flex-1" />
+            <Skeleton className="hidden h-5 w-32 md:block" />
+            <Skeleton className="h-7 w-28 rounded-full" />
+            <Skeleton className="h-5 w-16" />
           </div>
-          <Skeleton className="h-24 w-full rounded-2xl" />
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }
@@ -454,11 +407,6 @@ function MyBookingsPage() {
   const groups = groupMyBookings(query.data?.reservations ?? [])
   const count = groups.reduce((sum, group) => sum + group.reservations.length, 0)
   const waiting = groups.find((g) => g.id === "payment")?.reservations.length ?? 0
-
-  // Starting index of each group keeps the entrance stagger continuous across sections.
-  const offsets = groups.map((_, i) =>
-    groups.slice(0, i).reduce((sum, g) => sum + g.reservations.length, 0)
-  )
 
   return (
     <div className="site-theme font-workspace flex min-h-svh flex-col bg-background font-sans text-foreground">
@@ -507,9 +455,9 @@ function MyBookingsPage() {
               {groups.map((group, i) => (
                 <GroupSection
                   group={group}
+                  index={i}
                   key={group.id}
                   nowMs={nowMs}
-                  offset={offsets[i] ?? 0}
                 />
               ))}
             </div>
