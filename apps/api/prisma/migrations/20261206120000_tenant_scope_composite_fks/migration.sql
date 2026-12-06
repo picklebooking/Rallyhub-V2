@@ -1,14 +1,17 @@
+-- Hand-edited: the old foreign keys are dropped with IF EXISTS because the
+-- production database does not have them (schema drift), and a plain DROP
+-- CONSTRAINT fails there. Databases that do have them behave as before.
 -- DropForeignKey
-ALTER TABLE "CourtBooking" DROP CONSTRAINT "CourtBooking_reservationId_fkey";
+ALTER TABLE "CourtBooking" DROP CONSTRAINT IF EXISTS "CourtBooking_reservationId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "CourtSchedule" DROP CONSTRAINT "CourtSchedule_reservationId_fkey";
+ALTER TABLE "CourtSchedule" DROP CONSTRAINT IF EXISTS "CourtSchedule_reservationId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ReservationEquipment" DROP CONSTRAINT "ReservationEquipment_equipmentId_fkey";
+ALTER TABLE "ReservationEquipment" DROP CONSTRAINT IF EXISTS "ReservationEquipment_equipmentId_fkey";
 
 -- DropForeignKey
-ALTER TABLE "ReservationEquipment" DROP CONSTRAINT "ReservationEquipment_reservationId_fkey";
+ALTER TABLE "ReservationEquipment" DROP CONSTRAINT IF EXISTS "ReservationEquipment_reservationId_fkey";
 
 -- Hand-edited (Prisma cannot generate a backfill): add the column as nullable,
 -- fill it from the parent reservation, then make it required. A plain
