@@ -4,9 +4,9 @@ import type {
   ReservationResponse,
 } from "@workspace/shared"
 export const PAYMENT_STEPS = [
-  "1. Pay using the QR below",
-  "2. Tap 'I've paid' once you've paid",
-  "3. Add your receipt screenshot or reference number",
+  "1. Scan the QR and pay the exact amount",
+  "2. Add your receipt screenshot or reference number",
+  "3. Tap 'I've paid' once you've paid",
 ] as const
 export const HOLD_ENDED_COPY =
   "Hold ended. If you've already paid, tap 'I've paid' and we'll keep your slot if it's still free"
@@ -56,7 +56,8 @@ export function formatHoldUntil(
   now: Date = new Date()
 ): string {
   const time = formatHoldDeadline(iso, timezone)
-  const sameDay = venueDate(new Date(iso), timezone) === venueDate(now, timezone)
+  const sameDay =
+    venueDate(new Date(iso), timezone) === venueDate(now, timezone)
   if (sameDay) return time
   return `${venueTime(iso, timezone, { month: "short", day: "numeric" })}, ${time}`
 }
@@ -70,6 +71,27 @@ export function formatReservationTime(iso: string, timezone: string): string {
     minute: "2-digit",
     hour12: true,
   })
+}
+/** "Mon, Dec 7" and "3:00 PM – 5:00 PM" for one booked court, in the venue zone. */
+export function formatReservationRange(
+  startIso: string,
+  endIso: string,
+  timezone: string
+): { date: string; time: string } {
+  const time = (iso: string) =>
+    venueTime(iso, timezone, {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+  return {
+    date: venueTime(startIso, timezone, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }),
+    time: `${time(startIso)} – ${time(endIso)}`,
+  }
 }
 export function reservationView(
   reservation: ReservationResponse,
@@ -107,7 +129,9 @@ export function reservationView(
     steps: status === "AWAITING_PAYMENT" && !taken ? PAYMENT_STEPS : [],
     showPaidAction:
       !taken && (status === "AWAITING_PAYMENT" || status === "EXPIRED"),
-    showProof: status === "PAYMENT_SUBMITTED",
+    // The API accepts proof while payment is awaited or already submitted.
+    showProof:
+      !taken && (status === "AWAITING_PAYMENT" || status === "PAYMENT_SUBMITTED"),
     contact: contact
       ? { name: contact.name, phone: contact.phone, email: contact.email }
       : null,

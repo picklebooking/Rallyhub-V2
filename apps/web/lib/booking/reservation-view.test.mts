@@ -6,6 +6,7 @@ import {
   holdCountdown,
   formatHoldDeadline,
   formatReservationTime,
+  formatReservationRange,
 } from "./reservation-view.ts"
 const reservation: ReservationResponse = {
   id: "r",
@@ -33,9 +34,9 @@ test("awaiting payment exposes the three steps and primary paid action", () => {
   const view = reservationView(reservation)
   assert.equal(view.showPaidAction, true)
   assert.deepEqual(view.steps, [
-    "1. Pay using the QR below",
-    "2. Tap 'I've paid' once you've paid",
-    "3. Add your receipt screenshot or reference number",
+    "1. Scan the QR and pay the exact amount",
+    "2. Add your receipt screenshot or reference number",
+    "3. Tap 'I've paid' once you've paid",
   ])
 })
 test("countdown returns remaining time then hold-ended copy while retaining the paid action", () => {
@@ -79,6 +80,14 @@ test("submitted, confirmed, cancelled with reason, and expired map to their stat
     true
   )
   assert.equal(
+    reservationView({ ...reservation, status: "AWAITING_PAYMENT" }).showProof,
+    true
+  )
+  assert.equal(
+    reservationView({ ...reservation, status: "EXPIRED" }).showProof,
+    false
+  )
+  assert.equal(
     reservationView({ ...reservation, status: "CONFIRMED" }).title,
     "Booking confirmed"
   )
@@ -107,5 +116,15 @@ test("booking and held-until times use the reservation venue zone", () => {
   assert.equal(
     formatHoldDeadline(reservation.holdExpiresAt!, ""),
     "Time unavailable"
+  )
+})
+test("a booked court range splits into a venue-zone date and time span", () => {
+  assert.deepEqual(
+    formatReservationRange(
+      "2026-12-01T03:00:00Z",
+      "2026-12-01T05:00:00Z",
+      reservation.venue.timezone
+    ),
+    { date: "Mon, Nov 30", time: "7:00 PM – 9:00 PM" }
   )
 })

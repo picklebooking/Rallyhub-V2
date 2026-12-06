@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { CalendarIcon } from "lucide-react"
+import { motion, useReducedMotion } from "framer-motion"
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
 import { Calendar } from "@workspace/ui/components/calendar"
 import {
   Popover,
@@ -12,20 +14,43 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import type { RailDay } from "@/lib/booking/dates"
 
+/** Days shown per rail page. */
+const WEEK = 7
+
 type DateRailProps = {
   days: RailDay[]
   openCounts: (number | undefined)[]
+  /** Index of the picked day on the rail, or -1 when it was picked off the rail. */
   value: number
   onPick: (day: number) => void
   /** Selected date, "YYYY-MM-DD". Drives the calendar even when it is off the rail. */
   selectedIso: string
   /** Earliest pickable date in the venue zone, "YYYY-MM-DD". */
   todayIso: string
+  /** Last date the venue takes bookings for, "YYYY-MM-DD". */
+  lastBookableIso: string
+  /** Picked date as shown to the player, e.g. "Tue, Dec 8, 2026". */
+  pickedLabel: string
   onPickDate: (iso: string) => void
-  variant?: "desktop" | "phone"
 }
 
-/** Fewer than 7 open cells reads as busy (ball), otherwise healthy (success). */
+const SPRING = { type: "spring", stiffness: 420, damping: 30 } as const
+
+/** Short date for a "YYYY-MM-DD" string, read in UTC so no zone shifts it. */
+function shortDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(`${iso}T12:00:00Z`))
+}
+
+/**
+ * Week-style date picker: page through the bookable rail with the arrows, or
+ * open the calendar for any date. The open-slot count shows for the day whose
+ * availability is loaded.
+ */
 function DateRail({
   days,
   openCounts,
@@ -33,123 +58,153 @@ function DateRail({
   onPick,
   selectedIso,
   todayIso,
+  lastBookableIso,
+  pickedLabel,
   onPickDate,
-  variant = "desktop",
-}: DateRailProps) {
-  const phone = variant === "phone"
+}: DateRailProps): React.JSX.Element {
+  const reduce = useReducedMotion()
+  const pages = Math.max(1, Math.ceil(days.length / WEEK))
+  const [page, setPage] = useState(() =>
+    value >= 0 ? Math.floor(value / WEEK) : 0
+  )
+  // Follow the picked day when it moves to another week (calendar pick).
+  const [seenValue, setSeenValue] = useState(value)
+  if (value !== seenValue) {
+    setSeenValue(value)
+    if (value >= 0) setPage(Math.floor(value / WEEK))
+  }
+  const visible = days.slice(page * WEEK, page * WEEK + WEEK)
+
   return (
-    <div
-      aria-label="Choose a date"
-      className={cn("flex gap-2 overflow-x-auto pb-1", phone && "px-4 pb-0.5")}
-      role="group"
-    >
-      <CalendarJump
-        onPickDate={onPickDate}
-        phone={phone}
-        selectedIso={selectedIso}
-        todayIso={todayIso}
-      />
-      {days.map((d) => {
-        const on = d.index === value
-        const open = openCounts[d.index]
-        return (
-          <button
-            aria-pressed={on}
-            className={cn(
-              "relative flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              phone ? "min-h-[70px] w-[58px]" : "min-h-[84px] w-[76px]",
-              on
-                ? "bg-primary text-primary-foreground"
-                : "border border-border bg-card text-foreground hover:bg-muted"
-            )}
-            key={d.iso}
-            onClick={() => onPick(d.index)}
-            type="button"
-          >
-            <span
-              className={cn("font-bold", phone ? "text-[11px]" : "text-xs")}
-            >
-              {d.dow}
-            </span>
-            <span
-              className={cn(
-                "font-extrabold",
-                phone ? "text-lg" : "font-heading text-[22px]"
-              )}
-            >
-              {d.num}
-            </span>
-            {open === undefined ? null : phone ? (
-              <span
-                aria-hidden="true"
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-heading text-[17px] font-semibold">
+            Choose a date
+          </h2>
+          <span aria-live="polite" className="text-sm text-muted-foreground">
+            {pickedLabel}
+          </span>
+        </div>
+        <CalendarJump
+          lastBookableIso={lastBookableIso}
+          onPickDate={onPickDate}
+          selectedIso={selectedIso}
+          todayIso={todayIso}
+        />
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          aria-label="Earlier dates"
+          className="size-11 rounded-full"
+          disabled={page === 0}
+          onClick={() => setPage((p) => Math.max(0, p - 1))}
+          size="icon"
+          variant="outline"
+        >
+          <ChevronLeftIcon aria-hidden="true" />
+        </Button>
+        <div
+          aria-label="Choose a date"
+          className="-my-2 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-2 sm:gap-2"
+          role="group"
+        >
+          {visible.map((d, i) => {
+            const on = d.index === value
+            const open = openCounts[d.index]
+            return (
+              <motion.button
+                animate={
+                  on && !reduce ? { y: -3, scale: 1.04 } : { y: 0, scale: 1 }
+                }
+                aria-label={`${d.longLabel}${open === undefined ? "" : `, ${open} open`}`}
+                aria-pressed={on}
                 className={cn(
-                  "size-1.5 rounded-full",
-                  open < 7 ? "bg-ball" : "bg-success"
-                )}
-              />
-            ) : (
-              <span
-                className={cn(
-                  "text-[11px] font-bold",
+                  "rh-rise relative flex min-h-[76px] min-w-[52px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[18px] border transition-colors duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   on
-                    ? "text-hero-muted dark:text-primary-foreground"
-                    : open < 7
-                      ? "text-blue-soft-foreground"
-                      : "text-success"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:bg-muted"
                 )}
+                initial={false}
+                key={d.iso}
+                onClick={() => onPick(d.index)}
+                style={{ "--rise-delay": `${i * 40}ms` } as React.CSSProperties}
+                transition={reduce ? { duration: 0 } : SPRING}
+                type="button"
               >
-                {open} open
-              </span>
-            )}
-            {phone && open !== undefined ? (
-              <span className="sr-only">{open} open</span>
-            ) : null}
-          </button>
-        )
-      })}
+                <span className="text-[11px] font-medium tracking-[0.06em] uppercase opacity-75">
+                  {d.dow}
+                </span>
+                <span className="font-heading text-xl font-semibold">
+                  {d.num}
+                </span>
+                {open === undefined ? null : (
+                  <span
+                    className={cn(
+                      "text-[11px] font-bold",
+                      on
+                        ? "text-primary-foreground"
+                        : open < 7
+                          ? "text-blue-soft-foreground"
+                          : "text-success"
+                    )}
+                  >
+                    {open} open
+                  </span>
+                )}
+              </motion.button>
+            )
+          })}
+        </div>
+        <Button
+          aria-label="Later dates"
+          className="size-11 rounded-full"
+          disabled={page >= pages - 1}
+          onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
+          size="icon"
+          variant="outline"
+        >
+          <ChevronRightIcon aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   )
 }
 
-const parseIso = (iso: string) => {
+const parseIso = (iso: string): Date => {
   const [y, m, d] = iso.split("-").map(Number)
   return new Date(y!, m! - 1, d!)
 }
-const toIso = (d: Date) =>
+const toIso = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
-/** Month/date picker. Past dates are disabled; dates beyond the booking window stay pickable so the page can explain the limit. */
+/** Month/date picker. Past dates are disabled; dates beyond the booking window stay pickable so the step can explain the limit. */
 function CalendarJump({
   selectedIso,
   todayIso,
+  lastBookableIso,
   onPickDate,
-  phone,
 }: {
   selectedIso: string
   todayIso: string
+  lastBookableIso: string
   onPickDate: (iso: string) => void
-  phone: boolean
-}) {
+}): React.JSX.Element {
   const [open, setOpen] = useState(false)
   const today = parseIso(todayIso)
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger asChild>
-        <button
-          aria-label="Open calendar to pick a date"
-          className={cn(
-            "flex shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-card text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-            phone ? "min-h-[70px] w-[58px]" : "min-h-[84px] w-[76px]"
-          )}
-          type="button"
+        <Button
+          aria-label="Open calendar to pick any date"
+          className="min-h-11 gap-2 rounded-full px-4"
+          variant="outline"
         >
-          <CalendarIcon aria-hidden="true" className="size-5" />
-          <span className={cn("font-bold", phone ? "text-[11px]" : "text-xs")}>
-            Calendar
-          </span>
-        </button>
+          <CalendarIcon aria-hidden="true" />
+          Calendar
+        </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="end" className="w-auto p-0">
         <Calendar
           captionLayout="dropdown"
           defaultMonth={parseIso(selectedIso)}
@@ -164,9 +219,12 @@ function CalendarJump({
           selected={parseIso(selectedIso)}
           startMonth={new Date(today.getFullYear(), today.getMonth())}
         />
+        <p className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground">
+          Bookable until {shortDate(lastBookableIso)}
+        </p>
       </PopoverContent>
     </Popover>
   )
 }
 
-export { DateRail }
+export { DateRail, shortDate }

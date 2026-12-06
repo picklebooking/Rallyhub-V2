@@ -1,27 +1,26 @@
-"use client"
-import type { AvailabilitySlot } from "@workspace/shared"
 import { cn } from "@workspace/ui/lib/utils"
-import { formatHour, type CellState } from "@/lib/booking/availability-grid"
-import { cellKey, type SelectedCell } from "@/lib/booking/selection"
-import { formatPrice } from "@/lib/booking/money"
 
+import { formatHour, type CellState } from "@/lib/booking/availability-grid"
+
+/** Tile colours per slot state. Selected uses the ball accent, matching finished stepper steps. */
 function cellClass(state: CellState, selected: boolean): string {
-  if (selected) return "bg-primary text-primary-foreground"
+  if (selected) return "border border-ball-deep bg-ball text-ball-foreground"
   switch (state) {
     case "past":
-      return "bg-surface-soft text-muted-foreground"
+      return "border border-transparent bg-surface-soft text-muted-foreground"
     case "booked":
-      return "bg-line-soft text-disabled-foreground"
+      return "border border-transparent bg-line-soft text-disabled-foreground"
     case "held":
-      return "bg-secondary text-secondary-foreground"
+      return "border border-transparent bg-line-soft text-disabled-foreground"
     case "closed":
       return "border border-dashed border-closed-border bg-card text-closed"
     case "openplay":
-      return "border border-border bg-blue-soft text-blue-soft-foreground"
+      return "border border-border bg-muted text-muted-foreground"
     case "available":
       return "border border-input bg-card text-foreground"
   }
 }
+
 function stateWord(state: CellState): string {
   return state === "openplay"
     ? "Open Play"
@@ -29,56 +28,37 @@ function stateWord(state: CellState): string {
       ? "Held"
       : state[0]!.toUpperCase() + state.slice(1)
 }
+
 function timeLabel(minute: number): string {
   return `${formatHour(minute / 60)} – ${formatHour(minute / 60 + 1)}${minute >= 1440 ? " (next day)" : ""}`
 }
-function SlotButton({
-  slot,
-  courtId,
-  courtName,
-  selected,
-  onToggle,
-  bookingReady,
-}: {
-  slot: AvailabilitySlot
-  courtId: string
-  courtName: string
-  selected: SelectedCell[]
-  onToggle: (cell: SelectedCell) => void
-  bookingReady: boolean
-}) {
-  const cell = { courtId, start: slot.start }
-  const isSelected =
-    selected.some((c) => cellKey(c) === cellKey(cell)) &&
-    slot.state === "available"
-  const label = `${courtName}, ${timeLabel(slot.startMinute)}, ${isSelected ? "selected" : stateWord(slot.state)}`
-  const className = cn(
-    "flex min-h-12 w-full items-center justify-center rounded-xl text-xs font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 enabled:hover:brightness-95",
-    cellClass(slot.state, isSelected)
-  )
-  if (slot.state === "openplay")
-    return (
-      <a aria-label={label} className={className} href="#open-play">
-        Open Play
-      </a>
-    )
+
+const LEGEND: { label: string; swatch: string }[] = [
+  { label: "Available", swatch: cellClass("available", false) },
+  { label: "Selected", swatch: cellClass("available", true) },
+  { label: "Held or booked", swatch: cellClass("booked", false) },
+  { label: "Open Play", swatch: cellClass("openplay", false) },
+  { label: "Closed", swatch: cellClass("closed", false) },
+]
+
+/** Key for the slot tile colours, plus the zone every time is shown in. */
+function SlotLegend({ timezone }: { timezone: string }): React.JSX.Element {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={isSelected}
-      className={className}
-      disabled={!bookingReady || slot.state !== "available"}
-      onClick={() => onToggle(cell)}
-    >
-      {isSelected
-        ? "Selected"
-        : slot.state === "available"
-          ? slot.price === null
-            ? "Available"
-            : formatPrice(slot.price)
-          : stateWord(slot.state)}
-    </button>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-muted-foreground">
+      <ul aria-label="Slot key" className="flex flex-wrap gap-x-4 gap-y-2">
+        {LEGEND.map((item) => (
+          <li className="flex items-center gap-1.5" key={item.label}>
+            <span
+              aria-hidden="true"
+              className={cn("size-3 rounded-[4px]", item.swatch)}
+            />
+            {item.label}
+          </li>
+        ))}
+      </ul>
+      <span>All times in {timezone}</span>
+    </div>
   )
 }
-export { SlotButton, cellClass, stateWord, timeLabel }
+
+export { SlotLegend, cellClass, stateWord, timeLabel }

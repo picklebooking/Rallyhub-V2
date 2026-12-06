@@ -1,23 +1,17 @@
 "use client"
 
-import Link from "next/link"
-import { ChevronLeftIcon, Share2Icon } from "lucide-react"
-
+import { Share2Icon } from "lucide-react"
 import { toast } from "sonner"
 
-import { cn } from "@workspace/ui/lib/utils"
+import type { PublicVenue } from "@workspace/shared"
+import { Button } from "@workspace/ui/components/button"
 
 import { VenueCover } from "@/components/site/venue/venue-cover"
 import { VenueLogo } from "@/components/site/venue/venue-logo"
-import type { PublicVenue } from "@workspace/shared"
-import { formatPrice } from "@/lib/booking/money"
 
 type Fact = { k: string; v: string }
 
-const ICON_BTN =
-  "flex items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-
-function ShareButton({ className }: { className?: string }) {
+function ShareButton() {
   async function share(): Promise<void> {
     const url = window.location.href
     try {
@@ -31,125 +25,80 @@ function ShareButton({ className }: { className?: string }) {
     }
   }
   return (
-    <button
-      aria-label="Share"
-      className={cn(ICON_BTN, className)}
+    <Button
+      aria-label="Share this venue"
+      className="size-11 shrink-0 rounded-full sm:w-auto sm:px-5"
       onClick={share}
-      type="button"
+      variant="outline"
     >
       <Share2Icon aria-hidden="true" className="size-[18px]" />
-    </button>
+      <span className="hidden sm:inline">Share</span>
+    </Button>
   )
 }
 
+/**
+ * Title row, the single cover image and the venue's fact pills. The data
+ * contract carries one cover, so it gets one tall, deliberate frame rather
+ * than a gallery grid; on wider screens the facts sit on the photo's scrim.
+ */
 function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
+  const place = [venue.address, venue.city].filter(Boolean).join(" · ")
   return (
-    <section className="mt-4 hidden md:block">
+    <section aria-labelledby="venue-title" className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
+        <div className="flex min-w-0 items-center gap-3 md:gap-4">
           <VenueLogo
-            className="size-[68px] rounded-[20px] border border-border bg-card"
+            className="size-14 rounded-2xl border border-border bg-card md:size-[68px] md:rounded-[20px]"
             name={venue.name}
             src={venue.logo}
           />
-          <div className="grid min-w-0 gap-1.5">
-            <h1 className="font-heading text-[clamp(30px,3.6vw,44px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+          <div className="grid min-w-0 gap-1 md:gap-1.5">
+            <h1
+              className="font-heading text-[clamp(28px,3.6vw,44px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+              id="venue-title"
+            >
               {venue.name}
             </h1>
-            <span className="text-[15px] text-muted-foreground">
-              {[venue.address, venue.city].filter(Boolean).join(" · ")}
-            </span>
+            {place ? (
+              <span className="text-sm text-muted-foreground md:text-[15px]">
+                {place}
+              </span>
+            ) : null}
           </div>
         </div>
-        <ShareButton className="size-11 shrink-0 border border-border bg-card text-foreground transition-colors hover:bg-muted" />
+        <ShareButton />
       </div>
-      <VenueCover
-        className="mt-6 h-[320px] w-full rounded-[28px] border border-border"
-        name={venue.name}
-        src={venue.coverImage}
-        variant="venue"
-      />
-      {facts.length > 0 ? (
-        <dl className="mt-5 flex flex-wrap gap-2">
-          {facts.map((f) => (
-            <div
-              className="flex items-baseline gap-2 rounded-full bg-muted px-3.5 py-2 text-sm"
-              key={f.k}
-            >
-              <dt className="text-muted-foreground">{f.k}</dt>
-              <dd className="font-semibold">{f.v}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      <div className="relative">
+        <div className="relative overflow-hidden rounded-[22px] border border-border md:rounded-[28px]">
+          <VenueCover
+            className="h-[240px] w-full sm:h-[340px] lg:h-[420px]"
+            name={venue.name}
+            src={venue.coverImage}
+            variant="venue"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/2 bg-linear-to-t from-brand-ink/55 to-transparent md:block"
+          />
+        </div>
+        {facts.length > 0 ? (
+          <dl className="mt-4 flex flex-wrap gap-2 md:absolute md:bottom-5 md:left-5 md:mt-0 md:max-w-[calc(100%-40px)]">
+            {facts.map((f) => (
+              <div
+                className="flex items-baseline gap-2 rounded-full bg-muted px-3.5 py-2 text-sm md:border md:border-border md:bg-card md:shadow-sm"
+                key={f.k}
+              >
+                <dt className="text-muted-foreground">{f.k}</dt>
+                <dd className="font-semibold">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
     </section>
   )
 }
 
-function VenueHeroPhone({
-  venue,
-  fromPrice,
-  tags,
-}: {
-  venue: PublicVenue
-  fromPrice: string | null
-  tags: string[]
-}) {
-  return (
-    <div className="md:hidden">
-      <div className="relative">
-        <VenueCover
-          className="h-[260px] w-full"
-          src={venue.coverImage}
-          name={venue.name}
-          variant="venue"
-        />
-        <Link
-          aria-label="Back to all courts"
-          className={cn(
-            ICON_BTN,
-            "absolute top-3.5 left-3.5 size-11 bg-card text-foreground"
-          )}
-          href="/venues"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-6" />
-        </Link>
-        <div className="absolute top-3.5 right-3.5 flex gap-2">
-          <ShareButton className="size-11 bg-card text-foreground" />
-        </div>
-      </div>
-      <section className="relative -mt-6 flex flex-col gap-2.5 rounded-t-3xl bg-card px-4 pt-5 pb-1">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <VenueLogo name={venue.name} src={venue.logo} />
-            <h1 className="font-heading text-[26px] leading-[1.1] font-extrabold tracking-[-0.5px]">
-              {venue.name}
-            </h1>
-          </div>
-          {fromPrice !== null ? (
-            <span className="font-heading text-[19px] font-extrabold whitespace-nowrap text-primary">
-              {formatPrice(fromPrice)}
-              <span className="text-[13px] font-semibold text-muted-foreground">
-                /hr
-              </span>
-            </span>
-          ) : null}
-        </div>
-        <span className="text-sm text-muted-foreground">{venue.city}</span>
-        <div className="flex flex-wrap gap-1.5">
-          {tags.map((t) => (
-            <span
-              className="rounded-full bg-secondary px-2.5 py-1.5 text-xs font-bold text-secondary-foreground"
-              key={t}
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-      </section>
-    </div>
-  )
-}
-
-export { VenueHero, VenueHeroPhone }
+export { VenueHero }
 export type { Fact }

@@ -1,29 +1,62 @@
 "use client"
+
 import { useId } from "react"
-import { Checkbox } from "@workspace/ui/components/checkbox"
+
+import { Card } from "@workspace/ui/components/card"
+import { Switch } from "@workspace/ui/components/switch"
+import { cn } from "@workspace/ui/lib/utils"
+
+type OpenPlayChoiceProps = {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled: boolean
+  className?: string
+}
+
+/** Opt-in to list this booking as a public Open Play session. */
 function OpenPlayChoice({
   checked,
   onChange,
   disabled,
-}: {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  disabled: boolean
-}) {
-  const id = useId()
+  className,
+}: OpenPlayChoiceProps): React.JSX.Element {
+  const switchId = useId()
+  const descriptionId = useId()
   return (
-    <label
-      className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold"
-      htmlFor={id}
+    <Card
+      className={cn(
+        "border-2 border-border p-4 shadow-none ring-0 transition-colors sm:p-5",
+        checked && "border-primary",
+        className
+      )}
+      size="sm"
     >
-      <Checkbox
-        checked={checked}
-        disabled={disabled}
-        id={id}
-        onCheckedChange={(value) => onChange(value === true)}
-      />
-      Make this an Open Play session
-    </label>
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <label
+          className={cn(
+            "grid min-w-0 flex-1 gap-1",
+            disabled ? "cursor-not-allowed" : "cursor-pointer"
+          )}
+          htmlFor={switchId}
+        >
+          <span className="font-semibold">Open Play</span>
+          <span
+            className="max-w-[44ch] text-sm text-muted-foreground"
+            id={descriptionId}
+          >
+            List your session so other players can find it and join.
+          </span>
+        </label>
+        <Switch
+          aria-describedby={descriptionId}
+          checked={checked}
+          disabled={disabled}
+          id={switchId}
+          onCheckedChange={onChange}
+        />
+      </div>
+    </Card>
   )
 }
+
 export { OpenPlayChoice }
