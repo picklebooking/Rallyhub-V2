@@ -36,10 +36,15 @@ export class CourtsService {
   /**
    * Lists every court belonging to a venue, newest first.
    *
+   * @param   {string}                        actorId The caller's user id.
    * @param   {string}                        venueId The venue's id.
    * @returns {Promise<GetAllCourtsResponse>}          The venue's courts.
    */
-  async findAllByVenue(venueId: string): Promise<GetAllCourtsResponse> {
+  async findAllByVenue(
+    actorId: string,
+    venueId: string,
+  ): Promise<GetAllCourtsResponse> {
+    await this.assertCanManageVenue(actorId, venueId);
     const courts = await this.courtsRepository.findAllByVenue(venueId);
     return {
       courts: courts.map((court) => this.toCourtResponse(court)),
@@ -49,16 +54,20 @@ export class CourtsService {
   /**
    * Finds a court by its id.
    *
-   * @param   {string}                 id The court's id.
-   * @returns {Promise<CourtResponse>}    The matching court.
-   * @throws  {NotFoundException}         When no court has this id.
+   * @param   {string}                 actorId The caller's user id.
+   * @param   {string}                 id      The court's id.
+   * @returns {Promise<CourtResponse>}         The matching court.
+   * @throws  {NotFoundException}              When no court has this id.
+   * @throws  {ForbiddenException}             When the caller cannot manage its venue.
    */
-  async findById(id: string): Promise<CourtResponse> {
+  async findById(actorId: string, id: string): Promise<CourtResponse> {
     const court = await this.courtsRepository.findById(id);
 
     if (!court) {
       throw new NotFoundException(`Court with id "${id}" not found`);
     }
+
+    await this.assertCanManageVenue(actorId, court.venueId);
 
     return this.toCourtResponse(court);
   }

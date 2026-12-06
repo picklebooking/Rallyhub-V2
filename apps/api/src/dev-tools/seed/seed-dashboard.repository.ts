@@ -151,7 +151,6 @@ export async function seedBaselineDashboardDay(
                 : { holdExpiresAt: new Date(now.getTime() + 15 * 60_000) }),
             bookings: {
               create: {
-                venueId: venue.id,
                 courtId: slot.court.id,
                 userEmail: player.email,
                 userId: player.id,
@@ -166,7 +165,6 @@ export async function seedBaselineDashboardDay(
             schedules: {
               create: {
                 courtId: slot.court.id,
-                venueId: venue.id,
                 userEmail: player.email,
                 userId: player.id,
                 bookedDate: start,

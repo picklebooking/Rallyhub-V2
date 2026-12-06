@@ -77,6 +77,7 @@ describe('VenuesService', () => {
     repository = {
       findAll: jest.fn(),
       findAllByTenant: jest.fn(),
+      findAllManagedBy: jest.fn(),
       findById: jest.fn(),
       findBySlug: jest.fn(),
       create: jest.fn(),
@@ -86,6 +87,9 @@ describe('VenuesService', () => {
     } as unknown as jest.Mocked<VenuesRepository>;
 
     authorization = {
+      isPlatformAdmin: jest
+        .fn<AuthorizationService['isPlatformAdmin']>()
+        .mockResolvedValue(false),
       assertCanCreateVenue: jest
         .fn<AuthorizationService['assertCanCreateVenue']>()
         .mockResolvedValue(undefined),
@@ -98,47 +102,65 @@ describe('VenuesService', () => {
   });
 
   describe('findAll', () => {
-    it('returns all venues', async () => {
+    it('returns only the venues the caller manages', async () => {
       const venues = [
         createMockVenue({ id: 'venue-1', slug: 'cebu-club' }),
         createMockVenue({ id: 'venue-2', slug: 'downtown-courts' }),
       ];
-      repository.findAll.mockResolvedValue(venues);
+      repository.findAllManagedBy.mockResolvedValue(venues);
 
-      const result = await service.findAll();
+      const result = await service.findAll('user-1');
 
+      expect(repository.findAllManagedBy).toHaveBeenCalledWith('user-1');
+      expect(repository.findAll).not.toHaveBeenCalled();
       expect(result.venues).toHaveLength(2);
       expect(result.venues[0]?.id).toBe('venue-1');
       expect(result.venues[1]?.id).toBe('venue-2');
     });
 
-    it('returns an empty array when no venues exist', async () => {
-      repository.findAll.mockResolvedValue([]);
+    it('returns an empty array for a caller who manages no venue', async () => {
+      repository.findAllManagedBy.mockResolvedValue([]);
 
-      const result = await service.findAll();
+      const result = await service.findAll('player-1');
 
       expect(result.venues).toHaveLength(0);
+      expect(repository.findAll).not.toHaveBeenCalled();
+    });
+
+    it('lets a platform admin list every venue', async () => {
+      authorization.isPlatformAdmin.mockResolvedValue(true);
+      repository.findAll.mockResolvedValue([createMockVenue()]);
+
+      const result = await service.findAll('admin-1');
+
+      expect(repository.findAllManagedBy).not.toHaveBeenCalled();
+      expect(result.venues).toHaveLength(1);
     });
 
     it('serializes dates as ISO strings', async () => {
       const venue = createMockVenue({
         createdAt: new Date('2026-06-15T10:30:00Z'),
       });
-      repository.findAll.mockResolvedValue([venue]);
+      repository.findAllManagedBy.mockResolvedValue([venue]);
 
-      const result = await service.findAll();
+      const result = await service.findAll('user-1');
 
       expect(result.venues[0]?.createdAt).toBe('2026-06-15T10:30:00.000Z');
     });
   });
 
   describe('findById', () => {
-    it('returns a venue by id', async () => {
+    it('returns a venue by id for a manager', async () => {
       const venue = createMockVenue();
       repository.findById.mockResolvedValue(venue);
 
-      const result = await service.findById('venue-1');
+      const result = await service.findById('user-1', 'venue-1');
 
+      expect(authorization.assertCanManageVenue).toHaveBeenCalledWith(
+        'user-1',
+        'tenant-1',
+        'venue-1',
+      );
       expect(result.id).toBe('venue-1');
       expect(result.name).toBe('Cebu Pickleball Club');
       expect(result.slug).toBe('cebu-club');
@@ -148,19 +170,37 @@ describe('VenuesService', () => {
     it('throws NotFoundException for an unknown id', async () => {
       repository.findById.mockResolvedValue(null);
 
-      await expect(service.findById('nonexistent')).rejects.toThrow(
+      await expect(service.findById('user-1', 'nonexistent')).rejects.toThrow(
         NotFoundException,
       );
+    });
+
+    it("hides another tenant's venue behind a 404", async () => {
+      repository.findById.mockResolvedValue(
+        createMockVenue({ tenantId: 'tenant-b', status: 'PENDING' }),
+      );
+      authorization.assertCanManageVenue.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.findById('tenant-a-user', 'venue-1'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('findBySlug', () => {
-    it('returns a venue by slug', async () => {
+    it('returns a venue by slug for a manager', async () => {
       const venue = createMockVenue();
       repository.findBySlug.mockResolvedValue(venue);
 
-      const result = await service.findBySlug('cebu-club');
+      const result = await service.findBySlug('user-1', 'cebu-club');
 
+      expect(authorization.assertCanManageVenue).toHaveBeenCalledWith(
+        'user-1',
+        'tenant-1',
+        'venue-1',
+      );
       expect(result.id).toBe('venue-1');
       expect(result.slug).toBe('cebu-club');
     });
@@ -168,9 +208,22 @@ describe('VenuesService', () => {
     it('throws NotFoundException for an unknown slug', async () => {
       repository.findBySlug.mockResolvedValue(null);
 
-      await expect(service.findBySlug('unknown')).rejects.toThrow(
+      await expect(service.findBySlug('user-1', 'unknown')).rejects.toThrow(
         NotFoundException,
       );
+    });
+
+    it("hides another tenant's venue behind a 404", async () => {
+      repository.findBySlug.mockResolvedValue(
+        createMockVenue({ tenantId: 'tenant-b', status: 'PENDING' }),
+      );
+      authorization.assertCanManageVenue.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.findBySlug('tenant-a-user', 'cebu-club'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 

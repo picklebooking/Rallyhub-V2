@@ -6,6 +6,10 @@ import { AuthorizationRepository } from './authorization.repository';
 export class AuthorizationService {
   constructor(private readonly repository: AuthorizationRepository) {}
 
+  async isPlatformAdmin(userId: string): Promise<boolean> {
+    return this.repository.isPlatformAdmin(userId);
+  }
+
   async assertPlatformAdmin(userId: string): Promise<void> {
     if (await this.repository.isPlatformAdmin(userId)) return;
     throw new ForbiddenException(

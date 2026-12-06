@@ -1,16 +1,12 @@
 "use client"
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { setOpenPlayVisibility } from "@/lib/api/open-play"
 import { getVenueOpenPlay } from "@/lib/api/venue-open-play"
+import { keepPreviousForVenue } from "@/lib/queries/keep-previous-for-venue"
 
 function useVenueOpenPlay(
   venueId: string | undefined,
@@ -21,7 +17,7 @@ function useVenueOpenPlay(
     queryKey: ["venue-open-play", venueId ?? "", from, to] as const,
     queryFn: () => getVenueOpenPlay(venueId as string, from, to),
     enabled: !!venueId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousForVenue(venueId),
     staleTime: 30_000,
     retry: false,
   })

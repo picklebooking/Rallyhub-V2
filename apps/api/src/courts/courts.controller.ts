@@ -33,9 +33,10 @@ export class CourtsController {
    */
   @Get()
   findAllByTenant(
+    @Session() session: UserSession,
     @CurrentVenue() venueId: string,
   ): Promise<GetAllCourtsResponse> {
-    return this.courtsService.findAllByVenue(venueId);
+    return this.courtsService.findAllByVenue(session.user.id, venueId);
   }
 
   /**
@@ -45,8 +46,11 @@ export class CourtsController {
    * @returns {Promise<CourtResponse>}    The matching court.
    */
   @Get(':id')
-  findById(@Param('id') id: string): Promise<CourtResponse> {
-    return this.courtsService.findById(id);
+  findById(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+  ): Promise<CourtResponse> {
+    return this.courtsService.findById(session.user.id, id);
   }
 
   /**

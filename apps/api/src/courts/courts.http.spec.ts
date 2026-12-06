@@ -160,15 +160,28 @@ describeIfDb('Courts HTTP authorization (requires TEST_DATABASE_URL)', () => {
     });
   });
 
-  it('preserves authenticated court reads', async () => {
+  it('does not let a customer read courts', async () => {
     const court = await fixtures.createCourt(venueId);
     await request(app.getHttpServer())
       .get(`/courts/${court.id}`)
       .set('Cookie', actors.customer.cookie)
+      .expect(403);
+    await request(app.getHttpServer())
+      .get('/courts')
+      .set('Cookie', actors.customer.cookie)
+      .set('X-Venue-Id', venueId)
+      .expect(403);
+  });
+
+  it('lets a venue manager read courts', async () => {
+    const court = await fixtures.createCourt(venueId);
+    await request(app.getHttpServer())
+      .get(`/courts/${court.id}`)
+      .set('Cookie', actors.owner.cookie)
       .expect(200);
     const response = await request(app.getHttpServer())
       .get('/courts')
-      .set('Cookie', actors.customer.cookie)
+      .set('Cookie', actors.owner.cookie)
       .set('X-Venue-Id', venueId)
       .expect(200);
     const body = response.body as CourtsBody;

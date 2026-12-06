@@ -61,6 +61,8 @@ If the change affects a shared contract, also check `apps/web` typecheck.
 - Auth-related tables (`User`, `Session`, `Account`, `Verification`) are managed by Better Auth conventions — if touching these, check `apps/api/src/auth/auth.ts` for what Better Auth expects the shape to be before changing them.
 - New feature models generally get their own repository/service/module rather than being bolted onto an existing one — see `rallyhub-expert.md` for the module structure.
 
+- **Multitenancy: never leak data between tenants.** `Tenant` is the root and `Venue` carries `tenantId`; venue children (courts, reservations, equipment, and so on) are scoped through `venueId`, kept in their parent's venue by composite `(…, venueId)` foreign keys. Scope every Prisma read and write by the caller's tenant, resolved server-side from the session and membership and never from a client-supplied `tenantId`. Check that a record's tenant matches the caller's before returning or mutating it, including lookups by id, joins and nested includes, counts and aggregates, search, and background jobs. New models need a `tenantId` (tenant-level) or `venueId` (venue-level) relation with an index, and a composite foreign key to any parent whose mismatch would cross tenants. Add a test covering tenant A attempting to read or change tenant B's data.
+
 ## What NOT to do
 
 - Don't write or edit `migration.sql` files, ever.

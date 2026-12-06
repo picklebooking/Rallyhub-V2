@@ -2,10 +2,10 @@
 
 import { invalidateVenueSchedule } from "@/lib/queries/invalidate-venue"
 
+import { keepPreviousForVenue } from "@/lib/queries/keep-previous-for-venue"
 import { venueKeys } from "@/lib/queries/venue-keys"
 
 import {
-  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -40,7 +40,7 @@ function useVenueClosures(
     queryKey: [...closuresKey(venueId ?? ""), from, to] as const,
     queryFn: () => listVenueClosures(venueId as string, from, to),
     enabled: !!venueId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousForVenue(venueId),
     staleTime: 30_000,
     retry: false,
   })

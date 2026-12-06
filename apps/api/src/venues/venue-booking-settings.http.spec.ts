@@ -85,10 +85,16 @@ describeIfDb('Venue booking settings HTTP', () => {
       (await request(app.getHttpServer() as Server).get(path())).status,
     ).toBe(401);
   });
-  it('returns effective defaults for customers without persisting them', async () => {
+  it('does not let a customer read venue booking settings', async () => {
     const response = await request(app.getHttpServer() as Server)
       .get(path())
       .set('Cookie', actors.customer.cookie);
+    expect(response.status).toBe(403);
+  });
+  it('returns effective defaults for venue managers without persisting them', async () => {
+    const response = await request(app.getHttpServer() as Server)
+      .get(path())
+      .set('Cookie', actors.owner.cookie);
     expect(response.status).toBe(200);
     const rules = DEFAULT_VENUE_BOOKING_SETTINGS;
     expect(response.body).toMatchObject({
@@ -202,7 +208,7 @@ describeIfDb('Venue booking settings HTTP', () => {
       });
       const read = await request(app.getHttpServer() as Server)
         .get(path())
-        .set('Cookie', actors.customer.cookie);
+        .set('Cookie', actors.owner.cookie);
       expect(read.body).toEqual(saved.body);
     }
     expect(
@@ -220,7 +226,7 @@ describeIfDb('Venue booking settings HTTP', () => {
       ).toBe(204);
     const reset = await request(app.getHttpServer() as Server)
       .get(path())
-      .set('Cookie', actors.customer.cookie);
+      .set('Cookie', actors.owner.cookie);
     expect((reset.body as VenueBookingSettingsResponse).isDefault).toBe(true);
   });
   it.each([

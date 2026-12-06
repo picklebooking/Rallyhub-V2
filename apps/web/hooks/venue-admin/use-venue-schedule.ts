@@ -3,13 +3,10 @@
 import { venueKeys } from "@/lib/queries/venue-keys"
 
 import { useEffect } from "react"
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { getVenueSchedule } from "@/lib/api/venue-schedule"
+import { keepPreviousForVenue } from "@/lib/queries/keep-previous-for-venue"
 
 const SCHEDULE_STALE_MS = 30_000
 
@@ -33,7 +30,7 @@ function useVenueSchedule(
     queryFn: () =>
       getVenueSchedule(venueId as string, from, to, includeCancelled),
     enabled: !!venueId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousForVenue(venueId),
     staleTime: SCHEDULE_STALE_MS,
     refetchOnWindowFocus: true,
     retry: false,
