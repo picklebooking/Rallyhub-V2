@@ -147,7 +147,7 @@ function VenueContent({
         }}
       />
       {mode === "booking" ? (
-        <main className="mx-auto w-full max-w-[1280px] px-4 pb-24 md:px-8">
+        <main className="mx-auto w-full max-w-[1280px] overflow-x-clip px-4 pb-24 md:px-8">
           <BookingFlow ctx={ctx} onExit={() => setMode("details")} />
         </main>
       ) : (

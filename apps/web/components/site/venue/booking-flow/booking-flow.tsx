@@ -170,7 +170,7 @@ function BookingFlow({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grid gap-6 md:gap-8">
+      <div className="grid min-w-0 grid-cols-1 gap-6 md:gap-8">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {flow.isSubmitting ? null : (
             <Button
@@ -200,13 +200,13 @@ function BookingFlow({
 
         <div
           className={cn(
-            "grid items-start gap-6 lg:gap-8",
+            "grid min-w-0 grid-cols-1 items-start gap-6 lg:gap-8",
             showAside && "lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]"
           )}
         >
-          <div className="grid min-w-0 gap-6 overflow-x-clip lg:col-start-1 lg:row-start-1">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:col-start-1 lg:row-start-1">
             <BookingStepPanel direction={direction} stepKey={step}>
-              <div className="grid gap-6">
+              <div className="grid min-w-0 grid-cols-1 gap-6">
                 <div>
                   <p className="text-[13px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                     Step {position} of {steps.length}
