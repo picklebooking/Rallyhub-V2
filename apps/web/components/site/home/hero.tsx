@@ -74,8 +74,8 @@ function HeroContent() {
             Book the court. Fill the game.
           </h1>
           <p className="rh-rise mt-3.5 max-w-[46ch] text-base text-hero-muted [--rise-delay:70ms] md:text-[17px]">
-            One account for every venue on RallyHub. Reserve a slot, open the
-            spare spots, and players join before you arrive.
+            Find a pickleball court, lock in your hour, and invite players to
+            fill the spare spots. Everything in one place.
           </p>
 
           <form
@@ -131,9 +131,6 @@ function HeroContent() {
               Find courts
             </Button>
           </form>
-          <p className="rh-rise mt-3 text-sm text-hero-muted [--rise-delay:140ms]">
-            Day chips are a preview. They don&apos;t filter results yet.
-          </p>
 
           {venuesAreSample ? (
             <>
@@ -170,11 +167,10 @@ function HeroContent() {
                 className="mt-3 min-h-[22px] text-sm text-hero-muted"
                 role="status"
               >
-                {matchCount} of {totalCount} sample venues match
+                Showing {matchCount} of {totalCount} example venues
                 {activeFilters.length > 0
-                  ? `: ${activeFilters.join(", ")}`
+                  ? ` · ${activeFilters.join(", ")}`
                   : ""}
-                .
               </p>
             </>
           ) : null}

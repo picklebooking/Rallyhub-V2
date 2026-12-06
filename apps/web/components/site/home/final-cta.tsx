@@ -14,11 +14,11 @@ function FinalCta() {
         <SectionDecor zone="finalCta" />
         <Reveal className="relative">
           <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-            Your next game is one tap away.
+            Your next game starts here.
           </h2>
           <p className="mt-4 max-w-[44ch] text-base text-hero-muted">
-            One account for every venue on the network. Players book faster,
-            venues stay full.
+            One account for every venue. Book your court, fill your game, and
+            just show up.
           </p>
         </Reveal>
         <Reveal className="relative flex flex-wrap gap-3">

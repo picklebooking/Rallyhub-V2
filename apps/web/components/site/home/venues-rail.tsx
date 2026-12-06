@@ -127,8 +127,8 @@ function VenuesRail() {
               Venues on RallyHub
             </h2>
             <p className="mt-2.5 max-w-[44ch] text-base text-muted-foreground">
-              Every venue shows its real opening hours and booking rules before
-              you book.
+              Browse courts, compare prices and see what&apos;s open before you
+              book.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -174,7 +174,7 @@ function VenuesRail() {
           ) : matchingVenues.length === 0 ? (
             <div className="grid justify-items-start gap-3 rounded-3xl border border-border bg-card p-6">
               <p className="text-base">
-                No sample venues match these filters
+                No venues match these filters
                 {activeFilters.length > 0
                   ? `: ${activeFilters.join(", ")}`
                   : ""}

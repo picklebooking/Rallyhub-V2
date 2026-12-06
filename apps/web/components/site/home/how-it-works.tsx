@@ -17,20 +17,20 @@ const STEPS: {
   {
     icon: SearchIcon,
     title: "Find a court",
-    body: "Compare venues and check their live court availability.",
-    chips: ["Venue or area", "Rates and hours"],
+    body: "Browse venues, compare prices and see which hours are open right now.",
+    chips: ["Search by area", "Rates and hours"],
   },
   {
     icon: CalendarCheckIcon,
     title: "Reserve the slot",
-    body: "Select your times, reserve them, then pay the venue directly. The venue confirms your booking.",
-    chips: ["Court and time", "Pay the venue"],
+    body: "Tap the hours you want and reserve them. Pay the venue directly and they confirm your booking.",
+    chips: ["Pick your hours", "Pay the venue"],
   },
   {
     icon: UsersIcon,
     title: "Open the game",
-    body: "Turn spare spots into an Open Play listing or share a join link with your group.",
-    chips: ["Open Play", "Join link"],
+    body: "Got a spare spot? List it on Open Play or share a link, and players join before you arrive.",
+    chips: ["List a game", "Share a link"],
   },
 ]
 

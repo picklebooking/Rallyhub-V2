@@ -7,8 +7,6 @@ import { ArrowRightIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { useSlotSelection } from "./slot-selection-context"
-
 /** Watches an element by id and reports whether it is in view. Null until observed. */
 function useInView(id: string): boolean | null {
   const [inView, setInView] = useState<boolean | null>(null)
@@ -29,20 +27,9 @@ function useInView(id: string): boolean | null {
  * out of view and hides again while the final CTA is on screen.
  */
 function StickyCtaBar() {
-  const { hours, totalPhp, openPlay, spots } = useSlotSelection()
   const heroInView = useInView("hero-search")
   const finalCtaInView = useInView("final-cta")
   const visible = heroInView === false && !finalCtaInView
-
-  const hasSelection = hours > 0
-  const summary = hasSelection
-    ? `${hours} ${hours === 1 ? "hour" : "hours"} · ₱${totalPhp} sample`
-    : "Find a court"
-  const detail = hasSelection
-    ? openPlay
-      ? `${spots} ${spots === 1 ? "spot" : "spots"} to fill`
-      : "Pay the venue directly"
-    : "Pay the venue directly"
 
   return (
     <section
@@ -54,9 +41,9 @@ function StickyCtaBar() {
     >
       <div className="mx-auto flex max-w-[480px] items-center justify-between gap-3">
         <p className="min-w-0 font-sans text-base leading-tight font-semibold">
-          <span className="block truncate tabular-nums">{summary}</span>
+          <span className="block truncate tabular-nums">Find a court</span>
           <span className="block truncate text-sm font-normal text-muted-foreground">
-            {detail}
+            Pay the venue directly
           </span>
         </p>
         <Button
@@ -64,7 +51,7 @@ function StickyCtaBar() {
           className="min-h-12 shrink-0 rounded-full px-6 text-base"
         >
           <Link href="/venues">
-            {hasSelection ? "Continue" : "Book a court"}
+            Book a court
             <ArrowRightIcon aria-hidden="true" />
           </Link>
         </Button>

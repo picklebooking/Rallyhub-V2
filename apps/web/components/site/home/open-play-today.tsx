@@ -186,8 +186,8 @@ function OpenPlayToday() {
               Games with a seat for you
             </h2>
             <p className="mt-2.5 max-w-[44ch] text-base text-muted-foreground">
-              Join with one tap. Leave any time before the host closes the
-              roster.
+              Jump into a game that needs one more player. Changed your mind?
+              You can leave before the host locks the lineup.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

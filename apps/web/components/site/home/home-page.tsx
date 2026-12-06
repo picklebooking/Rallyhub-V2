@@ -8,19 +8,17 @@ import { HomeFilterProvider } from "./home-filter-context"
 import { Hero } from "./hero"
 import { HowItWorks } from "./how-it-works"
 import { OpenPlayToday } from "./open-play-today"
-import { SlotPreview } from "./slot-preview"
-import { SlotSelectionProvider } from "./slot-selection-context"
 import { StickyCtaBar } from "./sticky-cta-bar"
+import { TodayBoard } from "./today-board"
 import { VenuesRail } from "./venues-rail"
 
 function HomePage() {
   return (
     <HomeFilterProvider>
-      <SlotSelectionProvider>
         <SiteHeader
           announcement={{
-            text: "Open Play join links make it easy to invite players",
-            shortText: "Invite players to Open Play",
+            text: "Short a player? Share an Open Play link and fill the game",
+            shortText: "Short a player? Try Open Play",
             href: "/open-play",
             more: [
               {
@@ -39,7 +37,7 @@ function HomePage() {
         <main className="site-theme bg-background font-sans text-foreground">
           <Hero />
           <OpenPlayToday />
-          <SlotPreview />
+          <TodayBoard />
           <VenuesRail />
           <Directory />
           <HowItWorks />
@@ -51,7 +49,6 @@ function HomePage() {
           <SiteFooter />
         </div>
         <StickyCtaBar />
-      </SlotSelectionProvider>
     </HomeFilterProvider>
   )
 }

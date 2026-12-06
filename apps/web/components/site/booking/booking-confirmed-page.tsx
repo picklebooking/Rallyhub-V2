@@ -32,8 +32,8 @@ function BookingConfirmedPage({ reference }: { reference: string }) {
     <div className="site-theme min-h-svh bg-background font-sans text-foreground">
       <SiteHeader
         announcement={{
-          text: "Open Play join links make it easy to invite players",
-          shortText: "Invite players to Open Play",
+          text: "Short a player? Share an Open Play link and fill the game",
+          shortText: "Short a player? Try Open Play",
           href: "/open-play",
         }}
       />

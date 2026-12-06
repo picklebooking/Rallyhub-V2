@@ -16,32 +16,32 @@ import { SectionDecor } from "./section-decor"
 const CAPABILITIES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ClockIcon,
-    title: "Opening hours per venue",
-    body: "Enforced on every booking, in the venue's own timezone.",
+    title: "Your hours, your timezone",
+    body: "Players can only book when you're open.",
   },
   {
     icon: SlidersHorizontalIcon,
-    title: "Booking rules per venue",
-    body: "Each venue keeps its own rules, and the product applies them consistently.",
+    title: "Your booking rules",
+    body: "Decide how far ahead players can book. Every booking follows your rules.",
   },
   {
     icon: ShieldCheckIcon,
-    title: "Staff roles",
-    body: "Staff access can cover the whole business or a single venue.",
+    title: "Staff access that fits",
+    body: "Give your team access to one venue or the whole business.",
   },
   {
     icon: BuildingIcon,
-    title: "One business, many venues",
-    body: "Locations and their courts sit under one business account.",
+    title: "Many venues, one account",
+    body: "Manage every location and its courts from a single business account.",
   },
 ]
 
 const PREVIEW_ROWS = [
-  ["Status", "Active or paused"],
-  ["Opening hours", "Per venue"],
-  ["Booking rules", "Per venue"],
-  ["Courts", "Open or in maintenance"],
-  ["Staff", "Tenant-wide or this venue"],
+  ["Status", "Taking bookings or paused"],
+  ["Opening hours", "Set per venue"],
+  ["Booking rules", "Set per venue"],
+  ["Courts", "Open or under maintenance"],
+  ["Staff", "Whole business or one venue"],
 ]
 
 function ForFacilities() {
@@ -55,11 +55,11 @@ function ForFacilities() {
         <div className="relative">
           <Reveal>
             <h2 className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
-              Built for venues that run their own courts
+              Less admin. More games on your courts.
             </h2>
             <p className="mt-4 max-w-[48ch] text-base text-hero-muted">
-              Opening hours, booking rules and staff roles are enforced per
-              venue.
+              Set your hours, your rules and your team once. Players book what
+              you allow and pay you directly.
             </p>
           </Reveal>
           <ul className="mt-8 grid gap-5">
@@ -105,7 +105,7 @@ function ForFacilities() {
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
             <p className="font-heading text-lg font-bold">Venue settings</p>
             <p className="text-sm text-hero-muted">
-              Preview: settings screen coming soon
+              A sneak peek, coming soon
             </p>
           </div>
           <dl>
