@@ -146,8 +146,14 @@ function ReservationRow({
   const href = `/bookings/confirmed?ref=${encodeURIComponent(reservation.reference)}`
 
   return (
-    <TableRow className={cn(ended && "opacity-70")}>
-      <TableCell className="min-w-[132px] align-top">
+    <TableRow
+      className={cn(
+        // Phones: each row becomes a 2-column stack, no sideways scrolling.
+        "max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-start max-md:gap-x-3 max-md:gap-y-3 max-md:p-4",
+        ended && "opacity-70"
+      )}
+    >
+      <TableCell className="align-top md:min-w-[132px] max-md:col-start-1 max-md:row-start-1 max-md:p-0">
         {first ? (
           <div className="grid gap-0.5">
             <span className="font-heading font-semibold">
@@ -172,7 +178,7 @@ function ReservationRow({
           </div>
         ) : null}
       </TableCell>
-      <TableCell className="min-w-[200px] align-top">
+      <TableCell className="align-top md:min-w-[200px] max-md:col-start-1 max-md:row-start-2 max-md:p-0">
         <div className="grid gap-0.5">
           <Link
             className="w-fit rounded-sm font-semibold outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -185,7 +191,7 @@ function ReservationRow({
           </span>
         </div>
       </TableCell>
-      <TableCell className="hidden min-w-[220px] align-top md:table-cell">
+      <TableCell className="align-top md:min-w-[220px] max-md:col-span-2 max-md:row-start-3 max-md:rounded-2xl max-md:bg-muted max-md:p-3">
         <ul className="grid gap-1.5">
           {items.map((item) => (
             <li className="grid gap-0.5" key={item.bookingId}>
@@ -208,21 +214,21 @@ function ReservationRow({
           ))}
         </ul>
       </TableCell>
-      <TableCell className="align-top">
-        <div className="grid justify-items-start gap-1.5">
+      <TableCell className="align-top max-md:col-start-2 max-md:row-start-2 max-md:p-0">
+        <div className="grid justify-items-start gap-1.5 max-md:justify-items-end">
           <StatusBadge status={status} />
           {needsPayment ? (
             <HoldTimer holdExpiresAt={reservation.holdExpiresAt} />
           ) : null}
         </div>
       </TableCell>
-      <TableCell className="text-right align-top font-heading font-semibold tabular-nums">
+      <TableCell className="text-right align-top font-heading font-semibold tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:p-0 max-md:text-lg">
         {formatPrice(reservation.total)}
       </TableCell>
-      <TableCell className="text-right align-top">
+      <TableCell className="text-right align-top max-md:col-span-2 max-md:row-start-4 max-md:p-0">
         <Button
           asChild
-          className="rounded-full"
+          className="rounded-full max-md:min-h-11 max-md:w-full"
           size="sm"
           variant={needsPayment ? "default" : "outline"}
         >
@@ -282,13 +288,11 @@ function GroupSection({
         )}
       >
         <Table>
-          <TableHeader>
+          <TableHeader className="max-md:hidden">
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-11 px-4">Date</TableHead>
               <TableHead className="h-11 px-4">Venue</TableHead>
-              <TableHead className="hidden h-11 px-4 md:table-cell">
-                Courts
-              </TableHead>
+              <TableHead className="h-11 px-4">Courts</TableHead>
               <TableHead className="h-11 px-4">Status</TableHead>
               <TableHead className="h-11 px-4 text-right">Total</TableHead>
               <TableHead className="h-11 px-4">
