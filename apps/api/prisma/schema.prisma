@@ -205,7 +205,11 @@ model Venue {
   reservations    Reservation[]
   closures        VenueClosure[]
   equipment       Equipment[]
+  members         TenantMember[]
 
+  // Target of the composite (venueId, tenantId) FK on TenantMember, so a
+  // venue-pinned membership can only point at a venue of its own tenant.
+  @@unique([id, tenantId])
   @@index([tenantId])
   @@index([slug])
   @@index([status])
@@ -287,6 +291,9 @@ model TenantMember {
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Composite (venueId, tenantId) FK: a pinned venue must belong to the
+  // membership's tenant. Null venueId (tenant-wide) skips the check.
+  venue  Venue? @relation(fields: [venueId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   @@unique([userId, tenantId, venueId])
   @@unique([userId, tenantId], where: { venueId: null }, map: "TenantMember_tenant_wide_key")
@@ -404,6 +411,8 @@ model Reservation {
   schedules CourtSchedule[]
   equipment ReservationEquipment[]
 
+  // Target of the composite (reservationId, venueId) FK on its children.
+  @@unique([id, venueId])
   @@index([venueId, status])
   @@index([userId])
   @@index([status, holdExpiresAt])
@@ -439,7 +448,8 @@ model CourtBooking {
   // Nullable and SetNull: keep the booking when its user is deleted.
   user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   openPlaySeats OpenPlaySeat[]
-  reservation   Reservation?   @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  // Composite (reservationId, venueId) FK: the booking's venue must be its reservation's venue.
+  reservation   Reservation?   @relation(fields: [reservationId, venueId], references: [id, venueId], onDelete: Restrict)
 
   @@index([reservationId])
   @@index([courtId, venueId])
@@ -487,7 +497,8 @@ model CourtSchedule {
   // Composite (courtId, venueId) FK: the schedule's venue must be the court's venue.
   court       Court        @relation(fields: [courtId, venueId], references: [id, venueId], onDelete: Cascade)
   user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
-  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  // Composite (reservationId, venueId) FK: the schedule's venue must be its reservation's venue.
+  reservation Reservation? @relation(fields: [reservationId, venueId], references: [id, venueId], onDelete: Restrict)
 
   @@index([reservationId])
   @@index([courtId, venueId])
@@ -577,6 +588,8 @@ model Equipment {
   venue   Venue                  @relation(fields: [venueId], references: [id], onDelete: Cascade)
   rentals ReservationEquipment[]
 
+  // Target of the composite (equipmentId, venueId) FK on ReservationEquipment.
+  @@unique([id, venueId])
   @@unique([venueId, nameKey], where: { archivedAt: null }, map: "Equipment_venue_name_live_key")
   @@index([venueId, archivedAt])
 }
@@ -587,6 +600,8 @@ model ReservationEquipment {
   id                String   @id @default(uuid())
   reservationId     String
   equipmentId       String
+  /// Must match both the reservation's and the equipment's venue (composite FKs).
+  venueId           String
   nameSnapshot      String
   unitPriceSnapshot Decimal  @db.Decimal(10, 2)
   quantity          Int
@@ -596,8 +611,8 @@ model ReservationEquipment {
   endsAt            DateTime
   createdAt         DateTime @default(now())
 
-  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
-  equipment   Equipment   @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  reservation Reservation @relation(fields: [reservationId, venueId], references: [id, venueId], onDelete: Cascade)
+  equipment   Equipment   @relation(fields: [equipmentId, venueId], references: [id, venueId], onDelete: Restrict)
 
   @@unique([reservationId, equipmentId])
   @@index([equipmentId, startsAt, endsAt])

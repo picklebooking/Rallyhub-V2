@@ -35,6 +35,30 @@ export class VenuesRepository {
   }
 
   /**
+   * Finds every venue a user manages (an active owner or staff membership
+   * that is tenant-wide or pinned to that venue), newest first.
+   *
+   * @param   {string}            userId The user's id.
+   * @returns {Promise<Venue[]>}          The venues the user manages.
+   */
+  async findAllManagedBy(userId: string): Promise<Venue[]> {
+    const memberships = await this.prisma.db.tenantMember.findMany({
+      where: { userId, isActive: true, role: { in: ['OWNER', 'STAFF'] } },
+      select: { tenantId: true, venueId: true },
+    });
+    if (memberships.length === 0) return [];
+    return this.prisma.db.venue.findMany({
+      where: {
+        OR: memberships.map((member) => ({
+          tenantId: member.tenantId,
+          ...(member.venueId === null ? {} : { id: member.venueId }),
+        })),
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
    * Finds every venue belonging to a tenant, newest first.
    *
    * @param   {string}            tenantId The tenant's id.

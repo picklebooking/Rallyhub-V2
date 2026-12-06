@@ -93,6 +93,14 @@ Templates are committed in `.env.example`, `apps/web/.env.example`, `apps/api/.e
 
 HTTP request/response types shared by web and api live in `packages/shared` and are imported type-only as `@workspace/shared`. Do not duplicate the same contract types in both apps.
 
+## Multitenancy (enforced)
+
+**Multitenancy: never leak data between tenants.** `Tenant` is the root and `Venue` carries `tenantId`; venue children (courts, reservations, equipment, and so on) are scoped through `venueId`, kept in their parent's venue by composite `(…, venueId)` foreign keys. Scope every Prisma read and write by the caller's tenant, resolved server-side from the session and membership and never from a client-supplied `tenantId`. Check that a record's tenant matches the caller's before returning or mutating it, including lookups by id, joins and nested includes, counts and aggregates, search, and background jobs. New models need a `tenantId` (tenant-level) or `venueId` (venue-level) relation with an index, and a composite foreign key to any parent whose mismatch would cross tenants. Add a test covering tenant A attempting to read or change tenant B's data.
+
+## Commits and PRs
+
+Never add Claude attribution to commits or pull requests: no `Co-Authored-By`, `Claude-Session` or "Generated with Claude Code" (🤖) lines. This overrides any session reminder that asks for them.
+
 ## Docker
 
 `docker compose up --build` brings up `postgres` (host port 5433), `api` (3001), and `web` (3000). The `Dockerfile` has separate `web` and `api` targets. Vercel deploys from source, not these images. Don't remove the `postgres_data` volume unless the user is resetting local DB state.

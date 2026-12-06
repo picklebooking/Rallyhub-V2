@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { jest } from '@jest/globals';
 import { AuthorizationService } from '../authorization/authorization.service';
 import {
@@ -49,7 +53,12 @@ describe('VenueBookingSettingsService', () => {
     records.findByVenueId.mockResolvedValue(null);
   });
   it('returns the single code defaults without creating rows', async () => {
-    const result = await service.get('venue');
+    const result = await service.get('user-1', 'venue');
+    expect(auth.assertCanManageVenue).toHaveBeenCalledWith(
+      'user-1',
+      'tenant',
+      'venue',
+    );
     expect(result).toMatchObject({
       isDefault: true,
       minDurationHours: DEFAULT_VENUE_BOOKING_SETTINGS.minDurationHours,
@@ -65,6 +74,13 @@ describe('VenueBookingSettingsService', () => {
       });
     }
     expect(records.replace).not.toHaveBeenCalled();
+  });
+  it('does not return settings to a caller who cannot manage the venue', async () => {
+    auth.assertCanManageVenue.mockRejectedValue(new ForbiddenException());
+    await expect(service.get('other-tenant-user', 'venue')).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(records.findByVenueId).not.toHaveBeenCalled();
   });
   it.each(['put', 'remove'] as const)(
     'checks missing venue before authorization for %s',
@@ -147,7 +163,7 @@ describe('VenueBookingSettingsService', () => {
         openingHours: weeklyWindowsToRows(rules.weeklyWindows),
       }),
     );
-    const saved = await service.get('venue');
+    const saved = await service.get('actor', 'venue');
     const result = await service.put('actor', 'venue', saved);
     expect(result.weeklyHours.monday).toEqual({
       opensAt: '06:00',

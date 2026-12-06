@@ -114,13 +114,13 @@ export class VenuesController {
   }
 
   /**
-   * Lists every venue, newest first.
+   * Lists the venues the caller manages, newest first.
    *
-   * @returns {Promise<GetAllVenuesResponse>} All venues.
+   * @returns {Promise<GetAllVenuesResponse>} The caller's venues.
    */
   @Get()
-  findAll(): Promise<GetAllVenuesResponse> {
-    return this.venuesService.findAll();
+  findAll(@Session() session: UserSession): Promise<GetAllVenuesResponse> {
+    return this.venuesService.findAll(session.user.id);
   }
 
   /**
@@ -130,8 +130,11 @@ export class VenuesController {
    * @returns {Promise<VenueBySlugResponse>}        The matching venue.
    */
   @Get('by-slug/:slug')
-  findBySlug(@Param('slug') slug: string): Promise<VenueBySlugResponse> {
-    return this.venuesService.findBySlug(slug);
+  findBySlug(
+    @Session() session: UserSession,
+    @Param('slug') slug: string,
+  ): Promise<VenueBySlugResponse> {
+    return this.venuesService.findBySlug(session.user.id, slug);
   }
 
   /**
@@ -141,8 +144,11 @@ export class VenuesController {
    * @returns {Promise<VenueResponse>}    The matching venue.
    */
   @Get(':id')
-  findById(@Param('id') id: string): Promise<VenueResponse> {
-    return this.venuesService.findById(id);
+  findById(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+  ): Promise<VenueResponse> {
+    return this.venuesService.findById(session.user.id, id);
   }
 
   @Get(':id/payment-settings')
@@ -181,9 +187,10 @@ export class VenuesController {
 
   @Get(':id/booking-settings')
   getBookingSettings(
+    @Session() session: UserSession,
     @Param('id') id: string,
   ): Promise<VenueBookingSettingsResponse> {
-    return this.bookingSettings.get(id);
+    return this.bookingSettings.get(session.user.id, id);
   }
 
   @Put(':id/booking-settings')

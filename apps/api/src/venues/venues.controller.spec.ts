@@ -87,12 +87,14 @@ describe('VenuesController', () => {
     bookingSettings.get.mockResolvedValue(expected);
     bookingSettings.put.mockResolvedValue(expected);
     bookingSettings.remove.mockResolvedValue(undefined);
-    expect(await controller.getBookingSettings('venue-1')).toEqual(expected);
+    expect(await controller.getBookingSettings(session, 'venue-1')).toEqual(
+      expected,
+    );
     expect(
       await controller.putBookingSettings(session, 'venue-1', dto),
     ).toEqual(expected);
     await controller.deleteBookingSettings(session, 'venue-1');
-    expect(bookingSettings.get).toHaveBeenCalledWith('venue-1');
+    expect(bookingSettings.get).toHaveBeenCalledWith('actor-1', 'venue-1');
     expect(bookingSettings.put).toHaveBeenCalledWith('actor-1', 'venue-1', dto);
     expect(bookingSettings.remove).toHaveBeenCalledWith('actor-1', 'venue-1');
   });
@@ -104,10 +106,10 @@ describe('VenuesController', () => {
       };
       service.findAll.mockResolvedValue(expected);
 
-      const result = await controller.findAll();
+      const result = await controller.findAll(session);
 
       expect(result).toEqual(expected);
-      expect(service.findAll).toHaveBeenCalled();
+      expect(service.findAll).toHaveBeenCalledWith('actor-1');
     });
   });
 
@@ -122,10 +124,10 @@ describe('VenuesController', () => {
       };
       service.findBySlug.mockResolvedValue(expected);
 
-      const result = await controller.findBySlug('cebu-club');
+      const result = await controller.findBySlug(session, 'cebu-club');
 
       expect(result).toEqual(expected);
-      expect(service.findBySlug).toHaveBeenCalledWith('cebu-club');
+      expect(service.findBySlug).toHaveBeenCalledWith('actor-1', 'cebu-club');
     });
   });
 
@@ -134,10 +136,10 @@ describe('VenuesController', () => {
       const expected = createMockVenueResponse();
       service.findById.mockResolvedValue(expected);
 
-      const result = await controller.findById('venue-1');
+      const result = await controller.findById(session, 'venue-1');
 
       expect(result).toEqual(expected);
-      expect(service.findById).toHaveBeenCalledWith('venue-1');
+      expect(service.findById).toHaveBeenCalledWith('actor-1', 'venue-1');
     });
   });
 

@@ -36,8 +36,16 @@ export class VenueBookingSettingsService {
     private readonly activity: ActivityLogService,
   ) {}
 
-  async get(venueId: string): Promise<VenueBookingSettingsResponse> {
+  async get(
+    actorId: string,
+    venueId: string,
+  ): Promise<VenueBookingSettingsResponse> {
     const venue = await this.requireVenue(venueId);
+    await this.authorization.assertCanManageVenue(
+      actorId,
+      venue.tenantId,
+      venue.id,
+    );
     return this.toResponse(venue, await this.settings.findByVenueId(venueId));
   }
 

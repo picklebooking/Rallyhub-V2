@@ -184,7 +184,6 @@ export class HttpFixtures {
         ...(args.createdAt ? { createdAt: args.createdAt } : {}),
         bookings: {
           create: {
-            venueId: args.venueId,
             courtId: args.courtId,
             userEmail,
             userId: args.userId,
@@ -199,7 +198,6 @@ export class HttpFixtures {
         schedules: {
           create: {
             courtId: args.courtId,
-            venueId: args.venueId,
             userEmail,
             userId: args.userId,
             bookedDate: args.start,

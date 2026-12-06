@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -41,47 +42,63 @@ export class VenuesService {
   ) {}
 
   /**
-   * Lists every venue, newest first.
+   * Lists the venues the caller manages, newest first. Platform admins see
+   * every venue. Marketplace reads belong to the public module.
    *
-   * @returns {Promise<GetAllVenuesResponse>} All venues.
+   * @param   {string}                        actorId The caller's user id.
+   * @returns {Promise<GetAllVenuesResponse>}         The caller's venues.
    */
-  async findAll(): Promise<GetAllVenuesResponse> {
-    const venues = await this.venuesRepository.findAll();
+  async findAll(actorId: string): Promise<GetAllVenuesResponse> {
+    const venues = (await this.authorization.isPlatformAdmin(actorId))
+      ? await this.venuesRepository.findAll()
+      : await this.venuesRepository.findAllManagedBy(actorId);
     return {
       venues: venues.map((venue) => this.toVenueResponse(venue)),
     };
   }
 
   /**
-   * Finds a venue by its id.
+   * Finds a venue by its id. Requires management access to the venue.
    *
-   * @param   {string}                 id The venue's id.
-   * @returns {Promise<VenueResponse>}    The matching venue.
-   * @throws  {NotFoundException}         When no venue has this id.
+   * @param   {string}                 actorId The caller's user id.
+   * @param   {string}                 id      The venue's id.
+   * @returns {Promise<VenueResponse>}         The matching venue.
+   * @throws  {NotFoundException}              When no venue has this id, or the
+   *          caller cannot manage it (unpublished venues stay hidden).
    */
-  async findById(id: string): Promise<VenueResponse> {
+  async findById(actorId: string, id: string): Promise<VenueResponse> {
     const venue = await this.venuesRepository.findById(id);
 
     if (!venue) {
       throw new NotFoundException(`Venue with id "${id}" not found`);
     }
 
+    await this.assertCanReadVenue(actorId, venue, `id "${id}"`);
+
     return this.toVenueResponse(venue);
   }
 
   /**
-   * Finds a venue by its subdomain slug.
+   * Finds a venue by its subdomain slug. Requires management access to the
+   * venue, so unpublished venues are not discoverable.
    *
-   * @param   {string}                       slug The venue's slug.
-   * @returns {Promise<VenueBySlugResponse>}       The matching venue.
-   * @throws  {NotFoundException}                  When no venue has this slug.
+   * @param   {string}                       actorId The caller's user id.
+   * @param   {string}                       slug    The venue's slug.
+   * @returns {Promise<VenueBySlugResponse>}         The matching venue.
+   * @throws  {NotFoundException}                    When no venue has this slug, or
+   *          the caller cannot manage it (unpublished venues stay hidden).
    */
-  async findBySlug(slug: string): Promise<VenueBySlugResponse> {
+  async findBySlug(
+    actorId: string,
+    slug: string,
+  ): Promise<VenueBySlugResponse> {
     const venue = await this.venuesRepository.findBySlug(slug);
 
     if (!venue) {
       throw new NotFoundException(`Venue with slug "${slug}" not found`);
     }
+
+    await this.assertCanReadVenue(actorId, venue, `slug "${slug}"`);
 
     return {
       id: venue.id,
@@ -259,6 +276,30 @@ export class VenuesService {
    * @param   {Venue}         venue The raw venue record.
    * @returns {VenueResponse}       The public-facing venue shape.
    */
+  /**
+   * Read-side management check. A caller who cannot manage the venue gets the
+   * same 404 as for a missing one, so they cannot probe which unpublished
+   * venues or slugs exist.
+   */
+  private async assertCanReadVenue(
+    actorId: string,
+    venue: Venue,
+    what: string,
+  ): Promise<void> {
+    try {
+      await this.authorization.assertCanManageVenue(
+        actorId,
+        venue.tenantId,
+        venue.id,
+      );
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw new NotFoundException(`Venue with ${what} not found`);
+      }
+      throw error;
+    }
+  }
+
   private toVenueResponse(venue: Venue): VenueResponse {
     return {
       id: venue.id,

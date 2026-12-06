@@ -92,10 +92,26 @@ describe('CourtsService', () => {
       ];
       repository.findAllByVenue.mockResolvedValue(courts);
 
-      const result = await service.findAllByVenue('venue-1');
+      const result = await service.findAllByVenue('user-1', 'venue-1');
 
+      expect(authorization.assertCanManageVenue).toHaveBeenCalledWith(
+        'user-1',
+        'tenant-1',
+        'venue-1',
+      );
       expect(result.courts).toHaveLength(2);
       expect(repository.findAllByVenue).toHaveBeenCalledWith('venue-1');
+    });
+
+    it('does not read courts for a caller who cannot manage the venue', async () => {
+      authorization.assertCanManageVenue.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.findAllByVenue('other-tenant-user', 'venue-1'),
+      ).rejects.toThrow(ForbiddenException);
+      expect(repository.findAllByVenue).not.toHaveBeenCalled();
     });
   });
 
@@ -104,16 +120,32 @@ describe('CourtsService', () => {
       const court = createMockCourt();
       repository.findById.mockResolvedValue(court);
 
-      const result = await service.findById('court-1');
+      const result = await service.findById('user-1', 'court-1');
 
+      expect(authorization.assertCanManageVenue).toHaveBeenCalledWith(
+        'user-1',
+        'tenant-1',
+        'venue-1',
+      );
       expect(result.id).toBe('court-1');
       expect(result.venueId).toBe('venue-1');
+    });
+
+    it("rejects a caller who cannot manage the court's venue", async () => {
+      repository.findById.mockResolvedValue(createMockCourt());
+      authorization.assertCanManageVenue.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.findById('other-tenant-user', 'court-1'),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('throws NotFoundException for an unknown id', async () => {
       repository.findById.mockResolvedValue(null);
 
-      await expect(service.findById('nonexistent')).rejects.toThrow(
+      await expect(service.findById('user-1', 'nonexistent')).rejects.toThrow(
         NotFoundException,
       );
     });

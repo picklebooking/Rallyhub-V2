@@ -170,4 +170,87 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
       expect(response.status).toBe(404);
     });
   });
+  describe('venue reads are scoped to managers', () => {
+    type VenueListBody = { venues: { id: string }[] };
+    let ownVenueId: string;
+    let siblingVenueId: string;
+    let otherTenantVenueId: string;
+    let ownSlug: string;
+    let pinnedStaff: HttpTestSession;
+
+    beforeAll(async () => {
+      ownVenueId = (await fixtures.createVenue(tenantId, { status: 'PENDING' }))
+        .id;
+      siblingVenueId = (await fixtures.createVenue(tenantId)).id;
+      otherTenantVenueId = (
+        await fixtures.createVenue(otherTenantId, { status: 'PENDING' })
+      ).id;
+      ownSlug = (
+        await fixtures.db.venue.findUniqueOrThrow({
+          where: { id: ownVenueId },
+          select: { slug: true },
+        })
+      ).slug;
+      pinnedStaff = await fixtures.signUp(app);
+      await fixtures.addMember(
+        pinnedStaff.userId,
+        tenantId,
+        'STAFF',
+        ownVenueId,
+      );
+    });
+
+    const get = (path: string, actor: HttpTestSession) =>
+      request(app.getHttpServer()).get(path).set('Cookie', actor.cookie);
+
+    it('lets a manager read their own venue by id and slug', async () => {
+      await get(`/venues/${ownVenueId}`, actors.owner).expect(200);
+      await get(`/venues/by-slug/${ownSlug}`, actors.owner).expect(200);
+    });
+
+    it.each(['customer', 'otherOwner', 'inactiveOwner'] as const)(
+      'hides a venue from %s, who does not manage it, behind a 404',
+      async (role) => {
+        await get(`/venues/${ownVenueId}`, actors[role]).expect(404);
+        await get(`/venues/by-slug/${ownSlug}`, actors[role]).expect(404);
+      },
+    );
+
+    it('answers an unknown venue and an unmanageable one the same way', async () => {
+      const missing = await get(`/venues/${randomUUID()}`, actors.otherOwner);
+      const hidden = await get(`/venues/${ownVenueId}`, actors.otherOwner);
+      expect(missing.status).toBe(hidden.status);
+    });
+
+    it('limits venue-pinned staff to their own venue within a tenant', async () => {
+      await get(`/venues/${ownVenueId}`, pinnedStaff).expect(200);
+      await get(`/venues/${siblingVenueId}`, pinnedStaff).expect(404);
+    });
+
+    it('lists only the venues the caller manages', async () => {
+      const ids = async (actor: HttpTestSession): Promise<string[]> => {
+        const response = await get('/venues', actor).expect(200);
+        return (response.body as VenueListBody).venues.map((v) => v.id);
+      };
+      expect(await ids(actors.customer)).toEqual([]);
+      expect(await ids(pinnedStaff)).toEqual([ownVenueId]);
+      const owner = await ids(actors.owner);
+      expect(owner).toEqual(
+        expect.arrayContaining([ownVenueId, siblingVenueId]),
+      );
+      expect(owner).not.toContain(otherTenantVenueId);
+      const other = await ids(actors.otherOwner);
+      expect(other).toContain(otherTenantVenueId);
+      expect(other).not.toContain(ownVenueId);
+    });
+
+    it('lets a platform admin read and list every tenant', async () => {
+      await get(`/venues/${ownVenueId}`, actors.admin).expect(200);
+      const response = await get('/venues', actors.admin).expect(200);
+      const ids = (response.body as VenueListBody).venues.map((v) => v.id);
+      expect(ids).toEqual(
+        expect.arrayContaining([ownVenueId, otherTenantVenueId]),
+      );
+    });
+  });
 });

@@ -34,6 +34,7 @@ If anything in this agent file conflicts with `AGENTS.md`, `AGENTS.md` wins.
 - Every UI change must work in both light and dark mode. Prefer shared theme tokens; avoid ad hoc `bg-muted/30`, `bg-green-50`, one-off `border-none`, etc.
 - Keep route files in `apps/web/app/**/page.tsx` thin; push real implementations into `apps/web/components/**` feature folders.
 - Don't dump unrelated features into `app.service.ts`; create or extend a feature module.
+- **Multitenancy: never leak data between tenants.** `Tenant` is the root and `Venue` carries `tenantId`; venue children (courts, reservations, equipment, and so on) are scoped through `venueId`, kept in their parent's venue by composite `(…, venueId)` foreign keys. Scope every Prisma read and write by the caller's tenant, resolved server-side from the session and membership and never from a client-supplied `tenantId`. Check that a record's tenant matches the caller's before returning or mutating it, including lookups by id, joins and nested includes, counts and aggregates, search, and background jobs. New models need a `tenantId` (tenant-level) or `venueId` (venue-level) relation with an index, and a composite foreign key to any parent whose mismatch would cross tenants. Add a test covering tenant A attempting to read or change tenant B's data.
 
 ## How to verify
 

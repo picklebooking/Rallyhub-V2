@@ -41,6 +41,7 @@ Use npm from the repository root. Do not create nested lockfiles.
 - Avoid `any`. Prefer explicit, narrow TypeScript types.
 - Keep workspace boundaries clear: app code belongs in `apps/*`; reusable UI and utilities belong in `packages/*` when they are genuinely shared.
 - Do not run destructive Git commands unless the user explicitly asks.
+- **Multitenancy: never leak data between tenants.** `Tenant` is the root and `Venue` carries `tenantId`; venue children (courts, reservations, equipment, and so on) are scoped through `venueId`, kept in their parent's venue by composite `(…, venueId)` foreign keys. Scope every Prisma read and write by the caller's tenant, resolved server-side from the session and membership and never from a client-supplied `tenantId`. Check that a record's tenant matches the caller's before returning or mutating it, including lookups by id, joins and nested includes, counts and aggregates, search, and background jobs. New models need a `tenantId` (tenant-level) or `venueId` (venue-level) relation with an index, and a composite foreign key to any parent whose mismatch would cross tenants. Add a test covering tenant A attempting to read or change tenant B's data.
 
 ## Dependency Rules
 

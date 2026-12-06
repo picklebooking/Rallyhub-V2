@@ -42,10 +42,10 @@ describe('CourtsController', () => {
       };
       service.findAllByVenue.mockResolvedValue(expected);
 
-      const result = await controller.findAllByTenant('venue-1');
+      const result = await controller.findAllByTenant(session, 'venue-1');
 
       expect(result).toEqual(expected);
-      expect(service.findAllByVenue).toHaveBeenCalledWith('venue-1');
+      expect(service.findAllByVenue).toHaveBeenCalledWith('actor-1', 'venue-1');
     });
   });
 
@@ -54,10 +54,10 @@ describe('CourtsController', () => {
       const expected = createMockCourtResponse();
       service.findById.mockResolvedValue(expected);
 
-      const result = await controller.findById('court-1');
+      const result = await controller.findById(session, 'court-1');
 
       expect(result).toEqual(expected);
-      expect(service.findById).toHaveBeenCalledWith('court-1');
+      expect(service.findById).toHaveBeenCalledWith('actor-1', 'court-1');
     });
   });
 
