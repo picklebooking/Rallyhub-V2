@@ -140,8 +140,8 @@ function MarketplacePage() {
     <div className="site-theme min-h-svh bg-background font-sans text-foreground">
       <SiteHeader
         announcement={{
-          text: "Open Play join links make it easy to invite players",
-          shortText: "Invite players to Open Play",
+          text: "Short a player? Share an Open Play link and fill the game",
+          shortText: "Short a player? Try Open Play",
           href: "/open-play",
         }}
       />
@@ -152,8 +152,8 @@ function MarketplacePage() {
             Find your court
           </h1>
           <p className="mt-3 max-w-[52ch] text-[17px] text-muted-foreground">
-            Every venue on the network, with live hours and one account to book
-            them all.
+            Compare courts, check what&apos;s open and book with one RallyHub
+            account.
           </p>
           <form
             className="mt-7 flex max-w-[620px] items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-5 transition-shadow duration-300 focus-within:ring-4 focus-within:ring-ring/30"

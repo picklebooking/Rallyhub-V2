@@ -462,6 +462,9 @@ body:has(.site-theme) {
 }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
   [data-reveal="hidden"] .rh-connector { transform: scaleX(0) }
+  /* Horizontal reveals: sideways only from md up, so phones never overhang the viewport. */
+  [data-reveal="hidden"][data-reveal-variant="left"] { transform: translateX(-56px) }
+  [data-reveal="hidden"][data-reveal-variant="right"] { transform: translateX(56px) }
 }
 
 /* Landing hero ball drifts gently; the utility is applied with motion-safe: so reduced motion stays still. */
