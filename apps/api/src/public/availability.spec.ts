@@ -2,11 +2,7 @@ import {
   DEFAULT_VENUE_BOOKING_SETTINGS,
   type BookingRules,
 } from '../court-book/booking-rules';
-import {
-  availabilityWindow,
-  computeDayAvailability,
-  countOpenHours,
-} from './availability';
+import { availabilityWindow, computeDayAvailability } from './availability';
 
 const args = {
   date: { year: 2026, month: 12, day: 1 },
@@ -142,14 +138,12 @@ describe('computeDayAvailability', () => {
         .slots[0].startMinute,
     ).toBe(420);
   });
-  it('a HALF_HOUR venue emits one-hour tiles every thirty minutes', () => {
+  it('a HALF_HOUR venue still returns on-the-hour slots only', () => {
     const [court] = computeDayAvailability({
       ...args,
       rules: { ...rulesWithWindow(390, 0), startAlignment: 'HALF_HOUR' },
     });
-    expect(court.slots.slice(0, 3).map((s) => s.startMinute)).toEqual([
-      390, 420, 450,
-    ]);
+    expect(court.slots.every((s) => s.startMinute % 60 === 0)).toBe(true);
   });
   it('a closed weekday returns empty slots', () => {
     expect(
@@ -221,134 +215,4 @@ describe('computeDayAvailability', () => {
     });
     expect(court.slots[0]).toMatchObject({ state: 'openplay', price: null });
   });
-});
-
-describe('half-hour availability', () => {
-  it('counts non-overlapping hours per court, independent of input ordering', () => {
-    expect(countOpenHours([540, 570, 600, 630])).toBe(2);
-    expect(countOpenHours([630, 540, 600, 540])).toBe(2);
-    expect(countOpenHours([])).toBe(0);
-    expect(countOpenHours([1410, 1470, 1500])).toBe(2);
-  });
-  it.each([435, 450])(
-    'rounds opening %i up to 07:30 and omits an unfinished closing tile',
-    (opening) => {
-      const [court] = computeDayAvailability({
-        ...args,
-        rules: {
-          ...rulesWithWindow(opening, 1260),
-          startAlignment: 'HALF_HOUR',
-        },
-      });
-      expect(court.slots[0].startMinute).toBe(450);
-      expect(court.slots.at(-1)?.startMinute).toBe(1200);
-      expect(court.slots.some((slot) => slot.startMinute === 1230)).toBe(false);
-    },
-  );
-  it('preserves hourly closing behavior including its final closed tile', () => {
-    const [court] = computeDayAvailability({
-      ...args,
-      rules: rulesWithWindow(420, 1275),
-    });
-    expect(court.slots.at(-1)).toMatchObject({
-      startMinute: 1260,
-      state: 'closed',
-    });
-  });
-  it.each(['booked', 'held', 'openplay', 'closed'] as const)(
-    'blocks all and only tiles overlapping a %s range',
-    (kind) => {
-      const [court] = computeDayAvailability({
-        ...args,
-        rules: { ...rulesWithWindow(420, 600), startAlignment: 'HALF_HOUR' },
-        occupied: [
-          {
-            courtId: 'court',
-            start: new Date('2026-12-01T00:00Z'),
-            end: new Date('2026-12-01T01:00Z'),
-            kind,
-          },
-        ],
-      });
-      expect(court.slots.map((s) => [s.startMinute, s.state])).toEqual([
-        [420, 'available'],
-        [450, kind],
-        [480, kind],
-        [510, kind],
-        [540, 'available'],
-      ]);
-    },
-  );
-  it('half-hour occupancy still blocks both neighboring hourly tiles', () => {
-    const [court] = computeDayAvailability({
-      ...args,
-      rules: rulesWithWindow(420, 600),
-      occupied: [
-        {
-          courtId: 'court',
-          start: new Date('2026-11-30T23:30Z'),
-          end: new Date('2026-12-01T00:30Z'),
-          kind: 'booked',
-        },
-      ],
-    });
-    expect(court.slots.map((s) => s.state)).toEqual([
-      'booked',
-      'booked',
-      'available',
-    ]);
-  });
-  it.each([1, 3])(
-    'extends midnight occupancy with maximum %i hours',
-    (maximum) => {
-      const allDay = {
-        opensAtMinute: 0,
-        closesAtMinute: 0,
-        isOpen24Hours: true,
-      };
-      const rules: BookingRules = {
-        ...args.rules,
-        minDurationHours: 1,
-        maxDurationHours: maximum,
-        startAlignment: 'HALF_HOUR',
-        weeklyWindows: {
-          ...args.rules.weeklyWindows,
-          tuesday: allDay,
-          wednesday: allDay,
-        },
-      };
-      const window = availabilityWindow(args.date, rules, true);
-      expect(window?.endMinute).toBe(1440 + (maximum - 1) * 60 + 30);
-      const [court] = computeDayAvailability({ ...args, rules, window });
-      expect(court.slots.find((slot) => slot.startMinute === 1410)?.state).toBe(
-        'available',
-      );
-      const [occupied] = computeDayAvailability({
-        ...args,
-        rules,
-        window,
-        occupied: [
-          {
-            courtId: 'court',
-            start: new Date('2026-12-01T16:00Z'),
-            end: new Date('2026-12-01T16:30Z'),
-            kind: 'booked',
-          },
-        ],
-      });
-      expect(
-        occupied.slots.find((slot) => slot.startMinute === 1410)?.state,
-      ).toBe('booked');
-      rules.weeklyWindows.wednesday = null;
-      const closedWindow = availabilityWindow(args.date, rules, true);
-      expect(closedWindow?.endMinute).toBe(1440);
-      expect(
-        computeDayAvailability({
-          ...args,
-          rules,
-          window: closedWindow,
-        })[0].slots.some((slot) => slot.startMinute === 1410),
-      ).toBe(false);
-    },
-  );
 });

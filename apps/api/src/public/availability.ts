@@ -22,18 +22,6 @@ export type OccupiedRange = {
   kind: 'booked' | 'held' | 'openplay' | 'closed';
 };
 
-/** Maximum capacity of equal one-hour intervals on a single court. */
-export function countOpenHours(startMinutes: readonly number[]): number {
-  let next = -Infinity;
-  let count = 0;
-  for (const start of [...startMinutes].sort((a, b) => a - b)) {
-    if (start < next) continue;
-    count += 1;
-    next = start + 60;
-  }
-  return count;
-}
-
 export function availabilityWindow(
   date: LocalDate,
   rules: BookingRules,
@@ -49,8 +37,7 @@ export function availabilityWindow(
     includeNextDay &&
     isMidnightFullDay(window) &&
     isMidnightFullDay(rules.weeklyWindows[weekday(shiftDate(date, 1))])
-      ? (rules.maxDurationHours - 1) * 60 +
-        (rules.startAlignment === 'HALF_HOUR' ? 30 : 0)
+      ? (rules.maxDurationHours - 1) * 60
       : 0;
   return { startMinute: opensAtMinute, endMinute: endMinute + tailMinutes };
 }
@@ -96,14 +83,11 @@ export function computeDayAvailability(args: {
       slots: [],
     };
     if (!window) return result;
-    const step = rules.startAlignment === 'HALF_HOUR' ? 30 : 60;
     for (
-      let minute = Math.ceil(window.startMinute / step) * step;
+      let minute = Math.ceil(window.startMinute / 60) * 60;
       minute < window.endMinute;
-      minute += step
+      minute += 60
     ) {
-      // Hourly venues retain their existing final closed tile.
-      if (step === 30 && minute + 60 > window.endMinute) break;
       const start = toInstant(date, minute, timezone);
       const end = new Date(+start + 3_600_000);
       let state: SlotState;
