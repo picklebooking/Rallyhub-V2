@@ -1,9 +1,22 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Inter, Poppins } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 
 import "@workspace/ui/globals.css"
 import { AppProviders } from "@/components/providers/app-providers"
 import { cn } from "@workspace/ui/lib/utils"
+
+import { DEFAULT_DESCRIPTION, pageMetadata, siteUrl } from "@/lib/site/seo"
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "RallyHub",
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+  }),
+  metadataBase: new URL(siteUrl(process.env)),
+  title: { default: "RallyHub", template: "%s | RallyHub" },
+}
 
 // Storefront and marketing pages use Poppins; the venue workspace uses Inter.
 const poppins = Poppins({

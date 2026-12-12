@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/site/seo"
 
 import { LegalContact } from "@/components/site/legal/legal-contact"
 import { LegalPage, type LegalSection } from "@/components/site/legal/legal-page"
 import { LEGAL_LAST_UPDATED } from "@/lib/site/legal"
 
-export const metadata: Metadata = {
-  title: "Terms of Service · RallyHub",
-  description: "The terms for using RallyHub as a player or a venue.",
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Terms of Service",
+  description: "The rules for using RallyHub as a player or venue.",
+  path: "/terms",
+})
 
 const SECTIONS: LegalSection[] = [
   {
