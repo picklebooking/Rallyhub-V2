@@ -64,6 +64,19 @@ export class PublicService {
     }
   }
 
+  private shareImage(value: string | null): string | null {
+    if (!value) return null;
+    try {
+      return value.startsWith('venues/')
+        ? this.storage.permanentUrl(value)
+        : value.startsWith('https://')
+          ? value
+          : null;
+    } catch {
+      return null;
+    }
+  }
+
   async list(): Promise<ListPublicVenuesResponse> {
     const now = new Date();
     // Match detail(): legacy invalid timezones must not break the marketplace.
@@ -122,6 +135,7 @@ export class PublicService {
     return {
       ...toPublicVenue(venue),
       coverImage: await this.coverUrl(venue.coverImage),
+      shareImage: this.shareImage(venue.coverImage),
       logo: await this.coverUrl(venue.logo),
       courts: venue.courts,
     };

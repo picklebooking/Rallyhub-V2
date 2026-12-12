@@ -16,6 +16,16 @@ const publicMedia = {
 describe('R2 public venue media', () => {
   const cover = venueImageKey('venue-1', 'cover', 'jpg');
 
+  it('exposes only permanent public media URLs for sharing', () => {
+    const storage = new R2StorageService({ ...base, publicMedia });
+    expect(storage.permanentUrl(cover)).toBe(`${publicMedia.baseUrl}/${cover}`);
+    expect(storage.permanentUrl(qrKey('venue-1', 'png'))).toBeNull();
+    expect(
+      new R2StorageService({ ...base, publicMedia: null }).permanentUrl(cover),
+    ).toBeNull();
+    expect(() => storage.permanentUrl('venues/../secret')).toThrow();
+  });
+
   it('returns a permanent public URL for venue photos', async () => {
     const storage = new R2StorageService({ ...base, publicMedia });
     await expect(storage.publicUrl(cover)).resolves.toBe(

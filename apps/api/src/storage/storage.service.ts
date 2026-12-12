@@ -12,6 +12,8 @@ export abstract class StorageService {
    * public media hosting is configured, and a short-lived signed link otherwise.
    */
   abstract publicUrl(key: string): Promise<string>;
+  /** A stable, anonymously readable public-media URL, never a signed capability. */
+  abstract permanentUrl(key: string): string | null;
   abstract headObject(
     key: string,
   ): Promise<{ sizeBytes: number; contentType: string } | null>;

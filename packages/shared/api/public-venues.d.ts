@@ -47,7 +47,11 @@ export type PublicVenueListItem = PublicVenue & {
   todayAvailability: TodayAvailabilitySummary
 }
 export type ListPublicVenuesResponse = { venues: PublicVenueListItem[] }
-export type PublicVenueResponse = PublicVenue & { courts: PublicCourt[] }
+export type PublicVenueResponse = PublicVenue & {
+  courts: PublicCourt[]
+  /** Permanent public cover URL; null when only a signed display URL exists. */
+  shareImage: string | null
+}
 export type AvailabilitySlot = {
   start: string
   startMinute: number
