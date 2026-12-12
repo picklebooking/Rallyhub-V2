@@ -103,7 +103,7 @@ export type BookingStartAlignment = "HOUR" | "HALF_HOUR"
 export type DayHours = {
   opensAt: string
   closesAt: string
-  /** True when bookings may start at any time for this entire weekday. */
+  /** A 24-hour opening window; starts must still follow the booking grid. */
   isOpen24Hours?: boolean
 }
 export type WeeklyHours = {
@@ -119,6 +119,7 @@ export type PutVenueBookingSettingsRequest = {
   minDurationHours: number
   maxDurationHours: number
   horizonDays: number
+  /** Staff-only flexibility. Online starts always follow the opening-time grid. */
   startAlignment: BookingStartAlignment
   weeklyHours: WeeklyHours
 }

@@ -84,8 +84,8 @@ export function computeDayAvailability(args: {
     };
     if (!window) return result;
     for (
-      let minute = Math.ceil(window.startMinute / 60) * 60;
-      minute < window.endMinute;
+      let minute = window.startMinute;
+      minute + 60 <= window.endMinute;
       minute += 60
     ) {
       const start = toInstant(date, minute, timezone);
@@ -100,15 +100,18 @@ export function computeDayAvailability(args: {
         );
         state =
           overlap?.kind ??
-          (evaluateBookingRules({
-            start,
-            // Availability describes one selectable hour. Minimum duration is
-            // enforced after the user has assembled a run and again on create.
-            durationHours: 1,
-            now,
-            timeZone: timezone,
-            rules: { ...rules, minDurationHours: 1 },
-          })
+          (evaluateBookingRules(
+            {
+              start,
+              // Availability describes one selectable hour. Minimum duration is
+              // enforced after the user has assembled a run and again on create.
+              durationHours: 1,
+              now,
+              timeZone: timezone,
+              rules: { ...rules, minDurationHours: 1 },
+            },
+            { alignment: 'ONLINE' },
+          )
             ? 'closed'
             : 'available');
       }

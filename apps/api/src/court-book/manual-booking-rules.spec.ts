@@ -14,7 +14,9 @@ const args = {
 describe('Manual lead-rule override', () => {
   it('skips horizon only when explicitly requested', () => {
     expect(evaluateBookingRules(args)).toBe('BEYOND_HORIZON');
-    expect(evaluateBookingRules(args, { skipLeadRules: true })).toBeNull();
+    expect(
+      evaluateBookingRules(args, { skipLeadRules: true, alignment: 'STAFF' }),
+    ).toBeNull();
   });
   it.each([
     [{ start: new Date(+now - 1) }, 'START_IN_PAST'],
@@ -23,7 +25,10 @@ describe('Manual lead-rule override', () => {
     [{ start: new Date('2030-05-01T02:00:00+08:00') }, 'OUTSIDE_OPENING_HOURS'],
   ] as const)('retains validation %j', (patch, code) => {
     expect(
-      evaluateBookingRules({ ...args, ...patch }, { skipLeadRules: true }),
+      evaluateBookingRules(
+        { ...args, ...patch },
+        { skipLeadRules: true, alignment: 'STAFF' },
+      ),
     ).toBe(code);
   });
 });
