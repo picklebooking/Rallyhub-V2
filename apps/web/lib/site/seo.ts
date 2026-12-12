@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, MetadataRoute } from "next"
 import type { PublicVenueResponse } from "@workspace/shared"
 
 export const DEFAULT_DESCRIPTION =
@@ -56,4 +56,36 @@ export function venueMetadata(venue: PublicVenueResponse): Metadata {
     path: `/venues/${encodeURIComponent(venue.slug)}`,
     image: venue.shareImage,
   })
+}
+
+export function sitemapEntries(
+  base: string,
+  slugs: readonly string[]
+): MetadataRoute.Sitemap {
+  const paths = [
+    "/",
+    "/venues",
+    "/open-play",
+    "/privacy",
+    "/terms",
+    ...slugs.map((slug) => `/venues/${encodeURIComponent(slug)}`),
+  ]
+  return paths.map((path) => ({ url: `${base}${path}` }))
+}
+
+export function robotsRules(
+  env: Record<string, string | undefined>
+): MetadataRoute.Robots {
+  const preview =
+    env.VERCEL_ENV !== undefined && env.VERCEL_ENV !== "production"
+  return {
+    rules: preview
+      ? { userAgent: "*", disallow: "/" }
+      : {
+          userAgent: "*",
+          allow: "/",
+          disallow: ["/venue-admin", "/dashboard", "/settings"],
+        },
+    sitemap: `${siteUrl(env)}/sitemap.xml`,
+  }
 }

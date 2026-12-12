@@ -1,7 +1,13 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import type { PublicVenueResponse } from "@workspace/shared"
-import { pageMetadata, siteUrl, venueMetadata } from "./seo.ts"
+import {
+  pageMetadata,
+  siteUrl,
+  sitemapEntries,
+  robotsRules,
+  venueMetadata,
+} from "./seo.ts"
 
 const venue: PublicVenueResponse = {
   id: "venue-1",
@@ -102,4 +108,52 @@ test("venue metadata shares only permanent images, never the signed display cove
   })
   assert.deepEqual(shared.openGraph?.images, ["https://media.test/club.png"])
   assert.deepEqual(shared.twitter?.images, ["https://media.test/club.png"])
+})
+
+test("sitemap contains public static routes and encoded venue paths only", () => {
+  const base = "https://rallyhub.test"
+  assert.deepEqual(
+    sitemapEntries(base, ["club", "north-side"]).map((entry) => entry.url),
+    [
+      `${base}/`,
+      `${base}/venues`,
+      `${base}/open-play`,
+      `${base}/privacy`,
+      `${base}/terms`,
+      `${base}/venues/club`,
+      `${base}/venues/north-side`,
+    ]
+  )
+  assert.equal(sitemapEntries(base, []).length, 5)
+})
+
+test("production robots allows public pages and disallows only workspace prefixes", () => {
+  const env = {
+    NEXT_PUBLIC_SITE_URL: "https://rallyhub.test",
+    VERCEL_ENV: "production",
+  }
+  const expected = {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/venue-admin", "/dashboard", "/settings"],
+    },
+    sitemap: "https://rallyhub.test/sitemap.xml",
+  }
+  assert.deepEqual(robotsRules(env), expected)
+  assert.deepEqual(
+    robotsRules({ NEXT_PUBLIC_SITE_URL: env.NEXT_PUBLIC_SITE_URL }),
+    expected
+  )
+})
+
+test("preview robots disallows everything even with a production NODE_ENV", () => {
+  assert.deepEqual(
+    robotsRules({ VERCEL_ENV: "preview", NODE_ENV: "production" }).rules,
+    { userAgent: "*", disallow: "/" }
+  )
+  assert.deepEqual(robotsRules({ VERCEL_ENV: "development" }).rules, {
+    userAgent: "*",
+    disallow: "/",
+  })
 })

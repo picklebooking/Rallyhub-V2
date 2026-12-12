@@ -1,4 +1,9 @@
+import type { Metadata } from "next"
 import { AuthErrorPage } from "@/components/site/auth/auth-error-page"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 export default async function Page({
   searchParams,
