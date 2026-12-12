@@ -4,13 +4,46 @@ export type SelectedCell = { courtId: string; start: string }
 export function cellKey(cell: SelectedCell): string {
   return `${cell.courtId}|${cell.start}`
 }
+
+function sameCell(a: SelectedCell, b: SelectedCell): boolean {
+  return a.courtId === b.courtId && Date.parse(a.start) === Date.parse(b.start)
+}
+
+export function overlapsSelection(
+  cells: readonly SelectedCell[],
+  cell: SelectedCell
+): boolean {
+  return cells.some((other) => {
+    const distance = Math.abs(Date.parse(other.start) - Date.parse(cell.start))
+    return (
+      other.courtId === cell.courtId && distance > 0 && distance < 3_600_000
+    )
+  })
+}
+
+/** Greedy earliest-first reconciliation also removes duplicate instants. */
+export function nonOverlappingSelection(
+  cells: readonly SelectedCell[]
+): SelectedCell[] {
+  const kept: SelectedCell[] = []
+  for (const cell of [...cells].sort(
+    (a, b) => Date.parse(a.start) - Date.parse(b.start)
+  )) {
+    if (
+      !kept.some((other) => sameCell(other, cell)) &&
+      !overlapsSelection(kept, cell)
+    )
+      kept.push(cell)
+  }
+  return kept
+}
 export function toggleCell(
   cells: SelectedCell[],
   cell: SelectedCell
 ): SelectedCell[] {
-  return cells.some((c) => cellKey(c) === cellKey(cell))
-    ? cells.filter((c) => cellKey(c) !== cellKey(cell))
-    : [...cells, cell]
+  if (cells.some((other) => sameCell(other, cell)))
+    return cells.filter((other) => !sameCell(other, cell))
+  return overlapsSelection(cells, cell) ? cells : [...cells, cell]
 }
 
 /** Compare instants, preserving each server-provided ISO string for the request. */
@@ -54,9 +87,8 @@ export function selectionToItems(
     }
   }
   for (const group of byCourt.values()) {
-    group.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
     let run: SelectedCell[] = []
-    for (const cell of group) {
+    for (const cell of nonOverlappingSelection(group)) {
       if (
         run.length &&
         Date.parse(cell.start) - Date.parse(run.at(-1)!.start) !== 3_600_000

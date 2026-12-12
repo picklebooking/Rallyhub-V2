@@ -6,7 +6,12 @@ import type { AvailabilitySlot, CourtAvailability } from "@workspace/shared"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatPrice } from "@/lib/booking/money"
-import { cellKey, type SelectedCell } from "@/lib/booking/selection"
+import {
+  cellKey,
+  overlapsSelection,
+  type SelectedCell,
+} from "@/lib/booking/selection"
+import { countOpenHours } from "@/lib/booking/availability-grid"
 
 import {
   SlotLegend,
@@ -100,7 +105,7 @@ function CourtCard({
       </strong>
       <span className="mt-0.5 block text-[13px] text-muted-foreground">
         {price === null
-          ? `${openSlots(court).length} open`
+          ? `${countOpenHours(openSlots(court).map((slot) => slot.startMinute))} open`
           : `From ${formatPrice(price)} / hour`}
       </span>
       {chosen > 0 ? (
@@ -122,6 +127,7 @@ function SlotTile({
   onToggle,
   bookingReady,
   index,
+  overlaps,
 }: {
   slot: AvailabilitySlot
   court: CourtAvailability
@@ -129,6 +135,7 @@ function SlotTile({
   onToggle: (cell: SelectedCell) => void
   bookingReady: boolean
   index: number
+  overlaps: boolean
 }): React.JSX.Element {
   const time = timeLabel(slot.startMinute)
   const style = riseStyle(index)
@@ -147,23 +154,25 @@ function SlotTile({
         </span>
       </div>
     )
-  const available = slot.state === "available"
+  const available = slot.state === "available" && !overlaps
   const detail = isSelected
     ? "Selected · 1 hour"
-    : available
-      ? slot.price === null
-        ? "Available"
-        : `${formatPrice(slot.price)} · 1 hour`
-      : stateWord(slot.state)
+    : overlaps
+      ? "Overlaps selected time"
+      : available
+        ? slot.price === null
+          ? "Available"
+          : `${formatPrice(slot.price)} · 1 hour`
+        : stateWord(slot.state)
   return (
     <button
-      aria-label={`${court.name}, ${time}, ${isSelected ? "selected" : stateWord(slot.state)}`}
+      aria-label={`${court.name}, ${time}, ${isSelected ? "selected" : overlaps ? "overlaps selected time" : stateWord(slot.state)}`}
       aria-pressed={isSelected}
       className={cn(
         TILE,
         FOCUS,
         "rh-rise transition-[background-color,border-color,color,transform] duration-200 ease-out",
-        cellClass(slot.state, isSelected),
+        cellClass(overlaps ? "held" : slot.state, isSelected),
         available && "active:scale-[0.98]",
         available && !isSelected && "hover:border-primary hover:bg-blue-soft",
         !available && "cursor-not-allowed"
@@ -250,6 +259,13 @@ function CourtSlotPicker({
               key={slot.start}
               onToggle={onToggle}
               slot={slot}
+              overlaps={
+                slot.state === "available" &&
+                overlapsSelection(selected, {
+                  courtId: court.courtId,
+                  start: slot.start,
+                })
+              }
             />
           ))}
         </div>

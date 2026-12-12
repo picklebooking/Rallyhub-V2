@@ -31,6 +31,9 @@ test("pending selection survives a round trip and tolerates denied storage", () 
       date: "2026-12-01",
       cells,
     })
+    const half = { courtId: "court-a", start: "2026-12-01T07:30:00+08:00" }
+    savePendingSelection("the-baseline-club", "2026-12-01", [half])
+    assert.deepEqual(readPendingSelection()?.cells, [half])
     Object.defineProperty(globalThis, "sessionStorage", {
       configurable: true,
       get: () => {
@@ -78,4 +81,33 @@ test("open play option hidden for two courts and for a gap", () => {
     ),
     false
   )
+})
+
+test("resume keeps the earlier of overlapping available cells, including across midnight", () => {
+  for (const [early, late] of [
+    ["2026-12-01T07:00:00+08:00", "2026-12-01T07:30:00+08:00"],
+    ["2026-12-01T23:30:00+08:00", "2026-12-02T00:00:00+08:00"],
+  ]) {
+    const cells = [late, early].map((start) => ({ courtId: "court-a", start }))
+    const availability: Parameters<typeof reconcileSelection>[1] = {
+      timezone: "Asia/Manila",
+      courts: [
+        {
+          courtId: "court-a",
+          name: "Court A",
+          slots: cells.map((cell) => ({
+            start: cell.start,
+            state: "available" as const,
+          })),
+        },
+      ],
+    }
+    const result = reconcileSelection(cells, availability)
+    assert.deepEqual(result.cells, [{ courtId: "court-a", start: early }])
+    assert.equal(result.dropped.length, 1)
+    availability.courts[0]!.slots[1]!.state = "held"
+    assert.deepEqual(reconcileSelection(cells, availability).cells, [
+      { courtId: "court-a", start: late },
+    ])
+  }
 })
