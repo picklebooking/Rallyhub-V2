@@ -10,4 +10,12 @@ const signUpSchema = signInSchema.extend({
   password: z.string().min(8, "Use at least 8 characters."),
 })
 
-export { signInSchema, signUpSchema }
+const forgotPasswordSchema = signInSchema.pick({ email: true })
+const resetPasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "Use at least 8 characters.")
+    .max(128, "Use at most 128 characters."),
+})
+
+export { signInSchema, signUpSchema, forgotPasswordSchema, resetPasswordSchema }

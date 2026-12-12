@@ -27,7 +27,8 @@ type AuthFormProps = {
   onSignedUp?: (email: string) => void
 }
 
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null
 
 type AuthFormValues = {
   email: string
@@ -254,6 +255,14 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
           )
         })}
       </div>
+      {!isSignUp ? (
+        <Link
+          className="self-end rounded-sm text-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          href="/forgot-password"
+        >
+          Forgot password?
+        </Link>
+      ) : null}
       <AnimatePresence>
         {serverError ? (
           <motion.p
