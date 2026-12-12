@@ -18,6 +18,7 @@ import {
   type SelectedCell,
 } from "@/lib/booking/selection"
 import { formatPrice, sumPrices } from "@/lib/booking/money"
+import { bookableDate } from "@/lib/booking/day-link"
 export function useVenueSelection(
   venue: PublicVenueResponse,
   nowMs: number,
@@ -32,9 +33,7 @@ export function useVenueSelection(
   const today = days[0]!.iso
   const lastBookable = addDaysIso(today, venue.horizonDays)
   const [dateIso, setDateIso] = useState(() =>
-    initialDate && initialDate >= today && initialDate <= lastBookable
-      ? initialDate
-      : today
+    bookableDate(initialDate, today, lastBookable)
   )
   // -1 when the picked date is outside the 14-day rail (chosen from the calendar).
   const dayIndex = days.findIndex((d) => d.iso === dateIso)

@@ -24,6 +24,7 @@ import {
   type VenueFilters,
 } from "@/lib/venues/filter-venues"
 import { usePublicVenues } from "@/hooks/public/use-public-venues"
+import { carryDayParam, parseDayParam } from "@/lib/booking/day-link"
 
 import { SoloCard } from "./filter-panel"
 import { VenueGridCard } from "./venue-grid-card"
@@ -74,6 +75,8 @@ function MarketplacePage() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const dates = searchParams.getAll("date")
+  const date = parseDayParam(dates.length === 1 ? dates[0] : undefined)
   const filters = parseVenueFilters(
     new URLSearchParams(searchParams.toString())
   )
@@ -124,7 +127,7 @@ function MarketplacePage() {
   const venuesLabel = `${count} ${count === 1 ? "venue" : "venues"}`
 
   function navigate(next: VenueFilters, nextPage = 1) {
-    const params = serializeVenueFilters(next)
+    const params = carryDayParam(serializeVenueFilters(next), date)
     if (nextPage > 1) params.set("page", String(nextPage))
     const qs = params.toString()
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
@@ -247,7 +250,7 @@ function MarketplacePage() {
             <>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                 {visible.map((venue) => (
-                  <VenueGridCard key={venue.id} venue={venue} />
+                  <VenueGridCard date={date} key={venue.id} venue={venue} />
                 ))}
               </div>
               {pageCount > 1 ? (

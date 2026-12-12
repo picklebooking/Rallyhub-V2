@@ -21,6 +21,18 @@ export function venueListHref(query: string, date: string): string {
   return `/venues?${params}`
 }
 
+/** Keep the chosen day while the directory replaces its other query params. */
+export function carryDayParam(
+  params: URLSearchParams,
+  value: unknown
+): URLSearchParams {
+  const next = new URLSearchParams(params)
+  const date = parseDayParam(value)
+  next.delete("date")
+  if (date) next.set("date", date)
+  return next
+}
+
 export function venueHref(slug: string, date?: string): string {
   const path = `/venues/${encodeURIComponent(slug)}`
   return date ? `${path}?${new URLSearchParams({ date })}` : path

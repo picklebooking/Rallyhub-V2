@@ -8,6 +8,7 @@ import { CheckIcon, MapPinIcon, SearchIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
+import { localDateIso, venueListHref } from "@/lib/booking/day-link"
 
 import { GameTicket } from "./game-ticket"
 import { Parallax } from "./scroll-fx"
@@ -56,8 +57,7 @@ function HeroContent() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const term = query.trim()
-    router.push(term ? `/venues?q=${encodeURIComponent(term)}` : "/venues")
+    router.push(venueListHref(query, localDateIso(new Date(), selectedDay)))
   }
 
   return (
