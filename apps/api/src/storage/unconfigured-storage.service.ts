@@ -2,7 +2,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { StorageService } from './storage.service';
 
 export class UnconfiguredStorageService extends StorageService {
-  permanentUrl(_key: string): string | null {
+  permanentUrl(): string | null {
     return null;
   }
   createUploadUrl(): Promise<never> {

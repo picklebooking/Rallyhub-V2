@@ -59,9 +59,7 @@ describe('public venue share images', () => {
       const { service } = fixture(cover);
       expect((await service.detail('club')).shareImage).toBeNull();
     }
-    expect(
-      new UnconfiguredStorageService().permanentUrl('anything'),
-    ).toBeNull();
+    expect(new UnconfiguredStorageService().permanentUrl()).toBeNull();
   });
 
   it('accepts external HTTPS images and rejects other schemes and relative values', async () => {
