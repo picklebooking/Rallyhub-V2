@@ -6,6 +6,18 @@ const cell = (hour: number, courtId = "court-a") => ({
   courtId,
   start: `2026-12-01T${String(hour).padStart(2, "0")}:00:00+08:00`,
 })
+test("opening-phase cells still join in whole hours, including across midnight", () => {
+  for (const starts of [
+    ["2026-12-01T07:30:00+08:00", "2026-12-01T08:30:00+08:00"],
+    ["2026-12-01T23:30:00+08:00", "2026-12-02T00:30:00+08:00"],
+  ]) {
+    const cells = starts.map((start) => ({ courtId: "court-a", start }))
+    assert.deepEqual(selectionToItems(cells, rules), {
+      items: [{ ...cells[0]!, durationHours: 2 }],
+      errors: [],
+    })
+  }
+})
 test("merges consecutive hours on one court", () => {
   assert.deepEqual(selectionToItems([cell(11), cell(10)], rules), {
     items: [{ ...cell(10), durationHours: 2 }],
