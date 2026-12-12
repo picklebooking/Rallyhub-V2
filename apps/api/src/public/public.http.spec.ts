@@ -96,6 +96,7 @@ describeIfDb('Public venue HTTP reads (requires TEST_DATABASE_URL)', () => {
       .filter((slot) => slot.state === 'available');
     expect(item.todayAvailability).toEqual({
       openSlotCount: available.length,
+      openStartCount: new Set(available.map((slot) => slot.start)).size,
       starts: [...new Set(available.map((slot) => slot.start))]
         .sort()
         .slice(0, 3),

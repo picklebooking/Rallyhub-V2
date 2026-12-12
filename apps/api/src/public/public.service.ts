@@ -17,7 +17,11 @@ import {
   toInstant,
   type LocalDate,
 } from '../court-book/booking-rules';
-import { availabilityWindow, computeDayAvailability } from './availability';
+import {
+  availabilityWindow,
+  computeDayAvailability,
+  countOpenHours,
+} from './availability';
 import { PublicRepository, type PublicVenueRecord } from './public.repository';
 import { toPublicVenue, toPublicVenueListItem } from './public-venue.mapper';
 import { StorageService } from '../storage/storage.service';
@@ -104,29 +108,41 @@ export class PublicService {
     const today = localParts(now, venue.timezone);
     const rules = bookingRulesFromRecord(venue.bookingSettings);
     const window = availabilityWindow(today, rules);
+    const occupancyWindow = availabilityWindow(today, rules, true);
     const occupied = window
       ? await this.repository.occupancy(
           venue.id,
           toInstant(today, window.startMinute, venue.timezone),
-          toInstant(today, window.endMinute, venue.timezone),
+          toInstant(today, occupancyWindow!.endMinute, venue.timezone),
           now,
         )
       : [];
-    const slots = computeDayAvailability({
+    const courts = computeDayAvailability({
       date: today,
       timezone: venue.timezone,
-      window,
+      window: occupancyWindow,
       now,
       rules,
       courts: venue.courts,
       occupied,
       rates: toPublicVenue(venue),
-    }).flatMap((court) =>
-      court.slots.filter((slot) => slot.state === 'available'),
+    }).map((court) =>
+      court.slots.filter(
+        (slot) =>
+          slot.state === 'available' &&
+          slot.startMinute < (window?.endMinute ?? 0),
+      ),
     );
+    const slots = courts.flat();
+    const starts = [...new Set(slots.map((slot) => slot.start))].sort();
     return {
-      openSlotCount: slots.length,
-      starts: [...new Set(slots.map((slot) => slot.start))].sort().slice(0, 3),
+      openSlotCount: courts.reduce(
+        (total, slots) =>
+          total + countOpenHours(slots.map((slot) => slot.startMinute)),
+        0,
+      ),
+      openStartCount: starts.length,
+      starts: starts.slice(0, 3),
     };
   }
 

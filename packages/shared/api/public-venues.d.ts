@@ -41,6 +41,8 @@ export type PublicVenue = {
 }
 export type TodayAvailabilitySummary = {
   openSlotCount: number
+  /** Distinct selectable start times across all courts, including alternatives. */
+  openStartCount: number
   starts: string[]
 }
 export type PublicVenueListItem = PublicVenue & {
