@@ -14,13 +14,11 @@ import {
 } from "@/lib/booking/pending-selection"
 import {
   selectionToItems,
-  nonOverlappingSelection,
   toggleCell,
   type SelectedCell,
 } from "@/lib/booking/selection"
 import { formatPrice, sumPrices } from "@/lib/booking/money"
 import { bookableDate } from "@/lib/booking/day-link"
-import { countOpenHours } from "@/lib/booking/availability-grid"
 export function useVenueSelection(
   venue: PublicVenueResponse,
   nowMs: number,
@@ -69,7 +67,7 @@ export function useVenueSelection(
       setSelection(reconciled.cells)
       setResumeNotice(
         reconciled.dropped.length
-          ? `Removed from your selection: ${reconciled.dropped.join("; ")}. Your other selections were kept.`
+          ? `No longer available: ${reconciled.dropped.join("; ")}. Your other selections were kept.`
           : "Your selection is ready. Review it, then reserve."
       )
       clearPendingSelection()
@@ -81,13 +79,11 @@ export function useVenueSelection(
   const courts = [...(availability.data?.courts ?? [])].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true })
   )
-  const selected = nonOverlappingSelection(
-    selection.filter((cell) =>
-      courts.some(
-        (c) =>
-          c.courtId === cell.courtId &&
-          c.slots.some((s) => s.start === cell.start && s.state === "available")
-      )
+  const selected = selection.filter((cell) =>
+    courts.some(
+      (c) =>
+        c.courtId === cell.courtId &&
+        c.slots.some((s) => s.start === cell.start && s.state === "available")
     )
   )
   const converted = selectionToItems(selected, venue)
@@ -123,13 +119,7 @@ export function useVenueSelection(
   const openCounts = days.map((d) =>
     d.iso === availability.data?.date
       ? courts.reduce(
-          (n, c) =>
-            n +
-            countOpenHours(
-              c.slots
-                .filter((s) => s.state === "available")
-                .map((s) => s.startMinute)
-            ),
+          (n, c) => n + c.slots.filter((s) => s.state === "available").length,
           0
         )
       : undefined

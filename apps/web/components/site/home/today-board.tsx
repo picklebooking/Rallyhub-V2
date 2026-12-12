@@ -34,17 +34,17 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 function BoardRow({ venue }: { venue: PublicVenueListItem }) {
-  const { openSlotCount, openStartCount, starts } = venue.todayAvailability
+  const { openSlotCount, starts } = venue.todayAvailability
   const times = starts
     .slice(0, MAX_TIMES)
     .map((start) => formatStart(start, venue.timezone))
-  const extra = Math.max(0, openStartCount - times.length)
+  const extra = Math.max(0, openSlotCount - times.length)
   const place = venue.city ?? venue.address
 
   return (
     <>
       <Link
-        className="group grid gap-4 rounded-3xl border border-border bg-card p-4 transition-[border-color,transform] duration-300 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto]"
+        className="group grid gap-4 rounded-3xl border border-border bg-card p-4 outline-none transition-[border-color,transform] duration-300 hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:hover:-translate-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto]"
         href={`/venues/${venue.slug}`}
       >
         <div className="min-w-0">
@@ -80,7 +80,7 @@ function BoardRow({ venue }: { venue: PublicVenueListItem }) {
             <span className="text-sm text-muted-foreground">+{extra} more</span>
           ) : null}
         </div>
-        <span className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground sm:col-start-2 sm:row-start-1 sm:justify-self-end lg:col-start-auto lg:row-start-auto">
+        <span className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground sm:row-start-1 sm:col-start-2 sm:justify-self-end lg:row-start-auto lg:col-start-auto">
           Book
           <ArrowRightIcon
             aria-hidden="true"
@@ -153,11 +153,7 @@ function TodayBoard() {
               : "Nothing is free today, but tomorrow's hours are open to book."}
           </p>
         </div>
-        <Button
-          asChild
-          className="min-h-11 rounded-full px-5"
-          variant="outline"
-        >
+        <Button asChild className="min-h-11 rounded-full px-5" variant="outline">
           <Link href="/venues">
             See all courts
             <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
@@ -166,18 +162,8 @@ function TodayBoard() {
       </Reveal>
 
       <Reveal className="mb-4 grid grid-cols-3 gap-3">
-        <Stat
-          label={
-            bookable.length === 1
-              ? "venue taking bookings"
-              : "venues taking bookings"
-          }
-          value={bookable.length}
-        />
-        <Stat
-          label={totalCourts === 1 ? "court" : "courts"}
-          value={totalCourts}
-        />
+        <Stat label={bookable.length === 1 ? "venue taking bookings" : "venues taking bookings"} value={bookable.length} />
+        <Stat label={totalCourts === 1 ? "court" : "courts"} value={totalCourts} />
         <Stat label="open hours today" value={totalOpen} />
       </Reveal>
 

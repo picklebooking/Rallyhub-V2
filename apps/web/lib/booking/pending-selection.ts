@@ -1,11 +1,6 @@
 import { z } from "zod"
 import type { SlotState } from "@workspace/shared"
-import {
-  cellKey,
-  overlapsSelection,
-  selectionToItems,
-  type SelectedCell,
-} from "./selection.ts"
+import { cellKey, selectionToItems, type SelectedCell } from "./selection.ts"
 const KEY = "rallyhub.pending-selection"
 const pendingSchema = z.object({
   slug: z
@@ -82,19 +77,8 @@ export function reconcileSelection(
       )
     )
   )
-  for (const cell of [...cells].sort(
-    (a, b) => Date.parse(a.start) - Date.parse(b.start)
-  )) {
-    if (
-      live.get(cellKey(cell)) === "available" &&
-      !overlapsSelection(kept, cell) &&
-      !kept.some(
-        (other) =>
-          other.courtId === cell.courtId &&
-          Date.parse(other.start) === Date.parse(cell.start)
-      )
-    )
-      kept.push(cell)
+  for (const cell of cells) {
+    if (live.get(cellKey(cell)) === "available") kept.push(cell)
     else {
       const name =
         availability.courts.find((c) => c.courtId === cell.courtId)?.name ??

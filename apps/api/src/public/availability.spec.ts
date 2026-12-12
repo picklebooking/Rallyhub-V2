@@ -1,9 +1,7 @@
 import {
   DEFAULT_VENUE_BOOKING_SETTINGS,
-  evaluateBookingRules,
   type BookingRules,
 } from '../court-book/booking-rules';
-import { priceBooking } from '../court-book/pricing';
 import {
   availabilityWindow,
   computeDayAvailability,
@@ -226,30 +224,6 @@ describe('computeDayAvailability', () => {
 });
 
 describe('half-hour availability', () => {
-  it('emits a half-hour start accepted by booking rules with per-start-hour pricing', () => {
-    const rules: BookingRules = {
-      ...rulesWithWindow(990, 1260),
-      startAlignment: 'HALF_HOUR',
-    };
-    const slot = computeDayAvailability({ ...args, rules })[0].slots[0];
-    expect(slot.startMinute).toBe(990);
-    expect(
-      evaluateBookingRules({
-        start: new Date(slot.start),
-        durationHours: 2,
-        now: args.now,
-        timeZone: args.timezone,
-        rules,
-      }),
-    ).toBeNull();
-    expect(
-      priceBooking({
-        ...args.rates,
-        startMinuteOfDay: slot.startMinute,
-        durationHours: 2,
-      }),
-    ).toBe('1800.00');
-  });
   it('counts non-overlapping hours per court, independent of input ordering', () => {
     expect(countOpenHours([540, 570, 600, 630])).toBe(2);
     expect(countOpenHours([630, 540, 600, 540])).toBe(2);

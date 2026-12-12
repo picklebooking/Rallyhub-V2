@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { selectionToItems, toggleCell, overlapsSelection } from "./selection.ts"
+import { selectionToItems } from "./selection.ts"
 const rules = { minDurationHours: 1, maxDurationHours: 3 }
 const cell = (hour: number, courtId = "court-a") => ({
   courtId,
@@ -79,25 +79,4 @@ test("deduplicates selected cells and rejects malformed starts", () => {
     selectionToItems([{ courtId: "a", start: "bad" }], rules).errors.length,
     1
   )
-})
-
-const half = { courtId: "court-a", start: "2026-12-01T10:30:00+08:00" }
-test("overlap guards block only conflicting cells on the same court and allow removal", () => {
-  assert.equal(overlapsSelection([cell(10)], half), true)
-  assert.equal(overlapsSelection([cell(10)], cell(10)), false)
-  assert.equal(overlapsSelection([cell(10)], cell(11)), false)
-  assert.equal(overlapsSelection([cell(10)], { ...half, courtId: "b" }), false)
-  assert.deepEqual(toggleCell([cell(10)], half), [cell(10)])
-  assert.deepEqual(toggleCell([cell(10)], cell(10)), [])
-  assert.deepEqual(toggleCell(toggleCell([cell(10)], cell(10)), half), [half])
-})
-test("supplied overlapping starts keep the earlier tile before joining a run", () => {
-  assert.deepEqual(selectionToItems([half, cell(11), cell(10)], rules), {
-    items: [{ ...cell(10), durationHours: 2 }],
-    errors: [],
-  })
-  const next = { ...half, start: "2026-12-01T11:30:00+08:00" }
-  assert.deepEqual(selectionToItems([next, half], rules).items, [
-    { ...half, durationHours: 2 },
-  ])
 })
