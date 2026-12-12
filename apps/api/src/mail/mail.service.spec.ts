@@ -70,6 +70,19 @@ describe('MailService', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining(message.text));
   });
 
+  it('does not log sensitive reset bodies in console mode', async () => {
+    const log = jest
+      .spyOn(Logger.prototype, 'log')
+      .mockImplementation(() => {});
+    await service.send({
+      ...message,
+      text: 'secret-reset-token',
+      html: '<p>secret-reset-token</p>',
+      sensitive: true,
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret-reset-token');
+  });
+
   it('redirects sandbox mail and labels the intended recipient', async () => {
     process.env.RESEND_API_KEY = 'resend-key';
     process.env.MAIL_SANDBOX_TO = 'owner@example.test';

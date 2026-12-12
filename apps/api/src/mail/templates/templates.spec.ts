@@ -4,6 +4,7 @@ import {
   reservationReceivedEmail,
   reservationRejectedEmail,
   verificationEmail,
+  resetPasswordEmail,
 } from './index';
 import type { ReservationEmailContext } from './types';
 
@@ -119,5 +120,19 @@ describe('transactional email templates', () => {
     expect(message.text).toContain(
       'https://example.test/verify?token=abc&next=/bookings',
     );
+  });
+});
+
+describe('reset password email', () => {
+  it('states expiry and escapes the name and reset URL', () => {
+    const message = resetPasswordEmail({
+      name: '<script>Player</script>',
+      url: 'https://example.test/reset?token=abc&next="home"',
+    });
+    expect(message.subject).toBe('Reset your RallyHub password');
+    expect(message.html).not.toContain('<script>');
+    expect(message.html).toContain('&lt;script&gt;');
+    expect(message.html).toContain('token=abc&amp;next=&quot;home&quot;');
+    expect(message.text).toContain('one hour');
   });
 });

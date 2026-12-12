@@ -14,6 +14,8 @@ export type MailMessage = {
   html: string;
   text: string;
   venue?: MailVenue;
+  /** Console mode must never log credential-reset links or tokens. */
+  sensitive?: boolean;
 };
 
 export type MailSendResult = {
@@ -42,6 +44,10 @@ export class MailService implements OnModuleInit {
   async send(message: MailMessage): Promise<MailSendResult> {
     const mode = getMailMode(process.env);
     if (mode === 'console') {
+      if (message.sensitive) {
+        this.logger.log('Sensitive email suppressed in console mode.');
+        return { status: 'logged' };
+      }
       // Verification links are logged only in local console mode so developers
       // can complete the flow. Never log tokens in sandbox/live modes.
       this.logger.log(
