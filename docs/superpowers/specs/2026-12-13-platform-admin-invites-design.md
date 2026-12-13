@@ -62,10 +62,21 @@ website: create an invite, copy the link, see what happened to it, revoke it.
 
 ### Web: the page
 
-Route `/platform`. A plain header (logo linking home, theme toggle, account
-menu), then the shared intro pattern: eyebrow "Platform", title "Owner
-invites", one line of description. No sidebar while there is one page. Light and
-dark, usable on a phone, built from `@workspace/ui` and theme tokens.
+Route `/platform`. It looks like a dashboard, matching the venue workspace,
+even though it has one page today (owner's decision):
+
+- **Sidebar**: logo, a "Platform admin" card, **Owner invites** (current),
+  **Businesses** and **Activity log** marked "Coming soon" (not links), and
+  **Venue workspace** at the bottom when you manage a venue. On a phone it opens
+  as a drawer, like the venue sidebar.
+- **Top bar**: menu toggle, "Platform / Owner invites", theme toggle, account menu.
+- **Content**: the shared intro pattern (eyebrow "Platform", title "Owner
+  invites", one line of description), then four summary cards (Waiting, Used,
+  Expired, Revoked), then the invite list in a card titled "All invites".
+
+The counts are computed from the loaded list, so they need no API work, and they
+are hidden with the list when access is lost. Light and dark, built from
+`@workspace/ui` and theme tokens.
 
 **Create invite**: a button opening a dialog.
 

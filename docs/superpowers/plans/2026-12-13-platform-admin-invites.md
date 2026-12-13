@@ -85,6 +85,7 @@ export type InviteFailure = "signed-out" | "forbidden" | "uncertain" | "rejected
 export function inviteFailure(statusCode: number | null): InviteFailure
 export const INVITE_STATUS: Record<OwnerInviteStatus, { label: string; tone: "info" | "ok" | "neutral" | "bad" }>
 export function businessLabel(invite: Pick<OwnerInviteSummary, "status" | "tenant">): string
+export function inviteCounts(invites: Pick<OwnerInviteSummary, "status">[]): Record<OwnerInviteStatus, number>
 ```
 
 - [ ] **Step 1: Write the failing tests**
@@ -99,6 +100,7 @@ Rules:
 - `inviteLink("https://rallyhub-two.vercel.app", "/onboard?invite=abc")` equals `"https://rallyhub-two.vercel.app/onboard?invite=abc"`.
 - `inviteFailure`: `401` → `"signed-out"`; `403` → `"forbidden"`; `null`, `500`, `503`, `408` → `"uncertain"`; `400`, `409`, `429` → `"rejected"`. `null` stands for timeout or no response.
 - `INVITE_STATUS` labels: `UNUSED` "Waiting" (info), `REDEEMED` "Used" (ok), `EXPIRED` "Expired" (neutral), `REVOKED` "Revoked" (bad).
+- `inviteCounts`: `[]` → all four zero; two `UNUSED` and one `REDEEMED` → `{ UNUSED: 2, REDEEMED: 1, EXPIRED: 0, REVOKED: 0 }`.
 - `businessLabel`: redeemed with tenant → its name; redeemed with `tenant: null` → `"Business removed"`; any other status → `"—"`.
 
 - [ ] **Step 2: Run** `npm run test -w web`. Expected: FAIL (modules not found).
@@ -121,7 +123,7 @@ Rules:
 
 - [ ] **Step 1: Update the test** in `seo.test.mts`: the disallow list is `["/venue-admin", "/dashboard", "/settings", "/platform"]`. Run `npm run test -w web`, expect FAIL, then add the entry in `seo.ts` and expect PASS.
 - [ ] **Step 2: Gate and layout.** `requirePlatformAdmin` follows `requireVenueWorkspace` in `workspace-access.server.ts` (`redirect` outside the `try`). The layout sets `robots: { index: false, follow: false }`, calls it, loads the user, and wraps children in `BrandThemeProvider` + `PlatformShell`.
-- [ ] **Step 3: Shell and page.** Root classes `site-theme font-workspace min-h-svh bg-tray!` as in `venue-workspace-shell.tsx`. Header: `RallyHubLogo` linking `/`, `ThemeToggle`, `AccountMenu` with `contentClassName="site-theme font-workspace"`; call `useAutoThemeSync()`. Page renders `PageHeader` with eyebrow "Platform", title "Owner invites", description "Invite a venue owner and track each link."
+- [ ] **Step 3: Shell and page.** `PlatformShell` copies the structure of `venue-workspace-shell.tsx` (same root classes, skip link, 248px `aside`, phone drawer with backdrop, `main`); put the sidebar and top bar in `components/platform/platform-sidebar.tsx` and `platform-topbar.tsx`. Sidebar: `RallyHubLogo` linking `/`, a "Platform admin" card, **Owner invites** with `aria-current="page"`, **Businesses** and **Activity log** as non-links wrapped in `ComingSoon`, and **Venue workspace** at the bottom when `useManagedVenues()` returns a venue. Do not reuse the venue sidebar or topbar components: they depend on a selected venue. Top bar: menu toggle, "Platform / Owner invites", `ThemeToggle`, `AccountMenu` with `contentClassName="site-theme font-workspace"`; call `useAutoThemeSync()`. Page renders `PageHeader` with eyebrow "Platform", title "Owner invites", description "Invite a venue owner and track each link."
 - [ ] **Step 4: Menu item.** `usePlatformAccess` is a `useQuery` with `retry: false`, `staleTime: 5 * 60_000`. `AccountMenu` renders **Platform admin** (`ShieldCheckIcon`, `href="/platform"`) after the Venue workspace item, on its own condition `access.data?.isPlatformAdmin`.
 - [ ] **Step 5: Run** `npm run typecheck -w web && npm run lint -w web && npm run build -w web`. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(web): add the platform admin area and menu item`
@@ -148,7 +150,7 @@ useOwnerInvites(userId: string) // key ["platform", "owner-invites", userId]
 
 - [ ] **Step 1: API and query.** The query sets `staleTime: 0`, `gcTime: 0`, `refetchOnWindowFocus: "always"`, and retries once only when `inviteFailure` is `"uncertain"`. The status passed to `inviteFailure` is `error.statusCode` for `OwnerInviteApiError`, else `null`.
 - [ ] **Step 2: Page states.** Check access loss before rendering data, because TanStack keeps old data after a failed refetch. `"signed-out"`: `removeQueries(["platform"])` and `router.replace("/sign-in")`. `"forbidden"`: render only "This account no longer has platform admin access." Otherwise skeleton, error with **Try again**, empty state with **Create invite**, or the table. Dialogs live inside the has-access branch so losing access unmounts them.
-- [ ] **Step 3: Table.** `TableCard`, `TH_CLASS`/`TD_CLASS`/`TR_CLASS`, `min-w-[780px]`, `StatusChip` from `INVITE_STATUS`. Columns: For (email or "Anyone with the link", note underneath), Status, Created (date and creator name), Expires or Redeemed date, Business (`businessLabel`), **Revoke** only for `UNUSED`.
+- [ ] **Step 3: Summary cards and table.** `StatGrid` with four `StatCard`s (Waiting, Used, Expired, Revoked) from `inviteCounts`, rendered only in the has-access branch. Then the table under a "All invites" header: `TableCard`, `TH_CLASS`/`TD_CLASS`/`TR_CLASS`, `min-w-[780px]`, `StatusChip` from `INVITE_STATUS`. Columns: For (email or "Anyone with the link", note underneath), Status, Created (date and creator name), Expires or Redeemed date, Business (`businessLabel`), **Revoke** only for `UNUSED`.
 - [ ] **Step 4: Revoke dialog.** Uses `DIALOG_*` styles. Disabled while pending. Success or `409`: toast the result or the API message, then `onChanged()` (refetch). 401/403: `onAccessLost`.
 - [ ] **Step 5: Create dialog.** Calls `createOwnerInvite` directly from `handleSubmit`; **no `useMutation`**. Result lives in `useState` inside the dialog content, which unmounts on close. While submitting, ignore `onOpenChange(false)`, escape and outside clicks, and disable the close and submit buttons. Success: `onChanged()`, then show the link (`inviteLink(window.location.origin, result.path)`) in a read-only input, **Copy link**, expiry date and "Copy it now. This link can't be shown again." A failed clipboard write shows "Couldn't copy. Select the link and copy it by hand."
   Failures: `"rejected"` keeps the form and shows the API message. `"uncertain"` calls `onChanged()` and shows: "The invite may have been created. Look for a new waiting invite you made just now with this email and note, and revoke only that one. If you can't tell which it is, check with whoever created it before revoking anything."
