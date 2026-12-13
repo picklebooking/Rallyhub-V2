@@ -26,9 +26,8 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => hoursOption(i + 1))
 const AHEAD_DAYS = [7, 14, 30, 60, 90, 180, 365]
 
 const SLOT_OPTIONS: SelectOption[] = [
-  { value: "60", label: "60 minutes" },
-  { value: "30", label: "30 minutes" },
-  { value: "90", label: "90 minutes", comingSoon: true },
+  { value: "60", label: "Opening-time grid" },
+  { value: "30", label: "Grid plus :00 / :30 starts" },
 ]
 
 function aheadOptions(current: string): SelectOption[] {
@@ -105,9 +104,9 @@ function RulesCard({
       <SectionBody className="flex flex-col gap-[18px]">
         <div className="grid grid-cols-1 gap-4 min-[901px]:grid-cols-2">
           <FormField
-            hint="The smallest block a player can book."
+            hint="Staff bookings only. Online slots always follow each day's opening time, in one-hour blocks."
             htmlFor="rule-slot"
-            label="Slot length"
+            label="Staff start times"
           >
             <Controller
               control={control}
@@ -115,7 +114,7 @@ function RulesCard({
               render={({ field }) => (
                 <SelectField
                   id="rule-slot"
-                  label="Slot length"
+                  label="Staff start times"
                   onChange={(v) =>
                     field.onChange(v === "30" ? "HALF_HOUR" : "HOUR")
                   }

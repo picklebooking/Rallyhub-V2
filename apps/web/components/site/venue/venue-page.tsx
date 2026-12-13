@@ -54,7 +54,7 @@ function VenuePage({
     )
   return (
     <VenueContent
-      key={query.data.id}
+      key={`${query.data.id}|${initialDate ?? ""}|${resume ? "resume" : "details"}`}
       nowMs={nowMs}
       venue={query.data}
       initialDate={initialDate}
@@ -111,10 +111,9 @@ function VenueContent({
     hasAddons,
   }
 
-  // A sign-in resume or a deep-linked date lands straight in the booking flow
-  // with the restored selection.
+  // Only a sign-in resume opens booking; a date link first shows venue details.
   const [mode, setMode] = useState<Mode>(
-    (resume || initialDate) && venue.bookingReady ? "booking" : "details"
+    resume && venue.bookingReady ? "booking" : "details"
   )
   const reduce = useReducedMotion()
   // Switching modes swaps the whole page body, so start it from the top.

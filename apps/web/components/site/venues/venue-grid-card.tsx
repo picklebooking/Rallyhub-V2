@@ -9,6 +9,7 @@ import {
 } from "@/components/site/cards/venue-ticket"
 import { VenueCover } from "@/components/site/venue/venue-cover"
 import { formatPrice } from "@/lib/booking/money"
+import { venueHref } from "@/lib/booking/day-link"
 
 function chipFor(venue: PublicVenueListItem): { text: string; lime: boolean } {
   if (!venue.bookingReady) return { text: "Booking unavailable", lime: false }
@@ -26,7 +27,13 @@ function chipFor(venue: PublicVenueListItem): { text: string; lime: boolean } {
  * Sits on `--background` (venues page grid, home venues rail); the tear
  * notches assume that ground.
  */
-function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
+function VenueGridCard({
+  venue,
+  date,
+}: {
+  venue: PublicVenueListItem
+  date?: string
+}) {
   const ready = venue.bookingReady
   const chip = chipFor(venue)
   const times = ready
@@ -40,7 +47,7 @@ function VenueGridCard({ venue }: { venue: PublicVenueListItem }) {
     : []
 
   return (
-    <Link className="rh-ticket group" href={`/venues/${venue.slug}`}>
+    <Link className="rh-ticket group" href={venueHref(venue.slug, date)}>
       <div className="relative p-2 pb-0">
         <VenueCover
           className={cn(

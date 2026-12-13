@@ -356,13 +356,16 @@ export class ReservationTransitionsRepository {
       // Payment already submitted: later verification must not invalidate the
       // paid booking because time passed or the venue edited its hours.
       if (venue && rules) {
-        const code = evaluateBookingRules({
-          start: schedule.bookedDate,
-          durationHours: schedule.hoursBooked,
-          timeZone: venue.timezone,
-          now,
-          rules,
-        });
+        const code = evaluateBookingRules(
+          {
+            start: schedule.bookedDate,
+            durationHours: schedule.hoursBooked,
+            timeZone: venue.timezone,
+            now,
+            rules,
+          },
+          { alignment: 'EXISTING' },
+        );
         if (code)
           throw new TransitionRejected({ kind: 'RULE_VIOLATION', code });
       }

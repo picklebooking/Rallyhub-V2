@@ -2,6 +2,9 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { StorageService } from './storage.service';
 
 export class UnconfiguredStorageService extends StorageService {
+  permanentUrl(): string | null {
+    return null;
+  }
   createUploadUrl(): Promise<never> {
     return Promise.reject(
       new ServiceUnavailableException('Uploads are not configured'),

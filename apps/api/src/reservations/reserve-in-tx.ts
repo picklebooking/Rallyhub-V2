@@ -200,6 +200,7 @@ async function checkSlotAndPrice(
     now: Date;
     rules: BookingRules;
     skipLeadRules?: boolean;
+    alignment?: 'ONLINE' | 'STAFF';
     startInput?: string;
   },
 ): Promise<string> {
@@ -214,7 +215,7 @@ async function checkSlotAndPrice(
       timeZone: venue.timezone,
       rules,
     },
-    { skipLeadRules },
+    { skipLeadRules, alignment: args.alignment ?? 'ONLINE' },
   );
   if (code)
     throw new ReservationRejected({
@@ -300,6 +301,7 @@ export async function lockAndReserveManual(
     now,
     rules: bookingRulesFromRecord(venue.bookingSettings),
     skipLeadRules: true,
+    alignment: 'STAFF',
     startInput: args.start,
   });
   const reservation = await tx.reservation.create({

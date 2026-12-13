@@ -54,6 +54,10 @@ export class FakeStorageService extends StorageService {
     return (await this.createDownloadUrl(key)).url;
   }
 
+  permanentUrl(): string | null {
+    return null;
+  }
+
   headObject(
     key: string,
   ): Promise<{ sizeBytes: number; contentType: string } | null> {

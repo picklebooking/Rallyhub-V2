@@ -159,7 +159,7 @@ describe('signup verification mail', () => {
 
     expect(verification?.sendOnSignUp).toBe(true);
     expect(verification?.autoSignInAfterVerification).toBe(true);
-    expect(auth.options.emailAndPassword).toEqual({ enabled: true });
+    expect(auth.options.emailAndPassword).toMatchObject({ enabled: true });
     expect(auth.options.onAPIError?.errorURL).toBe(
       'http://localhost:3000/auth/error',
     );

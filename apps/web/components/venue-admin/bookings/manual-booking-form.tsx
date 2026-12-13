@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm, useWatch } from "react-hook-form"
-import type { BookingStartAlignment } from "@workspace/shared"
+import type { BookingStartAlignment, WeeklyHours } from "@workspace/shared"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
@@ -98,6 +98,7 @@ function ManualBookingForm(props: ManualBookingFormProps): React.JSX.Element {
     <ManualBookingFields
       {...props}
       alignment={settings.data.startAlignment}
+      weeklyHours={settings.data.weeklyHours}
       maxDuration={settings.data.maxDurationHours}
       minDuration={settings.data.minDurationHours}
     />
@@ -111,10 +112,12 @@ function ManualBookingFields({
   defaults,
   onDone,
   alignment,
+  weeklyHours,
   minDuration,
   maxDuration,
 }: ManualBookingFormProps & {
   alignment: BookingStartAlignment
+  weeklyHours: WeeklyHours
   minDuration: number
   maxDuration: number
 }): React.JSX.Element {
@@ -137,7 +140,7 @@ function ManualBookingFields({
   const errors = formState.errors
   const date = useWatch({ control, name: "date" })
   const startTime = useWatch({ control, name: "startTime" })
-  const times = availableStartTimes(alignment, date, timezone, now)
+  const times = availableStartTimes(alignment, date, timezone, now, weeklyHours)
 
   // A chosen time that has since passed (or does not fit the new date) is cleared.
   useEffect(() => {
@@ -211,9 +214,13 @@ function ManualBookingFields({
           className={FIELD_GAP}
           error={errors.startTime?.message}
           hint={
-            date === today
-              ? "Times that already started are hidden."
-              : undefined
+            !date
+              ? "Choose a date to see start times."
+              : times.length === 0
+                ? "No future one-hour starts fit this date's opening hours."
+                : date === today
+                  ? "Times that already started are hidden."
+                  : undefined
           }
           htmlFor="manual-start"
           label="Start"
@@ -222,7 +229,11 @@ function ManualBookingFields({
             control={control}
             name="startTime"
             render={({ field }) => (
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select
+                disabled={times.length === 0}
+                onValueChange={field.onChange}
+                value={field.value}
+              >
                 <SelectTrigger className={FIELD_CONTROL} id="manual-start">
                   <SelectValue placeholder="Time" />
                 </SelectTrigger>

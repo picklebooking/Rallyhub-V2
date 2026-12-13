@@ -182,13 +182,13 @@ describe('alignment', () => {
   it.each([
     ['2026-11-09T02:00Z', 'HOUR', 'Asia/Manila', null],
     ['2026-11-09T02:30Z', 'HOUR', 'Asia/Manila', 'NOT_SLOT_ALIGNED'],
-    ['2026-11-09T02:30Z', 'HALF_HOUR', 'Asia/Manila', null],
+    ['2026-11-09T02:30Z', 'HALF_HOUR', 'Asia/Manila', 'NOT_SLOT_ALIGNED'],
     ['2026-11-09T02:15Z', 'HALF_HOUR', 'Asia/Manila', 'NOT_SLOT_ALIGNED'],
     ['2026-11-09T02:00:01Z', 'HALF_HOUR', 'Asia/Manila', 'NOT_SLOT_ALIGNED'],
     ['2026-11-09T02:00:00.001Z', 'HOUR', 'Asia/Manila', 'NOT_SLOT_ALIGNED'],
     ['2026-11-09T04:30Z', 'HOUR', 'Asia/Kolkata', null],
     ['2026-11-09T04:00Z', 'HOUR', 'Asia/Kolkata', 'NOT_SLOT_ALIGNED'],
-    ['2026-11-09T04:00Z', 'HALF_HOUR', 'Asia/Kolkata', null],
+    ['2026-11-09T04:00Z', 'HALF_HOUR', 'Asia/Kolkata', 'NOT_SLOT_ALIGNED'],
     ['2026-11-09T04:15Z', 'HOUR', 'Asia/Kathmandu', null],
     ['2026-11-09T04:00Z', 'HALF_HOUR', 'Asia/Kathmandu', 'NOT_SLOT_ALIGNED'],
   ] as const)(
@@ -236,7 +236,7 @@ describe('time and duration bounds', () => {
   ])('checks duration %s', (duration, expected) => {
     expect(check(new Date('2026-11-10T02:00Z'), duration)).toBe(expected);
   });
-  it('checks duration before alignment and alignment before closed windows', () => {
+  it('checks duration first and reports a closed weekday without an opening grid', () => {
     expect(check(new Date('2026-11-10T02:15Z'), 0)).toBe(
       'DURATION_OUT_OF_RANGE',
     );
@@ -246,7 +246,7 @@ describe('time and duration bounds', () => {
         1,
         rulesWith({ weeklyWindows: allDays(null) }),
       ),
-    ).toBe('NOT_SLOT_ALIGNED');
+    ).toBe('OUTSIDE_OPENING_HOURS');
   });
 });
 
@@ -539,5 +539,69 @@ describe('24-hour days', () => {
     expect(evaluate(MON_0300, 1, rules({ tuesday: day24 }))).toBe(
       'OUTSIDE_OPENING_HOURS',
     );
+  });
+});
+
+describe('opening-relative online and staff alignment', () => {
+  const now = new Date('2026-11-08T00:00Z');
+  const check = (
+    time: string,
+    opens: number,
+    setting: 'HOUR' | 'HALF_HOUR',
+    alignment: 'ONLINE' | 'STAFF',
+  ) =>
+    evaluateBookingRules(
+      {
+        start: new Date(`2026-11-09T${time}:00+08:00`),
+        durationHours: 1,
+        now,
+        timeZone: 'Asia/Manila',
+        rules: rulesWith({
+          startAlignment: setting,
+          weeklyWindows: allDays({
+            opensAtMinute: opens,
+            closesAtMinute: 1200,
+          }),
+        }),
+      },
+      { alignment },
+    );
+  it.each(['HOUR', 'HALF_HOUR'] as const)(
+    'accepts only the opening phase online with %s',
+    (setting) => {
+      expect(check('07:30', 450, setting, 'ONLINE')).toBeNull();
+      expect(check('08:30', 450, setting, 'ONLINE')).toBeNull();
+      expect(check('08:00', 450, setting, 'ONLINE')).toBe('NOT_SLOT_ALIGNED');
+      expect(check('07:30', 420, setting, 'ONLINE')).toBe('NOT_SLOT_ALIGNED');
+    },
+  );
+  it('staff can always use the opening phase, with optional extra half-hour starts', () => {
+    expect(check('07:30', 450, 'HOUR', 'STAFF')).toBeNull();
+    expect(check('08:00', 450, 'HOUR', 'STAFF')).toBe('NOT_SLOT_ALIGNED');
+    expect(check('08:00', 450, 'HALF_HOUR', 'STAFF')).toBeNull();
+    expect(check('08:15', 450, 'HALF_HOUR', 'STAFF')).toBe('NOT_SLOT_ALIGNED');
+  });
+  it('checks the previous weekday opening phase for overnight starts', () => {
+    const rules = rulesWith({
+      startAlignment: 'HOUR',
+      weeklyWindows: {
+        ...allDays(null),
+        sunday: { opensAtMinute: 1170, closesAtMinute: 150 },
+        monday: { opensAtMinute: 480, closesAtMinute: 1200 },
+      },
+    });
+    const args = { now, durationHours: 1, timeZone: 'Asia/Manila', rules };
+    expect(
+      evaluateBookingRules({
+        ...args,
+        start: new Date('2026-11-09T00:30:00+08:00'),
+      }),
+    ).toBeNull();
+    expect(
+      evaluateBookingRules({
+        ...args,
+        start: new Date('2026-11-09T01:00:00+08:00'),
+      }),
+    ).toBe('NOT_SLOT_ALIGNED');
   });
 });

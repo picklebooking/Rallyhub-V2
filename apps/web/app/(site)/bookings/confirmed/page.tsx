@@ -1,4 +1,9 @@
+import type { Metadata } from "next"
 import { BookingConfirmedPage } from "@/components/site/booking/booking-confirmed-page"
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
+
 export default async function Page({
   searchParams,
 }: {

@@ -85,9 +85,9 @@ function LiveSummary({
         <AnimatePresence initial={false} mode="popLayout">
           {empty ? (
             <motion.p
+              key="empty"
               {...LINE_MOTION}
               className="rounded-2xl border-[1.5px] border-dashed border-border px-4 py-7 text-center text-sm text-muted-foreground"
-              key="empty"
               layout
             >
               Pick an hour to see your total build up here.
@@ -95,9 +95,9 @@ function LiveSummary({
           ) : null}
           {lines.map((line) => (
             <motion.div
+              key={line.courtId}
               {...LINE_MOTION}
               className="flex items-start gap-3 rounded-2xl bg-muted py-3 pr-1.5 pl-4"
-              key={line.courtId}
               layout
             >
               <div className="min-w-0 flex-1 py-0.5">
@@ -125,9 +125,9 @@ function LiveSummary({
           ))}
           {rentals.map((rental) => (
             <motion.div
+              key={`rental-${rental.id}`}
               {...LINE_MOTION}
               className="flex justify-between gap-3 px-1 text-sm"
-              key={`rental-${rental.id}`}
               layout
             >
               <span className="min-w-0 truncate">
@@ -138,9 +138,9 @@ function LiveSummary({
           ))}
           {showOpenPlay ? (
             <motion.div
+              key="open-play"
               {...LINE_MOTION}
               className="flex justify-between gap-3 px-1 text-sm"
-              key="open-play"
               layout
             >
               <span>Open Play</span>

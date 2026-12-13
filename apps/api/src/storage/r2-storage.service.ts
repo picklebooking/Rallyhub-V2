@@ -72,12 +72,15 @@ export class R2StorageService extends StorageService {
     };
   }
   async publicUrl(key: string): Promise<string> {
+    return this.permanentUrl(key) ?? (await this.createDownloadUrl(key)).url;
+  }
+  permanentUrl(key: string): string | null {
     const media = this.config.publicMedia;
     if (media && isPublicMediaKey(key)) {
       validateDownloadKey(key);
       return `${media.baseUrl}/${key}`;
     }
-    return (await this.createDownloadUrl(key)).url;
+    return null;
   }
   async headObject(
     key: string,

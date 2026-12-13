@@ -1,5 +1,10 @@
+import type { Metadata } from "next"
 import { EmailVerifiedPage } from "@/components/site/auth/email-verified-page"
 import { safeReturnTo } from "@/lib/auth/safe-return-to"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 export default async function Page({
   searchParams,

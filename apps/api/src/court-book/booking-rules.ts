@@ -169,7 +169,12 @@ export function evaluateBookingRules(
     timeZone: string;
     rules: BookingRules;
   },
-  options: { skipLeadRules?: boolean } = {},
+  options: {
+    skipLeadRules?: boolean;
+    // EXISTING: the start was aligned when the booking was made, and the grid
+    // moves when a venue changes its opening time.
+    alignment?: 'ONLINE' | 'STAFF' | 'EXISTING';
+  } = {},
 ): BookingRuleViolation | null {
   const { start, durationHours, now, timeZone, rules } = args;
   if (start.getTime() <= now.getTime()) return 'START_IN_PAST';
@@ -184,18 +189,20 @@ export function evaluateBookingRules(
   )
     return 'DURATION_OUT_OF_RANGE';
   const local = localParts(start, timeZone);
-  if (
-    local.second !== 0 ||
-    local.millisecond !== 0 ||
-    (rules.startAlignment === 'HOUR'
-      ? local.minute !== 0
-      : local.minute !== 0 && local.minute !== 30)
-  )
-    return 'NOT_SLOT_ALIGNED';
+  if (local.second !== 0 || local.millisecond !== 0) return 'NOT_SLOT_ALIGNED';
   const end = start.getTime() + durationHours * HOUR_MS;
+  let insideWindow = false;
   for (const date of [local, shiftDate(local, -1)]) {
     const window = rules.weeklyWindows[weekday(date)];
     if (!window) continue;
+    // Overnight slots retain the phase of the weekday when the window opened.
+    const onGrid =
+      options.alignment === 'EXISTING' ||
+      (local.hour * 60 + local.minute - window.opensAtMinute) % 60 === 0;
+    const staffExtra =
+      options.alignment === 'STAFF' &&
+      rules.startAlignment === 'HALF_HOUR' &&
+      local.minute % 30 === 0;
     if (isMidnightFullDay(window)) {
       const windowStart = toInstant(date, 0, timeZone);
       let endDate = shiftDate(date, 1);
@@ -208,8 +215,10 @@ export function evaluateBookingRules(
       if (
         windowStart.getTime() <= start.getTime() &&
         end <= windowEnd.getTime()
-      )
-        return null;
+      ) {
+        if (onGrid || staffExtra) return null;
+        insideWindow = true;
+      }
       continue;
     }
     const crosses = window.closesAtMinute <= window.opensAtMinute;
@@ -219,10 +228,15 @@ export function evaluateBookingRules(
       window.closesAtMinute,
       timeZone,
     );
-    if (windowStart.getTime() <= start.getTime() && end <= windowEnd.getTime())
-      return null;
+    if (
+      windowStart.getTime() <= start.getTime() &&
+      end <= windowEnd.getTime()
+    ) {
+      if (onGrid || staffExtra) return null;
+      insideWindow = true;
+    }
   }
-  return 'OUTSIDE_OPENING_HOURS';
+  return insideWindow ? 'NOT_SLOT_ALIGNED' : 'OUTSIDE_OPENING_HOURS';
 }
 
 /** Formats and scalar ranges are validated by the caller's DTO. */

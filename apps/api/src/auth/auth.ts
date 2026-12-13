@@ -1,4 +1,5 @@
 import { prismaAdapter } from '@better-auth/prisma-adapter';
+import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { captcha } from 'better-auth/plugins';
 import {
@@ -7,7 +8,7 @@ import {
 } from '../config/rate-limit.config';
 import type { PrismaClient } from '../generated/prisma/client';
 import type { MailService } from '../mail/mail.service';
-import { verificationEmail } from '../mail/templates';
+import { resetPasswordEmail, verificationEmail } from '../mail/templates';
 
 type GoogleProviderConfig = {
   clientId: string;
@@ -68,6 +69,7 @@ export function createAuth(
   }
 
   const google = getGoogleProviderConfig();
+  const logger = new Logger('Auth');
 
   return betterAuth({
     baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
@@ -79,6 +81,32 @@ export function createAuth(
     trustedOrigins: getTrustedOrigins(),
     emailAndPassword: {
       enabled: true,
+      resetPasswordTokenExpiresIn: 3600,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        try {
+          const email = resetPasswordEmail({ name: user.name, url });
+          const result = await mailService.send({
+            to: user.email,
+            ...email,
+            sensitive: true,
+          });
+          if (result.status === 'failed')
+            logger.error('Password reset email delivery failed.');
+        } catch {
+          logger.error('Password reset email delivery failed.');
+        }
+      },
+      onPasswordReset: async ({ user }) => {
+        try {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { emailVerified: true },
+          });
+        } catch {
+          logger.error('Could not mark the password reset user as verified.');
+        }
+      },
     },
     emailVerification: {
       sendOnSignUp: true,

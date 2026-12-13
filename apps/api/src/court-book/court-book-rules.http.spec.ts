@@ -128,7 +128,7 @@ describeIfDb('Court booking venue rules HTTP', () => {
       maxDurationHours: 3,
       horizonDays: 7,
       startAlignment: 'HALF_HOUR',
-      hours: [{ weekday: 'SATURDAY', opensAtMinute: 360, closesAtMinute: 180 }],
+      hours: [{ weekday: 'SATURDAY', opensAtMinute: 390, closesAtMinute: 180 }],
     });
     return court;
   }

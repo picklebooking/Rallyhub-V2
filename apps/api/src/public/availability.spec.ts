@@ -132,18 +132,20 @@ describe('computeDayAvailability', () => {
       'available',
     );
   });
-  it('opening at 06:30 yields 07:00 as first slot', () => {
+  it('opening at 06:30 yields 06:30 as first slot', () => {
     expect(
       computeDayAvailability({ ...args, rules: rulesWithWindow(390, 0) })[0]
         .slots[0].startMinute,
-    ).toBe(420);
+    ).toBe(390);
   });
-  it('a HALF_HOUR venue still returns on-the-hour slots only', () => {
+  it('alignment settings do not shift the opening-time grid', () => {
     const [court] = computeDayAvailability({
       ...args,
       rules: { ...rulesWithWindow(390, 0), startAlignment: 'HALF_HOUR' },
     });
-    expect(court.slots.every((s) => s.startMinute % 60 === 0)).toBe(true);
+    expect(court.slots.slice(0, 3).map((s) => s.startMinute)).toEqual([
+      390, 450, 510,
+    ]);
   });
   it('a closed weekday returns empty slots', () => {
     expect(
@@ -214,5 +216,79 @@ describe('computeDayAvailability', () => {
       ],
     });
     expect(court.slots[0]).toMatchObject({ state: 'openplay', price: null });
+  });
+});
+
+describe('opening-time grid', () => {
+  it.each(['HOUR', 'HALF_HOUR'] as const)(
+    'uses a single :30 grid regardless of %s alignment',
+    (startAlignment) => {
+      const [court] = computeDayAvailability({
+        ...args,
+        rules: { ...rulesWithWindow(450, 660), startAlignment },
+      });
+      expect(court.slots.map((slot) => slot.startMinute)).toEqual([
+        450, 510, 570,
+      ]);
+      expect(court.slots.every((slot) => slot.state === 'available')).toBe(
+        true,
+      );
+    },
+  );
+  it('uses :00 openings and omits incomplete closing hours', () => {
+    expect(
+      computeDayAvailability({
+        ...args,
+        rules: rulesWithWindow(420, 645),
+      })[0].slots.map((slot) => slot.startMinute),
+    ).toEqual([420, 480, 540]);
+  });
+  it('continues an overnight :30 grid into the following date', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rules: rulesWithWindow(1170, 150),
+    });
+    expect(court.slots.map((slot) => slot.startMinute)).toEqual([
+      1170, 1230, 1290, 1350, 1410, 1470, 1530,
+    ]);
+    expect(court.slots.at(-1)?.start).toBe('2026-12-02T01:30:00+08:00');
+  });
+  it('blocks every online slot overlapped by an off-grid manual booking', () => {
+    const [court] = computeDayAvailability({
+      ...args,
+      rules: rulesWithWindow(450, 660),
+      occupied: [
+        {
+          courtId: 'court',
+          start: new Date('2026-12-01T00:00Z'),
+          end: new Date('2026-12-01T01:00Z'),
+          kind: 'booked',
+        },
+      ],
+    });
+    expect(court.slots.map((slot) => slot.state)).toEqual([
+      'booked',
+      'booked',
+      'available',
+    ]);
+  });
+  it('does not add a half-hour phase to continuously open midnight days', () => {
+    const allDay = { opensAtMinute: 0, closesAtMinute: 0, isOpen24Hours: true };
+    const rules: BookingRules = {
+      ...args.rules,
+      startAlignment: 'HALF_HOUR',
+      maxDurationHours: 3,
+      weeklyWindows: {
+        ...args.rules.weeklyWindows,
+        tuesday: allDay,
+        wednesday: allDay,
+      },
+    };
+    const window = availabilityWindow(args.date, rules, true);
+    const [court] = computeDayAvailability({ ...args, rules, window });
+    expect(window?.endMinute).toBe(1560);
+    expect(court.slots.map((slot) => slot.startMinute).slice(-3)).toEqual([
+      1380, 1440, 1500,
+    ]);
   });
 });
