@@ -3,8 +3,6 @@ export type { CurrentUserResponse } from "./api/users"
 export type {
   CourtStatus,
   CourtResponse,
-  CreateCourtRequest,
-  UpdateCourtRequest,
   GetAllCourtsResponse,
 } from "./api/courts"
 export type {
@@ -20,7 +18,6 @@ export type {
   CourtSetting,
   Weekday,
   VenueResponse,
-  CreateVenueRequest,
   UpdateVenueRequest,
   GetAllVenuesResponse,
   VenueBySlugResponse,
@@ -34,15 +31,11 @@ export type {
   OpenPlayViewerState,
   OpenPlayByTokenResponse,
   JoinOpenPlayResponse,
-  EnableOpenPlayRequest,
   SetOpenPlayVisibilityRequest,
   OpenPlayRosterEntry,
   OpenPlayManageResponse,
 } from "./api/open-play"
-export type {
-  CreateCourtBookingRequest,
-  CreateCourtBookingResponse,
-} from "./api/court-book"
+export type { CreateCourtBookingResponse } from "./api/court-book"
 export type {
   SlotState,
   PublicCourt,
@@ -113,12 +106,10 @@ export type {
   VenueTeamMember,
   VenueTeamResponse,
   TeamRole,
-  ChangeTeamRoleRequest,
   TeamInviteSummary,
   ListTeamInvitesResponse,
   CreateTeamInviteRequest,
   CreateTeamInviteResponse,
-  TeamInviteTokenRequest,
   PreviewTeamInviteResponse,
   AcceptTeamInviteResponse,
 } from "./api/venue-team"

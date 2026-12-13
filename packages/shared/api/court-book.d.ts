@@ -1,14 +1,3 @@
-export type CreateCourtBookingRequest = {
-  date: string
-  courtId: string
-  rentDuration: number
-  isOpenPlay: boolean
-  /** Seats including the booker's. Defaults to 4 server-side. Only valid when `isOpenPlay`. */
-  openPlayCapacity?: number
-  /** Only valid when `isOpenPlay`. Defaults to `false`. */
-  isOpenPlayPublic?: boolean
-}
-
 export type CreateCourtBookingResponse = {
   statusCode?: number
   message?: string

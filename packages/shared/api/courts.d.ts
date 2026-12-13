@@ -9,15 +9,6 @@ export type CourtResponse = {
   updatedAt: string
 }
 
-export type CreateCourtRequest = {
-  name: string
-}
-
-export type UpdateCourtRequest = {
-  name?: string
-  status?: CourtStatus
-}
-
 export type GetAllCourtsResponse = {
   courts: CourtResponse[]
 }

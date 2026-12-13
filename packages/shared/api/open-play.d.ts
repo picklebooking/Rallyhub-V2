@@ -53,11 +53,6 @@ export type JoinOpenPlayResponse = {
   isFull: boolean
 }
 
-export type EnableOpenPlayRequest = {
-  capacity?: number
-  isPublic?: boolean
-}
-
 export type SetOpenPlayVisibilityRequest = {
   isPublic: boolean
 }
