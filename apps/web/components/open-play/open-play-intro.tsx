@@ -5,7 +5,8 @@ function OpenPlayIntro() {
         Open Play
       </h1>
       <p className="mt-3 max-w-[52ch] text-[17px] text-muted-foreground">
-        Games hosted by players with seats still open. Join, play, meet people.
+        Games with seats still open, hosted by players and venues. Join, play,
+        meet people.
       </p>
     </div>
   )

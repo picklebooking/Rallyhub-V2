@@ -1,4 +1,4 @@
-import { Ellipsis, Link as LinkIcon, Users } from "lucide-react"
+import { Ban, Ellipsis, Link as LinkIcon, Users } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -14,6 +14,7 @@ type OpenPlayRowActionsProps = {
   past: boolean
   busy: boolean
   onSetVisibility: (isPublic: boolean) => void
+  onCancel: () => void
 }
 
 function OpenPlayRowActions({
@@ -22,6 +23,7 @@ function OpenPlayRowActions({
   past,
   busy,
   onSetVisibility,
+  onCancel,
 }: OpenPlayRowActionsProps): React.JSX.Element {
   return (
     <DropdownMenu>
@@ -44,11 +46,13 @@ function OpenPlayRowActions({
           {isPublic ? <LinkIcon /> : <Users />}
           {isPublic ? "Make link only" : "List publicly"}
         </DropdownMenuItem>
-        <DropdownMenuItem disabled>
+        <DropdownMenuItem
+          disabled={past || busy}
+          onSelect={onCancel}
+          variant="destructive"
+        >
+          <Ban />
           Cancel game
-          <span className="ml-auto text-xs text-muted-foreground">
-            Coming soon
-          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
