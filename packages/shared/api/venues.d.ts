@@ -11,6 +11,8 @@ export type Weekday =
   | "SUNDAY"
 
 export type VenueResponse = {
+  /** ISO instant while online bookings are paused; otherwise null. */
+  bookingsPausedAt: string | null
   id: string
   tenantId: string
   name: string
@@ -142,4 +144,18 @@ export type VenuePaymentSettingsResponse = {
   paymentMode: VenuePaymentMode
   hasQr: boolean
   qrUrl: string | null
+}
+
+export type VenueCloseCheck = {
+  paused: boolean
+  /** Bookings and games that have not ended yet. */
+  upcoming: number
+  /** Unpaid holds that are still live. */
+  holds: number
+  awaitingReview: number
+  canClose: boolean
+}
+
+export type CloseVenueRequest = {
+  confirmName: string
 }

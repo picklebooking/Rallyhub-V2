@@ -24,6 +24,8 @@ export type {
   UpdateVenueRequest,
   GetAllVenuesResponse,
   VenueBySlugResponse,
+  VenueCloseCheck,
+  CloseVenueRequest,
 } from "./api/venues"
 export type {
   OpenPlayListing,
@@ -102,12 +104,24 @@ export type {
   VenueOpenPlayQuery,
   VenueOpenPlayGame,
   VenueOpenPlayResponse,
+  VenueCancelledGame,
+  CreateHostedGameRequest,
+  CreateHostedGameResponse,
 } from "./api/venue-open-play"
 
 export type {
   VenueTeamMember,
   VenueTeamResponse,
   AddVenueTeamMemberRequest,
+  TeamRole,
+  ChangeTeamRoleRequest,
+  TeamInviteSummary,
+  ListTeamInvitesResponse,
+  CreateTeamInviteRequest,
+  CreateTeamInviteResponse,
+  TeamInviteTokenRequest,
+  PreviewTeamInviteResponse,
+  AcceptTeamInviteResponse,
 } from "./api/venue-team"
 
 export type {
@@ -148,3 +162,10 @@ export type {
 } from "./api/equipment"
 
 export type { PlatformAccessResponse } from "./api/platform"
+
+export type {
+  PlayersTab,
+  VenuePlayersQuery,
+  VenuePlayer,
+  VenuePlayersResponse,
+} from "./api/players"

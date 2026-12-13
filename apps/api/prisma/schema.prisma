@@ -38,6 +38,7 @@ model User {
   courtSchedules       CourtSchedule[]
   openPlaySeats        OpenPlaySeat[]
   reservations         Reservation[]
+  teamInvites         TeamInvite[]
 
   @@index([email])
 }
@@ -156,6 +157,8 @@ model Venue {
   name     String // "Downtown", "Westside" - distinguishes venues under one tenant
   slug     String      @unique // For subdomain (e.g., "cebu-club")
   status   VenueStatus @default(PENDING)
+  /// Set while the owner has paused online bookings.
+  bookingsPausedAt DateTime?
 
   // Location
   address  String?
@@ -206,6 +209,7 @@ model Venue {
   closures        VenueClosure[]
   equipment       Equipment[]
   members         TenantMember[]
+  teamInvites     TeamInvite[]
 
   // Target of the composite (venueId, tenantId) FK on TenantMember, so a
   // venue-pinned membership can only point at a venue of its own tenant.
@@ -301,6 +305,28 @@ model TenantMember {
   @@index([userId])
   @@index([tenantId, role])
 }
+/// Emailed invitation to join a venue's team. Only the token hash is stored.
+model TeamInvite {
+  id          String     @id @default(uuid())
+  tenantId    String
+  venueId     String
+  email       String // trimmed, lowercase
+  role        TenantRole
+  tokenHash   String     @unique
+  invitedById String?
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime   @default(now())
+
+  venue     Venue @relation(fields: [venueId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  invitedBy User? @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@unique([venueId, email], where: { acceptedAt: null, revokedAt: null }, map: "TeamInvite_open_key")
+  @@index([tenantId, venueId])
+  @@index([invitedById])
+}
+
 
 enum TenantRole {
   OWNER // Full access: settings, billing, courts, bookings
@@ -440,6 +466,10 @@ model CourtBooking {
   openPlayCapacity  Int? // total seats including the booker's
   isOpenPlayPublic  Boolean @default(false) // listed on the discovery endpoint
   openPlayJoinToken String? @unique // 32-char base64url capability token
+  /// A game the venue hosts: no booker and no booker seat.
+  isVenueHosted       Boolean   @default(false)
+  /// Terminal: a cancelled game is never live again.
+  openPlayCancelledAt DateTime?
 
   // Composite (courtId, venueId) FK: the booking's venue must be the court's
   // venue. Restrict, so deleting a court, its venue, or its tenant with
