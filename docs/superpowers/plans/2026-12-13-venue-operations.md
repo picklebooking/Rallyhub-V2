@@ -8,7 +8,7 @@
 
 **Tech Stack:** NestJS 11, Prisma 7 (Postgres), Better Auth, Next.js 16, TanStack Query, React Hook Form + Zod, `@workspace/ui`.
 
-**Spec:** `docs/superpowers/specs/2026-12-13-venue-operations-design.md`. Review history, including implementation notes from the last round, is in the session scratchpad and summarized in the tasks below.
+**Spec:** `docs/superpowers/specs/2026-12-13-venue-operations-design.md`.
 
 ## Global Constraints
 
