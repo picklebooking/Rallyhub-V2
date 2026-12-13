@@ -9,7 +9,7 @@ type DashboardUser = {
   name: string
 }
 
-async function getCurrentDashboardUser(): Promise<DashboardUser> {
+async function getCurrentDashboardUser(): Promise<CurrentUserResponse> {
   const cookieHeader = (await cookies()).toString()
   const response = await serverApiClient.get<CurrentUserResponse>("/users/me", {
     headers: cookieHeader ? { Cookie: cookieHeader } : undefined,

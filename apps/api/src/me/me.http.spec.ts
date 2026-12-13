@@ -70,6 +70,29 @@ describeIfDb('Managed venues HTTP (requires TEST_DATABASE_URL)', () => {
   it('empty for a plain player', async () => {
     expect((await read(await fixtures.signUp(app))).venues).toEqual([]);
   });
+  it('platform access uses the session user and works without memberships', async () => {
+    const agent = () => request(app.getHttpServer() as Server);
+    await agent().get('/v1/me/platform-access').expect(401);
+    const user = await fixtures.signUp(app);
+    const other = await fixtures.signUp(app);
+    await fixtures.makePlatformAdmin(other.userId);
+    const readAccess = () =>
+      agent()
+        .get('/v1/me/platform-access')
+        .set('Cookie', user.cookie)
+        .set('X-Venue-Id', foreignVenue)
+        .query({ userId: other.userId })
+        .expect(200);
+    expect((await readAccess()).body).toEqual({ isPlatformAdmin: false });
+    await fixtures.makePlatformAdmin(user.userId);
+    expect((await readAccess()).body).toEqual({ isPlatformAdmin: true });
+    const profile = await agent()
+      .get('/users/me')
+      .set('Cookie', user.cookie)
+      .expect(200);
+    expect(profile.body).not.toHaveProperty('isPlatformAdmin');
+  });
+
   it('requires a session', async () => {
     await request(app.getHttpServer() as Server)
       .get('/v1/me/managed-venues')

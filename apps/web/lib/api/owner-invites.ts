@@ -1,6 +1,9 @@
 import { isAxiosError } from "axios"
 import type { AxiosResponse } from "axios"
 import type {
+  CreateOwnerInviteRequest,
+  CreateOwnerInviteResponse,
+  ListOwnerInvitesResponse,
   PreviewOwnerInviteRequest,
   PreviewOwnerInviteResponse,
   RedeemOwnerInviteRequest,
@@ -65,4 +68,46 @@ function redeemOwnerInvite(
   )
 }
 
-export { OwnerInviteApiError, previewOwnerInvite, redeemOwnerInvite }
+const ADMIN_PATH = "/v1/admin/owner-invites"
+/** A stalled write must end: the dialog cannot be dismissed while it runs. */
+const ADMIN_WRITE_TIMEOUT_MS = 30_000
+
+function listOwnerInvites(): Promise<ListOwnerInvitesResponse> {
+  return inviteRequest(() =>
+    apiClient.get<ListOwnerInvitesResponse>(ADMIN_PATH)
+  )
+}
+
+/** Not a TanStack mutation on purpose: the token must never be cached. */
+function createOwnerInvite(
+  body: CreateOwnerInviteRequest
+): Promise<CreateOwnerInviteResponse> {
+  return inviteRequest(() =>
+    apiClient.post<CreateOwnerInviteResponse>(ADMIN_PATH, body, {
+      timeout: ADMIN_WRITE_TIMEOUT_MS,
+    })
+  )
+}
+
+function revokeOwnerInvite(id: string): Promise<void> {
+  return inviteRequest(() =>
+    apiClient.delete<void>(`${ADMIN_PATH}/${encodeURIComponent(id)}`, {
+      timeout: ADMIN_WRITE_TIMEOUT_MS,
+    })
+  )
+}
+
+/** HTTP status of a failed invite call; null when nothing came back. */
+function inviteErrorStatus(error: unknown): number | null {
+  return error instanceof OwnerInviteApiError ? error.statusCode : null
+}
+
+export {
+  createOwnerInvite,
+  inviteErrorStatus,
+  listOwnerInvites,
+  OwnerInviteApiError,
+  previewOwnerInvite,
+  redeemOwnerInvite,
+  revokeOwnerInvite,
+}

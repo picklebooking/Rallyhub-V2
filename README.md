@@ -41,7 +41,7 @@ It is an npm-workspaces monorepo (Turborepo) with a Next.js frontend, a NestJS A
 
 Some dashboard areas (memberships, payouts, revenue reports, parts of players and rates) are designed but only partly wired. Controls that are not built yet are marked "Coming soon" in the UI.
 
-**Platform admins** manage tenants and owner invites.
+**Platform admins** create and revoke owner invites at `/platform`, and manage tenants through the API.
 
 ## Architecture
 
