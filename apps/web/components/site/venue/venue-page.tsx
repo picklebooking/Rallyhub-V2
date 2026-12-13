@@ -13,7 +13,10 @@ import {
 } from "@workspace/ui/components/breadcrumb"
 import { Button } from "@workspace/ui/components/button"
 import { SiteHeader } from "@/components/site/shell/site-header"
-import { fadeUp, staggerContainer } from "@/components/site/shell/motion-presets"
+import {
+  fadeUp,
+  staggerContainer,
+} from "@/components/site/shell/motion-presets"
 import { usePublicVenue } from "@/hooks/public/use-public-venue"
 import { useVenueSelection } from "@/hooks/booking/use-venue-selection"
 import { useReserveFlow } from "@/hooks/booking/use-reserve-flow"
@@ -113,7 +116,9 @@ function VenueContent({
 
   // Only a sign-in resume opens booking; a date link first shows venue details.
   const [mode, setMode] = useState<Mode>(
-    resume && venue.bookingReady ? "booking" : "details"
+    resume && venue.bookingReady && venue.acceptingBookings
+      ? "booking"
+      : "details"
   )
   const reduce = useReducedMotion()
   // Switching modes swaps the whole page body, so start it from the top.
@@ -180,14 +185,16 @@ function VenueContent({
           <motion.div variants={fadeUp}>
             <VenueHero facts={facts} venue={venue} />
           </motion.div>
-          {!venue.bookingReady ? (
+          {!venue.bookingReady || !venue.acceptingBookings ? (
             // The lg+ book card carries this notice itself.
             <motion.p
               className="mt-6 rounded-2xl border border-border bg-secondary p-4 font-semibold text-secondary-foreground lg:hidden"
               role="status"
               variants={fadeUp}
             >
-              Online booking isn&apos;t available yet
+              {venue.acceptingBookings
+                ? "Online booking isn't available yet"
+                : "This venue is not taking online bookings right now"}
             </motion.p>
           ) : null}
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

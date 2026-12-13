@@ -34,6 +34,7 @@ import {
   useSaveVenue,
   useVenueDetail,
 } from "@/hooks/venue-admin/use-venue-settings"
+import { useVenueTeam } from "@/hooks/venue-admin/use-venue-team"
 import {
   venueSettingsSchema,
   type VenueSettingsValues,
@@ -90,10 +91,16 @@ function toValues(venue: VenueResponse): VenueSettingsValues {
 
 const FORM_ID = "venue-settings-form"
 
-function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element {
+function SettingsWorkspace({
+  venueId,
+}: {
+  venueId: string
+}): React.JSX.Element {
   const detail = useVenueDetail(venueId)
   const save = useSaveVenue(venueId)
   const payment = usePaymentSettings(venueId)
+  // Only owners may manage the team, which is also who may pause or close.
+  const isOwner = useVenueTeam(venueId).data?.canManage ?? false
   const [tab, setTab] = useState<SettingsTab>("profile")
   const form = useForm<VenueSettingsValues>({
     resolver: zodResolver(venueSettingsSchema),
@@ -106,7 +113,9 @@ function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element 
 
   function goTo(next: SettingsTab): void {
     setTab(next)
-    document.getElementById(next)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    document
+      .getElementById(next)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
   const venue = detail.data
@@ -190,9 +199,9 @@ function SettingsWorkspace({ venueId }: { venueId: string }): React.JSX.Element 
             <FeaturesCard venueId={venueId} />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
-            <VisibilityCard slug={venue.slug} status={venue.status} />
+            <VisibilityCard isOwner={isOwner} venue={venue} />
             <ProfileStrengthCard {...strength} />
-            <DangerZoneCard />
+            <DangerZoneCard isOwner={isOwner} venue={venue} />
           </div>
         </div>
       )}
