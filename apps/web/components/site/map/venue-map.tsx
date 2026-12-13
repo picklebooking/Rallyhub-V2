@@ -10,6 +10,7 @@ import {
   MAP_FRAME_CLASS,
   pinIcon,
   TILE_ATTRIBUTION,
+  TILE_REFERRER_POLICY,
   TILE_URL,
 } from "@/components/site/map/map-shared"
 
@@ -43,7 +44,12 @@ function VenueMap({
         scrollWheelZoom={false}
         zoom={ZOOM}
       >
-        <TileLayer attribution={TILE_ATTRIBUTION} maxZoom={19} url={TILE_URL} />
+        <TileLayer
+          attribution={TILE_ATTRIBUTION}
+          maxZoom={19}
+          referrerPolicy={TILE_REFERRER_POLICY}
+          url={TILE_URL}
+        />
         <Marker
           icon={icon}
           keyboard={false}

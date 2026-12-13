@@ -4,6 +4,11 @@ import L from "leaflet"
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+/**
+ * OpenStreetMap blocks tile requests that carry no referrer, and pages holding a
+ * token set `no-referrer`. Tiles send the origin only, never the path or query.
+ */
+const TILE_REFERRER_POLICY = "origin"
 
 /**
  * Frame around every map. `isolate` keeps Leaflet's high z-index panes below
@@ -25,4 +30,10 @@ function pinIcon(): L.DivIcon {
   })
 }
 
-export { MAP_FRAME_CLASS, pinIcon, TILE_ATTRIBUTION, TILE_URL }
+export {
+  MAP_FRAME_CLASS,
+  pinIcon,
+  TILE_ATTRIBUTION,
+  TILE_REFERRER_POLICY,
+  TILE_URL,
+}
