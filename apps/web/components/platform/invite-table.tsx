@@ -108,7 +108,8 @@ function InviteTable({
                   {heading}
                 </th>
               ))}
-              <th className={TH_CLASS} scope="col">
+              {/* relative keeps the hidden label inside the table's scroll box */}
+              <th className={`${TH_CLASS} relative`} scope="col">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
