@@ -34,12 +34,14 @@ It is an npm-workspaces monorepo (Turborepo) with a Next.js frontend, a NestJS A
 
 **Venue teams** (dashboard at `/venue-admin`)
 
-- Calendar (day and week), bookings, manual bookings, court closures and Open Play.
+- Calendar (day and week), bookings, manual bookings, court closures, and Open Play games hosted by the venue or by players.
+- A players list built from confirmed bookings, with CSV export.
+- Owners can pause online bookings or close a venue.
 - Courts, rates and opening hours, equipment rentals and payment settings.
-- Team management (owner and staff roles, optionally scoped to one venue), collaterals (QR posters), and an activity log with CSV export and archiving.
+- Team management (emailed invitations, owner and venue staff roles), collaterals (QR posters), and an activity log with CSV export and archiving.
 - A page-search palette (`/` or `Cmd/Ctrl+K`) and a light and dark theme toggle.
 
-Some dashboard areas (memberships, payouts, revenue reports, parts of players and rates) are designed but only partly wired. Controls that are not built yet are marked "Coming soon" in the UI.
+Some dashboard areas (memberships, payouts, revenue reports, parts of rates) are designed but only partly wired. Controls that are not built yet are marked "Coming soon" in the UI.
 
 **Platform admins** create and revoke owner invites at `/platform`, and manage tenants through the API.
 

@@ -32,12 +32,20 @@ Source: `docs/superpowers/specs/2026-11-07-booking-integrity-design.md`.
 
 - **Passwordless or guest checkout** via email code or Google one-tap. Needs email delivery, a phone field and rate limiting.
 
+## Venue operations
+
+Source: `docs/superpowers/specs/2026-12-13-venue-operations-design.md`.
+
+- **Reopen a closed venue** from the dashboard (platform admins only today).
+- **Turn an existing booking into Open Play** from the dashboard (the API allows it).
+- **Per-seat pricing and skill levels** for Open Play.
+- **Player tiers and credits.**
+
 ## Membership
 
 Source: `docs/superpowers/specs/2026-11-07-membership-safety-design.md`.
 
-- **Membership UI** for owners and platform admins.
-- **Invitations.**
+- **Membership UI** for platform admins, and tenant-wide staff management for owners.
 - **Account deletion vs the last owner.** Decide what happens when the last owner deletes their account.
 - **No foreign key on `TenantMember.venueId`.** Deleting a venue leaves orphan memberships.
 - **Audit log** of admin membership changes.
