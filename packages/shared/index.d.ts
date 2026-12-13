@@ -112,7 +112,6 @@ export type {
 export type {
   VenueTeamMember,
   VenueTeamResponse,
-  AddVenueTeamMemberRequest,
   TeamRole,
   ChangeTeamRoleRequest,
   TeamInviteSummary,

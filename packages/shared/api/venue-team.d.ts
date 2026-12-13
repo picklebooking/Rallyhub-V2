@@ -16,10 +16,6 @@ export type VenueTeamResponse = {
   members: VenueTeamMember[]
 }
 
-export type AddVenueTeamMemberRequest = {
-  email: string
-}
-
 export type TeamRole = "OWNER" | "STAFF"
 
 export type ChangeTeamRoleRequest = {
