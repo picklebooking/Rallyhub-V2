@@ -15,6 +15,7 @@ export function dashboardItemsFromSchedules(
     return [
       {
         reservationId: reservation.id,
+        isVenueHosted: booking?.isVenueHosted ?? false,
         reference: reservation.reference,
         status: reservation.status,
         courtId: schedule.courtId,

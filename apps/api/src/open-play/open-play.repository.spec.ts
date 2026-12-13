@@ -124,17 +124,22 @@ describe('OpenPlayRepository', () => {
         isActive: true,
         openPlayCapacity: { not: null },
         openPlayJoinToken: { not: null },
-        userId: { not: null },
+        openPlayCancelledAt: null,
+        OR: [{ userId: { not: null } }, { isVenueHosted: true }],
       });
     });
 
     it('requires a bookable court for viewable, and bookDate > now for joinable', () => {
       expect(openPlayViewableWhere()).toEqual({
-        ...openPlayLiveScalars(),
         court: bookableCourtWhere(),
-        OR: [
-          { reservationId: null },
-          { reservation: { is: { status: 'CONFIRMED' } } },
+        AND: [
+          openPlayLiveScalars(),
+          {
+            OR: [
+              { reservationId: null },
+              { reservation: { is: { status: 'CONFIRMED' } } },
+            ],
+          },
         ],
       });
       expect(openPlayJoinableWhere(now)).toEqual({
@@ -245,16 +250,8 @@ describe('OpenPlayRepository', () => {
       expect(prismaService.db.courtBooking.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
+            ...openPlayViewableWhere(),
             openPlayJoinToken: 'tok',
-            isOpenPlay: true,
-            isActive: true,
-            openPlayCapacity: { not: null },
-            userId: { not: null },
-            court: bookableCourtWhere(),
-            OR: [
-              { reservationId: null },
-              { reservation: { is: { status: 'CONFIRMED' } } },
-            ],
           },
         }),
       );

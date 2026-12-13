@@ -40,6 +40,9 @@ function booking(
 ): OpenPlayBookingRecord {
   return {
     id: 'b-1',
+    isVenueHosted: false,
+    openPlayCancelledAt: null,
+    user: { name: 'Booker' },
     bookDate: new Date(Date.now() + 7 * DAY),
     openPlayCapacity: 4,
     venueId: 'v-1',
@@ -125,6 +128,7 @@ describe('OpenPlayService', () => {
       expect(result.pageSize).toBe(20);
       expect(result.items[0]).toEqual({
         id: 'b-1',
+        host: { name: 'Booker', isVenue: false },
         startsAt: expect.any(String) as unknown,
         venue: {
           id: 'v-1',

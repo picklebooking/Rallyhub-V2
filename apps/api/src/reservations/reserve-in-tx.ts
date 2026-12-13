@@ -192,7 +192,7 @@ type VenueForPricing = Prisma.VenueGetPayload<{
   include: { bookingSettings: { include: { openingHours: true } } };
 }>;
 
-async function checkSlotAndPrice(
+export async function checkSlotAndPrice(
   tx: Prisma.TransactionClient,
   args: {
     venue: VenueForPricing;
@@ -202,6 +202,7 @@ async function checkSlotAndPrice(
     now: Date;
     rules: BookingRules;
     skipLeadRules?: boolean;
+    skipPricing?: boolean;
     alignment?: 'ONLINE' | 'STAFF';
     startInput?: string;
   },
@@ -255,6 +256,7 @@ async function checkSlotAndPrice(
       start: args.startInput ?? start.toISOString(),
     });
   const local = localParts(start, venue.timezone);
+  if (args.skipPricing) return '0.00';
   return priceBooking({
     startMinuteOfDay: local.hour * 60 + local.minute,
     durationHours: durationHours,

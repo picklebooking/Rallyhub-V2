@@ -437,6 +437,12 @@ export class OpenPlayService {
     const confirmedSeats = record.confirmedSeats;
     return {
       id: record.id,
+      host: {
+        name: record.isVenueHosted
+          ? record.court.venue.name
+          : (record.user?.name ?? 'Player'),
+        isVenue: record.isVenueHosted,
+      },
       startsAt: record.bookDate.toISOString(),
       venue: {
         id: record.court.venue.id,

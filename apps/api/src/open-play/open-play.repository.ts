@@ -31,7 +31,8 @@ export function openPlayLiveScalars(): Prisma.CourtBookingWhereInput {
     isActive: true,
     openPlayCapacity: { not: null },
     openPlayJoinToken: { not: null },
-    userId: { not: null },
+    openPlayCancelledAt: null,
+    OR: [{ userId: { not: null } }, { isVenueHosted: true }],
   };
 }
 
@@ -44,11 +45,15 @@ export function openPlayLiveScalars(): Prisma.CourtBookingWhereInput {
  */
 export function openPlayViewableWhere(): Prisma.CourtBookingWhereInput {
   return {
-    ...openPlayLiveScalars(),
     court: bookableCourtWhere(),
-    OR: [
-      { reservationId: null },
-      { reservation: { is: { status: 'CONFIRMED' } } },
+    AND: [
+      openPlayLiveScalars(),
+      {
+        OR: [
+          { reservationId: null },
+          { reservation: { is: { status: 'CONFIRMED' } } },
+        ],
+      },
     ],
   };
 }
@@ -67,6 +72,8 @@ export function openPlayJoinableWhere(
 
 /** Safe-to-publish columns only. Never add forbidden fields or `_count` here (AC-08, perf). */
 const LISTING_SELECT = {
+  isVenueHosted: true,
+  user: { select: { name: true } },
   id: true,
   bookDate: true,
   openPlayCapacity: true,
@@ -91,6 +98,7 @@ const LISTING_SELECT = {
 const BOOKING_SELECT = {
   ...LISTING_SELECT,
   venueId: true,
+  openPlayCancelledAt: true,
   userId: true,
   isActive: true,
   isOpenPlay: true,
@@ -164,13 +172,17 @@ export type OpenPlayRosterRecord = {
 };
 
 const VENUE_GAME_SELECT = {
+  isVenueHosted: true,
+  venueId: true,
+  court: {
+    select: { id: true, name: true, venue: { select: { name: true } } },
+  },
   id: true,
   bookDate: true,
   openPlayCapacity: true,
   isOpenPlayPublic: true,
   referenceId: true,
   courtId: true,
-  court: { select: { id: true, name: true } },
   user: { select: { name: true } },
   reservation: {
     select: {
@@ -197,6 +209,7 @@ export type VenueOpenPlayRecord = {
   confirmedSeats: number;
   isPublic: boolean;
   hostName: string | null;
+  isVenueHosted: boolean;
 };
 
 @Injectable()
@@ -256,7 +269,10 @@ export class OpenPlayRepository {
           capacity,
           confirmedSeats: seats.get(row.id) ?? 0,
           isPublic: row.isOpenPlayPublic,
-          hostName: row.user?.name ?? null,
+          hostName: row.isVenueHosted
+            ? row.court.venue.name
+            : (row.user?.name ?? null),
+          isVenueHosted: row.isVenueHosted,
         },
       ];
     });

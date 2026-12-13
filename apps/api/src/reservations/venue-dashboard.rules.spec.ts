@@ -87,6 +87,22 @@ describe('venue dashboard rules', () => {
     expect(kpis.courtHoursBooked).toBe(3);
   });
 
+  it('hosted games occupy court hours without adding booking or revenue totals', () => {
+    const kpis = buildKpis({
+      items: [item({ isVenueHosted: true, price: '999.00' })],
+      courts: [{ id: 'court-1', status: 'ACTIVE' }],
+      window: { startMinute: 0, endMinute: 1440 },
+      day: dayWindow(date, 'UTC'),
+      date,
+      timezone: 'UTC',
+      now,
+      pendingSubmittedAt: [],
+    });
+    expect(kpis.bookings.total).toBe(0);
+    expect(kpis.revenue).toBe('0.00');
+    expect(kpis.courtHoursBooked).toBe(1);
+  });
+
   it('excludes maintenance courts from open hours', () => {
     const kpis = buildKpis({
       items: [],

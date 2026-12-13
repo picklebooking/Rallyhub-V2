@@ -1,3 +1,4 @@
+import { HostedGameRepository } from './hosted-game.repository';
 import { Module } from '@nestjs/common';
 import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
@@ -12,6 +13,7 @@ import { VenueOpenPlayService } from './venue-open-play.service';
   imports: [ActivityLogModule, AuthorizationModule],
   controllers: [OpenPlayController, VenueOpenPlayController],
   providers: [
+    HostedGameRepository,
     OpenPlayService,
     VenueOpenPlayService,
     OpenPlayRepository,

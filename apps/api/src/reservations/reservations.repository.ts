@@ -51,7 +51,12 @@ const DASHBOARD_SCHEDULE_SELECT = {
       guestName: true,
       user: { select: { name: true } },
       bookings: {
-        select: { courtId: true, referenceId: true, totalPrice: true },
+        select: {
+          courtId: true,
+          referenceId: true,
+          totalPrice: true,
+          isVenueHosted: true,
+        },
       },
     },
   },
