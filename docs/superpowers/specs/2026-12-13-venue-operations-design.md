@@ -41,96 +41,152 @@ the dashboard refetches after a booking is saved. No API change.
 Owner or venue staff pick a court, date, start time, duration, capacity and
 visibility (public or link only).
 
-- It is stored as a confirmed manual reservation with a zero total, so it blocks
-  the court the same way any booking does, with the same conflict, hours and
-  closure checks.
-- New column `CourtBooking.isVenueHosted` (default false). Today a game is only
-  "live" if it has a booker; it becomes: has a booker, or is venue-hosted. A
-  player-booked game whose booker deleted their account stays hidden.
-- Every seat is open to players. There is no booker seat.
-- Seats are free in the app. Venues collect any fee themselves, since per-seat
-  pricing is not built.
-- The host shown to players is the venue's name.
-- Venue-hosted games do not count as player bookings or revenue.
+- A dedicated create path, not the manual-booking endpoint. It reuses the same
+  court locks, alignment, opening-hour and closure checks, and writes a
+  confirmed manual reservation with zero at both money levels (reservation and
+  court booking), no guest name, no booker and no booker seat. Reservation and
+  game are written in one transaction. The court needs no configured rate.
+- New column `CourtBooking.isVenueHosted` (default false). A game is "live" when
+  it has a booker or is venue-hosted. A player-booked game whose booker deleted
+  their account stays hidden.
+- Every seat is open to players. Seats are free in the app; venues collect any
+  fee themselves, since per-seat pricing is not built.
+- The shared Open Play contract gains a host field (name and whether it is the
+  venue), used on discovery, the join page and the staff list. Copy that says
+  games are player-hosted, and any roster that assumes a booker seat, is updated.
+- Hosted reservations still occupy the court and count in utilization. They are
+  excluded from booking counts, revenue and the Players page.
 
 ### Cancel a game
 
 Owner or venue staff, only before the game starts.
 
-- Player-booked game: seats and the join link are removed; the court booking
-  and its payment are untouched.
-- Venue-hosted game: the reservation is cancelled and the court is freed.
-- Joined players get an email (best effort, like booking emails).
-- New column `CourtBooking.openPlayCancelledAt` feeds the Cancelled tab, which
-  also lists games cancelled by their booker.
+- New column `CourtBooking.openPlayCancelledAt` is terminal. A cancelled game
+  cannot be joined, shown, re-listed, managed or enabled again, including
+  through the existing enable endpoint.
+- Player-booked game: in one transaction, stamp the column, delete the seats,
+  clear the join token and set visibility to link only. The court booking,
+  schedule, totals and payment are untouched. `isOpenPlay` stays true, so the
+  game remains in history.
+- Venue-hosted game: the same, and the reservation is cancelled and the court
+  freed (lock order court, reservation, booking).
+- Recipients are read inside the transaction; emails are sent after it, best
+  effort.
+- Cancelling an already cancelled game is a conflict, not a second email.
 - Recorded in the activity log.
 
-The booker's own cancel flow is unchanged.
+The booker's own cancel flow keeps its rules; it now also stamps
+`openPlayCancelledAt`.
+
+### Cancelled tab
+
+Its own query: games with `openPlayCancelledAt` set, whatever the schedule or
+reservation state, with no join token needed. They are left out of Upcoming,
+Needs players, Past and the live stats. Games cancelled before this release are
+not backfilled.
 
 ## 3. Team
 
 ### Invitations
 
 - "Add teammate" becomes "Invite teammate" for everyone, with or without an
-  account. Nobody gets access without accepting.
-- New table `TeamInvite`: tenant, venue, email, role, hashed token, inviter,
-  expiry (7 days), accepted and revoked times. Same token handling as owner
-  invites.
+  account. Both existing direct-add routes (venue team and tenant members) stop
+  adding members for owners; only platform admins keep the tenant-member one.
+- New table `TeamInvite`: tenant, venue, normalized email, role, unique token
+  hash, inviter, expiry (7 days), accepted and revoked times, with a
+  `(tenantId, venueId)` index. Same token handling as owner invites.
 - The link is emailed. The owner also sees it once after creating, to copy.
-- Accepting needs a signed-in account whose email matches the invite. A new
-  person signs up first and returns to the link.
-- Pending invites are listed with Resend (issues a new link, ends the old one)
-  and Revoke.
-- One open invite per email and venue. Only owners can invite, resend or revoke.
+- One open invite per email and venue (partial unique index on rows that are
+  neither accepted nor revoked). Creating or resending over an expired or open
+  one revokes it in the same transaction.
+- Accepting is authorized by the token, since the invitee has no membership yet.
+  Tenant, venue and role come only from the stored invite, and the signed-in
+  email must match it.
+- Accept, resend, revoke and venue close all run under the tenant lock. Accept
+  rechecks: not expired, revoked or used; venue not closed; inviter still an
+  owner. It claims the invite, adds or reactivates the membership and writes the
+  audit entry together. Accepting when already a member just uses up the invite.
+- Only owners can invite, resend or revoke.
 
 ### Roles and ownership
 
-- Staff are limited to one venue. Owners have the whole business.
-- An owner can make a teammate an owner, or make another owner staff of this
-  venue. To transfer ownership: make them owner, then step down.
+- A staff membership belongs to one venue. A person can be staff at several
+  venues through separate invites. Existing tenant-wide staff are left as they
+  are and shown read only.
+- An owner can make a teammate an owner, or make another owner staff of the
+  venue being viewed. To transfer ownership: make them owner, then step down.
+- Promoting deactivates that person's venue memberships in the business.
+  Demoting deactivates the business-wide one and adds or reactivates the venue
+  one. The dialog says which venues access is gained or lost.
 - The last owner can never be demoted or removed.
-- Changes run under the existing owner lock and are written to the activity log.
+- All of this runs under the tenant lock and is written to the activity log.
 
 ## 4. Pause and close
 
-### Pause
+### Lifecycle permissions
 
-- New column `Venue.bookingsPausedAt`. Owner only.
+The general venue update no longer changes `status`, and deleting a venue
+becomes owner only. Today venue staff can do both. Platform admins keep the
+ability to set status, which is also the only way to reopen a closed venue.
+
+### Locking
+
+Pause, resume and close lock all the venue's court rows in the same sorted order
+that booking and payment writes already use, then take the tenant lock. Court
+creation takes the tenant lock too. Online booking re-reads the pause flag and
+venue status after it holds the court lock.
+
+### Pause and resume
+
+- New column `Venue.bookingsPausedAt`. Owner only, on an active venue.
 - While paused, players cannot start a new online booking. The venue stays
   listed and its page says it is not taking online bookings.
 - Still allowed: staff manual bookings, staff-hosted games, joining existing
-  games, and paying for a hold made before the pause.
+  games, and paying for or recovering a reservation made before the pause.
 - The API enforces it; the page notice is only a courtesy.
 
 ### Close
 
-- Owner only. Requires the venue to be paused, with no upcoming booking, live
-  hold or payment awaiting review. The dialog says what is still in the way.
+- Owner only, on a paused venue.
+- Blocked by: any occupancy that ends after now (including games in progress and
+  old schedules with no reservation), live unpaid holds, and payments awaiting
+  review. One check both lists the counts in the dialog and guards the close.
 - Confirmed by typing the venue name.
 - Sets status `INACTIVE`, which already removes it from search and booking.
-  Records are kept. Pending team invites for the venue are revoked.
+  Records are kept. Open team invites for the venue are revoked.
 
 ## 5. Players
 
-A read-only list built from existing bookings; no new table.
+A read-only list built from existing reservations; no new table. Venue scoping
+is applied before grouping, totals and export.
 
-- A player is a signed-in booker, or a walk-in grouped by phone number (by name
-  when there is no phone).
-- Columns: player, contact, bookings, total spent, last visit. Tier and Credits
-  columns are removed because nothing backs them.
-- Counts confirmed bookings only. Last visit is the latest past booking.
-- Stats: total players, revenue from players, average bookings, frequent players
-  (4 or more bookings in the last 30 days).
-- Tabs: All, Frequent, Recent 30 days, Top spenders. Search by name, email or
-  phone. Server-side pagination. Export CSV.
+- One booking is one reservation. Only confirmed reservations count;
+  venue-hosted ones are excluded.
+- Identity, in separate namespaces: user id; otherwise normalized walk-in phone;
+  otherwise normalized walk-in name. Walk-ins are never merged with accounts.
+  Reservations whose account was deleted (no user, no guest name) are left out.
+- Columns: player, contact, bookings, total booked, last visit. "Total booked"
+  is the sum of reservation totals, including equipment and unpaid counter
+  bookings, so it is not labelled as money received. Tier and Credits are
+  removed.
+- Last visit is the latest schedule end that has passed, in venue time.
+- Frequent: 4 or more visits in the rolling last 30 days. Recent: any visit in
+  that window. Top spenders: all players ordered by total booked. Default order:
+  last visit, newest first, then name.
+- Stats (total players, total booked, average bookings, frequent players) cover
+  the whole venue and ignore tabs and search.
+- Search by name, email or phone filters the grouped players. Server-side
+  pagination. Export CSV covers the whole filtered set and reuses the booking
+  export's formula escaping.
 - Visible to the venue's owners and staff.
 
 ## Data isolation
 
 Every new read and write resolves the tenant and venue from the session's
-membership. `TeamInvite` has a composite `(venueId, tenantId)` foreign key to
+membership, except accepting a team invite, which resolves them from the stored
+invite. `TeamInvite` has a composite `(venueId, tenantId)` foreign key to
 `Venue`. Each item gets a test where tenant A tries to read or change tenant B's
-data.
+data, and a same-tenant other-venue test where staff are involved.
 
 ## Database
 
