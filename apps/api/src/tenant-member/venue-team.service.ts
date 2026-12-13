@@ -45,57 +45,6 @@ export class VenueTeamService {
     };
   }
 
-  async add(
-    venueId: string,
-    ownerId: string,
-    email: string,
-  ): Promise<VenueTeamMember> {
-    const venue = await this.findVenue(venueId);
-    const memberId = await this.withOwnerLock(
-      venue.tenantId,
-      ownerId,
-      async (store) => {
-        if (!(await store.venueBelongsToTenant(venue.id))) {
-          throw new NotFoundException('Venue not found');
-        }
-        const userId = await store.findUserIdByEmail(email);
-        if (userId === null) throw new NotFoundException(MESSAGES.NOT_FOUND);
-        if (await store.findActiveApplicableMembership(userId, venue.id)) {
-          throw new ConflictException(MESSAGES.ALREADY_EXISTS);
-        }
-        const sameScope = await store.findSameScope(userId, venue.id);
-        const identity = await store.memberIdentity(userId);
-        if (sameScope) {
-          const content = await store.reactivate(
-            sameScope.id,
-            TenantRole.STAFF,
-          );
-          await store.audit(
-            memberActivity(
-              'TEAM_MEMBER_REACTIVATED',
-              sameScope,
-              content,
-              identity,
-            ),
-          );
-          return content.id;
-        }
-        const content = await store.insert(userId, TenantRole.STAFF, venue.id);
-        await store.audit(
-          memberActivity('TEAM_MEMBER_ADDED', null, content, identity),
-        );
-        return content.id;
-      },
-    );
-    const member = await this.teamRepository.findMember(
-      venue.tenantId,
-      venue.id,
-      memberId,
-    );
-    if (!member) throw new NotFoundException(MESSAGES.NOT_FOUND);
-    return this.toResponseMember(member, ownerId, true);
-  }
-
   async changeRole(
     venueId: string,
     ownerId: string,
