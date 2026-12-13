@@ -327,6 +327,25 @@ describe('VenuesService', () => {
         expect(repository.update).not.toHaveBeenCalled();
       },
     );
+    it('refuses an explicit unchanged status so a stale request cannot reopen a concurrent close', async () => {
+      repository.findById.mockResolvedValue(
+        createMockVenue({ status: 'ACTIVE' }),
+      );
+      repository.update.mockResolvedValue(
+        createMockVenue({ status: 'ACTIVE' }),
+      );
+      authorization.assertPlatformAdmin.mockRejectedValue(
+        new ForbiddenException(),
+      );
+      await expect(
+        service.update('owner', 'venue-1', {
+          status: 'ACTIVE',
+          name: 'Edited name',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
     it('lets a platform admin set status', async () => {
       repository.findById.mockResolvedValue(createMockVenue());
       repository.update.mockResolvedValue(

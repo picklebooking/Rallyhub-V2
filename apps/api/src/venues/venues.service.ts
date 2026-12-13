@@ -185,7 +185,7 @@ export class VenuesService {
       existing.id,
     );
 
-    if (dto.status !== undefined && dto.status !== existing.status) {
+    if (dto.status !== undefined) {
       await this.authorization.assertPlatformAdmin(actorId);
     }
 
