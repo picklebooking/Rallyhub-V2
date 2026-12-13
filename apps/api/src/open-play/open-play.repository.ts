@@ -278,6 +278,60 @@ export class OpenPlayRepository {
     });
   }
 
+  async listVenueCancelled(args: { venueId: string; start: Date; end: Date }) {
+    const rows = await this.prisma.db.courtBooking.findMany({
+      where: {
+        venueId: args.venueId,
+        openPlayCancelledAt: { not: null },
+        bookDate: { gte: args.start, lt: args.end },
+      },
+      select: {
+        id: true,
+        courtId: true,
+        referenceId: true,
+        bookDate: true,
+        isVenueHosted: true,
+        openPlayCancelledAt: true,
+        user: { select: { name: true } },
+        court: {
+          select: {
+            id: true,
+            name: true,
+            venue: { select: { name: true } },
+            schedules: {
+              select: {
+                referenceId: true,
+                bookedDate: true,
+                dateTimeVacant: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: [{ bookDate: 'asc' }, { id: 'asc' }],
+    });
+    return rows.flatMap((row) => {
+      const schedule = row.court.schedules.find(
+        (s) =>
+          s.referenceId === row.referenceId && +s.bookedDate === +row.bookDate,
+      );
+      if (!schedule || !row.openPlayCancelledAt) return [];
+      return [
+        {
+          bookingId: row.id,
+          start: row.bookDate.toISOString(),
+          end: schedule.dateTimeVacant.toISOString(),
+          court: { id: row.court.id, name: row.court.name },
+          hostName: row.isVenueHosted
+            ? row.court.venue.name
+            : (row.user?.name ?? null),
+          isVenueHosted: row.isVenueHosted,
+          cancelledAt: row.openPlayCancelledAt.toISOString(),
+        },
+      ];
+    });
+  }
+
   /**
    * Lists publicly visible, joinable Open Play bookings, oldest start first.
    * The page and the total run as a plain `Promise.all` (an array
@@ -558,6 +612,7 @@ export class OpenPlayRepository {
           where: {
             id: bookingId,
             isOpenPlay: false,
+            openPlayCancelledAt: null,
             isActive: true,
             userId: { not: null },
             bookDate: { gt: now },
@@ -624,7 +679,12 @@ export class OpenPlayRepository {
     ) => { actor: ActivityActor; entry: ActivityEntryInput } | null,
   ): Promise<boolean> {
     return this.prisma.db.$transaction(async (tx) => {
-      const where = { id: bookingId, isOpenPlay: true, isActive: true };
+      const where = {
+        id: bookingId,
+        isOpenPlay: true,
+        isActive: true,
+        openPlayCancelledAt: null,
+      };
       // The no-op write takes the row lock, so the value we read is current.
       const locked = await tx.courtBooking.updateMany({
         where,

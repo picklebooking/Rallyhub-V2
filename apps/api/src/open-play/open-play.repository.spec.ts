@@ -473,6 +473,7 @@ describe('OpenPlayRepository', () => {
           id: 'b-1',
           isOpenPlay: true,
           isActive: true,
+          openPlayCancelledAt: null,
           userId: 'u-1',
           bookDate: { gt: now },
         },
@@ -511,7 +512,7 @@ describe('OpenPlayRepository', () => {
       });
       expect(tx.courtBooking.update).toHaveBeenCalledWith({
         where: { id: 'b-1' },
-        data: { isActive: false },
+        data: { isActive: false, openPlayCancelledAt: now },
       });
       expect(tx.courtSchedule.updateMany).toHaveBeenCalledWith({
         where: { referenceId: 'RH-1', courtId: 'c-1' },
@@ -552,6 +553,7 @@ describe('OpenPlayRepository', () => {
         where: {
           id: 'b-1',
           isOpenPlay: false,
+          openPlayCancelledAt: null,
           isActive: true,
           userId: { not: null },
           bookDate: { gt: now },

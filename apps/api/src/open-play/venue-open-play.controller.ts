@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Post,
   Param,
   ParseUUIDPipe,
@@ -16,6 +17,16 @@ import { VenueOpenPlayService } from './venue-open-play.service';
 @Controller({ path: 'venues/:venueId/open-play', version: '1' })
 export class VenueOpenPlayController {
   constructor(private readonly service: VenueOpenPlayService) {}
+
+  @Post(':bookingId/cancel')
+  @HttpCode(204)
+  cancel(
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @Param('bookingId', ParseUUIDPipe) bookingId: string,
+    @Session() session: UserSession,
+  ) {
+    return this.service.cancel(venueId, session.user.id, bookingId);
+  }
 
   @Post()
   create(

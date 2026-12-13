@@ -238,6 +238,8 @@ export class OpenPlayService {
     if (!(await this.isStaff(booking, userId))) {
       throw new ForbiddenException(MSG.STAFF_ONLY);
     }
+    if (booking.openPlayCancelledAt !== null)
+      throw new ConflictException(MSG.INACTIVE);
     if (booking.isOpenPlay) throw new ConflictException(MSG.ALREADY_OPEN_PLAY);
     if (booking.isActive !== true) throw new ConflictException(MSG.INACTIVE);
 
@@ -388,6 +390,7 @@ export class OpenPlayService {
   ): booking is OpenPlayRecord {
     return (
       booking !== null &&
+      booking.openPlayCancelledAt === null &&
       booking.isOpenPlay &&
       booking.openPlayCapacity !== null &&
       booking.openPlayJoinToken !== null

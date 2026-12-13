@@ -107,7 +107,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
             where: { id: target.id },
           })
         ).status,
-      ).toBe(role === 'admin' ? 'INACTIVE' : target.status);
+      ).toBe(role === 'admin' ? 'INACTIVE' : 'PENDING');
     },
   );
 

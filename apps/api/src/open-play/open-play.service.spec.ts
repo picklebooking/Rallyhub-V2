@@ -115,6 +115,16 @@ describe('OpenPlayService', () => {
     );
   });
 
+  it('cancelled games cannot be managed or enabled again', async () => {
+    repo.findById.mockResolvedValue(
+      booking({ openPlayCancelledAt: new Date() }),
+    );
+    authorizationRepository.hasVenueManagerMembership.mockResolvedValue(true);
+    await expect(service.getManageView('b-1', 'staff')).rejects.toThrow();
+    await expect(service.enable('b-1', 'staff', {})).rejects.toThrow();
+    expect(repo.enableOpenPlay).not.toHaveBeenCalled();
+  });
+
   describe('list', () => {
     it('maps records without forbidden keys and marks full ones', async () => {
       repo.listPublic.mockResolvedValue({
