@@ -102,8 +102,12 @@ not backfilled.
 - Accepting is authorized by the token, since the invitee has no membership yet.
   Tenant, venue and role come only from the stored invite, and the signed-in
   email must match it.
-- Accept, resend, revoke and venue close all run under the tenant lock. Accept
-  rechecks: not expired, revoked or used; venue not closed; inviter still an
+- Create, accept, resend, revoke and venue close all run under the tenant lock.
+  Create and resend recheck there that the caller is still an owner and the venue
+  is not closed.
+- "Already a member" means a business-wide membership or one for this venue, so
+  staff at one venue can accept an invite to another.
+- Accept rechecks: not expired, revoked or used; venue not closed; inviter still an
   owner. It claims the invite, adds or reactivates the membership and writes the
   audit entry together. Accepting when already a member just uses up the invite.
 - Only owners can invite, resend or revoke.
@@ -115,9 +119,14 @@ not backfilled.
   are and shown read only.
 - An owner can make a teammate an owner, or make another owner staff of the
   venue being viewed. To transfer ownership: make them owner, then step down.
-- Promoting deactivates that person's venue memberships in the business.
+- Promoting creates the business-wide owner membership, or reactivates and
+  updates an inactive one, and deactivates that person's venue memberships.
   Demoting deactivates the business-wide one and adds or reactivates the venue
-  one. The dialog says which venues access is gained or lost.
+  staff one. Existing rows are reused, never duplicated. The dialog says which
+  venues access is gained or lost.
+- The generic tenant-member update route is refused for owners, so these rules
+  and the read-only tenant-wide staff cannot be bypassed. Platform admins keep
+  it.
 - The last owner can never be demoted or removed.
 - All of this runs under the tenant lock and is written to the activity log.
 
@@ -132,9 +141,11 @@ ability to set status, which is also the only way to reopen a closed venue.
 ### Locking
 
 Pause, resume and close lock all the venue's court rows in the same sorted order
-that booking and payment writes already use, then take the tenant lock. Court
-creation takes the tenant lock too. Online booking re-reads the pause flag and
-venue status after it holds the court lock.
+that booking and payment writes already use, then take the tenant lock. Holding
+it, they list the courts again; if the set has changed, the transaction restarts.
+Court creation takes the tenant lock and rechecks that the venue is not closed.
+A venue with no courts is covered by the tenant lock alone. Online booking
+re-reads the pause flag and venue status after it holds the court lock.
 
 ### Pause and resume
 
@@ -160,19 +171,23 @@ venue status after it holds the court lock.
 A read-only list built from existing reservations; no new table. Venue scoping
 is applied before grouping, totals and export.
 
-- One booking is one reservation. Only confirmed reservations count;
-  venue-hosted ones are excluded.
+- One booking is one reservation, however many courts it holds. Only confirmed
+  reservations count; venue-hosted ones are excluded.
+- A visit is a booking whose latest schedule end has passed.
 - Identity, in separate namespaces: user id; otherwise normalized walk-in phone;
   otherwise normalized walk-in name. Walk-ins are never merged with accounts.
-  Reservations whose account was deleted (no user, no guest name) are left out.
+  Phone numbers are compared as digits, with a leading 0 and +63 treated as the
+  same; names are trimmed, single-spaced and case-insensitive. Reservations
+  whose account was deleted (no user, no guest name) are left out.
 - Columns: player, contact, bookings, total booked, last visit. "Total booked"
   is the sum of reservation totals, including equipment and unpaid counter
   bookings, so it is not labelled as money received. Tier and Credits are
   removed.
-- Last visit is the latest schedule end that has passed, in venue time.
+- Last visit is the latest visit's end, in venue time; blank if none yet.
 - Frequent: 4 or more visits in the rolling last 30 days. Recent: any visit in
-  that window. Top spenders: all players ordered by total booked. Default order:
-  last visit, newest first, then name.
+  that window. Top spenders: all players ordered by total booked.
+- Order: last visit newest first with blanks last (Top spenders: total booked
+  first), then name, then the identity key, so pages are stable.
 - Stats (total players, total booked, average bookings, frequent players) cover
   the whole venue and ignore tabs and search.
 - Search by name, email or phone filters the grouped players. Server-side
