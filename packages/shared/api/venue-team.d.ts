@@ -18,10 +18,6 @@ export type VenueTeamResponse = {
 
 export type TeamRole = "OWNER" | "STAFF"
 
-export type ChangeTeamRoleRequest = {
-  role: TeamRole
-}
-
 export type TeamInviteSummary = {
   id: string
   email: string
@@ -45,10 +41,6 @@ export type CreateTeamInviteResponse = {
   invite: TeamInviteSummary
   token: string
   emailSent: boolean
-}
-
-export type TeamInviteTokenRequest = {
-  token: string
 }
 
 export type PreviewTeamInviteResponse =

@@ -79,4 +79,4 @@ function AvatarInitials({
   )
 }
 
-export { AvatarInitials, initialsOf, toneForName }
+export { AvatarInitials, initialsOf }

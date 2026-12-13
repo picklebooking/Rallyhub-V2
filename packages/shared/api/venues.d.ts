@@ -42,29 +42,6 @@ export type VenueResponse = {
   updatedAt: string
 }
 
-export type CreateVenueRequest = {
-  name: string
-  slug: string
-  address?: string | null
-  city?: string
-  state?: string
-  zipCode?: string
-  country?: string
-  timezone?: string
-  phone?: string
-  email?: string | null
-  website?: string
-  logo?: string | null
-  coverImage?: string | null
-  description?: string | null
-  courtSetting?: CourtSetting
-  amenities?: string[]
-  latitude?: number
-  longitude?: number
-  facebookUrl?: string
-  instagramUrl?: string
-}
-
 export type UpdateVenueRequest = {
   name?: string
   slug?: string

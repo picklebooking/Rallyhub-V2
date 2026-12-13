@@ -1,14 +1,6 @@
 "use client"
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-} from "react"
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react"
 
 type BrandThemeId =
   | "amber"
@@ -27,11 +19,6 @@ type AppearanceScaleId = "none" | "xs" | "lg"
 type AppearanceRadiusId = "none" | "sm" | "md" | "lg" | "xl"
 type ContentLayoutId = "full" | "contained"
 type SidebarModeId = "default" | "icon"
-
-type AppearanceOption<TValue extends string> = {
-  value: TValue
-  label: string
-}
 
 type AppearancePreferences = {
   colorMode: ThemeMode
@@ -58,26 +45,8 @@ type BrandThemePreset = {
   tokens: { light: BrandThemeTokens; dark?: BrandThemeTokens }
 }
 
-type BrandThemeContextValue = {
-  activeTheme: BrandThemePreset
-  presets: BrandThemePreset[]
-  setBrandTheme: (themeId: BrandThemeId) => void
-  appearance: AppearancePreferences
-  setAppearancePreference: <TKey extends keyof AppearancePreferences>(
-    key: TKey,
-    value: AppearancePreferences[TKey]
-  ) => void
-  resetAppearance: () => void
-  scaleOptions: AppearanceOption<AppearanceScaleId>[]
-  radiusOptions: AppearanceOption<AppearanceRadiusId>[]
-  contentLayoutOptions: AppearanceOption<ContentLayoutId>[]
-  sidebarModeOptions: AppearanceOption<SidebarModeId>[]
-}
-
 const BRAND_THEME_STORAGE_KEY = "rallyhub-brand-theme"
-const BRAND_THEME_CHANGE_EVENT = "rallyhub-brand-theme-change"
 const APPEARANCE_STORAGE_KEY = "rallyhub-appearance-preferences"
-const APPEARANCE_CHANGE_EVENT = "rallyhub-appearance-change"
 const SITE_THEME_CHANGE_EVENT = "rallyhub-site-theme-change"
 
 const brandThemePresets: BrandThemePreset[] = [
@@ -238,26 +207,6 @@ const brandThemePresets: BrandThemePreset[] = [
 ]
 
 const defaultBrandTheme = brandThemePresets[0] as BrandThemePreset
-const scaleOptions: AppearanceOption<AppearanceScaleId>[] = [
-  { value: "none", label: "Off" },
-  { value: "xs", label: "XS" },
-  { value: "lg", label: "LG" },
-]
-const radiusOptions: AppearanceOption<AppearanceRadiusId>[] = [
-  { value: "none", label: "Off" },
-  { value: "sm", label: "SM" },
-  { value: "md", label: "MD" },
-  { value: "lg", label: "LG" },
-  { value: "xl", label: "XL" },
-]
-const contentLayoutOptions: AppearanceOption<ContentLayoutId>[] = [
-  { value: "full", label: "Full" },
-  { value: "contained", label: "Centered" },
-]
-const sidebarModeOptions: AppearanceOption<SidebarModeId>[] = [
-  { value: "default", label: "Default" },
-  { value: "icon", label: "Icon" },
-]
 const defaultAppearancePreferences: AppearancePreferences = {
   colorMode: "light",
   scale: "none",
@@ -320,8 +269,6 @@ const themeModeTokens: Record<ThemeMode, ThemeModeTokens> = {
   },
 }
 
-const BrandThemeContext = createContext<BrandThemeContextValue | null>(null)
-
 function BrandThemeProvider({ children }: { children: React.ReactNode }) {
   const scopeRef = useRef<HTMLDivElement>(null)
   const brandThemeId = useSyncExternalStore(
@@ -374,82 +321,15 @@ function BrandThemeProvider({ children }: { children: React.ReactNode }) {
     applyAppearancePreferences(scope, appearance)
   }, [appearance])
 
-  const setBrandTheme = useCallback((themeId: BrandThemeId) => {
-    window.localStorage.setItem(BRAND_THEME_STORAGE_KEY, themeId)
-    window.dispatchEvent(new Event(BRAND_THEME_CHANGE_EVENT))
-  }, [])
-
-  const setAppearancePreference = useCallback(
-    <TKey extends keyof AppearancePreferences>(
-      key: TKey,
-      value: AppearancePreferences[TKey]
-    ) => {
-      const nextPreferences = {
-        ...parseAppearancePreferences(
-          window.localStorage.getItem(APPEARANCE_STORAGE_KEY)
-        ),
-        [key]: value,
-      }
-
-      window.localStorage.setItem(
-        APPEARANCE_STORAGE_KEY,
-        JSON.stringify(nextPreferences)
-      )
-      window.dispatchEvent(new Event(APPEARANCE_CHANGE_EVENT))
-    },
-    []
-  )
-
-  const resetAppearance = useCallback(() => {
-    window.localStorage.removeItem(BRAND_THEME_STORAGE_KEY)
-    window.localStorage.removeItem(APPEARANCE_STORAGE_KEY)
-    window.dispatchEvent(new Event(BRAND_THEME_CHANGE_EVENT))
-    window.dispatchEvent(new Event(APPEARANCE_CHANGE_EVENT))
-  }, [])
-
-  const contextValue = useMemo<BrandThemeContextValue>(
-    () => ({
-      activeTheme,
-      presets: brandThemePresets,
-      setBrandTheme,
-      appearance,
-      setAppearancePreference,
-      resetAppearance,
-      scaleOptions,
-      radiusOptions,
-      contentLayoutOptions,
-      sidebarModeOptions,
-    }),
-    [
-      activeTheme,
-      appearance,
-      resetAppearance,
-      setAppearancePreference,
-      setBrandTheme,
-    ]
-  )
-
   return (
-    <BrandThemeContext.Provider value={contextValue}>
-      <div
-        ref={scopeRef}
-        data-dashboard-theme-scope
-        data-color-mode={appearance.colorMode}
-      >
-        {children}
-      </div>
-    </BrandThemeContext.Provider>
+    <div
+      ref={scopeRef}
+      data-dashboard-theme-scope
+      data-color-mode={appearance.colorMode}
+    >
+      {children}
+    </div>
   )
-}
-
-function useBrandTheme() {
-  const context = useContext(BrandThemeContext)
-
-  if (!context) {
-    throw new Error("useBrandTheme must be used within BrandThemeProvider")
-  }
-
-  return context
 }
 
 function applyThemeMode(target: HTMLElement, mode: ThemeMode) {
@@ -554,21 +434,17 @@ function isThemeMode(value: unknown): value is ThemeMode {
 }
 
 function subscribeToBrandTheme(onStoreChange: () => void) {
-  window.addEventListener(BRAND_THEME_CHANGE_EVENT, onStoreChange)
   window.addEventListener("storage", onStoreChange)
 
   return () => {
-    window.removeEventListener(BRAND_THEME_CHANGE_EVENT, onStoreChange)
     window.removeEventListener("storage", onStoreChange)
   }
 }
 
 function subscribeToAppearance(onStoreChange: () => void) {
-  window.addEventListener(APPEARANCE_CHANGE_EVENT, onStoreChange)
   window.addEventListener("storage", onStoreChange)
 
   return () => {
-    window.removeEventListener(APPEARANCE_CHANGE_EVENT, onStoreChange)
     window.removeEventListener("storage", onStoreChange)
   }
 }
@@ -611,5 +487,4 @@ function getDefaultAppearanceSnapshot(): string {
   return defaultAppearanceSnapshot
 }
 
-export { BrandThemeProvider, useBrandTheme }
-export type { SidebarModeId }
+export { BrandThemeProvider }

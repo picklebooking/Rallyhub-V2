@@ -59,19 +59,6 @@ export class VenuesRepository {
   }
 
   /**
-   * Finds every venue belonging to a tenant, newest first.
-   *
-   * @param   {string}            tenantId The tenant's id.
-   * @returns {Promise<Venue[]>}            The tenant's venues.
-   */
-  async findAllByTenant(tenantId: string): Promise<Venue[]> {
-    return this.prisma.db.venue.findMany({
-      where: { tenantId },
-      orderBy: { createdAt: 'desc' },
-    });
-  }
-
-  /**
    * Finds a venue by its id.
    *
    * @param   {string}                id The venue's id.

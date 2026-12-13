@@ -1,7 +1,5 @@
 "use client"
 
-import { usePaymentSettingsMutation } from "./use-payment-settings-mutation"
-
 import { venueKeys } from "@/lib/queries/venue-keys"
 
 import {
@@ -10,10 +8,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query"
-import type {
-  ProofUploadUrlRequest,
-  ReservationStatus,
-} from "@workspace/shared"
+import type { ProofUploadUrlRequest } from "@workspace/shared"
 import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/lib/api/api-error"
@@ -23,7 +18,6 @@ import {
   getManagedVenues,
   getPaymentSettings,
   getQrUploadUrl,
-  listVenueReservations,
   putPaymentQr,
   rejectReservation,
 } from "@/lib/api/venue-admin"
@@ -31,8 +25,6 @@ import {
 const managedVenuesKey = venueKeys.managed
 const paymentSettingsKey = (venueId: string) =>
   venueKeys.paymentSettings(venueId)
-const venueReservationsKey = (venueId: string, status?: ReservationStatus) =>
-  ["venue-reservations", venueId, status ?? "all"] as const
 
 /** Venues the signed-in user manages; empty for plain players. Never polled. */
 function useManagedVenues() {
@@ -51,13 +43,6 @@ function usePaymentSettings(venueId: string | undefined) {
     enabled: !!venueId,
     staleTime: 30_000,
     retry: false,
-  })
-}
-
-function useSavePaymentSettings(venueId: string) {
-  return usePaymentSettingsMutation(venueId, {
-    onSuccess: () => toast.success("Payment settings saved"),
-    onError: (error: Error) => toast.error(getApiErrorMessage(error)),
   })
 }
 
@@ -80,21 +65,6 @@ function useUploadQr(venueId: string) {
       toast.success("QR code updated")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
-  })
-}
-
-/** Refreshes on mount and window focus only; the admin can also press Refresh. */
-function useVenueReservations(
-  venueId: string | undefined,
-  status?: ReservationStatus
-) {
-  return useQuery({
-    queryKey: venueReservationsKey(venueId ?? "", status),
-    queryFn: () => listVenueReservations(venueId as string, { status }),
-    enabled: !!venueId,
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
-    retry: false,
   })
 }
 
@@ -153,7 +123,5 @@ export {
   useOpenReceipt,
   usePaymentSettings,
   useResolveReservation,
-  useSavePaymentSettings,
   useUploadQr,
-  useVenueReservations,
 }

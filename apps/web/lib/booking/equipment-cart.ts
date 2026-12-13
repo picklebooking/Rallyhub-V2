@@ -80,14 +80,6 @@ function effectiveCart(
   return status === "ready" ? reconcileCart(picked, catalog) : picked
 }
 
-function sameCart(left: EquipmentCart, right: EquipmentCart): boolean {
-  const keys = Object.keys(left)
-  return (
-    keys.length === Object.keys(right).length &&
-    keys.every((key) => left[key] === right[key])
-  )
-}
-
 /** Display-only subtotal; the server prices the reservation. */
 function cartSubtotal(
   cart: EquipmentCart,
@@ -115,7 +107,6 @@ export {
   cartWindow,
   effectiveCart,
   reconcileCart,
-  sameCart,
   setQuantity,
   stockStatus,
 }

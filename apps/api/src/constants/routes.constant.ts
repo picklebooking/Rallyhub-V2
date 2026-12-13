@@ -22,6 +22,5 @@ export class MainRoute {
   };
 
   public static readonly ID = 'id';
-  public static readonly TENANT_ID = 'tenantId';
   public static readonly STATUS = 'status';
 }

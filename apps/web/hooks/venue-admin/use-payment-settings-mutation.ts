@@ -6,15 +6,7 @@ import { putPaymentSettings } from "@/lib/api/venue-admin"
 import { invalidatePublicVenue } from "@/lib/queries/invalidate-venue"
 import { venueKeys } from "@/lib/queries/venue-keys"
 
-type Notifications = {
-  onSuccess?: () => void
-  onError?: (error: Error) => void
-}
-
-export function usePaymentSettingsMutation(
-  venueId: string,
-  notifications: Notifications = {}
-) {
+export function usePaymentSettingsMutation(venueId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (body: PutVenuePaymentSettingsRequest) =>
@@ -26,8 +18,6 @@ export function usePaymentSettingsMutation(
         client.invalidateQueries({ queryKey: venueKeys.managed }),
         invalidatePublicVenue(client),
       ])
-      notifications.onSuccess?.()
     },
-    onError: notifications.onError,
   })
 }
