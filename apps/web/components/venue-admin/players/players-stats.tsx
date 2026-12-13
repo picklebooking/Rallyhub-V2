@@ -30,7 +30,13 @@ function PlayersStats({
         icon={<BookOpen />}
         label="Average bookings"
         tone="info"
-        value={stats ? String(stats.averageBookings) : "—"}
+        value={
+          stats
+            ? stats.averageBookings.toLocaleString("en-PH", {
+                maximumFractionDigits: 1,
+              })
+            : "—"
+        }
       />
       <StatCard
         footnote="4 or more visits in 30 days"
