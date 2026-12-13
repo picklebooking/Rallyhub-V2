@@ -185,6 +185,10 @@ export class VenuesService {
       existing.id,
     );
 
+    if (dto.status !== undefined && dto.status !== existing.status) {
+      await this.authorization.assertPlatformAdmin(actorId);
+    }
+
     const profile = normalizeVenueOnboardingFields(dto);
     if (!profile.ok)
       throw new BadRequestException({
@@ -242,11 +246,7 @@ export class VenuesService {
       throw new NotFoundException(`Venue with id "${id}" not found`);
     }
 
-    await this.authorization.assertCanManageVenue(
-      actorId,
-      existing.tenantId,
-      existing.id,
-    );
+    await this.authorization.assertCanEditTenant(actorId, existing.tenantId);
 
     const actor = await this.activity.resolveActor(actorId, existing.tenantId);
     try {
@@ -307,6 +307,7 @@ export class VenuesService {
       name: venue.name,
       slug: venue.slug,
       status: venue.status,
+      bookingsPausedAt: venue.bookingsPausedAt?.toISOString() ?? null,
       address: venue.address,
       city: venue.city,
       state: venue.state,

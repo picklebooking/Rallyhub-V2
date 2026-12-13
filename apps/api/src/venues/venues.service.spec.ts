@@ -40,6 +40,7 @@ function createMockVenue(overrides: Partial<Venue> = {}): Venue {
     paymentQrKey: null,
     paymentMode: 'MANUAL_QR',
     equipmentRentalEnabled: false,
+    bookingsPausedAt: null,
     phone: '032-555-0100',
     email: 'info@cebuclub.com',
     website: 'https://cebuclub.com',
@@ -90,6 +91,12 @@ describe('VenuesService', () => {
       isPlatformAdmin: jest
         .fn<AuthorizationService['isPlatformAdmin']>()
         .mockResolvedValue(false),
+      assertPlatformAdmin: jest
+        .fn<AuthorizationService['assertPlatformAdmin']>()
+        .mockResolvedValue(undefined),
+      assertCanEditTenant: jest
+        .fn<AuthorizationService['assertCanEditTenant']>()
+        .mockResolvedValue(undefined),
       assertCanCreateVenue: jest
         .fn<AuthorizationService['assertCanCreateVenue']>()
         .mockResolvedValue(undefined),
@@ -304,6 +311,32 @@ describe('VenuesService', () => {
   });
 
   describe('update', () => {
+    it.each(['staff', 'owner'])(
+      'refuses a status change from %s',
+      async (role) => {
+        repository.findById.mockResolvedValue(createMockVenue());
+        repository.update.mockResolvedValue(
+          createMockVenue({ status: 'INACTIVE' }),
+        );
+        authorization.assertPlatformAdmin.mockRejectedValue(
+          new ForbiddenException(),
+        );
+        await expect(
+          service.update(role, 'venue-1', { status: 'INACTIVE' }),
+        ).rejects.toThrow(ForbiddenException);
+        expect(repository.update).not.toHaveBeenCalled();
+      },
+    );
+    it('lets a platform admin set status', async () => {
+      repository.findById.mockResolvedValue(createMockVenue());
+      repository.update.mockResolvedValue(
+        createMockVenue({ status: 'INACTIVE' }),
+      );
+      await expect(
+        service.update('admin', 'venue-1', { status: 'INACTIVE' }),
+      ).resolves.toMatchObject({ status: 'INACTIVE' });
+      expect(authorization.assertPlatformAdmin).toHaveBeenCalledWith('admin');
+    });
     it('normalizes and persists editable onboarding fields', async () => {
       const existing = createMockVenue();
       repository.findById.mockResolvedValue(existing);
@@ -456,16 +489,15 @@ describe('VenuesService', () => {
   describe('delete', () => {
     it('authorizes using the stored tenant and venue before deleting', async () => {
       repository.findById.mockResolvedValue(createMockVenue());
-      authorization.assertCanManageVenue.mockRejectedValue(
+      authorization.assertCanEditTenant.mockRejectedValue(
         new ForbiddenException(),
       );
       await expect(service.delete('actor-1', 'venue-1')).rejects.toThrow(
         ForbiddenException,
       );
-      expect(authorization.assertCanManageVenue).toHaveBeenCalledWith(
+      expect(authorization.assertCanEditTenant).toHaveBeenCalledWith(
         'actor-1',
         'tenant-1',
-        'venue-1',
       );
       expect(repository.delete).not.toHaveBeenCalled();
     });
@@ -475,7 +507,7 @@ describe('VenuesService', () => {
       await expect(service.delete('actor-1', 'missing')).rejects.toThrow(
         NotFoundException,
       );
-      expect(authorization.assertCanManageVenue).not.toHaveBeenCalled();
+      expect(authorization.assertCanEditTenant).not.toHaveBeenCalled();
     });
 
     it('deletes an existing venue', async () => {

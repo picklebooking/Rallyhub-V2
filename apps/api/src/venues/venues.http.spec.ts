@@ -92,6 +92,25 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
     expect(await fixtures.db.venue.findUnique({ where: { slug } })).toBeNull();
   });
 
+  it.each(['staff', 'owner', 'admin'] as const)(
+    'status change by %s',
+    async (role) => {
+      const target = await fixtures.createVenue(tenantId);
+      const response = await request(app.getHttpServer())
+        .patch(`/venues/${target.id}`)
+        .set('Cookie', actors[role].cookie)
+        .send({ status: 'INACTIVE' });
+      expect(response.status).toBe(role === 'admin' ? 200 : 403);
+      expect(
+        (
+          await fixtures.db.venue.findUniqueOrThrow({
+            where: { id: target.id },
+          })
+        ).status,
+      ).toBe(role === 'admin' ? 'INACTIVE' : target.status);
+    },
+  );
+
   describe.each(['update', 'delete'] as const)('%s', (operation) => {
     it.each(roles)(
       'checks %s against database resource scope despite spoofed headers',
@@ -120,9 +139,11 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
                 .delete(`/venues/${target.id}`)
                 .set('Cookie', actors[role].cookie)
                 .set('X-Tenant-Id', otherTenantId);
-        const allowed = ['owner', 'staff', 'venueStaff', 'admin'].includes(
-          role,
-        );
+        const allowed = (
+          operation === 'delete'
+            ? ['owner', 'admin']
+            : ['owner', 'staff', 'venueStaff', 'admin']
+        ).includes(role);
         expect(response.status).toBe(
           allowed ? (operation === 'update' ? 200 : 204) : 403,
         );
