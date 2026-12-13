@@ -3,13 +3,14 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { ArrowRightIcon } from "lucide-react"
 
-import type { PublicVenue } from "@workspace/shared"
+import type { PublicVenueResponse } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatPrice } from "@/lib/booking/money"
 
 const NOT_READY = "Online booking isn't available yet"
+const PAUSED = "This venue is not taking online bookings right now"
 
 /** Primary pill with a lime arrow chip, matching the site's main CTAs. */
 function BookCta({
@@ -66,11 +67,12 @@ function VenueBookCard({
   venue,
   onBook,
 }: {
-  venue: PublicVenue
+  venue: PublicVenueResponse
   onBook: () => void
 }) {
   const reduce = useReducedMotion()
-  const ready = venue.bookingReady
+  const ready = venue.bookingReady && venue.acceptingBookings
+  const notice = venue.acceptingBookings ? NOT_READY : PAUSED
   const rules = [
     {
       k: "Per booking",
@@ -92,7 +94,9 @@ function VenueBookCard({
               <PriceLine rate={venue.hourlyRate} />
             </div>
           ) : (
-            <h2 className="font-heading text-2xl font-semibold">Book a court</h2>
+            <h2 className="font-heading text-2xl font-semibold">
+              Book a court
+            </h2>
           )}
           <dl className="flex flex-col gap-3 border-t border-dashed border-border pt-4 text-sm">
             {rules.map((rule) => (
@@ -107,7 +111,7 @@ function VenueBookCard({
               className="rounded-2xl border border-border bg-secondary p-4 text-sm font-semibold text-secondary-foreground"
               role="status"
             >
-              {NOT_READY}
+              {notice}
             </p>
           ) : null}
           <BookCta className="w-full" disabled={!ready} onClick={onBook} />
@@ -127,9 +131,7 @@ function VenueBookCard({
         <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4">
           <div className="grid min-w-0 gap-0.5">
             {!ready ? (
-              <span className="text-sm font-semibold">
-                {NOT_READY}
-              </span>
+              <span className="text-sm font-semibold">{notice}</span>
             ) : venue.hourlyRate !== null ? (
               <>
                 <span className="text-xs text-muted-foreground">From</span>

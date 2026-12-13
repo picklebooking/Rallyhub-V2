@@ -11,6 +11,7 @@ export type CsvRow = {
   end: string;
   total: string;
   isPaid: boolean;
+  paymentExempt?: boolean;
 };
 
 export function csvCell(value: string): string {
@@ -44,7 +45,7 @@ export function buildReservationsCsv(rows: CsvRow[], timezone: string): string {
           localTime(row.start, timezone),
           localTime(row.end, timezone),
           row.total,
-          row.isPaid ? 'Yes' : 'No',
+          row.paymentExempt ? 'No charge' : row.isPaid ? 'Yes' : 'No',
         ]
           // Only a phone consisting of + and 6–15 digits bypasses the guard.
           .map((value, index) =>

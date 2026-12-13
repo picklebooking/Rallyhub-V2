@@ -29,7 +29,7 @@ function UnderlineTabs<T extends string>({
   return (
     <div
       aria-label={label}
-      className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       role="group"
     >
       {tabs.map((tab) => {

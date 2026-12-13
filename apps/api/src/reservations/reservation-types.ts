@@ -12,6 +12,7 @@ export type CreateReservationArgs = CreateReservationRequest & {
 };
 export type CreateReservationOutcome =
   | { kind: 'CREATED'; reservationId: string }
+  | { kind: 'BOOKINGS_PAUSED' }
   | { kind: 'VENUE_NOT_READY' }
   | { kind: 'TOO_MANY_HOLDS' }
   | { kind: 'COURT_NOT_BOOKABLE'; courtId: string }

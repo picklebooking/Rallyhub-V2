@@ -53,3 +53,15 @@ test("rejects onboard returns with extra parameters, odd characters or no invite
   ])
     assert.equal(safeReturnTo(input), null, input)
 })
+
+test("allows a team invite path and nothing looser", () => {
+  const token = "a".repeat(43)
+  assert.equal(safeReturnTo(`/team-invite/${token}`), `/team-invite/${token}`)
+  for (const value of [
+    "/team-invite/short",
+    `/team-invite/${token}/x`,
+    `/team-invite/${token}?next=//evil.example`,
+    `//team-invite/${token}`,
+  ])
+    assert.equal(safeReturnTo(value), null, value)
+})

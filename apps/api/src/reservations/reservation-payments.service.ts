@@ -1,3 +1,4 @@
+import { reservationDisplay } from './reservation-display';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import {
   paymentDecisionActivity,
@@ -244,12 +245,12 @@ export class ReservationPaymentsService {
             id: '',
             email:
               row.source === 'MANUAL' ? '' : (row.bookings[0]?.userEmail ?? ''),
-            name: row.guestName,
+            name: reservationDisplay(row).name,
           },
           source: row.source,
           guestPhone: row.guestPhone,
-          isPaid:
-            row.bookings.length > 0 && row.bookings.every((b) => b.isPaid),
+          isVenueHosted: reservationDisplay(row).isVenueHosted,
+          isPaid: reservationDisplay(row).isPaid,
           needsProof: !row.proofReferenceNumber && !row.proofReceiptKey,
         })),
       ),
@@ -318,7 +319,8 @@ export class ReservationPaymentsService {
         reference: row.reference,
         status: row.status,
         source: row.source,
-        name: row.user?.name ?? row.guestName ?? 'Walk-in',
+        name: reservationDisplay(row).name,
+        paymentExempt: reservationDisplay(row).isVenueHosted,
         phone: row.guestPhone ?? '',
         courts: [...new Set(row.bookings.map((booking) => booking.court.name))],
         start: new Date(

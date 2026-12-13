@@ -103,6 +103,62 @@ describeIfDb('Venue Open Play HTTP (requires TEST_DATABASE_URL)', () => {
     return cookie ? agent.set('Cookie', cookie) : agent;
   }
 
+  it('staff cancel removes seats/token but preserves player reservation and occupancy; duplicate is conflict', async () => {
+    const v = await readyVenue();
+    const start = localSlot('Asia/Manila', 3, 600);
+    const id = await seedOpenPlay(v.venueId, v.courtId, start, { seats: 2 });
+    const before = await fixtures.db.courtBooking.findUniqueOrThrow({
+      where: { id },
+      include: { reservation: true },
+    });
+    const cancel = () =>
+      request(app.getHttpServer() as Server)
+        .post(`/v1/venues/${v.venueId}/open-play/${id}/cancel`)
+        .set('Cookie', staff.cookie);
+    await cancel().expect(204);
+    await cancel().expect(409);
+    const after = await fixtures.db.courtBooking.findUniqueOrThrow({
+      where: { id },
+      include: { reservation: true },
+    });
+    expect(after.isActive).toBe(before.isActive);
+    expect(after.totalPrice).toEqual(before.totalPrice);
+    expect(after.isPaid).toBe(before.isPaid);
+    expect(after.reservation?.status).toBe(before.reservation?.status);
+    expect(after.openPlayJoinToken).toBeNull();
+    expect(after.openPlayCancelledAt).not.toBeNull();
+    expect(
+      await fixtures.db.openPlaySeat.count({ where: { bookingId: id } }),
+    ).toBe(0);
+    const result = await get(
+      v.venueId,
+      `from=${localDate(start)}&to=${localDate(start)}`,
+      staff.cookie,
+    ).expect(200);
+    expect(response(result.body).games.some((g) => g.bookingId === id)).toBe(
+      false,
+    );
+    expect(
+      response(result.body).cancelled.some((g) => g.bookingId === id),
+    ).toBe(true);
+  });
+  it('staff cancel rejects a game that has started and a booking from another venue', async () => {
+    const v = await readyVenue();
+    const id = await seedOpenPlay(
+      v.venueId,
+      v.courtId,
+      new Date(Date.now() - 1000),
+    );
+    await request(app.getHttpServer() as Server)
+      .post(`/v1/venues/${v.venueId}/open-play/${id}/cancel`)
+      .set('Cookie', staff.cookie)
+      .expect(409);
+    await request(app.getHttpServer() as Server)
+      .post(`/v1/venues/${scopedVenueId}/open-play/${id}/cancel`)
+      .set('Cookie', staff.cookie)
+      .expect(404);
+  });
+
   it('requires a session and venue manager access', async () => {
     const venue = await readyVenue();
     const date = localDate(localSlot('Asia/Manila', 2, 600));
@@ -157,6 +213,7 @@ describeIfDb('Venue Open Play HTTP (requires TEST_DATABASE_URL)', () => {
         confirmedSeats: 2,
         isPublic: false,
         hostName: 'Open Play Host',
+        isVenueHosted: false,
       },
       {
         bookingId: laterId,
@@ -167,6 +224,7 @@ describeIfDb('Venue Open Play HTTP (requires TEST_DATABASE_URL)', () => {
         confirmedSeats: 1,
         isPublic: true,
         hostName: 'Open Play Host',
+        isVenueHosted: false,
       },
     ]);
     expect(JSON.stringify(body)).not.toContain('openPlayJoinToken');

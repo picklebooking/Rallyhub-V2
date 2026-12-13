@@ -1,5 +1,6 @@
 import {
   Body,
+  Patch,
   Controller,
   Delete,
   Get,
@@ -7,12 +8,15 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
-  Post,
 } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import type { VenueTeamMember, VenueTeamResponse } from '@workspace/shared';
-import { AddVenueTeamMemberDto } from './dto/add-venue-team-member.dto';
+import { IsIn } from 'class-validator';
+import type { VenueTeamResponse } from '@workspace/shared';
 import { VenueTeamService } from './venue-team.service';
+
+class ChangeTeamRoleDto {
+  @IsIn(['OWNER', 'STAFF']) role!: 'OWNER' | 'STAFF';
+}
 
 @Controller({ path: 'venues/:venueId/team', version: '1' })
 export class VenueTeamController {
@@ -26,13 +30,14 @@ export class VenueTeamController {
     return this.service.list(venueId, session.user.id);
   }
 
-  @Post()
-  add(
-    @Param('venueId', ParseUUIDPipe) venueId: string,
-    @Body() dto: AddVenueTeamMemberDto,
-    @Session() session: UserSession,
-  ): Promise<VenueTeamMember> {
-    return this.service.add(venueId, session.user.id, dto.email);
+  @Patch(':memberId')
+  changeRole(
+    @Param('venueId', ParseUUIDPipe) id: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Body() dto: ChangeTeamRoleDto,
+    @Session() s: UserSession,
+  ) {
+    return this.service.changeRole(id, s.user.id, memberId, dto.role);
   }
 
   @Delete(':memberId')

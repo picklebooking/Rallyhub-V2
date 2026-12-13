@@ -127,6 +127,7 @@ function useResolveReservation(venueId: string) {
         client.invalidateQueries({ queryKey: venueKeys.dashboard(venueId) }),
         client.invalidateQueries({ queryKey: ["venue-pulse", venueId] }),
         client.invalidateQueries({ queryKey: venueKeys.schedule(venueId) }),
+        client.invalidateQueries({ queryKey: ["venue-players", venueId] }),
       ])
     },
     // The dialog shows slot conflicts inline; other errors surface as a toast.

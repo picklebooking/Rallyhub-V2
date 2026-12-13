@@ -45,6 +45,7 @@ export interface LockedMembershipStore {
     data: { role: TenantRole; venueId: string | null },
   ): Promise<ITenantGeneric>;
   softDelete(memberId: string): Promise<ITenantGeneric>;
+  deactivateVenueMemberships(userId: string): Promise<void>;
 }
 
 export type TenantLockOutcome<T> =
@@ -201,6 +202,12 @@ export class TenantMemberRepository {
           where: { id, tenantId, isActive: true },
           data,
         }),
+      deactivateVenueMemberships: async (userId) => {
+        await tx.tenantMember.updateMany({
+          where: { tenantId, userId, venueId: { not: null }, isActive: true },
+          data: { isActive: false },
+        });
+      },
       softDelete: (id) =>
         tx.tenantMember.update({
           where: { id, tenantId, isActive: true },

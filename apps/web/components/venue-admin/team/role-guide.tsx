@@ -23,19 +23,20 @@ function RoleGuide(): React.JSX.Element {
             Owner
           </StatusChip>
           <ul className={LIST_CLASS}>
-            <li>Manage the venue and its bookings</li>
-            <li>Add and remove staff</li>
+            <li>Manage every venue in the business</li>
+            <li>Invite people, change roles and remove staff</li>
+            <li>Pause or close a venue</li>
           </ul>
         </div>
         <div className="border-t border-border pt-4">
           <StatusChip noDot>Staff</StatusChip>
           <ul className={LIST_CLASS}>
-            <li>Manage the venues they are added to</li>
+            <li>Manage the venue they were invited to</li>
           </ul>
         </div>
         <Banner
           icon={<MapPin aria-hidden="true" className="size-[15px]" />}
-          description="Staff you add can manage this venue only."
+          description="To hand over the business, make someone an owner, then step down."
         />
       </SectionBody>
     </SectionCard>

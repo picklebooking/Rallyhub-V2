@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import type { VenueTeamResponse, VenueTeamMember } from '@workspace/shared';
+import type { VenueTeamResponse } from '@workspace/shared';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import type { HttpTestSession } from '../test-support/auth-session';
@@ -96,6 +96,7 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
           imageUrl: null,
           role: 'OWNER',
           scope: 'TENANT',
+          canChangeRole: false,
           canRemove: false,
           isYou: false,
         },
@@ -106,6 +107,7 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
           imageUrl: null,
           role: 'STAFF',
           scope: 'VENUE',
+          canChangeRole: false,
           canRemove: false,
           isYou: true,
         },
@@ -116,6 +118,7 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
           imageUrl: null,
           role: 'STAFF',
           scope: 'TENANT',
+          canChangeRole: false,
           canRemove: false,
           isYou: false,
         },
@@ -124,89 +127,24 @@ describeIfDb('Venue team HTTP (requires TEST_DATABASE_URL)', () => {
     expect(body.members).toHaveLength(3);
   });
 
-  it('allows only tenant owners to add existing users as venue staff', async () => {
-    await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', staff.cookie)
-      .send({ email: player.email })
-      .expect(403);
-    await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', tenantWideStaff.cookie)
-      .send({ email: player.email })
-      .expect(403);
+  it('does not grant access through the old direct-add route', async () => {
     await request(app.getHttpServer() as Server)
       .post(endpoint())
       .set('Cookie', owner.cookie)
-      .send({ email: 'missing-team-user@example.test' })
+      .send({ email: player.email })
       .expect(404);
-    const added = await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', owner.cookie)
-      .send({ email: player.email })
-      .expect(201);
-    const member = added.body as VenueTeamMember;
     expect(
-      await fixtures.db.activityLog.findMany({
-        where: { entityId: member.id },
+      await fixtures.db.tenantMember.count({
+        where: { tenantId, userId: player.userId },
       }),
-    ).toMatchObject([
-      {
-        action: 'TEAM_MEMBER_ADDED',
-        entityLabel: 'Team Player',
-        after: { memberName: 'Team Player', memberEmail: player.email },
-        venueId,
-        actorId: owner.userId,
-        actorRole: 'OWNER',
-      },
-    ]);
-    expect(member).toMatchObject({
-      name: 'Team Player',
-      email: player.email,
-      role: 'STAFF',
-      scope: 'VENUE',
-      canRemove: true,
-      isYou: false,
-    });
-    await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', owner.cookie)
-      .send({ email: player.email })
-      .expect(409);
-    await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', owner.cookie)
-      .send({ email: owner.email })
-      .expect(409);
-    await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', owner.cookie)
-      .send({ email: tenantWideStaff.email })
-      .expect(409);
-    const reactivated = await request(app.getHttpServer() as Server)
-      .post(endpoint())
-      .set('Cookie', owner.cookie)
-      .send({ email: inactiveMember.email })
-      .expect(201);
-    expect(reactivated.body).toMatchObject({
-      id: inactiveMemberId,
-      role: 'STAFF',
-      scope: 'VENUE',
-      canRemove: true,
-      isYou: false,
-    });
-    const reactivatedRow = await fixtures.db.tenantMember.findUniqueOrThrow({
-      where: { id: inactiveMemberId },
-      select: { isActive: true },
-    });
-    expect(reactivatedRow.isActive).toBe(true);
+    ).toBe(0);
     expect(
-      await fixtures.db.activityLog.findMany({
-        where: { entityId: inactiveMemberId },
-      }),
-    ).toMatchObject([
-      { action: 'TEAM_MEMBER_REACTIVATED', venueId, actorId: owner.userId },
-    ]);
+      (
+        await fixtures.db.tenantMember.findUniqueOrThrow({
+          where: { id: inactiveMemberId },
+        })
+      ).isActive,
+    ).toBe(false);
   });
 
   it('allows tenant owners to deactivate venue-scoped staff only', async () => {

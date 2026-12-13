@@ -1,3 +1,4 @@
+import { PlayersModule } from './players/players.module';
 import {
   type MiddlewareConsumer,
   Module,
@@ -61,6 +62,7 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
       disableGlobalAuthGuard: devAuthBypassEnabled,
     }),
     ...devToolsImports(),
+    PlayersModule,
     MeModule,
     ReservationsModule,
     PublicModule,

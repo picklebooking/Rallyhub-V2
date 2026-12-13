@@ -96,6 +96,76 @@ export class VenueTeamService {
     return this.toResponseMember(member, ownerId, true);
   }
 
+  async changeRole(
+    venueId: string,
+    ownerId: string,
+    memberId: string,
+    role: 'OWNER' | 'STAFF',
+  ): Promise<VenueTeamMember> {
+    const venue = await this.findVenue(venueId);
+    const destinationId = await this.withOwnerLock(
+      venue.tenantId,
+      ownerId,
+      async (store) => {
+        if (!(await store.venueBelongsToTenant(venue.id)))
+          throw new NotFoundException('Venue not found');
+        const target = await store.findActive(memberId);
+        if (!target || (target.venueId !== null && target.venueId !== venue.id))
+          throw new NotFoundException(MESSAGES.NOT_FOUND);
+        if (target.venueId === null && target.role === 'STAFF')
+          throw new ConflictException('Tenant-wide staff are read only.');
+        if (target.role === role) return target.id;
+        if (
+          target.role === 'OWNER' &&
+          (await store.countActiveOwnersExcept(target.id)) === 0
+        )
+          throw new ConflictException(MESSAGES.LAST_OWNER);
+        const scope = role === 'OWNER' ? null : venue.id;
+        const destination = await store.findSameScope(target.userId, scope);
+        if (
+          destination?.isActive &&
+          destination.venueId === null &&
+          destination.role === 'STAFF'
+        )
+          throw new ConflictException('Tenant-wide staff are read only.');
+        await store.deactivateVenueMemberships(target.userId);
+        if (target.venueId === null) await store.softDelete(target.id);
+        const next = destination
+          ? destination.isActive && role === 'OWNER'
+            ? await store.update(destination.id, { role, venueId: scope })
+            : await store.reactivate(destination.id, role)
+          : await store.insert(target.userId, role, scope);
+        const entry = memberActivity(
+          'TEAM_MEMBER_ROLE_CHANGED',
+          target,
+          next,
+          await store.memberIdentity(target.userId),
+        );
+        await store.audit({
+          ...entry,
+          before: { ...entry.before, venueId: target.venueId },
+          after: { ...entry.after, venueId: scope },
+          metadata: {
+            affectedUserId: target.userId,
+            venueAccessReconciled: true,
+          },
+        });
+        return next.id;
+      },
+    );
+    const member = await this.teamRepository.findMember(
+      venue.tenantId,
+      venue.id,
+      destinationId,
+    );
+    if (!member) throw new NotFoundException(MESSAGES.NOT_FOUND);
+    return this.toResponseMember(
+      member,
+      ownerId,
+      await this.teamRepository.isTenantOwner(venue.tenantId, ownerId),
+    );
+  }
+
   async remove(
     venueId: string,
     ownerId: string,
@@ -151,6 +221,8 @@ export class VenueTeamService {
       imageUrl: member.imageUrl,
       role: member.role,
       scope: member.scope,
+      canChangeRole:
+        canManage && (member.scope === 'VENUE' || member.role === 'OWNER'),
       canRemove:
         canManage && member.scope === 'VENUE' && member.role === 'STAFF',
       isYou: member.userId === currentUserId,

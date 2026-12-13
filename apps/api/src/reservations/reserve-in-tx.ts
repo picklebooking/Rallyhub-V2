@@ -87,6 +87,8 @@ export async function lockAndReserveCourts(
     where: { id: venueId },
     include: { bookingSettings: { include: { openingHours: true } } },
   });
+  if (venue.bookingsPausedAt !== null)
+    throw new ReservationRejected({ kind: 'BOOKINGS_PAUSED' });
   if (!isValidTimeZone(venue.timezone))
     throw new ReservationRejected({
       kind: 'COURT_NOT_BOOKABLE',
@@ -190,7 +192,7 @@ type VenueForPricing = Prisma.VenueGetPayload<{
   include: { bookingSettings: { include: { openingHours: true } } };
 }>;
 
-async function checkSlotAndPrice(
+export async function checkSlotAndPrice(
   tx: Prisma.TransactionClient,
   args: {
     venue: VenueForPricing;
@@ -200,6 +202,7 @@ async function checkSlotAndPrice(
     now: Date;
     rules: BookingRules;
     skipLeadRules?: boolean;
+    skipPricing?: boolean;
     alignment?: 'ONLINE' | 'STAFF';
     startInput?: string;
   },
@@ -253,6 +256,7 @@ async function checkSlotAndPrice(
       start: args.startInput ?? start.toISOString(),
     });
   const local = localParts(start, venue.timezone);
+  if (args.skipPricing) return '0.00';
   return priceBooking({
     startMinuteOfDay: local.hour * 60 + local.minute,
     durationHours: durationHours,

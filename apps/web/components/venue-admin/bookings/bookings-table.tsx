@@ -56,7 +56,7 @@ function BookingRow({
   const isManual = reservation.source === "MANUAL"
   const payment =
     isManual && reservation.status === "CONFIRMED"
-      ? manualPaymentChip(reservation.isPaid)
+      ? manualPaymentChip(reservation.isPaid, reservation.isVenueHosted)
       : isManual
         ? null
         : paymentChip(reservation.status)
@@ -82,7 +82,13 @@ function BookingRow({
         {formatBookingWhen(reservation, today)}
       </td>
       <td className={TD_CLASS}>
-        {isManual ? "Manual" : reservation.openPlay ? "Open Play" : "Player"}
+        {reservation.isVenueHosted
+          ? "Venue game"
+          : isManual
+            ? "Manual"
+            : reservation.openPlay
+              ? "Open Play"
+              : "Player"}
       </td>
       <td className={`${TD_CLASS} text-right tabular-nums`}>
         {formatPrice(reservation.total)}

@@ -136,7 +136,13 @@ test("production robots allows public pages and disallows only workspace prefixe
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/venue-admin", "/dashboard", "/settings", "/platform"],
+      disallow: [
+        "/venue-admin",
+        "/dashboard",
+        "/settings",
+        "/platform",
+        "/team-invite",
+      ],
     },
     sitemap: "https://rallyhub.test/sitemap.xml",
   }

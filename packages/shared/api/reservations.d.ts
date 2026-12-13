@@ -90,6 +90,7 @@ export type UploadUrlResponse = {
 export type DownloadUrlResponse = { url: string; expiresInSeconds: number }
 export type RejectReservationRequest = { reason?: string }
 export type ReservationErrorCode =
+  | "BOOKINGS_PAUSED"
   | "SLOT_TAKEN"
   | "SLOT_TAKEN_AFTER_EXPIRY"
   | "BUSY"
@@ -139,6 +140,8 @@ export type ListVenueReservationsResponse = {
     player: { id: string; email: string; name: string | null }
     source: "ONLINE" | "MANUAL"
     guestPhone: string | null
+    /** Free venue allocation; payment is not owed. */
+    isVenueHosted?: boolean
     isPaid: boolean
     needsProof: boolean
   })[]

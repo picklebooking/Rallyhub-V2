@@ -1,7 +1,7 @@
 "use client"
 
 import { Copy, Link as LinkIcon } from "lucide-react"
-import type { VenueStatus } from "@workspace/shared"
+import type { VenueResponse } from "@workspace/shared"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
@@ -18,11 +18,19 @@ import {
   StatusChip,
   ToggleRow,
 } from "@/components/venue-admin/ui"
+import { useSetBookingsPaused } from "@/hooks/venue-admin/use-venue-lifecycle"
 
-type VisibilityCardProps = { slug: string; status: VenueStatus }
-
-function VisibilityCard({ slug, status }: VisibilityCardProps): React.JSX.Element {
+function VisibilityCard({
+  venue,
+  isOwner,
+}: {
+  venue: VenueResponse
+  isOwner: boolean
+}): React.JSX.Element {
+  const { slug, status } = venue
   const path = publicVenuePath(slug)
+  const setPaused = useSetBookingsPaused(venue.id)
+  const paused = venue.bookingsPausedAt !== null
 
   async function copyLink(): Promise<void> {
     try {
@@ -36,21 +44,34 @@ function VisibilityCard({ slug, status }: VisibilityCardProps): React.JSX.Elemen
   return (
     <SectionCard aria-labelledby="pb-h">
       <SectionHeader
-        actions={<StatusChip tone={statusTone(status)}>{statusLabel[status]}</StatusChip>}
+        actions={
+          <StatusChip tone={statusTone(status)}>
+            {statusLabel[status]}
+          </StatusChip>
+        }
         id="pb-h"
         title="Visibility"
       />
       <SectionBody className="flex flex-col gap-4">
         <ToggleRow
-          checked={status === "ACTIVE"}
+          checked={status === "ACTIVE" && !paused}
           className="items-start py-0"
-          comingSoon
-          description="Turn off to pause new reservations without closing your page."
-          onCheckedChange={() => undefined}
+          description={
+            status !== "ACTIVE"
+              ? "Available once the venue is live."
+              : isOwner
+                ? "Turn off to pause new online bookings. Your page stays up and staff can still add bookings."
+                : "Only an owner can change this."
+          }
+          disabled={!isOwner || status !== "ACTIVE" || setPaused.isPending}
+          onCheckedChange={(accepting) => setPaused.mutate(!accepting)}
           title="Accepting bookings"
         />
         <div className="flex h-[38px] min-w-0 items-center gap-2 rounded-lg border border-border bg-card pr-1 pl-3">
-          <LinkIcon aria-hidden="true" className="size-[15px] shrink-0 text-muted-foreground" />
+          <LinkIcon
+            aria-hidden="true"
+            className="size-[15px] shrink-0 text-muted-foreground"
+          />
           <span className="min-w-0 flex-1 truncate text-[13px]">{path}</span>
           <Button
             aria-label="Copy link"

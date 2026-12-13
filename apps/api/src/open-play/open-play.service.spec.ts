@@ -40,6 +40,9 @@ function booking(
 ): OpenPlayBookingRecord {
   return {
     id: 'b-1',
+    isVenueHosted: false,
+    openPlayCancelledAt: null,
+    user: { name: 'Booker' },
     bookDate: new Date(Date.now() + 7 * DAY),
     openPlayCapacity: 4,
     venueId: 'v-1',
@@ -112,6 +115,16 @@ describe('OpenPlayService', () => {
     );
   });
 
+  it('cancelled games cannot be managed or enabled again', async () => {
+    repo.findById.mockResolvedValue(
+      booking({ openPlayCancelledAt: new Date() }),
+    );
+    authorizationRepository.hasVenueManagerMembership.mockResolvedValue(true);
+    await expect(service.getManageView('b-1', 'staff')).rejects.toThrow();
+    await expect(service.enable('b-1', 'staff', {})).rejects.toThrow();
+    expect(repo.enableOpenPlay).not.toHaveBeenCalled();
+  });
+
   describe('list', () => {
     it('maps records without forbidden keys and marks full ones', async () => {
       repo.listPublic.mockResolvedValue({
@@ -125,6 +138,7 @@ describe('OpenPlayService', () => {
       expect(result.pageSize).toBe(20);
       expect(result.items[0]).toEqual({
         id: 'b-1',
+        host: { name: 'Booker', isVenue: false },
         startsAt: expect.any(String) as unknown,
         venue: {
           id: 'v-1',

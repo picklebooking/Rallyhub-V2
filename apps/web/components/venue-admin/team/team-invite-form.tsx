@@ -1,8 +1,10 @@
 "use client"
 
-import { Plus } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Send } from "lucide-react"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import type { CreateTeamInviteResponse } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -14,48 +16,52 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
+import { InviteLinkDialog } from "@/components/venue-admin/team/invite-link-dialog"
 import {
-  ComingSoon,
   FormField,
   SectionBody,
   SectionCard,
   SectionHeader,
 } from "@/components/venue-admin/ui"
-import { useAddTeamMember } from "@/hooks/venue-admin/use-venue-team"
+import { useInviteTeammate } from "@/hooks/venue-admin/use-venue-team"
 import {
-  teamEmailSchema,
-  type TeamEmailValues,
+  teamInviteSchema,
+  type TeamInviteValues,
 } from "@/lib/validations/venue-team"
 
-type TeamInviteFormProps = {
-  venueId: string
-}
-
-function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
-  const add = useAddTeamMember(venueId)
+function TeamInviteForm({ venueId }: { venueId: string }): React.JSX.Element {
+  const invite = useInviteTeammate(venueId)
+  const [result, setResult] = useState<CreateTeamInviteResponse | null>(null)
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<TeamEmailValues>({
-    resolver: zodResolver(teamEmailSchema),
-    defaultValues: { email: "" },
+  } = useForm<TeamInviteValues>({
+    resolver: zodResolver(teamInviteSchema),
+    defaultValues: { email: "", role: "STAFF" },
   })
+  const role = useWatch({ control, name: "role" })
 
   return (
     <SectionCard aria-labelledby="inv-h">
       <SectionHeader
-        description="They need a RallyHub account first. Access starts as soon as you add them, and no email is sent."
+        description="We email them a link. They get access once they accept it, after signing in with that email."
         id="inv-h"
-        title="Add a teammate"
+        title="Invite a teammate"
       />
       <SectionBody>
         <form
           className={`flex flex-wrap items-end gap-4 ${errors.email ? "pb-5" : ""}`}
           noValidate
           onSubmit={handleSubmit((values) =>
-            add.mutate(values.email, { onSuccess: () => reset() })
+            invite.mutate(values, {
+              onSuccess: (created) => {
+                setResult(created)
+                reset()
+              },
+            })
           )}
         >
           <FormField
@@ -74,48 +80,53 @@ function TeamInviteForm({ venueId }: TeamInviteFormProps): React.JSX.Element {
               {...register("email")}
             />
           </FormField>
-          <FormField className="w-[180px]" htmlFor="team-role" label="Role">
-            <ComingSoon block>
-              <Select disabled value="staff">
-                <SelectTrigger
-                  aria-disabled="true"
-                  className="h-[38px] w-full rounded-lg"
-                  id="team-role"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="site-theme font-workspace">
-                  <SelectItem value="staff">Staff</SelectItem>
-                </SelectContent>
-              </Select>
-            </ComingSoon>
-          </FormField>
-          <FormField className="w-[220px]" htmlFor="team-access" label="Access">
-            <ComingSoon block>
-              <Select disabled value="venue">
-                <SelectTrigger
-                  aria-disabled="true"
-                  className="h-[38px] w-full rounded-lg"
-                  id="team-access"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="site-theme font-workspace">
-                  <SelectItem value="venue">This venue only</SelectItem>
-                </SelectContent>
-              </Select>
-            </ComingSoon>
+          <FormField
+            className="w-[240px] max-w-full"
+            htmlFor="team-role"
+            label="Role"
+          >
+            <Controller
+              control={control}
+              name="role"
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger
+                    className="h-[38px] w-full rounded-lg"
+                    id="team-role"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="site-theme font-workspace">
+                    <SelectItem value="STAFF">Staff, this venue</SelectItem>
+                    <SelectItem value="OWNER">Owner, whole business</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </FormField>
           <Button
             className="h-[38px] rounded-lg"
-            isLoading={add.isPending}
+            isLoading={invite.isPending}
             type="submit"
           >
-            <Plus aria-hidden="true" className="size-[18px]" />
-            {add.isPending ? "Adding…" : "Add teammate"}
+            <Send aria-hidden="true" className="size-[18px]" />
+            Send invite
           </Button>
         </form>
+        {role === "OWNER" ? (
+          <p className="mt-3 text-[13px] text-warn">
+            Owners control every venue, the team and payments, and can remove
+            you.
+          </p>
+        ) : null}
       </SectionBody>
+      <InviteLinkDialog
+        onClose={() => {
+          setResult(null)
+          invite.reset()
+        }}
+        result={result}
+      />
     </SectionCard>
   )
 }

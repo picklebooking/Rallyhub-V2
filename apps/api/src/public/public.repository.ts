@@ -27,6 +27,7 @@ const VENUE_SELECT = {
   eveningRate: true,
   eveningStartsAtMinute: true,
   paymentQrKey: true,
+  bookingsPausedAt: true,
   courts: {
     select: { id: true, name: true, status: true },
     orderBy: { id: 'asc' },

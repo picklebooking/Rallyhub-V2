@@ -6,6 +6,19 @@ type MockFn = ReturnType<typeof jest.fn>;
 
 function createMockPrismaService(): PrismaService {
   const db: Record<string, unknown> = {
+    venue: {
+      findUniqueOrThrow: jest
+        .fn<() => Promise<unknown>>()
+        .mockResolvedValue({ tenantId: 'tenant-1' }),
+      findFirstOrThrow: jest
+        .fn<() => Promise<unknown>>()
+        .mockResolvedValue({ status: 'ACTIVE' }),
+    },
+    tenant: {
+      update: jest
+        .fn<() => Promise<unknown>>()
+        .mockResolvedValue({ id: 'tenant-1' }),
+    },
     court: {
       findMany: jest.fn(),
       findUnique: jest.fn(),

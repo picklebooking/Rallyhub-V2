@@ -36,6 +36,7 @@ export function useReserveFlow(
   const allowOpenPlay = canOfferOpenPlay(selection.selected, venue)
   const enabled =
     venue.bookingReady &&
+    venue.acceptingBookings &&
     !!selection.availability.data?.bookingReady &&
     selection.selected.length > 0 &&
     selection.converted.errors.length === 0 &&

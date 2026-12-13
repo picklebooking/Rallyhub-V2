@@ -134,6 +134,7 @@ export class PublicService {
     const venue = await this.load(slug);
     return {
       ...toPublicVenue(venue),
+      acceptingBookings: venue.bookingsPausedAt === null,
       coverImage: await this.coverUrl(venue.coverImage),
       shareImage: this.shareImage(venue.coverImage),
       logo: await this.coverUrl(venue.logo),

@@ -21,7 +21,8 @@ function TableCard({
   return (
     <SectionCard aria-label={label} className={cn("overflow-hidden", className)}>
       {header}
-      <div className="overflow-x-auto">{children}</div>
+      {/* relative: keeps screen-reader-only labels inside the scroll area. */}
+      <div className="relative overflow-x-auto">{children}</div>
       {footer}
     </SectionCard>
   )

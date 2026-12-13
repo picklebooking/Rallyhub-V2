@@ -4,6 +4,8 @@ import { Link as LinkIcon, Users } from "lucide-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { OpenPlayRowActions } from "@/components/venue-admin/open-play/open-play-row-actions"
+import { copyGameLink } from "@/lib/open-play/copy-game-link"
+import { hasStarted } from "@/lib/venue-admin/open-play-view"
 import {
   fillNudge,
   formatGameDay,
@@ -32,6 +34,7 @@ type OpenPlayTableProps = {
   emptyMessage: string
   pendingBookingId: string | undefined
   onSetVisibility: (bookingId: string, isPublic: boolean) => void
+  onCancel: (game: VenueOpenPlayGame) => void
 }
 
 const COLUMN_COUNT = 8
@@ -42,12 +45,14 @@ function GameRow({
   now,
   busy,
   onSetVisibility,
+  onCancel,
 }: {
   game: VenueOpenPlayGame
   timezone: string
   now: Date | null
   busy: boolean
   onSetVisibility: (bookingId: string, isPublic: boolean) => void
+  onCancel: (game: VenueOpenPlayGame) => void
 }): React.JSX.Element {
   const status = gameStatus(game, now)
   const chip = STATUS_CHIP[status]
@@ -111,11 +116,14 @@ function GameRow({
         <OpenPlayRowActions
           busy={busy}
           gameLabel={`${host} on ${day}`}
+          onCancel={() => onCancel(game)}
           isPublic={game.isPublic}
           onSetVisibility={(isPublic) =>
             onSetVisibility(game.bookingId, isPublic)
           }
           past={isPast(game, now)}
+          started={hasStarted(game.start, now)}
+          onCopyLink={() => void copyGameLink(game.bookingId)}
         />
       </td>
     </tr>
@@ -130,6 +138,7 @@ function OpenPlayTable({
   emptyMessage,
   pendingBookingId,
   onSetVisibility,
+  onCancel,
 }: OpenPlayTableProps): React.JSX.Element {
   return (
     <table className="w-full min-w-[980px] border-collapse">
@@ -176,6 +185,7 @@ function OpenPlayTable({
               game={game}
               key={game.bookingId}
               now={now}
+              onCancel={onCancel}
               onSetVisibility={onSetVisibility}
               timezone={timezone}
             />

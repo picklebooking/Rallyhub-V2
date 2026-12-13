@@ -32,7 +32,7 @@ RallyHub lets players find and book pickleball courts and fill games with other 
 ## Capabilities and Constraints
 
 - **Built:** email/password and Google sign-in; court booking with conflict protection; Open Play (public list, join link, join, leave, cancel, visibility); venue booking-settings API; tenant, venue, court and member management APIs with role checks.
-- **Not built yet** (see `docs/BACKLOG.md`): the full reserve flow, public venue pages, settings, real dashboard figures, booking-settings UI, holidays and closures, cancel/reschedule, notifications, membership UI and invitations, payments.
+- **Not built yet** (see `docs/BACKLOG.md`): the full reserve flow, public venue pages, settings, real dashboard figures, booking-settings UI, holidays and closures, cancel/reschedule, notifications, payments.
 - **Roles:** platform admin; tenant `OWNER` and `STAFF`, either tenant-wide or scoped to one venue; any signed-in player. A tenant always keeps at least one active owner.
 - **Terminology:** tenant, venue, court, booking, Open Play, owner, staff.
 - **Stack constraints** (from `AGENTS.md`): Next.js App Router, shared shadcn/ui primitives from `@workspace/ui`, shared theme tokens; every screen supports light and dark mode.

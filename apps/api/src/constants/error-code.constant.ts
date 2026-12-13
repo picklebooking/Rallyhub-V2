@@ -54,6 +54,7 @@ export class ErrorConstant {
     SLOT_TAKEN: ErrorConstant.BOOKING_MESSAGES.COURT_UNAVAILABLE,
     SLOT_TAKEN_AFTER_EXPIRY: 'This slot was taken. Please contact the venue.',
     BUSY: ErrorConstant.BOOKING_MESSAGES.BUSY,
+    BOOKINGS_PAUSED: 'This venue is not taking online bookings right now.',
     VENUE_NOT_READY: "Online booking isn't available at this venue yet.",
     RULE_VIOLATION: 'The selected slots do not meet the booking rules.',
     INVALID_TRANSITION: 'This reservation changed. Refresh and try again.',

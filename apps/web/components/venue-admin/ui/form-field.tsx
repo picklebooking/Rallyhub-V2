@@ -44,6 +44,7 @@ function FormField({
       {children}
       {error ? (
         <p
+          id={`${htmlFor}-error`}
           className={cn(
             "text-xs font-normal text-bad",
             floatError && "absolute top-full left-0 mt-1.5"

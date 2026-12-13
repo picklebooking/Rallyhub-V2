@@ -124,17 +124,22 @@ describe('OpenPlayRepository', () => {
         isActive: true,
         openPlayCapacity: { not: null },
         openPlayJoinToken: { not: null },
-        userId: { not: null },
+        openPlayCancelledAt: null,
+        OR: [{ userId: { not: null } }, { isVenueHosted: true }],
       });
     });
 
     it('requires a bookable court for viewable, and bookDate > now for joinable', () => {
       expect(openPlayViewableWhere()).toEqual({
-        ...openPlayLiveScalars(),
         court: bookableCourtWhere(),
-        OR: [
-          { reservationId: null },
-          { reservation: { is: { status: 'CONFIRMED' } } },
+        AND: [
+          openPlayLiveScalars(),
+          {
+            OR: [
+              { reservationId: null },
+              { reservation: { is: { status: 'CONFIRMED' } } },
+            ],
+          },
         ],
       });
       expect(openPlayJoinableWhere(now)).toEqual({
@@ -245,16 +250,8 @@ describe('OpenPlayRepository', () => {
       expect(prismaService.db.courtBooking.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
+            ...openPlayViewableWhere(),
             openPlayJoinToken: 'tok',
-            isOpenPlay: true,
-            isActive: true,
-            openPlayCapacity: { not: null },
-            userId: { not: null },
-            court: bookableCourtWhere(),
-            OR: [
-              { reservationId: null },
-              { reservation: { is: { status: 'CONFIRMED' } } },
-            ],
           },
         }),
       );
@@ -476,6 +473,7 @@ describe('OpenPlayRepository', () => {
           id: 'b-1',
           isOpenPlay: true,
           isActive: true,
+          openPlayCancelledAt: null,
           userId: 'u-1',
           bookDate: { gt: now },
         },
@@ -514,7 +512,7 @@ describe('OpenPlayRepository', () => {
       });
       expect(tx.courtBooking.update).toHaveBeenCalledWith({
         where: { id: 'b-1' },
-        data: { isActive: false },
+        data: { isActive: false, openPlayCancelledAt: now },
       });
       expect(tx.courtSchedule.updateMany).toHaveBeenCalledWith({
         where: { referenceId: 'RH-1', courtId: 'c-1' },
@@ -555,6 +553,7 @@ describe('OpenPlayRepository', () => {
         where: {
           id: 'b-1',
           isOpenPlay: false,
+          openPlayCancelledAt: null,
           isActive: true,
           userId: { not: null },
           bookDate: { gt: now },

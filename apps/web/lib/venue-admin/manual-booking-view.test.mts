@@ -156,3 +156,12 @@ test("staff half-hour choices extend through midnight only when the next day is 
     "23:00"
   )
 })
+
+test("a venue-hosted game is free, not paid or owed", () => {
+  assert.deepEqual(manualPaymentChip(true, true), {
+    tone: "neutral",
+    label: "No charge",
+  })
+  assert.equal(manualPaymentChip(true).label, "Paid at counter")
+  assert.equal(manualPaymentChip(false).label, "Unpaid")
+})

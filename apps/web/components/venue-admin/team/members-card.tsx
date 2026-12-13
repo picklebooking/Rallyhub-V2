@@ -26,6 +26,7 @@ type MembersCardProps = {
   canManage: boolean
   onRetry: () => void
   onRemove: (member: VenueTeamMember) => void
+  onChangeRole: (member: VenueTeamMember) => void
 }
 
 function summaryOf(count: number): string {
@@ -48,6 +49,7 @@ function MembersCard({
   canManage,
   onRetry,
   onRemove,
+  onChangeRole,
 }: MembersCardProps): React.JSX.Element {
   const [query, setQuery] = useState("")
   const visible = (members ?? []).filter((member) => matches(member, query))
@@ -116,14 +118,19 @@ function MembersCard({
             <th className={TH_CLASS} scope="col">
               <ComingSoon>Last active</ComingSoon>
             </th>
-            <th className={`${TH_CLASS} w-12`} scope="col">
+            <th className={`${TH_CLASS} w-52`} scope="col">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {visible.map((member) => (
-            <MemberRow key={member.id} member={member} onRemove={onRemove} />
+            <MemberRow
+              key={member.id}
+              member={member}
+              onChangeRole={onChangeRole}
+              onRemove={onRemove}
+            />
           ))}
         </tbody>
       </table>
@@ -137,7 +144,7 @@ function MembersCard({
           summary={
             canManage
               ? "Every business keeps at least one active owner."
-              : "Only business owners can add or remove people."
+              : "Only business owners can invite or remove people."
           }
         />
       }
@@ -159,9 +166,11 @@ function MembersCard({
 function MemberRow({
   member,
   onRemove,
+  onChangeRole,
 }: {
   member: VenueTeamMember
   onRemove: (member: VenueTeamMember) => void
+  onChangeRole: (member: VenueTeamMember) => void
 }): React.JSX.Element {
   const display = member.name ?? member.email
   const isOwner = member.role === "OWNER"
@@ -201,18 +210,32 @@ function MemberRow({
       <td className={`${TD_CLASS} text-muted-foreground`}>—</td>
       <td className={`${TD_CLASS} text-muted-foreground`}>—</td>
       <td className={TD_CLASS}>
-        {member.canRemove ? (
-          <Button
-            aria-label={`Remove ${display}`}
-            className="h-[30px] rounded-lg"
-            onClick={() => onRemove(member)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            Remove
-          </Button>
-        ) : null}
+        <div className="flex justify-end gap-2">
+          {member.canChangeRole ? (
+            <Button
+              aria-label={`Make ${display} ${isOwner ? "staff" : "an owner"}`}
+              className="h-[30px] rounded-lg"
+              onClick={() => onChangeRole(member)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {isOwner ? "Make staff" : "Make owner"}
+            </Button>
+          ) : null}
+          {member.canRemove ? (
+            <Button
+              aria-label={`Remove ${display}`}
+              className="h-[30px] rounded-lg"
+              onClick={() => onRemove(member)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              Remove
+            </Button>
+          ) : null}
+        </div>
       </td>
     </tr>
   )

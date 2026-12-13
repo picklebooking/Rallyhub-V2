@@ -18,6 +18,7 @@ const HOUR_MS = 3_600_000;
 
 export type DashboardItem = {
   reservationId: string;
+  isVenueHosted?: boolean;
   reference: string;
   status: ReservationStatus;
   courtId: string;
@@ -61,6 +62,7 @@ function isConfirmedRevenueOn(
   timezone: string,
 ): boolean {
   return (
+    !item.isVenueHosted &&
     item.status === 'CONFIRMED' &&
     itemLocalDate(item, timezone) === dateKey(date)
   );
@@ -117,7 +119,7 @@ export function buildKpis(args: {
       item.end.getTime() > day.start.getTime(),
   );
   const reservationStatuses = new Map<string, ReservationStatus>();
-  for (const item of dayItems)
+  for (const item of dayItems.filter((item) => !item.isVenueHosted))
     reservationStatuses.set(item.reservationId, item.status);
 
   const currentRevenue = revenueForDate(items, date, timezone);

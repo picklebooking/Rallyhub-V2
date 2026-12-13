@@ -2,11 +2,15 @@
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
+import type { VenueOpenPlayGame } from "@workspace/shared"
 import { Link as LinkIcon, Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
 
+import { CancelGameDialog } from "@/components/venue-admin/open-play/cancel-game-dialog"
+import { CancelledGamesTable } from "@/components/venue-admin/open-play/cancelled-games-table"
+import { CreateGameDialog } from "@/components/venue-admin/open-play/create-game-dialog"
 import { OpenPlayKpis } from "@/components/venue-admin/open-play/open-play-kpis"
 import {
   inTab,
@@ -24,23 +28,23 @@ import { OpenPlayToolbar } from "@/components/venue-admin/open-play/open-play-to
 import { OpenPlayWeekNav } from "@/components/venue-admin/open-play/open-play-week-nav"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
 import {
-  ComingSoon,
   PageHeader,
   PaginationBar,
   TableCard,
   UnderlineTabs,
 } from "@/components/venue-admin/ui"
+import { useBookingSettings } from "@/hooks/venue-admin/use-booking-settings"
 import { useNow } from "@/hooks/venue-admin/use-now"
 import {
   useSetOpenPlayVisibility,
   useVenueOpenPlay,
 } from "@/hooks/venue-admin/use-venue-open-play"
+import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { weekRange } from "@/lib/venue-admin/calendar-view"
+import { weekAnchor } from "@/lib/venue-admin/open-play-view"
 import { shiftDate } from "@/lib/venue-admin/dashboard-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
-
-const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/
 
 async function copyPublicLink(): Promise<void> {
   try {
@@ -51,13 +55,20 @@ async function copyPublicLink(): Promise<void> {
   }
 }
 
+/** Keyed by venue, so an open dialog never carries over to another one. */
 function OpenPlayPage(): React.JSX.Element {
+  const { venue } = useSelectedVenue()
+  return <OpenPlayContent key={venue?.id ?? ""} />
+}
+
+function OpenPlayContent(): React.JSX.Element {
   const { venue, venues, isPending: venuePending } = useSelectedVenue()
   const params = useSearchParams()
   const now = useNow()
-  const requested = params.get("week")
-  const anchor = requested && DATE_PARAM.test(requested) ? requested : null
-  const range = weekRange(anchor ?? new Date().toISOString().slice(0, 10))
+  const settings = useBookingSettings(venue?.id ?? "")
+  const range = weekRange(
+    weekAnchor(params.get("week"), now ?? new Date(), settings.data?.timezone)
+  )
   const query = useVenueOpenPlay(venue?.id, range.from, range.to)
   const previous = useVenueOpenPlay(
     venue?.id,
@@ -66,11 +77,17 @@ function OpenPlayPage(): React.JSX.Element {
   )
   const visibility = useSetOpenPlayVisibility(venue?.id)
   const data = query.data
+  const courts = useCourts(venue?.id)
+  const activeCourts = (courts.data ?? [])
+    .filter((court) => court.status === "ACTIVE")
+    .map((court) => ({ courtId: court.id, name: court.name }))
+  const [creating, setCreating] = useState(false)
+  const [cancelling, setCancelling] = useState<VenueOpenPlayGame | null>(null)
 
   const [search, setSearch] = useState("")
   const [visibilityFilter, setVisibilityFilter] =
     useState<VisibilityFilter>("all")
-  const [tab, setTab] = useState<GameTab>("upcoming")
+  const [tab, setTab] = useState<GameTab | "cancelled">("upcoming")
 
   const link = (week: string): string =>
     withVenueParam(
@@ -83,6 +100,7 @@ function OpenPlayPage(): React.JSX.Element {
   const upcoming = games.filter((game) => inTab(game, "upcoming", now))
   const visible = games.filter(
     (game) =>
+      tab !== "cancelled" &&
       inTab(game, tab, now) &&
       matchesSearch(game, search) &&
       matchesVisibility(game, visibilityFilter)
@@ -99,7 +117,7 @@ function OpenPlayPage(): React.JSX.Element {
     {
       value: "cancelled",
       label: "Cancelled",
-      disabled: true,
+      count: data?.cancelled.length,
     },
   ] as const
 
@@ -113,17 +131,15 @@ function OpenPlayPage(): React.JSX.Element {
               nextHref={link(shiftDate(range.from, 7))}
               previousHref={link(shiftDate(range.from, -7))}
             />
-            <ComingSoon>
-              <Button
-                aria-disabled="true"
-                className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
-                disabled
-                type="button"
-              >
-                <Plus className="size-4" />
-                Create game
-              </Button>
-            </ComingSoon>
+            <Button
+              className="h-9 gap-2 rounded-lg px-3.5 text-[13px] font-medium"
+              disabled={!data || activeCourts.length === 0}
+              onClick={() => setCreating(true)}
+              type="button"
+            >
+              <Plus className="size-4" />
+              Create game
+            </Button>
           </>
         }
         description="Games where players join individual seats. Fill them and the court pays for itself."
@@ -170,9 +186,7 @@ function OpenPlayPage(): React.JSX.Element {
             <div className="px-3">
               <UnderlineTabs
                 label="Game status"
-                onChange={(value) => {
-                  if (value !== "cancelled") setTab(value)
-                }}
+                onChange={setTab}
                 tabs={tabs}
                 value={tab}
               />
@@ -197,18 +211,24 @@ function OpenPlayPage(): React.JSX.Element {
               Try again
             </Button>
           </div>
+        ) : tab === "cancelled" && data ? (
+          <CancelledGamesTable
+            games={data.cancelled}
+            timezone={data.timezone}
+          />
         ) : (
           <OpenPlayTable
             emptyMessage={
               filtered
                 ? "No games match these filters."
                 : games.length === 0
-                  ? "No Open Play games this week. They show up here when a player opens seats on a confirmed booking."
+                  ? "No Open Play games this week. Create one, or a player can open seats on a confirmed booking."
                   : "No games in this tab."
             }
             games={visible}
             isLoading={isLoading}
             now={now}
+            onCancel={setCancelling}
             onSetVisibility={(bookingId, isPublic) =>
               visibility.mutate({ bookingId, isPublic })
             }
@@ -219,6 +239,23 @@ function OpenPlayPage(): React.JSX.Element {
           />
         )}
       </TableCard>
+
+      {venue && data ? (
+        <>
+          <CreateGameDialog
+            courts={activeCourts}
+            onOpenChange={setCreating}
+            open={creating}
+            timezone={data.timezone}
+            venueId={venue.id}
+          />
+          <CancelGameDialog
+            game={cancelling}
+            onClose={() => setCancelling(null)}
+            venueId={venue.id}
+          />
+        </>
+      ) : null}
     </>
   )
 }

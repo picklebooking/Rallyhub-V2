@@ -49,6 +49,8 @@ export type PublicVenueListItem = PublicVenue & {
 export type ListPublicVenuesResponse = { venues: PublicVenueListItem[] }
 export type PublicVenueResponse = PublicVenue & {
   courts: PublicCourt[]
+  /** False while the venue has paused online bookings. */
+  acceptingBookings: boolean
   /** Permanent public cover URL; null when only a signed display URL exists. */
   shareImage: string | null
 }

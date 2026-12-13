@@ -21,6 +21,7 @@ function useManualBooking(venueId: string) {
       Promise.all([
         client.invalidateQueries({ queryKey: ["venue-reservations", venueId] }),
         invalidateVenueSchedule(client, venueId),
+        client.invalidateQueries({ queryKey: ["venue-players", venueId] }),
       ]),
   })
 }

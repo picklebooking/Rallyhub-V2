@@ -54,7 +54,18 @@ async function setOpenPlayVisibility(
   return response.data
 }
 
+/** Booker or venue staff only: includes the game's join token. */
+async function getOpenPlayManage(
+  bookingId: string
+): Promise<OpenPlayManageResponse> {
+  const response = await apiClient.get<OpenPlayManageResponse>(
+    `${BASE}/${bookingId}`
+  )
+  return response.data
+}
+
 export {
+  getOpenPlayManage,
   cancelOpenPlay,
   getOpenPlayByToken,
   joinOpenPlay,

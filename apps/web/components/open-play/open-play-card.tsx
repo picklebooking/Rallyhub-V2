@@ -167,7 +167,13 @@ function OpenPlayCard({
       day={[day, zone].filter(Boolean).join(" · ")}
       ground={ground}
       headingLevel={headingLevel}
-      meta={[listing.court.name, listing.venue.city].filter(Boolean).join(" · ")}
+      meta={[
+        listing.court.name,
+        listing.venue.city,
+        listing.host.isVenue ? "Hosted by the venue" : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
       state={state}
       taken={state === "full" ? listing.capacity : listing.confirmedSeats}
       time={time}

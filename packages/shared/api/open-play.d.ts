@@ -10,6 +10,8 @@ export type OpenPlayListing = {
     timezone: string
   }
   court: { id: string; name: string }
+  /** Who runs the game: the booker, or the venue itself. */
+  host: { name: string; isVenue: boolean }
   capacity: number
   confirmedSeats: number
   isFull: boolean

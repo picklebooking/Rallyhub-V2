@@ -57,6 +57,7 @@ export async function cancelOpenPlayInTx(
       id: bookingId,
       isOpenPlay: true,
       isActive: true,
+      openPlayCancelledAt: null,
       userId: bookerId,
       bookDate: { gt: now },
     },
@@ -75,7 +76,7 @@ export async function cancelOpenPlayInTx(
     throw new OpenPlayCancelRejected({ kind: 'OTHER_PLAYERS' });
   await tx.courtBooking.update({
     where: { id: bookingId },
-    data: { isActive: false },
+    data: { isActive: false, openPlayCancelledAt: now },
   });
   await tx.courtSchedule.updateMany({
     where: { referenceId: booking.referenceId, courtId: booking.courtId },
