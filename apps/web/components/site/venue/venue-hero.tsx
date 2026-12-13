@@ -42,7 +42,16 @@ function ShareButton() {
  * contract carries one cover, so it gets one tall, deliberate frame rather
  * than a gallery grid; on wider screens the facts sit on the photo's scrim.
  */
-function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
+function VenueHero({
+  venue,
+  facts,
+  onBook,
+}: {
+  venue: PublicVenue
+  facts: Fact[]
+  /** Omit when the venue can't take bookings. */
+  onBook?: () => void
+}) {
   const place = [venue.address, venue.city].filter(Boolean).join(" · ")
   return (
     <section aria-labelledby="venue-title" className="flex flex-col gap-5">
@@ -67,12 +76,23 @@ function VenueHero({ venue, facts }: { venue: PublicVenue; facts: Fact[] }) {
             ) : null}
           </div>
         </div>
-        <ShareButton />
+        <div className="flex shrink-0 gap-2">
+          <ShareButton />
+          {onBook ? (
+            <Button
+              className="hidden h-11 rounded-full px-6 font-semibold lg:inline-flex"
+              onClick={onBook}
+              type="button"
+            >
+              Book a court
+            </Button>
+          ) : null}
+        </div>
       </div>
       <div className="relative">
         <div className="relative overflow-hidden rounded-[22px] border border-border md:rounded-[28px]">
           <VenueCover
-            className="h-[240px] w-full sm:h-[340px] lg:h-[420px]"
+            className="h-[220px] w-full sm:h-[340px] lg:h-[420px]"
             name={venue.name}
             src={venue.coverImage}
             variant="venue"

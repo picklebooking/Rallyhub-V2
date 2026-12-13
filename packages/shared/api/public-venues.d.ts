@@ -1,3 +1,4 @@
+import type { CourtPlacement } from "./courts"
 import type { CourtSetting } from "./venues"
 
 export type SlotState =
@@ -11,6 +12,8 @@ export type PublicCourt = {
   id: string
   name: string
   status: "ACTIVE" | "MAINTENANCE" | "INACTIVE"
+  placement: CourtPlacement | null
+  isPremium: boolean
 }
 export type PublicVenue = {
   id: string

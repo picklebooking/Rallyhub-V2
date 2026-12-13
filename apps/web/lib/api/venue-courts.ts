@@ -1,6 +1,6 @@
 import type {
+  CourtInput,
   CourtResponse,
-  CourtStatus,
   GetAllCourtsResponse,
 } from "@workspace/shared"
 import { apiClient } from "@/lib/axios"
@@ -17,11 +17,11 @@ export async function listCourts(venueId: string): Promise<CourtResponse[]> {
 
 export async function createCourt(
   venueId: string,
-  name: string
+  input: CourtInput & { name: string }
 ): Promise<CourtResponse> {
   const { data } = await apiClient.post<CourtResponse>(
     "/courts",
-    { name },
+    input,
     withVenue(venueId)
   )
   return data
@@ -30,7 +30,7 @@ export async function createCourt(
 export async function updateCourt(
   venueId: string,
   courtId: string,
-  body: { name?: string; status?: CourtStatus }
+  body: CourtInput
 ): Promise<CourtResponse> {
   const { data } = await apiClient.patch<CourtResponse>(
     `/courts/${encodeURIComponent(courtId)}`,

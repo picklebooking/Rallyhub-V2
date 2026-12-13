@@ -78,6 +78,10 @@ export class CourtsRepository {
         data: {
           venueId,
           name: data.name,
+          placement: data.placement,
+          isPremium: data.isPremium,
+          hourlyRate: data.hourlyRate,
+          eveningRate: data.eveningRate,
         },
       });
       await this.activity.record(
@@ -93,13 +97,14 @@ export class CourtsRepository {
    * Updates an existing court.
    *
    * @param   {string}         id   The court's id.
-   * @param   {UpdateCourtDto} data The fields to update.
+   * @param   {Function}       patch Builds the fields to write from the locked
+   *          row, so checks across fields can't race another update.
    * @returns {Promise<Court>}      The updated court.
    */
   async update(
     id: string,
     venueId: string,
-    data: UpdateCourtDto,
+    patch: (before: Court) => UpdateCourtDto,
     actor: ActivityActor,
     audit: AuditBuilder<{ before: Court; after: Court }>,
   ): Promise<Court> {
@@ -109,7 +114,10 @@ export class CourtsRepository {
         where: { id, venueId },
         data: { updatedAt: new Date() },
       });
-      const after = await tx.court.update({ where: { id, venueId }, data });
+      const after = await tx.court.update({
+        where: { id, venueId },
+        data: patch(before),
+      });
       const entry = audit({ before, after });
       if (entry.before || entry.after)
         await this.activity.record(tx, actor, entry);

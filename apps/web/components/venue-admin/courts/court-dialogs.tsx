@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import type { CourtResponse } from "@workspace/shared"
+import type { CourtInput, CourtResponse } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -14,56 +14,48 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { FormField } from "@/components/venue-admin/ui"
+import { CourtFields } from "@/components/venue-admin/courts/court-fields"
 import {
   DIALOG_BTN,
   DIALOG_BTN_DANGER,
   DIALOG_BTN_OUTLINE,
   DIALOG_CONTENT,
-  DIALOG_FIELD,
   DIALOG_FOOTER,
 } from "@/components/venue-admin/ui/dialog-styles"
 import {
-  COURT_NAME_MAX,
-  courtNameSchema,
-  type CourtNameValues,
+  courtDefaults,
+  courtFormSchema,
+  toCourtInput,
+  type CourtFormValues,
 } from "@/lib/validations/court"
 
 const DESCRIPTION = "text-[13px] leading-relaxed"
 /** Footer band: full-bleed, separated from the body by a top border. */
 const DANGER = cn(DIALOG_BTN_DANGER, "hover:border-transparent")
 
-type RenameCourtDialogProps = {
+type EditCourtDialogProps = {
   court: CourtResponse | null
   pending: boolean
-  onSave: (courtId: string, name: string) => void
+  onSave: (courtId: string, input: CourtInput) => void
   onClose: () => void
 }
 
-function RenameCourtDialog({
+function EditCourtDialog({
   court,
   pending,
   onSave,
   onClose,
-}: RenameCourtDialogProps): React.JSX.Element {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<CourtNameValues>({
-    resolver: zodResolver(courtNameSchema),
-    defaultValues: { name: "" },
+}: EditCourtDialogProps): React.JSX.Element {
+  const form = useForm<CourtFormValues>({
+    resolver: zodResolver(courtFormSchema),
+    defaultValues: courtDefaults(),
   })
+  const { reset, handleSubmit, formState } = form
   useEffect(() => {
-    reset({ name: court?.name ?? "" })
+    reset(courtDefaults(court))
   }, [court, reset])
-  const name = useWatch({ control, name: "name" })
-  const unchanged = name.trim() === court?.name
 
   return (
     <Dialog onOpenChange={(open) => !open && onClose()} open={court !== null}>
@@ -72,28 +64,17 @@ function RenameCourtDialog({
           className="flex flex-col gap-6"
           noValidate
           onSubmit={handleSubmit((values) => {
-            if (court) onSave(court.id, values.name)
+            if (court) onSave(court.id, toCourtInput(values))
           })}
         >
           <DialogHeader>
-            <DialogTitle>Rename court</DialogTitle>
+            <DialogTitle>Edit court</DialogTitle>
             <DialogDescription className={DESCRIPTION}>
-              Players see this name when they book.
+              Players see these details when they book. A new rate applies to
+              new bookings only.
             </DialogDescription>
           </DialogHeader>
-          <FormField
-            error={errors.name?.message}
-            className="gap-3"
-            htmlFor="rename-court-name"
-            label="Court name"
-          >
-            <Input
-              className={cn(DIALOG_FIELD, "h-[38px]")}
-              id="rename-court-name"
-              maxLength={COURT_NAME_MAX}
-              {...register("name")}
-            />
-          </FormField>
+          <CourtFields form={form} idPrefix="edit-court" />
           <DialogFooter className={DIALOG_FOOTER}>
             <Button
               className={DIALOG_BTN_OUTLINE}
@@ -105,11 +86,11 @@ function RenameCourtDialog({
             </Button>
             <Button
               className={DIALOG_BTN}
-              disabled={unchanged}
+              disabled={!formState.isDirty}
               isLoading={pending}
               type="submit"
             >
-              Save name
+              Save changes
             </Button>
           </DialogFooter>
         </form>
@@ -166,4 +147,4 @@ function DeleteCourtDialog({
   )
 }
 
-export { DeleteCourtDialog, RenameCourtDialog }
+export { DeleteCourtDialog, EditCourtDialog }

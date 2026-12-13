@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -73,12 +73,22 @@ function DateRail({
     setSeenValue(value)
     if (value >= 0) setPage(Math.floor(value / WEEK))
   }
-  const visible = days.slice(page * WEEK, page * WEEK + WEEK)
+  const stripRef = useRef<HTMLDivElement>(null)
+  // Phones swipe the whole rail, so keep the picked day in sight without moving the page.
+  useEffect(() => {
+    const strip = stripRef.current
+    const picked = strip?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!strip || !picked || strip.scrollWidth <= strip.clientWidth) return
+    strip.scrollTo({
+      left: picked.offsetLeft - (strip.clientWidth - picked.offsetWidth) / 2,
+      behavior: reduce ? "auto" : "smooth",
+    })
+  }, [value, reduce])
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-x-3 sm:flex-row sm:items-baseline">
           <h2 className="font-heading text-[17px] font-semibold">
             Choose a date
           </h2>
@@ -96,7 +106,7 @@ function DateRail({
       <div className="flex items-center gap-2">
         <Button
           aria-label="Earlier dates"
-          className="size-11 rounded-full"
+          className="hidden size-11 rounded-full sm:inline-flex"
           disabled={page === 0}
           onClick={() => setPage((p) => Math.max(0, p - 1))}
           size="icon"
@@ -106,10 +116,11 @@ function DateRail({
         </Button>
         <div
           aria-label="Choose a date"
-          className="-my-2 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-2 sm:gap-2"
+          className="relative -mx-4 -my-2 flex min-w-0 flex-1 snap-x scroll-px-4 gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:gap-2 sm:px-0.5"
+          ref={stripRef}
           role="group"
         >
-          {visible.map((d, i) => {
+          {days.map((d, i) => {
             const on = d.index === value
             const open = openCounts[d.index]
             return (
@@ -120,15 +131,20 @@ function DateRail({
                 aria-label={`${d.longLabel}${open === undefined ? "" : `, ${open} open`}`}
                 aria-pressed={on}
                 className={cn(
-                  "rh-rise relative flex min-h-[76px] min-w-[52px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[18px] border transition-colors duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "rh-rise relative flex min-h-[76px] min-w-[58px] flex-1 shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-[18px] border transition-colors duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   on
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-foreground hover:bg-muted"
+                    : "border-border bg-card text-foreground hover:bg-muted",
+                  Math.floor(i / WEEK) !== page && "sm:hidden"
                 )}
                 initial={false}
                 key={d.iso}
                 onClick={() => onPick(d.index)}
-                style={{ "--rise-delay": `${i * 40}ms` } as React.CSSProperties}
+                style={
+                  {
+                    "--rise-delay": `${(i % WEEK) * 40}ms`,
+                  } as React.CSSProperties
+                }
                 transition={reduce ? { duration: 0 } : SPRING}
                 type="button"
               >
@@ -158,7 +174,7 @@ function DateRail({
         </div>
         <Button
           aria-label="Later dates"
-          className="size-11 rounded-full"
+          className="hidden size-11 rounded-full sm:inline-flex"
           disabled={page >= pages - 1}
           onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
           size="icon"

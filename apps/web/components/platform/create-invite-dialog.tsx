@@ -47,6 +47,8 @@ const UNCERTAIN_MESSAGE =
   "The invite may have been created. Look for a new waiting invite you made just now with this email and note, and revoke only that one. If you can’t tell which it is, check with whoever created it before revoking anything."
 
 type CreateInviteBodyProps = {
+  /** Fills the form, e.g. from a venue's request. */
+  prefill?: Partial<OwnerInviteValues>
   onBusyChange: (busy: boolean) => void
   onClose: () => void
   onChanged: () => void
@@ -58,6 +60,7 @@ type CreateInviteBodyProps = {
  * close. Nothing here goes into a cache, the console or browser storage.
  */
 function CreateInviteBody({
+  prefill,
   onBusyChange,
   onClose,
   onChanged,
@@ -69,7 +72,7 @@ function CreateInviteBody({
   const inFlight = useRef(false)
   const form = useForm<OwnerInviteValues>({
     resolver: zodResolver(ownerInviteSchema),
-    defaultValues: ownerInviteDefaults,
+    defaultValues: { ...ownerInviteDefaults, ...prefill },
   })
   const { errors, isSubmitting } = form.formState
 
@@ -126,7 +129,11 @@ function CreateInviteBody({
             readOnly
             value={link}
           />
-          <Button className={DIALOG_BTN} onClick={() => void copy()} type="button">
+          <Button
+            className={DIALOG_BTN}
+            onClick={() => void copy()}
+            type="button"
+          >
             {copied === "yes" ? "Copied" : "Copy link"}
           </Button>
         </div>
@@ -253,6 +260,7 @@ function CreateInviteDialog({
   ...rest
 }: {
   open: boolean
+  prefill?: Partial<OwnerInviteValues>
   onClose: () => void
   onChanged: () => void
   onAccessLost: (kind: AccessLoss) => void

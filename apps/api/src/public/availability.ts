@@ -13,7 +13,7 @@ import {
   type BookingRules,
   type LocalDate,
 } from '../court-book/booking-rules';
-import { priceHour } from '../court-book/pricing';
+import { courtRates, priceHour } from '../court-book/pricing';
 
 export type OccupiedRange = {
   courtId: string;
@@ -64,7 +64,11 @@ export function computeDayAvailability(args: {
   timezone: string;
   now: Date;
   rules: BookingRules;
-  courts: PublicCourt[];
+  courts: (Pick<PublicCourt, 'id' | 'name' | 'status'> & {
+    isPremium?: boolean;
+    hourlyRate?: { toString(): string } | null;
+    eveningRate?: { toString(): string } | null;
+  })[];
   occupied: OccupiedRange[];
   window?: ReturnType<typeof availabilityWindow>;
   rates: {
@@ -123,8 +127,14 @@ export function computeDayAvailability(args: {
           rates.hourlyRate === null
             ? null
             : priceHour({
-                ...rates,
-                hourlyRate: rates.hourlyRate,
+                ...courtRates(
+                  { ...rates, hourlyRate: rates.hourlyRate },
+                  {
+                    isPremium: court.isPremium,
+                    hourlyRate: court.hourlyRate?.toString(),
+                    eveningRate: court.eveningRate?.toString(),
+                  },
+                ),
                 startMinute: minute,
               }),
       });

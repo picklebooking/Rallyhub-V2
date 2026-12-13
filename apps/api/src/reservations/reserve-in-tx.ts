@@ -8,7 +8,7 @@ import {
   type BookingRules,
 } from '../court-book/booking-rules';
 import { occupiedOverlapWhere } from '../court-book/court-book.repository';
-import { priceBooking } from '../court-book/pricing';
+import { courtRates, priceBooking } from '../court-book/pricing';
 import { DEFAULT_OPEN_PLAY_CAPACITY } from '../open-play/open-play.rules';
 import { lockAndPriceEquipment } from '../equipment/equipment-stock';
 import { reservationWindow } from '../equipment/equipment.rules';
@@ -257,12 +257,21 @@ export async function checkSlotAndPrice(
     });
   const local = localParts(start, venue.timezone);
   if (args.skipPricing) return '0.00';
+  const court = await tx.court.findFirst({
+    where: { id: courtId, venueId: venue.id },
+    select: { isPremium: true, hourlyRate: true, eveningRate: true },
+  });
   return priceBooking({
     startMinuteOfDay: local.hour * 60 + local.minute,
     durationHours: durationHours,
-    hourlyRate: venue.hourlyRate!.toFixed(2),
-    eveningRate: venue.eveningRate?.toFixed(2) ?? null,
-    eveningStartsAtMinute: venue.eveningStartsAtMinute,
+    ...courtRates(
+      {
+        hourlyRate: venue.hourlyRate!.toFixed(2),
+        eveningRate: venue.eveningRate?.toFixed(2) ?? null,
+        eveningStartsAtMinute: venue.eveningStartsAtMinute,
+      },
+      court,
+    ),
   });
 }
 

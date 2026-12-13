@@ -10,7 +10,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query"
-import type { CourtStatus } from "@workspace/shared"
+import type { CourtInput } from "@workspace/shared"
 import { toast } from "sonner"
 
 import { managedVenuesKey } from "@/hooks/venue-admin/use-venue-admin"
@@ -47,7 +47,8 @@ function useCourts(venueId: string | undefined) {
 function useCreateCourt(venueId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (name: string) => createCourt(venueId, name),
+    mutationFn: (input: CourtInput & { name: string }) =>
+      createCourt(venueId, input),
     retry: false,
     onSuccess: () => {
       toast.success("Court added")
@@ -60,15 +61,8 @@ function useCreateCourt(venueId: string) {
 function useUpdateCourt(venueId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (args: {
-      courtId: string
-      name?: string
-      status?: CourtStatus
-    }) =>
-      updateCourt(venueId, args.courtId, {
-        name: args.name,
-        status: args.status,
-      }),
+    mutationFn: ({ courtId, ...input }: CourtInput & { courtId: string }) =>
+      updateCourt(venueId, courtId, input),
     retry: false,
     onSuccess: () => {
       toast.success("Court updated")

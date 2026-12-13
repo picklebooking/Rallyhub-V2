@@ -69,6 +69,7 @@ function StepTime({ ctx }: BookingStepProps): React.JSX.Element {
       />
       {slotStateMessage(ctx) ?? (
         <CourtSlotPicker
+          details={ctx.venue.courts}
           bookingReady={bookingReady}
           courts={selection.courts}
           date={selection.day.iso}

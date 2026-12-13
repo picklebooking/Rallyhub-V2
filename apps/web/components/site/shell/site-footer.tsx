@@ -1,13 +1,12 @@
 import Link from "next/link"
 
-import { REQUEST_ACCESS_HREF } from "@/lib/site/request-access"
-
 const COLUMNS = [
   { title: "Play", links: [{ label: "Book a court", href: "/venues" }, { label: "Open Play", href: "/open-play" }, { label: "Venues", href: "/venues" }] },
   {
     title: "Venues",
     links: [
-      ...(REQUEST_ACCESS_HREF ? [{ label: "Request access", href: REQUEST_ACCESS_HREF }] : []),
+      { label: "For facilities", href: "/for-facilities" },
+      { label: "Request access", href: "/for-facilities#request" },
       { label: "Venue dashboard", href: "/venue-admin" },
     ],
   },
@@ -17,7 +16,8 @@ const PHONE_LINKS = [
   { label: "Book a court", href: "/venues" },
   { label: "Open Play", href: "/open-play" },
   { label: "Venues", href: "/venues" },
-  ...(REQUEST_ACCESS_HREF ? [{ label: "Request access", href: REQUEST_ACCESS_HREF }] : []),
+  { label: "For facilities", href: "/for-facilities" },
+  { label: "Request access", href: "/for-facilities#request" },
   { label: "Terms", href: "/terms" },
   { label: "Privacy", href: "/privacy" },
 ]

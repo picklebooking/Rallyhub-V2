@@ -1,12 +1,10 @@
 "use client"
 
-import { useCallback, useState } from "react"
-import { AlertCircleIcon, ArrowLeftIcon, InfoIcon } from "lucide-react"
-import { MotionConfig } from "framer-motion"
+import { useCallback, useRef, useState } from "react"
+import { AlertCircleIcon, InfoIcon } from "lucide-react"
+import { AnimatePresence, MotionConfig } from "framer-motion"
 
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 
 import {
   BookingStepPanel,
@@ -15,7 +13,7 @@ import {
   type BookingStepId,
 } from "@/components/site/booking/booking-stepper"
 
-import { ActionBar } from "./action-bar"
+import { ActionBar, SummaryActions, type StepActions } from "./action-bar"
 import { LiveSummary } from "./live-summary"
 import { StepAddons } from "./step-addons"
 import { StepReview } from "./step-review"
@@ -37,7 +35,8 @@ const STEP_COPY: Record<FlowStep, { title: string; description: string }> = {
   },
   review: {
     title: "Review your booking",
-    description: "Check the details, then reserve to hold your slot while you pay.",
+    description:
+      "Check the details, then reserve to hold your slot while you pay.",
   },
 }
 
@@ -45,14 +44,8 @@ function hoursLabel(count: number): string {
   return `${count} ${count === 1 ? "hour" : "hours"} selected`
 }
 
-/** Orchestrates the in-page booking steps (Date & time, Add-ons, Review). Booking logic stays in the hooks. */
-function BookingFlow({
-  ctx,
-  onExit,
-}: {
-  ctx: BookingContext
-  onExit: () => void
-}): React.JSX.Element {
+/** Orchestrates the booking steps on the venue page (Date & time, Add-ons, Review). Booking logic stays in the hooks. */
+function BookingFlow({ ctx }: { ctx: BookingContext }): React.JSX.Element {
   const { selection, flow, equipment } = ctx
   const [step, setStep] = useState<FlowStep>("time")
   const [direction, setDirection] = useState<1 | -1>(1)
@@ -61,7 +54,9 @@ function BookingFlow({
   const [focusStep, setFocusStep] = useState<FlowStep | null>(null)
 
   const steps = bookingSteps(ctx.hasAddons)
-  const order = steps.map((s) => s.id).filter((id): id is FlowStep => id !== "payment")
+  const order = steps
+    .map((s) => s.id)
+    .filter((id): id is FlowStep => id !== "payment")
   const hasSelection = selection.selected.length > 0
   const timeReady = hasSelection && selection.converted.errors.length === 0
 
@@ -70,7 +65,9 @@ function BookingFlow({
     setDirection(dir)
     setStep(next)
     setFocusStep(next)
-    setAnnouncement(`Step ${nextPosition} of ${steps.length}: ${STEP_COPY[next].title}`)
+    setAnnouncement(
+      `Step ${nextPosition} of ${steps.length}: ${STEP_COPY[next].title}`
+    )
   }
 
   const [waiverAccepted, setWaiverAccepted] = useState(false)
@@ -96,12 +93,19 @@ function BookingFlow({
   }
 
   const index = order.indexOf(step)
-  const position = steps.findIndex((s) => s.id === step) + 1
   const copy = STEP_COPY[step]
 
   // Steps mount after the previous one exits, so focus the heading when it attaches.
+  const rootRef = useRef<HTMLDivElement>(null)
   const focusHeading = useCallback((node: HTMLHeadingElement | null) => {
-    node?.focus()
+    if (!node) return
+    // Bring the stepper and the new step into view together, then move focus.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    rootRef.current?.scrollIntoView({
+      behavior: calm ? "auto" : "smooth",
+      block: "start",
+    })
+    node.focus({ preventScroll: true })
   }, [])
 
   const goBack = () => {
@@ -119,13 +123,13 @@ function BookingFlow({
     goTo(id, -1)
   }
 
-  const nothingAdded = !equipment.hasItems && !(flow.openPlay && flow.allowOpenPlay)
+  const nothingAdded =
+    !equipment.hasItems && !(flow.openPlay && flow.allowOpenPlay)
   const total = hasSelection && ctx.total ? ctx.total : null
   const hours = hoursLabel(ctx.count)
 
   let bar: {
     label: string
-    shortLabel: string
     hint: string
     disabled: boolean
     onCta: () => void
@@ -133,7 +137,6 @@ function BookingFlow({
   if (step === "time") {
     bar = {
       label: "Continue",
-      shortLabel: "Continue",
       hint: hasSelection ? hours : "Pick at least one hour",
       disabled: !timeReady,
       onCta: goNext,
@@ -141,21 +144,20 @@ function BookingFlow({
   } else if (step === "addons") {
     bar = {
       label: nothingAdded ? "Skip to review" : "Continue",
-      shortLabel: nothingAdded ? "Skip" : "Continue",
-      hint: equipment.status === "error"
-        ? "Retry the stock check to continue"
-        : equipment.unverified
-          ? "Checking rental stock…"
-          : nothingAdded
-            ? "Add-ons are optional"
-            : hours,
+      hint:
+        equipment.status === "error"
+          ? "Retry the stock check to continue"
+          : equipment.unverified
+            ? "Checking rental stock…"
+            : nothingAdded
+              ? "Add-ons are optional"
+              : hours,
       disabled: equipment.unverified,
       onCta: goNext,
     }
   } else {
     bar = {
-      label: "Reserve and hold slot",
-      shortLabel: "Reserve",
+      label: "Reserve",
       hint: equipment.unverified
         ? "Checking rental stock…"
         : !waiverAccepted
@@ -166,28 +168,23 @@ function BookingFlow({
     }
   }
 
-  const showAside = step !== "review"
+  const actions: StepActions = {
+    backDisabled: flow.isSubmitting,
+    ctaDisabled: bar.disabled,
+    ctaLabel: bar.label,
+    hint: bar.hint,
+    isLoading: step === "review" && flow.isSubmitting,
+    loadingText: "Reserving…",
+    onBack: index > 0 ? goBack : undefined,
+    onCta: bar.onCta,
+  }
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grid min-w-0 grid-cols-1 gap-6 md:gap-8">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {flow.isSubmitting ? null : (
-            <Button
-              className="min-h-11 rounded-full px-4"
-              onClick={onExit}
-              type="button"
-              variant="outline"
-            >
-              <ArrowLeftIcon aria-hidden="true" data-icon="inline-start" />
-              Back to venue
-            </Button>
-          )}
-          <p className="min-w-0 text-sm text-muted-foreground">
-            Booking at <span className="font-semibold text-foreground">{ctx.venue.name}</span>
-          </p>
-        </div>
-
+      <div
+        className="grid min-w-0 scroll-mt-20 grid-cols-1 gap-6 md:scroll-mt-6 md:gap-8"
+        ref={rootRef}
+      >
         <BookingStepper
           current={step}
           onStepChange={flow.isSubmitting ? undefined : onStepChange}
@@ -198,30 +195,29 @@ function BookingFlow({
           {announcement}
         </p>
 
-        <div
-          className={cn(
-            "grid min-w-0 grid-cols-1 items-start gap-6 lg:gap-8",
-            showAside && "lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]"
-          )}
-        >
+        <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:gap-8">
           <div className="grid min-w-0 grid-cols-1 gap-6 lg:col-start-1 lg:row-start-1">
             <BookingStepPanel direction={direction} stepKey={step}>
               <div className="grid min-w-0 grid-cols-1 gap-6">
                 <div>
-                  <p className="text-[13px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-                    Step {position} of {steps.length}
-                  </p>
-                  <h1
-                    className="mt-1.5 rounded-md font-heading text-3xl font-semibold tracking-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-4xl"
+                  <h2
+                    className="rounded-md font-heading text-2xl font-semibold tracking-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-3xl"
                     key={step}
                     ref={focusStep === step ? focusHeading : undefined}
                     tabIndex={-1}
                   >
                     {copy.title}
-                  </h1>
+                  </h2>
                   <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">
                     {copy.description}
                   </p>
+                  {step === "time" ? (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {ctx.venue.minDurationHours}–{ctx.venue.maxDurationHours}{" "}
+                      hours per booking, up to {ctx.venue.horizonDays} days
+                      ahead.
+                    </p>
+                  ) : null}
                 </div>
 
                 <FlowNotices ctx={ctx} />
@@ -239,28 +235,21 @@ function BookingFlow({
             </BookingStepPanel>
 
             {/* Inside the step column (not a grid cell of its own) so it has room to stick. */}
-            <ActionBar
-              backDisabled={flow.isSubmitting}
-              ctaDisabled={bar.disabled}
-              ctaLabel={bar.label}
-              ctaShortLabel={bar.shortLabel}
-              hint={bar.hint}
-              isLoading={step === "review" && flow.isSubmitting}
-              loadingText="Reserving…"
-              onBack={index > 0 ? goBack : undefined}
-              onCta={bar.onCta}
-              total={total}
-            />
+            <AnimatePresence>
+              {hasSelection ? <ActionBar {...actions} total={total} /> : null}
+            </AnimatePresence>
           </div>
 
-          {showAside ? (
-            <aside
-              aria-label="Booking summary"
-              className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1"
-            >
-              <LiveSummary canRemove={step === "time" && !flow.isSubmitting} ctx={ctx} />
-            </aside>
-          ) : null}
+          <aside
+            aria-label="Booking summary"
+            className="min-w-0 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1"
+          >
+            <LiveSummary
+              actions={<SummaryActions {...actions} />}
+              canRemove={step === "time" && !flow.isSubmitting}
+              ctx={ctx}
+            />
+          </aside>
         </div>
       </div>
     </MotionConfig>

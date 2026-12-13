@@ -29,6 +29,10 @@ function createMockCourt(overrides: Partial<Court> = {}): Court {
     venueId: 'venue-1',
     name: 'Court 1',
     status: 'ACTIVE',
+    placement: null,
+    isPremium: false,
+    hourlyRate: null,
+    eveningRate: null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
     ...overrides,
@@ -174,6 +178,21 @@ describe('CourtsService', () => {
   });
 
   describe('mutation resource scope', () => {
+    it('checks court rates against the locked row, not the earlier read', async () => {
+      const premium = { ...createMockCourt(), isPremium: true };
+      repository.findById.mockResolvedValue({
+        ...premium,
+        hourlyRate: '1000' as never,
+      });
+      repository.update.mockResolvedValue(premium);
+      await service.update('actor-1', 'court-1', { eveningRate: '1500' });
+      const patch = repository.update.mock.calls.at(-1)![2];
+      // Another update cleared the day rate while this one waited.
+      expect(() => patch({ ...premium, hourlyRate: null })).toThrow(
+        'hourly rate',
+      );
+    });
+
     it('updates using the persisted venue scope', async () => {
       repository.findById.mockResolvedValue(createMockCourt());
       repository.update.mockResolvedValue(createMockCourt({ name: 'Updated' }));
@@ -186,7 +205,7 @@ describe('CourtsService', () => {
       expect(repository.update).toHaveBeenCalledWith(
         'court-1',
         'venue-1',
-        { name: 'Updated' },
+        expect.any(Function),
         activityActor,
         expect.any(Function),
       );

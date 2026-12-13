@@ -6,6 +6,25 @@ type Rates = {
   eveningStartsAtMinute: number;
 };
 
+type CourtPricing = {
+  isPremium?: boolean;
+  hourlyRate?: Prisma.Decimal | string | null;
+  eveningRate?: Prisma.Decimal | string | null;
+};
+
+/** A premium court with its own rate replaces the venue's; every other court charges the venue's. */
+export function courtRates(venue: Rates, court?: CourtPricing | null): Rates {
+  if (!court?.isPremium || court.hourlyRate == null) return venue;
+  return {
+    hourlyRate: new Prisma.Decimal(court.hourlyRate).toFixed(2),
+    eveningRate:
+      court.eveningRate == null
+        ? null
+        : new Prisma.Decimal(court.eveningRate).toFixed(2),
+    eveningStartsAtMinute: venue.eveningStartsAtMinute,
+  };
+}
+
 export function priceHour(args: Rates & { startMinute: number }): string {
   const minute = ((args.startMinute % 1440) + 1440) % 1440;
   return new Prisma.Decimal(

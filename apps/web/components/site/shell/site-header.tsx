@@ -3,10 +3,27 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowRightIcon, Building2Icon, CalendarCheckIcon, ChevronRightIcon, MapPinIcon, MenuIcon, UsersIcon, XIcon, type LucideIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  Building2Icon,
+  CalendarCheckIcon,
+  ChevronRightIcon,
+  MapPinIcon,
+  MenuIcon,
+  UsersIcon,
+  XIcon,
+  type LucideIcon,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@workspace/ui/components/sheet"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@workspace/ui/components/sheet"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { AccountMenu } from "@/components/auth/account-menu"
@@ -20,15 +37,39 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Courts", href: "/venues" },
   { label: "Open Play", href: "/open-play" },
-  { label: "For facilities", href: "/sign-up" },
+  { label: "For facilities", href: "/for-facilities" },
 ]
 
-type MenuLink = { label: string; description: string; href: string; icon: LucideIcon; match: (pathname: string) => boolean }
+type MenuLink = {
+  label: string
+  description: string
+  href: string
+  icon: LucideIcon
+  match: (pathname: string) => boolean
+}
 
 const MENU_LINKS: MenuLink[] = [
-  { label: "Courts", description: "Find a venue and book a slot", href: "/venues", icon: MapPinIcon, match: (p) => p.startsWith("/venues") },
-  { label: "Open Play", description: "Find a game with a seat open", href: "/open-play", icon: UsersIcon, match: (p) => p.startsWith("/open-play") },
-  { label: "For facilities", description: "Run your venue on RallyHub", href: "/sign-up", icon: Building2Icon, match: (p) => p === "/sign-up" },
+  {
+    label: "Courts",
+    description: "Find a venue and book a slot",
+    href: "/venues",
+    icon: MapPinIcon,
+    match: (p) => p.startsWith("/venues"),
+  },
+  {
+    label: "Open Play",
+    description: "Find a game with a seat open",
+    href: "/open-play",
+    icon: UsersIcon,
+    match: (p) => p.startsWith("/open-play"),
+  },
+  {
+    label: "For facilities",
+    description: "Run your venue on RallyHub",
+    href: "/for-facilities",
+    icon: Building2Icon,
+    match: (p) => p === "/for-facilities",
+  },
 ]
 
 const BOOKINGS_LINK: MenuLink = {
@@ -42,7 +83,7 @@ const BOOKINGS_LINK: MenuLink = {
 const COMPACT_LINKS = [
   { id: "courts", label: "Courts", href: "/venues" },
   { id: "open-play", label: "Open Play", href: "/open-play" },
-  { id: "facilities", label: "For facilities", href: "/sign-up" },
+  { id: "facilities", label: "For facilities", href: "/for-facilities" },
 ] as const
 
 type SiteHeaderProps = {
@@ -58,14 +99,24 @@ type SiteHeaderProps = {
   }
 }
 
-function SiteHeader({ variant = "default", announcement, active }: SiteHeaderProps) {
+function SiteHeader({
+  variant = "default",
+  announcement,
+  active,
+}: SiteHeaderProps) {
   useAutoThemeSync()
   const { data: session, isPending } = authClient.useSession()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [announcementDismissed, setAnnouncementDismissed] = useState(false)
   const announcementMessages = announcement
-    ? [announcement, ...(announcement.more ?? []).map((m) => ({ ...m, href: m.href ?? announcement.href }))]
+    ? [
+        announcement,
+        ...(announcement.more ?? []).map((m) => ({
+          ...m,
+          href: m.href ?? announcement.href,
+        })),
+      ]
     : []
   const [announcementIndex, setAnnouncementIndex] = useState(0)
   const cycling = announcementMessages.length > 1 && !announcementDismissed
@@ -76,11 +127,14 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = window.setInterval(
       () => setAnnouncementIndex((i) => (i + 1) % announcementMessages.length),
-      4500,
+      4500
     )
     return () => window.clearInterval(id)
   }, [cycling, announcementPaused, announcementMessages.length])
-  const currentAnnouncement = announcementMessages[announcementIndex % Math.max(announcementMessages.length, 1)]
+  const currentAnnouncement =
+    announcementMessages[
+      announcementIndex % Math.max(announcementMessages.length, 1)
+    ]
   const user = session?.user
   const navRef = useRef<HTMLElement>(null)
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null)
@@ -92,18 +146,25 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
 
   if (variant === "compact") {
     return (
-      <div className="site-theme bg-background text-foreground border-border border-b font-sans">
+      <div className="site-theme border-b border-border bg-background font-sans text-foreground">
         <header className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8">
-          <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
+          <Link
+            aria-label="RallyHub home"
+            className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            href="/"
+          >
             <RallyHubLogo />
           </Link>
-          <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-medium md:flex">
+          <nav
+            aria-label="Main"
+            className="hidden gap-1.5 text-[15px] font-medium md:flex"
+          >
             {COMPACT_LINKS.map((link) => (
               <Link
                 aria-current={link.id === active ? "page" : undefined}
                 className={cn(
-                  "hover:bg-muted rounded-full px-3.5 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                  link.id === active && "text-primary",
+                  "rounded-full px-3.5 py-3 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+                  link.id === active && "text-primary"
                 )}
                 href={link.href}
                 key={link.label}
@@ -115,11 +176,16 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <div className="flex min-w-11 items-center justify-end">
             {isPending ? null : user ? (
               <div className="flex items-center gap-2">
-                <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+                <AccountMenu
+                  contentClassName="site-theme font-sans"
+                  email={user.email}
+                  imageUrl={user.image}
+                  name={user.name}
+                />
               </div>
             ) : (
               <Link
-                className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="rounded-full px-4 py-3 text-[15px] font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 href="/sign-in"
               >
                 Sign in
@@ -133,10 +199,10 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
 
   // `contents` lets the sticky <header> stick for the whole page, not just its own wrapper.
   return (
-    <div className="site-theme bg-background text-foreground contents font-sans">
+    <div className="site-theme contents bg-background font-sans text-foreground">
       {announcement && currentAnnouncement && !announcementDismissed ? (
         <div
-          className="bg-ball text-ball-foreground flex items-center overflow-hidden text-sm font-semibold"
+          className="flex items-center overflow-hidden bg-ball text-sm font-semibold text-ball-foreground"
           onBlur={() => setAnnouncementPaused(false)}
           onFocus={() => setAnnouncementPaused(true)}
           onMouseEnter={() => setAnnouncementPaused(true)}
@@ -147,13 +213,20 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
             href={currentAnnouncement.href}
           >
             <span
-              className={cn("flex items-center gap-1.5", announcementIndex > 0 && "rh-announce")}
+              className={cn(
+                "flex items-center gap-1.5",
+                announcementIndex > 0 && "rh-announce"
+              )}
               key={announcementIndex}
             >
               {currentAnnouncement.shortText ? (
                 <>
-                  <span className="md:hidden">{currentAnnouncement.shortText}</span>
-                  <span className="hidden md:inline">{currentAnnouncement.text}</span>
+                  <span className="md:hidden">
+                    {currentAnnouncement.shortText}
+                  </span>
+                  <span className="hidden md:inline">
+                    {currentAnnouncement.text}
+                  </span>
                 </>
               ) : (
                 currentAnnouncement.text
@@ -163,7 +236,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           </Link>
           <button
             aria-label="Dismiss announcement"
-            className="hover:bg-ball-foreground/10 grid size-11 shrink-0 place-items-center outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            className="grid size-11 shrink-0 place-items-center outline-none hover:bg-ball-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
             onClick={() => setAnnouncementDismissed(true)}
             type="button"
           >
@@ -173,12 +246,16 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
       ) : null}
       <header
         className={cn(
-          "bg-background sticky top-0 z-30 border-b border-border md:static md:border-b-0",
+          "sticky top-0 z-30 border-b border-border bg-background md:static md:border-b-0",
           "mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8",
-          "h-16 md:h-[76px]",
+          "h-16 md:h-[76px]"
         )}
       >
-        <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
+        <Link
+          aria-label="RallyHub home"
+          className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          href="/"
+        >
           <RallyHubLogo />
         </Link>
 
@@ -190,7 +267,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
         >
           <span
             aria-hidden="true"
-            className="bg-muted pointer-events-none absolute top-0 left-0 h-full rounded-full transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none"
+            className="pointer-events-none absolute top-0 left-0 h-full rounded-full bg-muted transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none"
             style={{
               opacity: pill ? 1 : 0,
               transform: `translateX(${pill?.x ?? 0}px)`,
@@ -215,11 +292,16 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <ThemeToggle className="hidden md:flex" />
           {isPending ? null : user ? (
             <>
-              <AccountMenu contentClassName="site-theme font-sans" email={user.email} imageUrl={user.image} name={user.name} />
+              <AccountMenu
+                contentClassName="site-theme font-sans"
+                email={user.email}
+                imageUrl={user.image}
+                name={user.name}
+              />
             </>
           ) : (
             <Link
-              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-medium"
+              className="rounded-full px-2.5 py-3 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-medium"
               href="/sign-in"
             >
               Sign in
@@ -230,71 +312,112 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           </PillLink>
           <Sheet onOpenChange={setOpen} open={open}>
             <SheetTrigger asChild>
-              <Button aria-label="Open menu" className="size-11 rounded-xl md:hidden" size="icon" variant="outline">
+              <Button
+                aria-label="Open menu"
+                className="size-11 rounded-xl md:hidden"
+                size="icon"
+                variant="outline"
+              >
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
             <SheetContent
-              className="site-theme max-h-[92svh] gap-0 rounded-t-3xl data-[side=bottom]:border-t-0 p-0 font-sans"
+              className="site-theme max-h-[92svh] gap-0 rounded-t-3xl p-0 font-sans data-[side=bottom]:border-t-0"
               showCloseButton={false}
               side="bottom"
             >
               <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-2.5 pb-4">
-                <div aria-hidden="true" className="bg-border mx-auto h-1.5 w-11 rounded-full" />
+                <div
+                  aria-hidden="true"
+                  className="mx-auto h-1.5 w-11 rounded-full bg-border"
+                />
                 <div className="mt-2 flex items-center justify-between">
-                  <SheetTitle className="font-sans text-lg font-semibold">Menu</SheetTitle>
+                  <SheetTitle className="font-sans text-lg font-semibold">
+                    Menu
+                  </SheetTitle>
                   <SheetClose asChild>
-                    <Button aria-label="Close menu" className="size-11 rounded-xl" size="icon" variant="outline">
+                    <Button
+                      aria-label="Close menu"
+                      className="size-11 rounded-xl"
+                      size="icon"
+                      variant="outline"
+                    >
                       <XIcon className="size-5" />
                     </Button>
                   </SheetClose>
                 </div>
-                <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                <SheetDescription className="sr-only">
+                  Site navigation
+                </SheetDescription>
                 <nav aria-label="Mobile" className="mt-3 flex flex-col gap-0.5">
-                  {(user ? [...MENU_LINKS, BOOKINGS_LINK] : MENU_LINKS).map((link) => {
-                    const current = link.match(pathname)
-                    return (
-                      <Link
-                        aria-current={current ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-14 items-center gap-3.5 rounded-2xl px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-                          current && "bg-muted",
-                        )}
-                        href={link.href}
-                        key={link.label}
-                        onClick={() => setOpen(false)}
-                      >
-                        <span
+                  {(user ? [...MENU_LINKS, BOOKINGS_LINK] : MENU_LINKS).map(
+                    (link) => {
+                      const current = link.match(pathname)
+                      return (
+                        <Link
+                          aria-current={current ? "page" : undefined}
                           className={cn(
-                            "grid size-10 shrink-0 place-items-center rounded-xl",
-                            current ? "bg-primary text-primary-foreground" : "bg-blue-soft text-blue-soft-foreground",
+                            "flex min-h-14 items-center gap-3.5 rounded-2xl px-3 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+                            current && "bg-muted"
                           )}
+                          href={link.href}
+                          key={link.label}
+                          onClick={() => setOpen(false)}
                         >
-                          <link.icon aria-hidden="true" className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1 text-[17px] leading-tight font-medium">
-                          {link.label}
-                          <span className="text-muted-foreground block text-sm font-normal">{link.description}</span>
-                        </span>
-                        <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
-                      </Link>
-                    )
-                  })}
+                          <span
+                            className={cn(
+                              "grid size-10 shrink-0 place-items-center rounded-xl",
+                              current
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-blue-soft text-blue-soft-foreground"
+                            )}
+                          >
+                            <link.icon aria-hidden="true" className="size-5" />
+                          </span>
+                          <span className="min-w-0 flex-1 text-[17px] leading-tight font-medium">
+                            {link.label}
+                            <span className="block text-sm font-normal text-muted-foreground">
+                              {link.description}
+                            </span>
+                          </span>
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className="size-5 shrink-0 text-muted-foreground"
+                          />
+                        </Link>
+                      )
+                    }
+                  )}
                 </nav>
                 <div className="mt-4 grid gap-2">
-                  <span className="text-muted-foreground text-sm font-medium" id="site-menu-theme">
+                  <span
+                    className="text-sm font-medium text-muted-foreground"
+                    id="site-menu-theme"
+                  >
                     Theme
                   </span>
                   <ThemeSwitch labelledBy="site-menu-theme" />
                 </div>
               </div>
-              <div className="border-border bg-popover flex gap-3 border-t px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <div className="flex gap-3 border-t border-border bg-popover px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 {user ? null : (
-                  <PillLink className="flex-1" href="/sign-in" onClick={() => setOpen(false)} size="lg" tone="outline">
+                  <PillLink
+                    className="flex-1"
+                    href="/sign-in"
+                    onClick={() => setOpen(false)}
+                    size="lg"
+                    tone="outline"
+                  >
                     Sign in
                   </PillLink>
                 )}
-                <PillLink className="flex-1" href="/venues" onClick={() => setOpen(false)} size="lg" tone="ink">
+                <PillLink
+                  className="flex-1"
+                  href="/venues"
+                  onClick={() => setOpen(false)}
+                  size="lg"
+                  tone="ink"
+                >
                   Book a court
                 </PillLink>
               </div>

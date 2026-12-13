@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { ChevronRightIcon, PanelLeftIcon } from "lucide-react"
 import type { CurrentUserResponse } from "@workspace/shared"
 
@@ -21,6 +22,7 @@ function PlatformTopbar({
   user,
 }: PlatformTopbarProps): React.JSX.Element {
   useAutoThemeSync()
+  const pathname = usePathname()
 
   return (
     <header className="flex min-h-[60px] items-center gap-3.5 border-b border-border bg-card px-4 md:px-7">
@@ -44,7 +46,11 @@ function PlatformTopbar({
           className="hidden size-[15px] text-subtle sm:block"
         />
         <b aria-current="page" className="font-semibold text-foreground">
-          Owner invites
+          {pathname === "/platform/requests"
+            ? "Venue requests"
+            : pathname === "/platform/reviews"
+              ? "Reported reviews"
+              : "Owner invites"}
         </b>
       </nav>
       <ThemeToggle className="ml-auto size-9 rounded-lg border border-border bg-card text-muted-foreground hover:bg-card hover:text-foreground focus-visible:ring-ring/40" />

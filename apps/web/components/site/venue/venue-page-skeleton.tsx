@@ -22,7 +22,7 @@ function SlotGridSkeleton() {
   )
 }
 
-/** Mirrors the details layout: title row, cover, facts, sections and book card. */
+/** Mirrors the page layout: title row, cover, facts, amenities and booking. */
 function VenuePageSkeleton() {
   return (
     <div
@@ -39,20 +39,19 @@ function VenuePageSkeleton() {
           <Skeleton className="h-4 w-1/3 max-w-xs rounded-lg" />
         </div>
       </div>
-      <Skeleton className="h-[240px] w-full rounded-[22px] sm:h-[340px] md:rounded-[28px] lg:h-[420px]" />
+      <Skeleton className="h-[220px] w-full rounded-[22px] sm:h-[340px] md:rounded-[28px] lg:h-[420px]" />
       <div className="flex gap-2">
         {Array.from({ length: 3 }, (_, index) => (
           <Skeleton className="h-9 w-28 rounded-full" key={index} />
         ))}
       </div>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-4">
-          <Skeleton className="h-12 w-full rounded-lg" />
-          <Skeleton className="h-8 w-1/2 rounded-lg" />
-          <Skeleton className="h-32 w-full rounded-2xl" />
-        </div>
-        <Skeleton className="hidden h-80 rounded-3xl lg:block" />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton className="h-12 rounded-2xl" key={index} />
+        ))}
       </div>
+      <Skeleton className="h-20 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
     </div>
   )
 }

@@ -70,6 +70,50 @@ describeIfDb('Reservation creation API (requires TEST_DATABASE_URL)', () => {
       201,
     );
   });
+  it('lists and charges a premium court at its own rate, set only by its venue', async () => {
+    const venue = await ready();
+    const [standard, premium] = venue.courts;
+    const { tenantId, slug } = await fixtures.db.venue.findUniqueOrThrow({
+      where: { id: venue.venueId },
+    });
+    const manager = await fixtures.signUp(app);
+    await fixtures.addMember(manager.userId, tenantId, 'OWNER');
+    const stranger = await fixtures.signUp(app);
+    const other = await fixtures.createTenant('ACTIVE');
+    await fixtures.addMember(stranger.userId, other.id, 'OWNER');
+    const patch = (session: HttpTestSession) =>
+      request(app.getHttpServer() as Server)
+        .patch(`/courts/${premium.id}`)
+        .set('Cookie', session.cookie)
+        .send({ isPremium: true, placement: 'INDOOR', hourlyRate: '1500.00' });
+
+    await patch(stranger).expect(403);
+    expect((await patch(manager).expect(200)).body).toMatchObject({
+      isPremium: true,
+      placement: 'INDOOR',
+      hourlyRate: '1500.00',
+      eveningRate: null,
+    });
+
+    const listed = await request(app.getHttpServer() as Server)
+      .get(`/v1/public/venues/${slug}`)
+      .expect(200);
+    const courts = (listed.body as { courts: Record<string, unknown>[] })
+      .courts;
+    expect(courts.find((court) => court.id === premium.id)).toEqual({
+      id: premium.id,
+      name: expect.any(String) as string,
+      status: 'ACTIVE',
+      placement: 'INDOOR',
+      isPremium: true,
+    });
+
+    const created = await post(venue.venueId, {
+      items: [item(standard.id), item(premium.id)],
+    }).expect(201);
+    // 4 PM for two hours: ₱800 standard, ₱1,500 premium, no evening rate yet.
+    expect((created.body as ReservationResponse).total).toBe('4600.00');
+  });
   it('returns the venue timezone on create and on reads after the venue is suspended', async () => {
     const venue = await ready();
     const timezone = 'America/Los_Angeles';

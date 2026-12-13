@@ -43,15 +43,50 @@ function formatRate(value: string | null | undefined): string | null {
   return cents === null ? null : formatPesoCents(cents)
 }
 
-/** Venue-level rate line ("₱900 off-peak · ₱1,200 peak"); never per court. */
-function venueRateLabel(
-  settings: VenuePaymentSettingsResponse | undefined
-): string {
-  const base = formatRate(settings?.hourlyRate)
+type Rates = { hourlyRate: string | null; eveningRate: string | null }
+
+/** "₱900 off-peak · ₱1,200 peak", or a dash when no rate is set. */
+function rateLine(rates: Partial<Rates> | undefined): string {
+  const base = formatRate(rates?.hourlyRate)
   if (!base) return "—"
-  const evening = formatRate(settings?.eveningRate)
+  const evening = formatRate(rates?.eveningRate)
   return evening ? `${base} off-peak · ${evening} peak` : base
 }
 
-export { STATUS_LABEL, STATUS_TONE, countCourts, venueRateLabel }
+function venueRateLabel(
+  settings: VenuePaymentSettingsResponse | undefined
+): string {
+  return rateLine(settings)
+}
+
+/** A premium court's own rate. */
+function courtRateLabel(court: Rates): string {
+  return rateLine(court)
+}
+
+/** "Indoor · Premium", for the line under a court's name. */
+function courtTypeLabel(
+  court: Pick<CourtResponse, "placement" | "isPremium">
+): string {
+  const placement =
+    court.placement === "INDOOR"
+      ? "Indoor"
+      : court.placement === "OUTDOOR"
+        ? "Outdoor"
+        : null
+  return (
+    [placement, court.isPremium ? "Premium" : null]
+      .filter(Boolean)
+      .join(" · ") || "Standard"
+  )
+}
+
+export {
+  STATUS_LABEL,
+  STATUS_TONE,
+  countCourts,
+  courtRateLabel,
+  courtTypeLabel,
+  venueRateLabel,
+}
 export type { CourtCounts }

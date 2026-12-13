@@ -13,6 +13,7 @@ import { AuthorizationService } from '../authorization/authorization.service';
 import { VenuesRepository } from '../venues/venues.repository';
 import { CourtsRepository } from './courts.repository';
 import { courtActivity } from './court-activity';
+import { courtPricingChange } from './court-pricing';
 import { VenueActivationService } from '../venues/venue-activation.service';
 
 /** Postgres foreign-key-violation code, surfaced by Prisma as `P2003`. */
@@ -88,7 +89,13 @@ export class CourtsService {
     const actor = await this.activity.resolveActor(actorId, venue.tenantId);
     const court = await this.courtsRepository.create(
       venueId,
-      dto,
+      {
+        ...dto,
+        ...courtPricingChange(
+          { isPremium: false, hourlyRate: null, eveningRate: null },
+          dto,
+        ),
+      },
       actor,
       ({ before, after }) =>
         courtActivity('COURT_CREATED', venue, before, after),
@@ -121,7 +128,7 @@ export class CourtsService {
     const court = await this.courtsRepository.update(
       id,
       existing.venueId,
-      dto,
+      (before) => ({ ...dto, ...courtPricingChange(before, dto) }),
       actor,
       ({ before, after }) =>
         courtActivity('COURT_UPDATED', venue, before, after),
@@ -204,6 +211,10 @@ export class CourtsService {
       venueId: court.venueId,
       name: court.name,
       status: court.status,
+      placement: court.placement,
+      isPremium: court.isPremium,
+      hourlyRate: court.hourlyRate?.toFixed(2) ?? null,
+      eveningRate: court.eveningRate?.toFixed(2) ?? null,
       createdAt: court.createdAt.toISOString(),
       updatedAt: court.updatedAt.toISOString(),
     };

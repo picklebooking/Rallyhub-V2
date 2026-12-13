@@ -1,4 +1,5 @@
-import { priceBooking, priceHour } from './pricing';
+import { Prisma } from '../generated/prisma/client';
+import { courtRates, priceBooking, priceHour } from './pricing';
 
 const rates = {
   hourlyRate: '800.10',
@@ -31,5 +32,34 @@ describe('pricing', () => {
     expect(
       priceBooking({ ...rates, startMinuteOfDay: 1380, durationHours: 2 }),
     ).toBe('1800.30');
+  });
+});
+
+describe('courtRates', () => {
+  const premium = {
+    isPremium: true,
+    hourlyRate: new Prisma.Decimal('1200'),
+    eveningRate: new Prisma.Decimal('1500'),
+  };
+
+  it('uses a premium court’s own rates, keeping the venue’s evening start', () => {
+    expect(courtRates(rates, premium)).toEqual({
+      hourlyRate: '1200.00',
+      eveningRate: '1500.00',
+      eveningStartsAtMinute: 1020,
+    });
+  });
+
+  it('charges a premium court’s day rate all day when it has no evening rate', () => {
+    const own = courtRates(rates, { ...premium, eveningRate: null });
+    expect(priceHour({ ...own, startMinute: 1080 })).toBe('1200.00');
+  });
+
+  it.each([
+    ['a standard court', { ...premium, isPremium: false }],
+    ['a premium court with no rate set', { ...premium, hourlyRate: null }],
+    ['a court that could not be read', null],
+  ])('uses the venue rates for %s', (_, court) => {
+    expect(courtRates(rates, court)).toEqual(rates);
   });
 });

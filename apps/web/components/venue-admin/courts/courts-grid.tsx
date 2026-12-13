@@ -16,7 +16,7 @@ type CourtsGridProps = {
   rateLabel: string
   busyCourtId: string | null
   onStatusChange: (court: CourtResponse, status: CourtStatus) => void
-  onRename: (court: CourtResponse) => void
+  onEdit: (court: CourtResponse) => void
   onDelete: (court: CourtResponse) => void
 }
 
@@ -26,7 +26,7 @@ function CourtsGrid({
   rateLabel,
   busyCourtId,
   onStatusChange,
-  onRename,
+  onEdit,
   onDelete,
 }: CourtsGridProps): React.JSX.Element {
   if (loading || query.isPending) {
@@ -40,10 +40,7 @@ function CourtsGrid({
   if (query.isError) {
     return (
       <SectionCard aria-label="Courts">
-        <SectionBody
-          className="flex flex-wrap items-center gap-3"
-          role="alert"
-        >
+        <SectionBody className="flex flex-wrap items-center gap-3" role="alert">
           <p className="text-muted-foreground">
             {getApiErrorMessage(query.error, "Couldn’t load your courts.")}
           </p>
@@ -76,7 +73,7 @@ function CourtsGrid({
           court={court}
           key={court.id}
           onDelete={() => onDelete(court)}
-          onRename={() => onRename(court)}
+          onEdit={() => onEdit(court)}
           onStatusChange={(status) => onStatusChange(court, status)}
           rateLabel={rateLabel}
         />

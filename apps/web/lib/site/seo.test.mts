@@ -118,13 +118,14 @@ test("sitemap contains public static routes and encoded venue paths only", () =>
       `${base}/`,
       `${base}/venues`,
       `${base}/open-play`,
+      `${base}/for-facilities`,
       `${base}/privacy`,
       `${base}/terms`,
       `${base}/venues/club`,
       `${base}/venues/north-side`,
     ]
   )
-  assert.equal(sitemapEntries(base, []).length, 5)
+  assert.equal(sitemapEntries(base, []).length, 6)
 })
 
 test("production robots allows public pages and disallows only workspace prefixes", () => {
