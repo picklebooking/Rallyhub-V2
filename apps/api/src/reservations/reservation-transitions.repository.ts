@@ -364,7 +364,7 @@ export class ReservationTransitionsRepository {
             now,
             rules,
           },
-          { alignment: current.source === 'MANUAL' ? 'STAFF' : 'ONLINE' },
+          { alignment: 'EXISTING' },
         );
         if (code)
           throw new TransitionRejected({ kind: 'RULE_VIOLATION', code });

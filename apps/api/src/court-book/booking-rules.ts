@@ -169,7 +169,12 @@ export function evaluateBookingRules(
     timeZone: string;
     rules: BookingRules;
   },
-  options: { skipLeadRules?: boolean; alignment?: 'ONLINE' | 'STAFF' } = {},
+  options: {
+    skipLeadRules?: boolean;
+    // EXISTING: the start was aligned when the booking was made, and the grid
+    // moves when a venue changes its opening time.
+    alignment?: 'ONLINE' | 'STAFF' | 'EXISTING';
+  } = {},
 ): BookingRuleViolation | null {
   const { start, durationHours, now, timeZone, rules } = args;
   if (start.getTime() <= now.getTime()) return 'START_IN_PAST';
@@ -192,6 +197,7 @@ export function evaluateBookingRules(
     if (!window) continue;
     // Overnight slots retain the phase of the weekday when the window opened.
     const onGrid =
+      options.alignment === 'EXISTING' ||
       (local.hour * 60 + local.minute - window.opensAtMinute) % 60 === 0;
     const staffExtra =
       options.alignment === 'STAFF' &&
