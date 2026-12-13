@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 import type {
   ActivityActor,
@@ -61,6 +61,19 @@ export class CourtsRepository {
     audit: AuditBuilder<{ before: null; after: Court }>,
   ): Promise<Court> {
     return this.prisma.db.$transaction(async (tx) => {
+      const venueBefore = await tx.venue.findUniqueOrThrow({
+        where: { id: venueId },
+        select: { tenantId: true },
+      });
+      await tx.tenant.update({
+        where: { id: venueBefore.tenantId },
+        data: { updatedAt: new Date() },
+      });
+      const venue = await tx.venue.findFirstOrThrow({
+        where: { id: venueId, tenantId: venueBefore.tenantId },
+      });
+      if (venue.status === 'INACTIVE')
+        throw new ConflictException('This venue is closed.');
       const court = await tx.court.create({
         data: {
           venueId,

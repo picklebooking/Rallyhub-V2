@@ -87,6 +87,8 @@ export async function lockAndReserveCourts(
     where: { id: venueId },
     include: { bookingSettings: { include: { openingHours: true } } },
   });
+  if (venue.bookingsPausedAt !== null)
+    throw new ReservationRejected({ kind: 'BOOKINGS_PAUSED' });
   if (!isValidTimeZone(venue.timezone))
     throw new ReservationRejected({
       kind: 'COURT_NOT_BOOKABLE',

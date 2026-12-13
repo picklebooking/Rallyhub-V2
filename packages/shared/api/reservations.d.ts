@@ -90,6 +90,7 @@ export type UploadUrlResponse = {
 export type DownloadUrlResponse = { url: string; expiresInSeconds: number }
 export type RejectReservationRequest = { reason?: string }
 export type ReservationErrorCode =
+  | "BOOKINGS_PAUSED"
   | "SLOT_TAKEN"
   | "SLOT_TAKEN_AFTER_EXPIRY"
   | "BUSY"

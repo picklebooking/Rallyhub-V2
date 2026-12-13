@@ -1,3 +1,6 @@
+import { VenueLifecycleController } from './venue-lifecycle.controller';
+import { VenueLifecycleService } from './venue-lifecycle.service';
+import { VenueLifecycleRepository } from './venue-lifecycle.repository';
 import { ActivityLogModule } from '../activity-log/activity-log.module';
 import { StorageModule } from '../storage/storage.module';
 import { VenuePaymentSettingsService } from './venue-payment-settings.service';
@@ -15,8 +18,10 @@ import { VenueImagesService } from './venue-images.service';
 
 @Module({
   imports: [ActivityLogModule, AuthorizationModule, StorageModule],
-  controllers: [VenuesController],
+  controllers: [VenuesController, VenueLifecycleController],
   providers: [
+    VenueLifecycleService,
+    VenueLifecycleRepository,
     VenuePaymentSettingsService,
     VenueImagesService,
     VenueActivationService,
