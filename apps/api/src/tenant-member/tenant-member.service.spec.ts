@@ -223,6 +223,8 @@ describe('TenantMemberService', () => {
   it.each(['create', 'update', 'remove'] as const)(
     'reads the database admin flag once with the actor ID before the %s lock',
     async (operation) => {
+      if (operation === 'create')
+        authorization.isPlatformAdmin.mockResolvedValue(true);
       if (operation === 'create') await service.create(tenantId, actor, dto);
       else if (operation === 'update')
         await service.update(member.id, tenantId, actor, {});
@@ -239,19 +241,15 @@ describe('TenantMemberService', () => {
     },
   );
 
-  it('allows a verified tenant contact to claim an empty tenant as its first owner', async () => {
-    repo.hasActiveOwner.mockResolvedValue(false);
+  it('refuses a first-owner claim without platform-admin authorization', async () => {
     store.isActiveOwner.mockResolvedValue(false);
-    store.findUserIdByEmail.mockResolvedValue(actor.id);
-    const ownerDto = { email: actor.email, role: TenantRole.OWNER };
-    store.insert.mockResolvedValue({
-      ...member,
-      userId: actor.id,
-      venueId: null,
-      role: TenantRole.OWNER,
-    });
-    await service.create(tenantId, actor, ownerDto);
-    expect(store.insert).toHaveBeenCalledWith(actor.id, TenantRole.OWNER, null);
+    await expect(
+      service.create(tenantId, actor, {
+        email: actor.email,
+        role: TenantRole.OWNER,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+    expect(store.insert).not.toHaveBeenCalled();
   });
 
   it('rejects first-owner claims with an unverified email', async () => {
@@ -404,12 +402,14 @@ describe('TenantMemberService', () => {
   });
 
   it('allows the same user to join a second tenant', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     await service.create(tenantId, actor, dto);
     expect(store.findUserIdByEmail).toHaveBeenCalledWith(dto.email);
     expect(store.insert).toHaveBeenCalled();
   });
 
   it('rejects a duplicate membership in the same venue', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     store.findSameScope.mockResolvedValue(member);
     await expect(service.create(tenantId, actor, dto)).rejects.toThrow(
       ConflictException,
@@ -417,6 +417,7 @@ describe('TenantMemberService', () => {
   });
 
   it('reactivates only the matching membership with the requested role', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     store.findSameScope.mockResolvedValue({
       ...member,
       isActive: false,
@@ -441,6 +442,7 @@ describe('TenantMemberService', () => {
   });
 
   it('rejects a venue belonging to another tenant', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     store.venueBelongsToTenant.mockResolvedValue(false);
     await expect(service.create(tenantId, actor, dto)).rejects.toThrow(
       BadRequestException,
@@ -453,6 +455,7 @@ describe('TenantMemberService', () => {
   });
 
   it('requires owners to have tenant-wide scope', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     await expect(
       service.create(tenantId, actor, {
         email: dto.email,
@@ -476,6 +479,7 @@ describe('TenantMemberService', () => {
   });
 
   it('returns not found for an unknown user', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     store.findUserIdByEmail.mockResolvedValue(null);
     await expect(service.create(tenantId, actor, dto)).rejects.toThrow(
       NotFoundException,
@@ -494,6 +498,7 @@ describe('TenantMemberService', () => {
     ],
     ['BUSY', 409, ErrorConstant.TENANT_MEMBER_MESSAGES.BUSY],
   ] as const)('maps lock outcome %s', async (kind, status, message) => {
+    authorization.isPlatformAdmin.mockResolvedValue(true);
     repo.withTenantLock.mockResolvedValue({ kind });
     await expect(service.create(tenantId, actor, dto)).rejects.toMatchObject({
       status,

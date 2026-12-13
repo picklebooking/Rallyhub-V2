@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Delete,
   Get,
@@ -7,11 +6,9 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
-  Post,
 } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import type { VenueTeamMember, VenueTeamResponse } from '@workspace/shared';
-import { AddVenueTeamMemberDto } from './dto/add-venue-team-member.dto';
+import type { VenueTeamResponse } from '@workspace/shared';
 import { VenueTeamService } from './venue-team.service';
 
 @Controller({ path: 'venues/:venueId/team', version: '1' })
@@ -24,15 +21,6 @@ export class VenueTeamController {
     @Session() session: UserSession,
   ): Promise<VenueTeamResponse> {
     return this.service.list(venueId, session.user.id);
-  }
-
-  @Post()
-  add(
-    @Param('venueId', ParseUUIDPipe) venueId: string,
-    @Body() dto: AddVenueTeamMemberDto,
-    @Session() session: UserSession,
-  ): Promise<VenueTeamMember> {
-    return this.service.add(venueId, session.user.id, dto.email);
   }
 
   @Delete(':memberId')

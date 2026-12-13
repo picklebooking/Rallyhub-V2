@@ -213,7 +213,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
   describe('#16 create races', () => {
     it('adds one tenant-wide STAFF row out of 8 concurrent creates', async () => {
       const t = await ownedTenant();
-      const responses = await burst(t.id, owner, {
+      const responses = await burst(t.id, admin, {
         email: target.email,
         role: 'STAFF',
       });
@@ -229,7 +229,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
     it('answers 8 concurrent venue-scoped creates with one 201 and 409s, never 500', async () => {
       const t = await ownedTenant();
       const venue = await fixtures.createVenue(t.id);
-      const responses = await burst(t.id, owner, {
+      const responses = await burst(t.id, admin, {
         email: target.email,
         role: 'STAFF',
         venueId: venue.id,
@@ -254,7 +254,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         null,
         false,
       );
-      const responses = await burst(t.id, owner, {
+      const responses = await burst(t.id, admin, {
         email: target.email,
         role: 'STAFF',
       });
@@ -274,7 +274,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
       expect(row.isActive).toBe(true);
     });
 
-    it('lets one of 8 concurrent first-owner claims win', async () => {
+    it('rejects 8 direct first-owner claims without granting membership', async () => {
       const t = await fixtures.createTenant('PENDING', {
         email: contact.email,
       });
@@ -282,14 +282,8 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         email: contact.email,
         role: 'OWNER',
       });
-      const owners = await activeOwners(t.id);
-      console.log('CLAIM observations', {
-        statuses: responses.map((r) => r.status),
-        owners,
-      });
-      expectOneCreate(responses);
-      expect(owners).toBe(1);
-      expect(await tenantWideRows(contact.userId, t.id)).toBe(1);
+      expect(responses.every((r) => r.status === 403)).toBe(true);
+      expect(await activeOwners(t.id)).toBe(0);
     });
   });
 
@@ -730,19 +724,19 @@ describeIfDb('Tenant membership HTTP integrity', () => {
     const tenant = await ownedTenant();
     const a = await fixtures.createVenue(tenant.id);
     const b = await fixtures.createVenue(tenant.id);
-    const created = await post(tenant.id, owner, {
+    const created = await post(tenant.id, admin, {
       email: target.email,
       role: 'STAFF',
       venueId: a.id,
     }).expect(201);
     const memberId = (created.body as ResponseBody).content.id;
-    await patch(tenant.id, owner, memberId, { venueId: b.id }).expect(200);
-    await patch(tenant.id, owner, memberId, {
+    await patch(tenant.id, admin, memberId, { venueId: b.id }).expect(200);
+    await patch(tenant.id, admin, memberId, {
       role: 'OWNER',
       venueId: null,
     }).expect(200);
-    await remove(tenant.id, owner, memberId).expect(200);
-    await post(tenant.id, owner, { email: target.email, role: 'STAFF' }).expect(
+    await remove(tenant.id, admin, memberId).expect(200);
+    await post(tenant.id, admin, { email: target.email, role: 'STAFF' }).expect(
       201,
     );
     const entries = await fixtures.db.activityLog.findMany({
@@ -759,8 +753,8 @@ describeIfDb('Tenant membership HTTP integrity', () => {
     ]);
     for (const entry of entries)
       expect(entry).toMatchObject({
-        actorId: owner.userId,
-        actorRole: 'OWNER',
+        actorId: admin.userId,
+        actorRole: 'PLATFORM_ADMIN',
         entityLabel: 'Harness user',
         after: { memberName: 'Harness user', memberEmail: target.email },
       });
@@ -774,7 +768,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
       after: { venueId: null },
     });
     await fixtures.db.user.update({
-      where: { id: owner.userId },
+      where: { id: admin.userId },
       data: { name: 'Renamed owner' },
     });
     const saved = await fixtures.db.activityLog.findUniqueOrThrow({
@@ -784,7 +778,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
   });
   it('does not log last-owner removal and rolls back a member add if audit fails', async () => {
     const tenant = await ownedTenant();
-    await remove(tenant.id, owner, tenant.ownerId).expect(409);
+    await remove(tenant.id, admin, tenant.ownerId).expect(409);
     expect(
       await fixtures.db.activityLog.count({ where: { tenantId: tenant.id } }),
     ).toBe(0);
@@ -792,7 +786,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
       .spyOn(app.get(ActivityLogService), 'record')
       .mockRejectedValueOnce(new Error('audit unavailable'));
     try {
-      await post(tenant.id, owner, {
+      await post(tenant.id, admin, {
         email: target.email,
         role: 'STAFF',
       }).expect(500);
