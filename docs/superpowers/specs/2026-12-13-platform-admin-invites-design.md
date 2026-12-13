@@ -87,14 +87,18 @@ selectable and a message says to copy it by hand.
 response never enters the query or mutation cache. The token lives only in the
 dialog's own state and is dropped when the dialog closes or unmounts. It is never
 logged, put in a URL or stored in the browser. While the request is in flight the
-dialog cannot be dismissed, so a late result cannot land in a new dialog.
+dialog cannot be dismissed, so a late result cannot land in a new dialog. The
+create call has a 30 second timeout, so that lock always ends. Losing access
+still closes the dialog at once.
 
-**Uncertain results.** Nothing retries a create automatically. If it fails with
-no response or a 5xx, the invite may exist with a link nobody received: the
-dialog says so, the list refetches, and the admin is told to revoke any waiting
-invite they have no link for before trying again. A 4xx keeps the form filled and
-shows the reason. The list also refetches after every successful create and
-revoke.
+**Uncertain results.** Nothing retries a create automatically. If it times out,
+gets no response or gets a 5xx, the invite may exist with a link nobody received.
+The dialog says so and the list refetches. It tells the admin to look for a new
+waiting invite they created just now with the same email and note, to revoke that
+one only, and, if they cannot tell which it is, to check with whoever created it
+before revoking anything. Other waiting invites may be legitimate ones already
+sent. A 4xx keeps the form filled and shows the reason. The list also refetches
+after every successful create and revoke.
 
 **Invite list**, newest first:
 
@@ -127,7 +131,7 @@ longer has platform admin access.
   500-character note is accepted and 501 rejected.
 - Web (node tests over `lib/`): form schema, request body omits blanks, link
   building, status labels, business fallback, which failures count as uncertain
-  and which mean access was lost, robots list.
+  (timeout included) and which mean access was lost, robots list.
 - By hand in a browser: menu item for admin and non-admin, create, copy, open
   the link, revoke, direct visit to `/platform` as a non-admin, close and reopen
   the dialog (no old link), sign out in a second tab then focus the first, phone
