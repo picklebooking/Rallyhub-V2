@@ -263,9 +263,9 @@ function MarketplacePage() {
                       <button
                         aria-current={n === currentPage ? "page" : undefined}
                         className={cn(
-                          "flex h-11 min-w-11 items-center justify-center rounded-xl border font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          "flex h-11 min-w-11 items-center justify-center rounded-xl border font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           n === currentPage
-                            ? "border-ink bg-ink font-bold text-ink-foreground"
+                            ? "border-ink bg-ink font-semibold text-ink-foreground"
                             : "border-border hover:bg-muted"
                         )}
                         key={n}
@@ -278,7 +278,7 @@ function MarketplacePage() {
                   )}
                   {currentPage < pageCount ? (
                     <button
-                      className="h-11 rounded-xl border border-border px-4 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="h-11 rounded-xl border border-border px-4 font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                       onClick={() => navigate(filters, currentPage + 1)}
                       type="button"
                     >
@@ -291,7 +291,7 @@ function MarketplacePage() {
           ) : (
             <Empty className="border border-dashed border-border">
               <EmptyHeader>
-                <EmptyTitle className="font-heading font-extrabold">
+                <EmptyTitle className="font-heading font-semibold">
                   No venues match
                 </EmptyTitle>
                 <EmptyDescription>
@@ -300,7 +300,7 @@ function MarketplacePage() {
               </EmptyHeader>
               <EmptyContent>
                 <Button
-                  className="min-h-11 rounded-full font-bold"
+                  className="min-h-11 rounded-full font-semibold"
                   onClick={clearAll}
                   type="button"
                 >

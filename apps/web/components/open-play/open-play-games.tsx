@@ -91,7 +91,7 @@ function OpenPlayGames({
               className="sticky top-16 z-10 mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border bg-background pt-3 pb-2.5 md:top-0"
               id={headingId}
             >
-              <span className="text-[22px] leading-tight font-bold tracking-[-0.01em]">
+              <span className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.01em]">
                 {day.label}
               </span>
               <span className="text-sm font-normal text-muted-foreground">

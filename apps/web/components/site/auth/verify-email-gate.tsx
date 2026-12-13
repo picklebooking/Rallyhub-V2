@@ -10,9 +10,9 @@ import { AuthStatusPage } from "@/components/site/auth/auth-status-page"
 import { authClient } from "@/lib/auth/auth-client"
 
 const PRIMARY =
-  "h-14 w-full rounded-full border-transparent bg-primary text-base font-bold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
+  "h-14 w-full rounded-full border-transparent bg-primary text-base font-semibold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
 const SECONDARY =
-  "h-14 w-full rounded-full text-base font-semibold min-[860px]:h-[54px]"
+  "h-14 w-full rounded-full text-base font-medium min-[860px]:h-[54px]"
 
 /**
  * Shown when a reservation is refused with EMAIL_NOT_VERIFIED. The selected

@@ -68,7 +68,7 @@ function SampleVenueCard({ venue }: { venue: SampleVenue }) {
       </div>
       <div className="grid content-start gap-3 px-[18px] pt-3.5 pb-4">
         <div className="grid gap-1">
-          <h3 className="font-heading text-lg leading-tight font-bold tracking-[-0.01em] group-hover:text-primary md:text-xl">
+          <h3 className="font-heading text-lg leading-tight font-semibold tracking-[-0.01em] group-hover:text-primary md:text-xl">
             {venue.name}
           </h3>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -121,7 +121,7 @@ function VenuesRail() {
         <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h2
-              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
               id="venues-heading"
             >
               Venues on RallyHub

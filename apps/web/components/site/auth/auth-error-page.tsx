@@ -17,13 +17,13 @@ function AuthErrorPage({ code }: { code?: string | null }) {
     >
       <Button
         asChild
-        className="h-14 w-full rounded-full border-transparent bg-primary text-base font-bold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
+        className="h-14 w-full rounded-full border-transparent bg-primary text-base font-semibold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
       >
         <Link href={copy.action.href}>{copy.action.label}</Link>
       </Button>
       <Button
         asChild
-        className="h-14 w-full rounded-full text-base font-semibold min-[860px]:h-[54px]"
+        className="h-14 w-full rounded-full text-base font-medium min-[860px]:h-[54px]"
         variant="ghost"
       >
         <Link href="/">Go to RallyHub</Link>

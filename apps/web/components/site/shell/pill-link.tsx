@@ -30,7 +30,7 @@ function PillLink({ href, tone, size = "md", className, children, ...props }: Pi
   return (
     <Link
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         TONES[tone],
         SIZES[size],
         className,

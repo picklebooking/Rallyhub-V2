@@ -17,18 +17,11 @@ export const metadata: Metadata = {
   title: { default: "RallyHub", template: "%s | RallyHub" },
 }
 
-// Storefront and marketing pages use Poppins; the venue workspace uses Inter.
+// Inter sets running text; Poppins sets headings (see globals.css). 800 is the wordmark.
 const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700", "800"],
-})
-
-// The venue workspace keeps Poppins for headings (see .font-workspace in globals.css).
-const poppinsHeading = Poppins({
-  subsets: ["latin"],
   variable: "--font-poppins",
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 })
 
 const inter = Inter({
@@ -55,7 +48,6 @@ export default function RootLayout({
         fontMono.variable,
         "font-sans",
         poppins.variable,
-        poppinsHeading.variable,
         inter.variable
       )}
     >

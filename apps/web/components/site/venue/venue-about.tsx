@@ -16,7 +16,7 @@ const VenueMap = dynamic(
 )
 
 const SECTION_TITLE =
-  "font-heading text-[26px] leading-tight font-bold tracking-[-0.02em] md:text-3xl"
+  "font-heading text-[26px] leading-tight font-semibold tracking-[-0.02em] md:text-3xl"
 
 function VenueAbout({ venue }: { venue: PublicVenue }) {
   return (

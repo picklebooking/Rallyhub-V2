@@ -87,14 +87,14 @@ function StepReview({
               variants={rowVariants}
             >
               <div className="grid min-w-0 gap-0.5">
-                <span className="text-[15px] font-semibold">
+                <span className="text-[15px] font-medium">
                   {line.courtName}
                 </span>
                 <span className="text-[13px] text-muted-foreground">
                   {line.ranges} · {hoursLabel(line.hours)}
                 </span>
               </div>
-              <span className="shrink-0 text-[15px] font-semibold tabular-nums">
+              <span className="shrink-0 text-[15px] font-medium tabular-nums">
                 {line.price !== null ? formatPrice(line.price) : "—"}
               </span>
             </motion.li>
@@ -106,14 +106,14 @@ function StepReview({
               variants={rowVariants}
             >
               <div className="grid min-w-0 gap-0.5">
-                <span className="text-[15px] font-semibold">
+                <span className="text-[15px] font-medium">
                   {rental.quantity} × {rental.name}
                 </span>
                 <span className="text-[13px] text-muted-foreground">
                   Rental · {formatPrice(rental.price)} each
                 </span>
               </div>
-              <span className="shrink-0 text-[15px] font-semibold tabular-nums">
+              <span className="shrink-0 text-[15px] font-medium tabular-nums">
                 {formatPrice(lineTotal(rental.price, rental.quantity))}
               </span>
             </motion.li>
@@ -124,7 +124,7 @@ function StepReview({
               key="open-play"
               variants={rowVariants}
             >
-              <span className="text-[15px] font-semibold">Open Play on</span>
+              <span className="text-[15px] font-medium">Open Play on</span>
               <span className="text-[13px] text-muted-foreground">
                 Your booking will be listed publicly.
               </span>
@@ -150,7 +150,7 @@ function StepReview({
           </div>
           <span
             aria-live="polite"
-            className="relative font-heading text-[32px] leading-none font-bold tracking-[-0.02em] tabular-nums"
+            className="relative font-heading text-[32px] leading-none font-semibold tracking-[-0.02em] tabular-nums"
           >
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span

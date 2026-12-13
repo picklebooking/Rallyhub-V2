@@ -28,7 +28,7 @@ function CheckInbox({
         >
           <MailCheckIcon className="size-7" />
         </span>
-        <h1 className="font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] text-balance">
+        <h1 className="font-heading text-[32px] leading-[1.05] font-bold tracking-[-1px] text-balance">
           Check your inbox
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">
@@ -42,7 +42,7 @@ function CheckInbox({
       <div className="flex flex-col gap-3">
         <Button
           asChild
-          className="h-14 w-full rounded-full border-transparent bg-primary text-base font-bold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90"
+          className="h-14 w-full rounded-full border-transparent bg-primary text-base font-semibold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90"
         >
           <Link href={safeReturnTo(returnTo) ?? "/dashboard"}>Continue</Link>
         </Button>

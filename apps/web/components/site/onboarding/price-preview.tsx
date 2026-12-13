@@ -29,7 +29,7 @@ function Row({
       }
     >
       <span className="text-muted-foreground">{label}</span>
-      <b className="font-heading text-[22px] font-extrabold tabular-nums">
+      <b className="font-heading text-[22px] font-semibold tabular-nums">
         {value}
       </b>
     </div>

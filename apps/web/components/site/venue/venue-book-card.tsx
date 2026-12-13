@@ -24,7 +24,7 @@ function BookCta({
   return (
     <Button
       className={cn(
-        "h-14 justify-between gap-3 rounded-full pr-2 pl-6 text-base font-bold",
+        "h-14 justify-between gap-3 rounded-full pr-2 pl-6 text-base font-semibold",
         className
       )}
       disabled={disabled}
@@ -45,7 +45,7 @@ function PriceLine({ rate, compact }: { rate: string; compact?: boolean }) {
   return (
     <span
       className={cn(
-        "font-heading leading-[1.1] font-bold",
+        "font-heading leading-[1.1] font-semibold",
         compact ? "text-2xl" : "text-4xl"
       )}
     >
@@ -92,7 +92,7 @@ function VenueBookCard({
               <PriceLine rate={venue.hourlyRate} />
             </div>
           ) : (
-            <h2 className="font-heading text-2xl font-bold">Book a court</h2>
+            <h2 className="font-heading text-2xl font-semibold">Book a court</h2>
           )}
           <dl className="flex flex-col gap-3 border-t border-dashed border-border pt-4 text-sm">
             {rules.map((rule) => (

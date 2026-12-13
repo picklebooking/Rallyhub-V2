@@ -23,7 +23,7 @@ function LegalPage({ eyebrow, title, intro, lastUpdated, sections }: LegalPagePr
       <SiteHeader />
       <main className="mx-auto max-w-[1280px] px-4 pb-20 md:px-8">
         <header className="rh-fade pt-10 md:pt-14">
-          <p className="text-muted-foreground text-[12.5px] font-bold tracking-[0.08em] uppercase">
+          <p className="text-muted-foreground text-[12.5px] font-semibold tracking-[0.08em] uppercase">
             {eyebrow}
           </p>
           <h1 className="font-heading mt-2 text-3xl font-semibold tracking-normal md:text-4xl">

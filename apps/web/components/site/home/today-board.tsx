@@ -25,7 +25,7 @@ function formatStart(start: string, timeZone: string): string {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="rounded-3xl border border-border bg-card p-5">
-      <p className="font-heading text-[clamp(32px,4vw,44px)] leading-none font-bold tabular-nums">
+      <p className="font-heading text-[clamp(32px,4vw,44px)] leading-none font-semibold tabular-nums">
         {value}
       </p>
       <p className="mt-2 text-sm text-muted-foreground">{label}</p>
@@ -64,13 +64,13 @@ function BoardRow({ venue }: { venue: PublicVenueListItem }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium">
             <ClockIcon aria-hidden="true" className="size-4 text-primary" />
             {openSlotCount} open today
           </span>
           {times.map((time) => (
             <span
-              className="rounded-full bg-blue-soft px-3 py-1 text-sm font-semibold text-blue-soft-foreground tabular-nums"
+              className="rounded-full bg-blue-soft px-3 py-1 text-sm font-medium text-blue-soft-foreground tabular-nums"
               key={time}
             >
               {time}
@@ -142,7 +142,7 @@ function TodayBoard() {
       <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h2
-            className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+            className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
             id="today-heading"
           >
             Courts open today

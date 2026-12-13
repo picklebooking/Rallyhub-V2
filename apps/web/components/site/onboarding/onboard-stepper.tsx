@@ -75,7 +75,7 @@ function OnboardStepper({
             <motion.span
               animate={{ scale: isCurrent && !reduce ? 1.12 : 1 }}
               className={cn(
-                "grid size-[34px] place-items-center rounded-full border-2 text-sm font-bold transition-[background-color,border-color,color,box-shadow] duration-300 min-[461px]:size-[38px]",
+                "grid size-[34px] place-items-center rounded-full border-2 text-sm font-semibold transition-[background-color,border-color,color,box-shadow] duration-300 min-[461px]:size-[38px]",
                 done
                   ? "border-primary bg-primary text-primary-foreground"
                   : isCurrent
@@ -91,7 +91,7 @@ function OnboardStepper({
           const text = (
             <span
               className={cn(
-                "text-[10.5px] font-semibold transition-colors min-[461px]:text-xs",
+                "text-[10.5px] font-medium transition-colors min-[461px]:text-xs",
                 done || isCurrent ? "text-foreground" : "text-muted-foreground"
               )}
             >
@@ -162,7 +162,7 @@ function OnboardRail({
             <>
               <span
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full border-2 text-[13px] font-bold transition-colors",
+                  "grid size-8 shrink-0 place-items-center rounded-full border-2 text-[13px] font-semibold transition-colors",
                   done
                     ? "border-primary bg-primary text-primary-foreground"
                     : isCurrent
@@ -179,7 +179,7 @@ function OnboardRail({
               <span className="grid min-w-0 text-left">
                 <span
                   className={cn(
-                    "text-sm font-semibold",
+                    "text-sm font-medium",
                     done || isCurrent
                       ? "text-foreground"
                       : "text-muted-foreground"

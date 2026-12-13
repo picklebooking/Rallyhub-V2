@@ -186,13 +186,13 @@ function ScrollMarquee({
       ref={ref}
     >
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-foreground"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-foreground"
         style={reduce ? undefined : { x: left }}
       >
         {repeat(rows[0])}
       </motion.p>
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-primary"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-primary"
         style={reduce ? undefined : { x: right }}
       >
         {repeat(rows[1])}

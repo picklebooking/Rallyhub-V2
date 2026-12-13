@@ -48,10 +48,10 @@ function VenuePreviewRail() {
           <Badge variant="secondary">Preview</Badge>
         </div>
         <div className="grid gap-2.5 p-3.5">
-          <div className="grid h-24 place-items-center rounded-xl bg-primary/10 font-heading text-2xl font-extrabold text-primary">
+          <div className="grid h-24 place-items-center rounded-xl bg-primary/10 font-heading text-2xl font-semibold text-primary">
             {initials(venue.venueName)}
           </div>
-          <h3 className="font-heading text-base font-bold break-words">
+          <h3 className="font-heading text-base font-semibold break-words">
             {venue.venueName || "Your venue name"}
           </h3>
           <ul className="grid gap-1 text-[13px] text-muted-foreground">

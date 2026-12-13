@@ -105,7 +105,7 @@ function CourtCard({
       </span>
       {chosen > 0 ? (
         <span
-          className="rh-pop absolute top-3.5 right-3.5 rounded-full bg-ball px-2.5 py-0.5 text-[11px] font-bold text-ball-foreground"
+          className="rh-pop absolute top-3.5 right-3.5 rounded-full bg-ball px-2.5 py-0.5 text-[11px] font-semibold text-ball-foreground"
           key={chosen}
         >
           {chosen} selected
@@ -141,7 +141,7 @@ function SlotTile({
         role="note"
         style={style}
       >
-        <span className="text-[15px] font-bold">{time}</span>
+        <span className="text-[15px] font-medium">{time}</span>
         <span className="text-[12.5px] font-medium">
           Open Play · join from the venue page
         </span>
@@ -173,7 +173,7 @@ function SlotTile({
       style={style}
       type="button"
     >
-      <span className="text-[15px] font-bold">{time}</span>
+      <span className="text-[15px] font-medium">{time}</span>
       <span className="text-[12.5px] font-medium opacity-80">{detail}</span>
     </button>
   )

@@ -135,13 +135,13 @@ function DateRail({
                 <span className="text-[11px] font-medium tracking-[0.06em] uppercase opacity-75">
                   {d.dow}
                 </span>
-                <span className="font-heading text-xl font-semibold">
+                <span className="font-heading text-xl font-medium">
                   {d.num}
                 </span>
                 {open === undefined ? null : (
                   <span
                     className={cn(
-                      "text-[11px] font-bold",
+                      "text-[11px] font-medium",
                       on
                         ? "text-primary-foreground"
                         : open < 7

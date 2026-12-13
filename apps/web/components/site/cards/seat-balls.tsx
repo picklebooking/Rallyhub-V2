@@ -103,7 +103,7 @@ function SeatBalls({
           )
         )}
         {capped ? (
-          <span className="pl-1 text-sm font-semibold text-muted-foreground tabular-nums">
+          <span className="pl-1 text-sm font-medium text-muted-foreground tabular-nums">
             {filled}/{total}
           </span>
         ) : null}

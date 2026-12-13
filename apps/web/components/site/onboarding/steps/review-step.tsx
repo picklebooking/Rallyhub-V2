@@ -57,14 +57,14 @@ function Group({
       >
         <header className="flex items-center justify-between">
           <h2
-            className="text-[12.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
+            className="text-[12.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
             id={`onboard-review-${section}`}
           >
             {label}
           </h2>
           <Button
             aria-label={`Edit ${label.toLowerCase()}`}
-            className="-my-1 -mr-2 h-8 px-2 font-bold text-primary"
+            className="-my-1 -mr-2 h-8 px-2 font-semibold text-primary"
             onClick={() => onEdit(STEP_KEYS.indexOf(section))}
             type="button"
             variant="ghost"
@@ -82,7 +82,7 @@ function Item({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 text-sm">
       <dt className="shrink-0 text-muted-foreground">{term}</dt>
-      <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">
+      <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">
         {children}
       </dd>
     </div>
@@ -175,7 +175,7 @@ function ReviewStep({ onEdit }: { onEdit: (index: number) => void }) {
             className="grid gap-2 rounded-[18px] border border-input px-[18px] py-4"
           >
             <h2
-              className="text-[12.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
+              className="text-[12.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
               id="onboard-review-agreement"
             >
               Agreement

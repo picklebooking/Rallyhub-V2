@@ -43,7 +43,7 @@ function AuthStatusPage({
             {icon}
           </span>
           <div className="flex flex-col gap-3">
-            <h1 className="font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-1px] text-balance min-[860px]:text-[40px]">
+            <h1 className="font-heading text-[32px] leading-[1.05] font-bold tracking-[-1px] text-balance min-[860px]:text-[40px]">
               {title}
             </h1>
             <p className="text-base leading-relaxed text-muted-foreground">

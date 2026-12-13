@@ -111,7 +111,7 @@ function HeroContent() {
                 <button
                   aria-pressed={selectedDay === index}
                   className={cn(
-                    "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                    "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
                     selectedDay === index
                       ? "border-ink bg-ink text-ink-foreground"
                       : "border-border bg-card hover:bg-muted"
@@ -146,7 +146,7 @@ function HeroContent() {
                     <button
                       aria-pressed={pressed}
                       className={cn(
-                        "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-hero-foreground/70 motion-reduce:transition-none",
+                        "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-hero-foreground/70 motion-reduce:transition-none",
                         pressed
                           ? "border-ball bg-ball text-ball-foreground"
                           : "border-hero-foreground/40 text-hero-foreground hover:bg-hero-foreground/10"

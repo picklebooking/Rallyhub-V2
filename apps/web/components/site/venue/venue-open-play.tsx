@@ -12,7 +12,7 @@ function VenueOpenPlay({
     // Ticket notches paint the surface behind the cards; the venue page sits
     // on background at every width (see venue-page.tsx).
     <div className="flex flex-col gap-4 [--ticket-ground:var(--background)]">
-      <h2 className="font-heading text-[26px] leading-tight font-bold tracking-[-0.02em] md:text-3xl">
+      <h2 className="font-heading text-[26px] leading-tight font-semibold tracking-[-0.02em] md:text-3xl">
         Open Play at this venue
       </h2>
       <p className="text-sm text-muted-foreground">
