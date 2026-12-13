@@ -1,5 +1,6 @@
 "use client"
 
+import { useIsMutating } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import type { VenueCloseCheck } from "@workspace/shared"
@@ -26,6 +27,7 @@ import {
 } from "@/components/venue-admin/ui/dialog-styles"
 import { FormField } from "@/components/venue-admin/ui"
 import {
+  closeVenueKey,
   useCloseCheck,
   useCloseVenue,
 } from "@/hooks/venue-admin/use-venue-lifecycle"
@@ -135,6 +137,7 @@ function CloseVenueForm({
       <DialogFooter className={DIALOG_FOOTER}>
         <Button
           className={DIALOG_BTN_OUTLINE}
+          disabled={close.isPending}
           onClick={onClose}
           type="button"
           variant="outline"
@@ -160,8 +163,13 @@ function CloseVenueDialog({
   open,
   onOpenChange,
 }: CloseVenueDialogProps): React.JSX.Element {
+  // "Keep venue open" must not be offered while the venue is being closed.
+  const pending = useIsMutating({ mutationKey: closeVenueKey(venueId) }) > 0
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog
+      onOpenChange={(next) => (next || !pending) && onOpenChange(next)}
+      open={open}
+    >
       <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
           <DialogTitle className="break-words">Close {venueName}?</DialogTitle>

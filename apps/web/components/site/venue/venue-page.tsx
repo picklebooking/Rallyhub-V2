@@ -150,7 +150,7 @@ function VenueContent({
           href: "/open-play",
         }}
       />
-      {mode === "booking" ? (
+      {mode === "booking" && venue.acceptingBookings ? (
         <main className="mx-auto w-full max-w-[1280px] overflow-x-clip px-4 pb-24 md:px-8">
           <BookingFlow ctx={ctx} onExit={() => setMode("details")} />
         </main>

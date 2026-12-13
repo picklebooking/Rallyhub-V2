@@ -37,7 +37,9 @@ function ChangeRoleDialog({
   const they = member?.isYou ? "You" : "They"
 
   return (
-    <Dialog onOpenChange={(open) => !open && onClose()} open={member !== null}>
+    <Dialog
+      onOpenChange={(open) => !open && !change.isPending && onClose()}
+      open={member !== null}>
       <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
           <DialogTitle className="break-words">
@@ -52,6 +54,7 @@ function ChangeRoleDialog({
         <DialogFooter className={DIALOG_FOOTER}>
           <Button
             className={DIALOG_BTN_OUTLINE}
+            disabled={change.isPending}
             onClick={onClose}
             type="button"
             variant="outline"

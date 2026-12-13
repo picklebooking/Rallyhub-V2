@@ -4,6 +4,8 @@ import { Link as LinkIcon, Users } from "lucide-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { OpenPlayRowActions } from "@/components/venue-admin/open-play/open-play-row-actions"
+import { copyGameLink } from "@/lib/open-play/copy-game-link"
+import { hasStarted } from "@/lib/venue-admin/open-play-view"
 import {
   fillNudge,
   formatGameDay,
@@ -120,6 +122,8 @@ function GameRow({
             onSetVisibility(game.bookingId, isPublic)
           }
           past={isPast(game, now)}
+          started={hasStarted(game.start, now)}
+          onCopyLink={() => void copyGameLink(game.bookingId)}
         />
       </td>
     </tr>

@@ -56,9 +56,12 @@ function useCloseCheck(venueId: string, enabled: boolean) {
   })
 }
 
+const closeVenueKey = (venueId: string) => ["close-venue", venueId] as const
+
 function useCloseVenue(venueId: string) {
   const client = useQueryClient()
   return useMutation({
+    mutationKey: closeVenueKey(venueId),
     mutationFn: (confirmName: string) => closeVenue(venueId, { confirmName }),
     retry: false,
     onSuccess: () => {
@@ -72,4 +75,4 @@ function useCloseVenue(venueId: string) {
   })
 }
 
-export { useCloseCheck, useCloseVenue, useSetBookingsPaused }
+export { closeVenueKey, useCloseCheck, useCloseVenue, useSetBookingsPaused }

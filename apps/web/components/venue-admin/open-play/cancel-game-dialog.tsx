@@ -33,7 +33,9 @@ function CancelGameDialog({
   const cancel = useCancelVenueGame(venueId)
 
   return (
-    <Dialog onOpenChange={(open) => !open && onClose()} open={game !== null}>
+    <Dialog
+      onOpenChange={(open) => !open && !cancel.isPending && onClose()}
+      open={game !== null}>
       <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
           <DialogTitle>Cancel this game?</DialogTitle>
@@ -46,6 +48,7 @@ function CancelGameDialog({
         <DialogFooter className={DIALOG_FOOTER}>
           <Button
             className={DIALOG_BTN_OUTLINE}
+            disabled={cancel.isPending}
             onClick={onClose}
             type="button"
             variant="outline"

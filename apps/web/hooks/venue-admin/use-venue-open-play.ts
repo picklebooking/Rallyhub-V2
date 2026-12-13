@@ -47,6 +47,7 @@ function useSetOpenPlayVisibility(venueId: string | undefined) {
       void client.invalidateQueries({
         queryKey: ["venue-open-play", venueId ?? ""],
       })
+      void client.invalidateQueries({ queryKey: ["open-play"] })
       toast.success(isPublic ? "Game listed publicly" : "Game is now link only")
     },
     onError: (error) =>
@@ -64,10 +65,14 @@ function refreshGames(client: QueryClient, venueId: string) {
   ])
 }
 
+const createGameKey = (venueId: string) =>
+  ["create-hosted-game", venueId] as const
+
 /** Errors stay with the dialog so it can show slot conflicts inline. */
 function useCreateHostedGame(venueId: string) {
   const client = useQueryClient()
   return useMutation({
+    mutationKey: createGameKey(venueId),
     mutationFn: (body: CreateHostedGameRequest) =>
       createHostedGame(venueId, body),
     retry: false,
@@ -95,6 +100,7 @@ function useCancelVenueGame(venueId: string) {
 }
 
 export {
+  createGameKey,
   useCancelVenueGame,
   useCreateHostedGame,
   useSetOpenPlayVisibility,

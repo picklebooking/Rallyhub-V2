@@ -50,6 +50,8 @@ function useTeamInvites(venueId: string, enabled: boolean) {
 function useInviteTeammate(venueId: string) {
   const client = useQueryClient()
   return useMutation({
+    // The response carries the invite token: drop it once unused.
+    gcTime: 0,
     mutationFn: (body: CreateTeamInviteRequest) =>
       createTeamInvite(venueId, body),
     retry: false,
@@ -61,6 +63,8 @@ function useInviteTeammate(venueId: string) {
 function useResendInvite(venueId: string) {
   const client = useQueryClient()
   return useMutation({
+    // The response carries the invite token: drop it once unused.
+    gcTime: 0,
     mutationFn: (inviteId: string) => resendTeamInvite(venueId, inviteId),
     retry: false,
     onSuccess: () => refreshInvites(client, venueId),

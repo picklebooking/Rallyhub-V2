@@ -61,6 +61,7 @@ function TeamInvitePage({ token }: { token: string | null }) {
     enabled: token !== null,
     retry: 1,
     staleTime: 60_000,
+    gcTime: 0,
   })
   const accept = useMutation({
     mutationFn: () => acceptTeamInvite(token as string),
@@ -75,6 +76,15 @@ function TeamInvitePage({ token }: { token: string | null }) {
       return preview.refetch()
     },
   })
+
+  async function switchAccount() {
+    await authClient.signOut()
+    // Nothing cached for this account may reach the next one.
+    client.removeQueries({
+      predicate: (query) => query.queryKey[0] !== "team-invite-preview",
+    })
+    client.getMutationCache().clear()
+  }
 
   const warning = <CircleAlertIcon className="size-7" />
   const team = <UsersIcon className="size-7" />
@@ -156,7 +166,7 @@ function TeamInvitePage({ token }: { token: string | null }) {
         icon={warning}
         title="Wrong account"
       >
-        <Button className={PRIMARY} onClick={() => void authClient.signOut()}>
+        <Button className={PRIMARY} onClick={() => void switchAccount()}>
           Sign out and switch account
         </Button>
         <Home />

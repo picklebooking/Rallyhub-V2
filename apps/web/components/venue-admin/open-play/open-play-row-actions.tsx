@@ -1,4 +1,4 @@
-import { Ban, Ellipsis, Link as LinkIcon, Users } from "lucide-react"
+import { Ban, Copy, Ellipsis, Link as LinkIcon, Users } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -12,7 +12,9 @@ type OpenPlayRowActionsProps = {
   gameLabel: string
   isPublic: boolean
   past: boolean
+  started: boolean
   busy: boolean
+  onCopyLink: () => void
   onSetVisibility: (isPublic: boolean) => void
   onCancel: () => void
 }
@@ -21,7 +23,9 @@ function OpenPlayRowActions({
   gameLabel,
   isPublic,
   past,
+  started,
   busy,
+  onCopyLink,
   onSetVisibility,
   onCancel,
 }: OpenPlayRowActionsProps): React.JSX.Element {
@@ -39,6 +43,10 @@ function OpenPlayRowActions({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="site-theme font-workspace">
+        <DropdownMenuItem disabled={past || busy} onSelect={onCopyLink}>
+          <Copy />
+          Copy game invite link
+        </DropdownMenuItem>
         <DropdownMenuItem
           disabled={past || busy}
           onSelect={() => onSetVisibility(!isPublic)}
@@ -47,7 +55,7 @@ function OpenPlayRowActions({
           {isPublic ? "Make link only" : "List publicly"}
         </DropdownMenuItem>
         <DropdownMenuItem
-          disabled={past || busy}
+          disabled={started || busy}
           onSelect={onCancel}
           variant="destructive"
         >

@@ -119,7 +119,13 @@ function PendingInvitesCard({
           </ul>
         )}
       </SectionBody>
-      <InviteLinkDialog onClose={() => setResult(null)} result={result} />
+      <InviteLinkDialog
+        onClose={() => {
+          setResult(null)
+          resend.reset()
+        }}
+        result={result}
+      />
     </SectionCard>
   )
 }

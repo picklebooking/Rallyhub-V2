@@ -14,7 +14,13 @@ import { PageHeader } from "@/components/venue-admin/ui"
 import { useVenueTeam } from "@/hooks/venue-admin/use-venue-team"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 
+/** Keyed by venue, so an open dialog never carries over to another one. */
 function TeamPage(): React.JSX.Element {
+  const { venue } = useSelectedVenue()
+  return <TeamContent key={venue?.id ?? ""} />
+}
+
+function TeamContent(): React.JSX.Element {
   const { venue, isPending } = useSelectedVenue()
   const venueId = venue?.id
   const team = useVenueTeam(venueId)
@@ -35,8 +41,7 @@ function TeamPage(): React.JSX.Element {
         title="Team"
       />
       {venueId && data?.canManage ? (
-        // Keyed so a shown invite link never carries over to another venue.
-        <div className="flex flex-col gap-5" key={venueId}>
+        <div className="flex flex-col gap-5">
           <TeamInviteForm venueId={venueId} />
           <PendingInvitesCard venueId={venueId} />
         </div>

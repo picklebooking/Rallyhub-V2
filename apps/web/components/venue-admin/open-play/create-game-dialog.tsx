@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useIsMutating } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import type { BookingStartAlignment, WeeklyHours } from "@workspace/shared"
@@ -36,7 +37,10 @@ import {
 } from "@/components/venue-admin/ui/dialog-styles"
 import { useBookingSettings } from "@/hooks/venue-admin/use-booking-settings"
 import { useNow } from "@/hooks/venue-admin/use-now"
-import { useCreateHostedGame } from "@/hooks/venue-admin/use-venue-open-play"
+import {
+  createGameKey,
+  useCreateHostedGame,
+} from "@/hooks/venue-admin/use-venue-open-play"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import {
   hostedGameSchema,
@@ -134,7 +138,14 @@ function GameFields({
           name="courtId"
           render={({ field }) => (
             <Select onValueChange={field.onChange} value={field.value}>
-              <SelectTrigger className={CONTROL} id="game-court">
+              <SelectTrigger
+                aria-describedby={errors.courtId ? "game-court-error" : undefined}
+                aria-invalid={!!errors.courtId}
+                className={CONTROL}
+                id="game-court"
+                onBlur={field.onBlur}
+                ref={field.ref}
+              >
                 <SelectValue placeholder="Choose a court" />
               </SelectTrigger>
               <SelectContent className="site-theme font-workspace">
@@ -158,6 +169,8 @@ function GameFields({
           <Input
             className={CONTROL}
             id="game-date"
+            aria-describedby={errors.date ? "game-date-error" : undefined}
+            aria-invalid={!!errors.date}
             min={today}
             type="date"
             {...register("date")}
@@ -180,7 +193,14 @@ function GameFields({
                 onValueChange={field.onChange}
                 value={field.value}
               >
-                <SelectTrigger className={CONTROL} id="game-start">
+                <SelectTrigger
+                  aria-describedby={errors.startTime ? "game-start-error" : undefined}
+                  aria-invalid={!!errors.startTime}
+                  className={CONTROL}
+                  id="game-start"
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                >
                   <SelectValue placeholder="Time" />
                 </SelectTrigger>
                 <SelectContent className="site-theme font-workspace max-h-64">
@@ -207,7 +227,14 @@ function GameFields({
                 onValueChange={(value) => field.onChange(Number(value))}
                 value={String(field.value)}
               >
-                <SelectTrigger className={CONTROL} id="game-duration">
+                <SelectTrigger
+                  aria-describedby={errors.durationHours ? "game-duration-error" : undefined}
+                  aria-invalid={!!errors.durationHours}
+                  className={CONTROL}
+                  id="game-duration"
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="site-theme font-workspace">
@@ -232,6 +259,8 @@ function GameFields({
         <Input
           className={CONTROL}
           id="game-capacity"
+            aria-describedby={errors.capacity ? "game-capacity-error" : undefined}
+            aria-invalid={!!errors.capacity}
           inputMode="numeric"
           {...register("capacity")}
         />
@@ -271,6 +300,7 @@ function GameFields({
       <DialogFooter className={DIALOG_FOOTER}>
         <Button
           className={DIALOG_BTN_OUTLINE}
+          disabled={create.isPending}
           onClick={onDone}
           type="button"
           variant="outline"
@@ -330,8 +360,13 @@ function CreateGameDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
+  // Closing mid-request would hide a game that still gets created.
+  const pending = useIsMutating({ mutationKey: createGameKey(venueId) }) > 0
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog
+      onOpenChange={(next) => (next || !pending) && onOpenChange(next)}
+      open={open}
+    >
       <DialogContent className={DIALOG_CONTENT}>
         <DialogHeader>
           <DialogTitle>Create a game</DialogTitle>

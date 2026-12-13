@@ -33,6 +33,7 @@ import {
   TableCard,
   UnderlineTabs,
 } from "@/components/venue-admin/ui"
+import { useBookingSettings } from "@/hooks/venue-admin/use-booking-settings"
 import { useNow } from "@/hooks/venue-admin/use-now"
 import {
   useSetOpenPlayVisibility,
@@ -41,10 +42,9 @@ import {
 import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { getApiErrorMessage } from "@/lib/api/api-error"
 import { weekRange } from "@/lib/venue-admin/calendar-view"
+import { weekAnchor } from "@/lib/venue-admin/open-play-view"
 import { shiftDate } from "@/lib/venue-admin/dashboard-view"
 import { withVenueParam } from "@/lib/venue-admin/selected-venue"
-
-const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/
 
 async function copyPublicLink(): Promise<void> {
   try {
@@ -55,13 +55,20 @@ async function copyPublicLink(): Promise<void> {
   }
 }
 
+/** Keyed by venue, so an open dialog never carries over to another one. */
 function OpenPlayPage(): React.JSX.Element {
+  const { venue } = useSelectedVenue()
+  return <OpenPlayContent key={venue?.id ?? ""} />
+}
+
+function OpenPlayContent(): React.JSX.Element {
   const { venue, venues, isPending: venuePending } = useSelectedVenue()
   const params = useSearchParams()
   const now = useNow()
-  const requested = params.get("week")
-  const anchor = requested && DATE_PARAM.test(requested) ? requested : null
-  const range = weekRange(anchor ?? new Date().toISOString().slice(0, 10))
+  const settings = useBookingSettings(venue?.id ?? "")
+  const range = weekRange(
+    weekAnchor(params.get("week"), now ?? new Date(), settings.data?.timezone)
+  )
   const query = useVenueOpenPlay(venue?.id, range.from, range.to)
   const previous = useVenueOpenPlay(
     venue?.id,

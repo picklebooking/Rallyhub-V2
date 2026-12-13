@@ -120,7 +120,13 @@ function TeamInviteForm({ venueId }: { venueId: string }): React.JSX.Element {
           </p>
         ) : null}
       </SectionBody>
-      <InviteLinkDialog onClose={() => setResult(null)} result={result} />
+      <InviteLinkDialog
+        onClose={() => {
+          setResult(null)
+          invite.reset()
+        }}
+        result={result}
+      />
     </SectionCard>
   )
 }

@@ -46,6 +46,7 @@ function DangerZoneCard({
               Close this venue
             </Button>
             <CloseVenueDialog
+              key={venue.id}
               onOpenChange={setClosing}
               open={closing}
               venueId={venue.id}
