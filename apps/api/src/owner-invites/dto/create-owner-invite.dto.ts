@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -21,6 +22,7 @@ export class CreateOwnerInviteDto {
     typeof value === 'string' ? value.trim() : value,
   )
   @IsString()
+  @MaxLength(500)
   note?: string;
 
   @IsOptional()

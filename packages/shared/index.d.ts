@@ -146,3 +146,5 @@ export type {
   SetEquipmentRentalRequest,
   VenueEquipmentResponse,
 } from "./api/equipment"
+
+export type { PlatformAccessResponse } from "./api/platform"

@@ -101,6 +101,14 @@ describeIfDb('Owner invite admin API (requires TEST_DATABASE_URL)', () => {
     },
   );
 
+  it('rejects an invite note longer than 500 characters', async () => {
+    await agent()
+      .post(path)
+      .set('Cookie', admin.cookie)
+      .send({ note: 'x'.repeat(501) })
+      .expect(400);
+  });
+
   it('defaults expiry to 14 days and lowercases a supplied email', async () => {
     const before = Date.now();
     const result = await mint({ email: 'OWNER@EXAMPLE.COM' });
