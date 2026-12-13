@@ -59,6 +59,8 @@ describe('TenantMemberService', () => {
     countActiveOwnersExcept:
       jest.fn<LockedMembershipStore['countActiveOwnersExcept']>(),
     update: jest.fn<LockedMembershipStore['update']>(),
+    deactivateVenueMemberships:
+      jest.fn<LockedMembershipStore['deactivateVenueMemberships']>(),
     softDelete: jest.fn<LockedMembershipStore['softDelete']>(),
   };
   const repo = {
@@ -73,7 +75,7 @@ describe('TenantMemberService', () => {
   let service: TenantMemberService;
 
   beforeEach(async () => {
-    authorization.isPlatformAdmin.mockReset().mockResolvedValue(false);
+    authorization.isPlatformAdmin.mockReset().mockResolvedValue(true);
     Object.values(repo).forEach((mock) => mock.mockReset());
     Object.values(store).forEach((mock) => mock.mockReset());
     repo.withTenantLock.mockImplementation(
@@ -129,6 +131,7 @@ describe('TenantMemberService', () => {
   });
 
   it('rejects every operation when the actor is neither an active owner nor a platform admin', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(false);
     repo.hasActiveOwner.mockResolvedValue(false);
     store.isActiveOwner.mockResolvedValue(false);
     await expect(service.create(tenantId, actor, dto)).rejects.toThrow(
@@ -242,6 +245,7 @@ describe('TenantMemberService', () => {
   );
 
   it('refuses a first-owner claim without platform-admin authorization', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(false);
     store.isActiveOwner.mockResolvedValue(false);
     await expect(
       service.create(tenantId, actor, {
@@ -253,6 +257,7 @@ describe('TenantMemberService', () => {
   });
 
   it('rejects first-owner claims with an unverified email', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(false);
     repo.hasActiveOwner.mockResolvedValue(false);
     store.isActiveOwner.mockResolvedValue(false);
     await expect(
@@ -377,6 +382,7 @@ describe('TenantMemberService', () => {
   );
 
   it('rechecks owner authorization inside the lock for both mutations', async () => {
+    authorization.isPlatformAdmin.mockResolvedValue(false);
     store.isActiveOwner.mockResolvedValue(false);
     await expect(
       service.update(member.id, tenantId, actor, {}),

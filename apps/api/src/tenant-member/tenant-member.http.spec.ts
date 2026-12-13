@@ -314,7 +314,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         });
         const body: MemberBody = { role: 'STAFF' };
         if (withVenue) body.venueId = (await fixtures.createVenue(t.id)).id;
-        const response = await patch(t.id, owner, t.ownerId, body);
+        const response = await patch(t.id, admin, t.ownerId, body);
         console.log('SOLE OWNER PATCH observations', {
           withVenue,
           status: response.status,
@@ -339,7 +339,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
           const body: MemberBody = { role: 'STAFF' };
           if (mutation === 'demote with venue')
             body.venueId = (await fixtures.createVenue(t.id)).id;
-          await patch(t.id, owner, t.ownerId, body).expect(200);
+          await patch(t.id, admin, t.ownerId, body).expect(200);
         }
         expect(await activeOwners(t.id)).toBe(1);
         await list(t.id, owner2).expect(200);
@@ -480,7 +480,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
           'STAFF',
           venue.id,
         );
-        const response = await patch(t.id, owner, scoped.id, { venueId: null });
+        const response = await patch(t.id, admin, scoped.id, { venueId: null });
         const rows = await tenantWideRows(target.userId, t.id);
         console.log('TENANT-WIDE COLLISION observations', {
           isActive,
@@ -509,7 +509,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         v1.id,
       );
       await fixtures.addMember(target.userId, t.id, 'STAFF', v2.id);
-      const response = await patch(t.id, owner, scoped.id, { venueId: v2.id });
+      const response = await patch(t.id, admin, scoped.id, { venueId: v2.id });
       console.log('VENUE COLLISION observations', { status: response.status });
       expectMessage(response, 409, messages.ALREADY_EXISTS);
       expect(
@@ -628,16 +628,16 @@ describeIfDb('Tenant membership HTTP integrity', () => {
   });
 
   describe('review focus', () => {
-    it('allows a sole owner no-op role PATCH and empty PATCH', async () => {
+    it('allows a platform admin to make a sole-owner no-op role PATCH and empty PATCH', async () => {
       const t = await ownedTenant();
-      await patch(t.id, owner, t.ownerId, { role: 'OWNER' }).expect(200);
-      await patch(t.id, owner, t.ownerId, {}).expect(200);
+      await patch(t.id, admin, t.ownerId, { role: 'OWNER' }).expect(200);
+      await patch(t.id, admin, t.ownerId, {}).expect(200);
       expect(await activeOwners(t.id)).toBe(1);
     });
     it('ignores email in a PATCH without changing the target user', async () => {
       const t = await ownedTenant();
       const staff = await fixtures.addMember(target.userId, t.id, 'STAFF');
-      await patch(t.id, owner, staff.id, {
+      await patch(t.id, admin, staff.id, {
         email: target2.email,
         role: 'STAFF',
       }).expect(200);
@@ -679,7 +679,7 @@ describeIfDb('Tenant membership HTTP integrity', () => {
         where: { id: staff.id },
       });
       expectMessage(
-        await patch(t.id, owner, staff.id, { role: 'STAFF' }),
+        await patch(t.id, admin, staff.id, { role: 'STAFF' }),
         404,
         messages.NOT_FOUND,
       );

@@ -1,4 +1,6 @@
 import {
+  Body,
+  Patch,
   Controller,
   Delete,
   Get,
@@ -8,8 +10,13 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
+import { IsIn } from 'class-validator';
 import type { VenueTeamResponse } from '@workspace/shared';
 import { VenueTeamService } from './venue-team.service';
+
+class ChangeTeamRoleDto {
+  @IsIn(['OWNER', 'STAFF']) role!: 'OWNER' | 'STAFF';
+}
 
 @Controller({ path: 'venues/:venueId/team', version: '1' })
 export class VenueTeamController {
@@ -21,6 +28,16 @@ export class VenueTeamController {
     @Session() session: UserSession,
   ): Promise<VenueTeamResponse> {
     return this.service.list(venueId, session.user.id);
+  }
+
+  @Patch(':memberId')
+  changeRole(
+    @Param('venueId', ParseUUIDPipe) id: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Body() dto: ChangeTeamRoleDto,
+    @Session() s: UserSession,
+  ) {
+    return this.service.changeRole(id, s.user.id, memberId, dto.role);
   }
 
   @Delete(':memberId')

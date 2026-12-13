@@ -158,6 +158,10 @@ export class TenantMemberService {
     const isPlatformAdmin = await this.authorizationRepository.isPlatformAdmin(
       actor.id,
     );
+    if (!isPlatformAdmin)
+      throw new ForbiddenException(
+        ErrorConstant.TENANT_MEMBER_MESSAGES.FORBIDDEN,
+      );
     const auditActor = await this.activity.resolveActor(actor.id, tenantId);
     const outcome = await this.tenantMemberRepository.withTenantLock(
       tenantId,
