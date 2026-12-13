@@ -1,4 +1,4 @@
-export { AvatarInitials, initialsOf, toneForName } from "./avatar-initials"
+export { AvatarInitials } from "./avatar-initials"
 export { Banner } from "./banner"
 export { ComingSoon } from "./coming-soon"
 export { FormField } from "./form-field"
