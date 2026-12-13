@@ -102,7 +102,10 @@ function ReviewBody({
 
   const timezone = reservation.venue.timezone
   const isManual = reservation.source === "MANUAL"
-  const manualPayment = manualPaymentChip(reservation.isPaid)
+  const manualPayment = manualPaymentChip(
+    reservation.isPaid,
+    reservation.isVenueHosted
+  )
   const held = reservation.status === "AWAITING_PAYMENT"
   const canResolve = reservation.status === "PAYMENT_SUBMITTED" || held
   const slotTaken =

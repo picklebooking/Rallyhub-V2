@@ -8,7 +8,12 @@ type ChipTone = "neutral" | "ok" | "warn" | "bad" | "info" | "primary"
 type ManualPaymentChip = { tone: ChipTone; label: string }
 
 /** Payment state of a booking the venue entered by hand: it is settled at the counter or not at all. */
-function manualPaymentChip(isPaid: boolean): ManualPaymentChip {
+function manualPaymentChip(
+  isPaid: boolean,
+  isVenueHosted = false
+): ManualPaymentChip {
+  // A venue-hosted game has nothing to collect.
+  if (isVenueHosted) return { tone: "neutral", label: "No charge" }
   return isPaid
     ? { tone: "ok", label: "Paid at counter" }
     : { tone: "warn", label: "Unpaid" }
