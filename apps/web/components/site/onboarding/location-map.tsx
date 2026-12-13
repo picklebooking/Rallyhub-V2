@@ -15,6 +15,7 @@ import {
   MAP_FRAME_CLASS,
   pinIcon,
   TILE_ATTRIBUTION,
+  TILE_REFERRER_POLICY,
   TILE_URL,
 } from "@/components/site/map/map-shared"
 
@@ -95,7 +96,12 @@ function LocationMap({
         scrollWheelZoom={false}
         zoom={pin ? PIN_ZOOM : PH_ZOOM}
       >
-        <TileLayer attribution={TILE_ATTRIBUTION} maxZoom={19} url={TILE_URL} />
+        <TileLayer
+          attribution={TILE_ATTRIBUTION}
+          maxZoom={19}
+          referrerPolicy={TILE_REFERRER_POLICY}
+          url={TILE_URL}
+        />
         <ClickToPlace onPlace={place} />
         <FollowPin pin={pin} skipRef={fromMapRef} />
         {pin ? (
