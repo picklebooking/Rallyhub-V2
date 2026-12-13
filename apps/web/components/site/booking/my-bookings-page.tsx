@@ -27,6 +27,7 @@ import {
   type MyBookingsGroup,
 } from "@/lib/bookings/my-bookings-view"
 import { useHoldClock } from "./hold-countdown"
+import { ReviewPrompts } from "./review-prompts"
 
 type Status = PlayerReservationSummary["status"]
 
@@ -431,6 +432,8 @@ function MyBookingsPage() {
               : "Reservations waiting for payment, under review, or coming up."}
           </p>
         </header>
+
+        <ReviewPrompts />
 
         {query.isPending ? (
           <LoadingList />

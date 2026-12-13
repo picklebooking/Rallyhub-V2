@@ -19,10 +19,23 @@ export function courtActivity(
 ): ActivityEntryInput {
   const court = (after ?? before) as Court;
   const snapshot = (row: Court | null) =>
-    row ? { name: row.name, status: row.status } : null;
+    row
+      ? {
+          name: row.name,
+          status: row.status,
+          placement: row.placement,
+          isPremium: row.isPremium,
+          hourlyRate: row.hourlyRate?.toFixed(2) ?? null,
+          eveningRate: row.eveningRate?.toFixed(2) ?? null,
+        }
+      : null;
   const diff = changedFields(snapshot(before), snapshot(after), [
     'name',
     'status',
+    'placement',
+    'isPremium',
+    'hourlyRate',
+    'eveningRate',
   ]);
   return {
     tenantId: venue.tenantId,

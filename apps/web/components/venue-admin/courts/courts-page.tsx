@@ -6,10 +6,13 @@ import type { CourtResponse, CourtStatus } from "@workspace/shared"
 
 import { Button } from "@workspace/ui/components/button"
 
-import { AddCourtForm, NAME_INPUT_ID } from "@/components/venue-admin/courts/add-court-form"
+import {
+  AddCourtForm,
+  NAME_INPUT_ID,
+} from "@/components/venue-admin/courts/add-court-form"
 import {
   DeleteCourtDialog,
-  RenameCourtDialog,
+  EditCourtDialog,
 } from "@/components/venue-admin/courts/court-dialogs"
 import {
   countCourts,
@@ -33,7 +36,7 @@ function CourtsPage(): React.JSX.Element {
   const paymentSettings = usePaymentSettings(venueId)
   const update = useUpdateCourt(venueId ?? "")
   const remove = useDeleteCourt(venueId ?? "")
-  const [renaming, setRenaming] = useState<CourtResponse | null>(null)
+  const [editing, setEditing] = useState<CourtResponse | null>(null)
   const [deleting, setDeleting] = useState<CourtResponse | null>(null)
 
   const counts = courts.data ? countCourts(courts.data) : null
@@ -69,16 +72,19 @@ function CourtsPage(): React.JSX.Element {
         busyCourtId={busyCourtId}
         loading={isPending}
         onDelete={setDeleting}
-        onRename={setRenaming}
+        onEdit={setEditing}
         onStatusChange={changeStatus}
         query={courts}
         rateLabel={venueRateLabel(paymentSettings.data)}
       />
-      <RenameCourtDialog
-        court={renaming}
-        onClose={() => setRenaming(null)}
-        onSave={(courtId, name) =>
-          update.mutate({ courtId, name }, { onSuccess: () => setRenaming(null) })
+      <EditCourtDialog
+        court={editing}
+        onClose={() => setEditing(null)}
+        onSave={(courtId, input) =>
+          update.mutate(
+            { courtId, ...input },
+            { onSuccess: () => setEditing(null) }
+          )
         }
         pending={update.isPending}
       />

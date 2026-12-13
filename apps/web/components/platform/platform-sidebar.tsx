@@ -1,9 +1,12 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   ActivityIcon,
   Building2Icon,
+  FlagIcon,
+  InboxIcon,
   MailIcon,
   ShieldCheckIcon,
 } from "lucide-react"
@@ -17,6 +20,12 @@ import { useManagedVenues } from "@/hooks/venue-admin/use-venue-admin"
 const NAV_CLASS =
   "flex h-[38px] shrink-0 items-center gap-[11px] rounded-lg px-2.5 font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-tray hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
 
+const PAGES = [
+  { label: "Owner invites", href: "/platform", icon: MailIcon },
+  { label: "Venue requests", href: "/platform/requests", icon: InboxIcon },
+  { label: "Reported reviews", href: "/platform/reviews", icon: FlagIcon },
+]
+
 const UPCOMING = [
   { label: "Businesses", icon: Building2Icon },
   { label: "Activity log", icon: ActivityIcon },
@@ -24,6 +33,7 @@ const UPCOMING = [
 
 function PlatformSidebar(): React.JSX.Element {
   const managed = useManagedVenues()
+  const pathname = usePathname()
 
   return (
     <div className="flex min-h-full flex-col gap-0.5 [&>*]:shrink-0">
@@ -52,17 +62,24 @@ function PlatformSidebar(): React.JSX.Element {
         <div className="px-2.5 pt-4 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-subtle uppercase">
           Manage
         </div>
-        <Link
-          aria-current="page"
-          className={cn(
-            NAV_CLASS,
-            "bg-primary-soft font-semibold text-primary-soft-foreground hover:bg-primary-soft hover:text-primary-soft-foreground"
-          )}
-          href="/platform"
-        >
-          <MailIcon aria-hidden="true" className="size-[18px]" />
-          Owner invites
-        </Link>
+        {PAGES.map(({ label, href, icon: Icon }) => {
+          const current = pathname === href
+          return (
+            <Link
+              aria-current={current ? "page" : undefined}
+              className={cn(
+                NAV_CLASS,
+                current &&
+                  "bg-primary-soft font-semibold text-primary-soft-foreground hover:bg-primary-soft hover:text-primary-soft-foreground"
+              )}
+              href={href}
+              key={href}
+            >
+              <Icon aria-hidden="true" className="size-[18px]" />
+              {label}
+            </Link>
+          )
+        })}
         {UPCOMING.map(({ label, icon: Icon }) => (
           <ComingSoon block key={label} side="right">
             <div

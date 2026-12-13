@@ -29,7 +29,15 @@ const VENUE_SELECT = {
   paymentQrKey: true,
   bookingsPausedAt: true,
   courts: {
-    select: { id: true, name: true, status: true },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      placement: true,
+      isPremium: true,
+      hourlyRate: true,
+      eveningRate: true,
+    },
     orderBy: { id: 'asc' },
   },
   bookingSettings: {

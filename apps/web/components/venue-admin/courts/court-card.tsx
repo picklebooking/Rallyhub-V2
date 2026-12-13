@@ -8,6 +8,8 @@ import { Switch } from "@workspace/ui/components/switch"
 
 import { CourtArt } from "@/components/venue-admin/courts/court-art"
 import {
+  courtRateLabel,
+  courtTypeLabel,
   STATUS_LABEL,
   STATUS_TONE,
 } from "@/components/venue-admin/courts/court-model"
@@ -24,7 +26,7 @@ type CourtCardProps = {
   rateLabel: string
   busy: boolean
   onStatusChange: (status: CourtStatus) => void
-  onRename: () => void
+  onEdit: () => void
   onDelete: () => void
 }
 
@@ -35,7 +37,7 @@ function CourtCard({
   rateLabel,
   busy,
   onStatusChange,
-  onRename,
+  onEdit,
   onDelete,
 }: CourtCardProps): React.JSX.Element {
   const maintenance = court.status === "MAINTENANCE"
@@ -52,7 +54,9 @@ function CourtCard({
             <h3 className="font-heading text-base font-semibold break-words">
               {court.name}
             </h3>
-            <div className="text-[13px] text-muted-foreground">—</div>
+            <div className="text-[13px] text-muted-foreground">
+              {courtTypeLabel(court)}
+            </div>
           </div>
           <StatusChip tone={STATUS_TONE[court.status]}>
             {STATUS_LABEL[court.status]}
@@ -79,8 +83,12 @@ function CourtCard({
           </ComingSoon>
         </div>
         <div className={ROW}>
-          <span className="text-muted-foreground">Venue rate</span>
-          <b className="tabular-nums">{rateLabel}</b>
+          <span className="text-muted-foreground">
+            {court.hourlyRate ? "Court rate" : "Venue rate"}
+          </span>
+          <b className="tabular-nums">
+            {court.hourlyRate ? courtRateLabel(court) : rateLabel}
+          </b>
         </div>
       </SectionBody>
       <SectionFooter>
@@ -96,7 +104,7 @@ function CourtCard({
         <div className="flex items-center gap-1.5">
           <Button
             className="h-[30px] rounded-[7px] px-2.5 text-xs"
-            onClick={onRename}
+            onClick={onEdit}
             type="button"
             variant="outline"
           >

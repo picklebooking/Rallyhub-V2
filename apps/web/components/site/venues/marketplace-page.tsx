@@ -62,7 +62,7 @@ function AreaChips({
   return (
     <div
       aria-label="Area"
-      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
+      className="-mx-1 -mt-1.5 flex gap-2 overflow-x-auto px-1 pt-1.5 pb-1.5 [scrollbar-width:none]"
       role="group"
     >
       {chip("All areas", null)}
@@ -282,7 +282,11 @@ function MarketplacePage() {
                       onClick={() => navigate(filters, currentPage + 1)}
                       type="button"
                     >
-                      Next <ArrowRightIcon aria-hidden="true" className="inline size-4 align-[-0.15em]" />
+                      Next{" "}
+                      <ArrowRightIcon
+                        aria-hidden="true"
+                        className="inline size-4 align-[-0.15em]"
+                      />
                     </button>
                   ) : null}
                 </nav>

@@ -22,9 +22,7 @@ export function pageMetadata(input: {
 }): Metadata {
   const { title, description } = input
   const canonical =
-    input.path === undefined
-      ? undefined
-      : input.path.split(/[?#]/, 1)[0] || "/"
+    input.path === undefined ? undefined : input.path.split(/[?#]/, 1)[0] || "/"
   const images = [input.image || DEFAULT_IMAGE]
   const socialTitle = title === "RallyHub" ? title : `${title} | RallyHub`
   return {
@@ -70,6 +68,7 @@ export function sitemapEntries(
     "/",
     "/venues",
     "/open-play",
+    "/for-facilities",
     "/privacy",
     "/terms",
     ...slugs.map((slug) => `/venues/${encodeURIComponent(slug)}`),

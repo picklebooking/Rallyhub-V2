@@ -139,7 +139,7 @@ describe('CourtsRepository', () => {
       const result = await repository.update(
         'court-1',
         'venue-1',
-        dto,
+        () => dto,
         actor,
         () => entry,
       );

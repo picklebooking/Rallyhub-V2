@@ -2,6 +2,8 @@ export type { ApiHealthResponse } from "./api/health"
 export type { CurrentUserResponse } from "./api/users"
 export type {
   CourtStatus,
+  CourtPlacement,
+  CourtInput,
   CourtResponse,
   GetAllCourtsResponse,
 } from "./api/courts"
@@ -159,3 +161,21 @@ export type {
   VenuePlayer,
   VenuePlayersResponse,
 } from "./api/players"
+export type {
+  CreateVenueRequestRequest,
+  VenueRequestSummary,
+  ListVenueRequestsResponse,
+} from "./api/venue-requests"
+export type {
+  MyVenueReviewResponse,
+  ReplyVenueReviewRequest,
+  ReportedReview,
+  ReportedReviewsResponse,
+  ReportVenueReviewRequest,
+  ReviewReportReason,
+  ReviewPromptsResponse,
+  ReviewTag,
+  SaveVenueReviewRequest,
+  VenueReview,
+  VenueReviewsResponse,
+} from "./api/reviews"

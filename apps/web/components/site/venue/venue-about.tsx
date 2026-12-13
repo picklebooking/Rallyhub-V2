@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic"
 import type { PublicVenue } from "@workspace/shared"
-import { Badge } from "@workspace/ui/components/badge"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { mapsDirectionsUrl, mapsSearchUrl } from "@/lib/venues/maps"
 import { PillLink } from "@/components/site/shell/pill-link"
@@ -26,28 +25,6 @@ function VenueAbout({ venue }: { venue: PublicVenue }) {
         <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground md:text-[17px]">
           {venue.description}
         </p>
-      ) : null}
-      <p className="text-sm text-muted-foreground">
-        Book {venue.minDurationHours}–{venue.maxDurationHours} hours per
-        booking, up to {venue.horizonDays} days ahead. Times are shown in{" "}
-        {venue.timezone}.
-      </p>
-      {venue.amenities.length > 0 ? (
-        <div className="flex min-w-0 flex-col gap-3 pt-2">
-          <h3 className="font-heading text-lg font-semibold">Amenities</h3>
-          <ul aria-label="Venue amenities" className="flex flex-wrap gap-2">
-            {venue.amenities.map((amenity) => (
-              <li className="max-w-full min-w-0" key={amenity}>
-                <Badge
-                  className="h-auto max-w-full px-3 py-1.5 text-sm break-words whitespace-normal"
-                  variant="secondary"
-                >
-                  {amenity}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
       ) : null}
     </div>
   )
@@ -106,4 +83,4 @@ function VenueLocation({ venue }: { venue: PublicVenue }) {
   )
 }
 
-export { VenueAbout, VenueLocation }
+export { SECTION_TITLE, VenueAbout, VenueLocation }

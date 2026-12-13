@@ -29,6 +29,8 @@ import { TenantMemberModule } from './tenant-member/tenant-member.module';
 import { MailModule } from './mail/mail.module';
 import { MailService } from './mail/mail.service';
 import { OwnerInvitesModule } from './owner-invites/owner-invites.module';
+import { ReviewsModule } from './reviews/reviews.module';
+import { VenueRequestsModule } from './venue-requests/venue-requests.module';
 import { VenueClosuresModule } from './venue-closures/venue-closures.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { EquipmentModule } from './equipment/equipment.module';
@@ -74,6 +76,8 @@ if (devAuthBypassEnabled && process.env.NODE_ENV === 'production') {
     TenantModule,
     TenantMemberModule,
     OwnerInvitesModule,
+    VenueRequestsModule,
+    ReviewsModule,
     VenueClosuresModule,
     ActivityLogModule,
     EquipmentModule,

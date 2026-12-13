@@ -38,7 +38,9 @@ model User {
   courtSchedules       CourtSchedule[]
   openPlaySeats        OpenPlaySeat[]
   reservations         Reservation[]
-  teamInvites         TeamInvite[]
+  teamInvites          TeamInvite[]
+  venueReviews         VenueReview[]
+  reviewReports        ReviewReport[]
 
   @@index([email])
 }
@@ -152,11 +154,11 @@ model OwnerInvite {
 // ============================================================================
 
 model Venue {
-  id       String      @id @default(uuid())
-  tenantId String
-  name     String // "Downtown", "Westside" - distinguishes venues under one tenant
-  slug     String      @unique // For subdomain (e.g., "cebu-club")
-  status   VenueStatus @default(PENDING)
+  id               String      @id @default(uuid())
+  tenantId         String
+  name             String // "Downtown", "Westside" - distinguishes venues under one tenant
+  slug             String      @unique // For subdomain (e.g., "cebu-club")
+  status           VenueStatus @default(PENDING)
   /// Set while the owner has paused online bookings.
   bookingsPausedAt DateTime?
 
@@ -210,6 +212,7 @@ model Venue {
   equipment       Equipment[]
   members         TenantMember[]
   teamInvites     TeamInvite[]
+  reviews         VenueReview[]
 
   // Target of the composite (venueId, tenantId) FK on TenantMember, so a
   // venue-pinned membership can only point at a venue of its own tenant.
@@ -224,6 +227,11 @@ enum VenueStatus {
   ACTIVE // Live and bookable
   SUSPENDED // Temporarily disabled
   INACTIVE // Permanently closed
+}
+
+enum CourtPlacement {
+  INDOOR
+  OUTDOOR
 }
 
 enum CourtSetting {
@@ -305,6 +313,7 @@ model TenantMember {
   @@index([userId])
   @@index([tenantId, role])
 }
+
 /// Emailed invitation to join a venue's team. Only the token hash is stored.
 model TeamInvite {
   id          String     @id @default(uuid())
@@ -327,7 +336,6 @@ model TeamInvite {
   @@index([invitedById])
 }
 
-
 enum TenantRole {
   OWNER // Full access: settings, billing, courts, bookings
   STAFF // manages venues and courts within their scope
@@ -338,6 +346,12 @@ model Court {
   venueId String
   name    String
   status  CourtStatus @default(ACTIVE)
+
+  placement   CourtPlacement?
+  isPremium   Boolean         @default(false)
+  // Premium courts may charge their own rates; null means the venue's.
+  hourlyRate  Decimal?        @db.Decimal(10, 2)
+  eveningRate Decimal?        @db.Decimal(10, 2)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -463,9 +477,9 @@ model CourtBooking {
   // Open Play (all null/false while isOpenPlay = false). App-enforced
   // invariant: isOpenPlay = true <=> openPlayCapacity and openPlayJoinToken
   // are both set; isOpenPlayPublic = true => isOpenPlay = true.
-  openPlayCapacity  Int? // total seats including the booker's
-  isOpenPlayPublic  Boolean @default(false) // listed on the discovery endpoint
-  openPlayJoinToken String? @unique // 32-char base64url capability token
+  openPlayCapacity    Int? // total seats including the booker's
+  isOpenPlayPublic    Boolean   @default(false) // listed on the discovery endpoint
+  openPlayJoinToken   String?   @unique // 32-char base64url capability token
   /// A game the venue hosts: no booker and no booker seat.
   isVenueHosted       Boolean   @default(false)
   /// Terminal: a cancelled game is never live again.
@@ -646,4 +660,61 @@ model ReservationEquipment {
 
   @@unique([reservationId, equipmentId])
   @@index([equipmentId, startsAt, endsAt])
+}
+
+/// A venue asking to join, from the public For facilities page. It belongs to no
+/// tenant yet, so only platform admins can read it.
+model VenueRequest {
+  id          String    @id @default(uuid())
+  venueName   String
+  city        String
+  courtCount  Int
+  socialPage  String
+  contactName String
+  email       String
+  handledAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([email, handledAt])
+}
+
+/// A player's review of a venue: one per account, editable. The venue's owner
+/// can reply; only platform admins can remove one (kept hidden, so the same
+/// account can't post it again).
+model VenueReview {
+  id        String    @id @default(uuid())
+  venueId   String
+  userId    String
+  rating    Int
+  tags      String[]
+  comment   String?
+  reply     String?
+  repliedAt DateTime?
+  removedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  venue   Venue          @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reports ReviewReport[]
+
+  @@unique([venueId, userId])
+  @@index([venueId, createdAt])
+  @@index([userId])
+}
+
+/// "Please look at this review", sent to platform admins. One per account.
+model ReviewReport {
+  id        String   @id @default(uuid())
+  reviewId  String
+  userId    String
+  reason    String
+  createdAt DateTime @default(now())
+
+  review VenueReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, userId])
+  @@index([userId])
 }

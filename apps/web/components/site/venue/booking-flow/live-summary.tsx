@@ -8,7 +8,10 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { formatPrice, sumPrices } from "@/lib/booking/money"
-import { buildSummaryLines, type SummaryLine } from "@/lib/booking/summary-lines"
+import {
+  buildSummaryLines,
+  type SummaryLine,
+} from "@/lib/booking/summary-lines"
 
 import type { BookingContext } from "./types"
 
@@ -30,16 +33,20 @@ function hoursLabel(hours: number): string {
 function LiveSummary({
   ctx,
   canRemove,
+  actions,
   className,
 }: {
   ctx: BookingContext
   /** Court lines get a remove button (Date & time step only). */
   canRemove: boolean
+  /** The step's buttons, shown once something is picked. */
+  actions?: React.ReactNode
   className?: string
 }) {
   const { selection, equipment, flow, venue } = ctx
   const lines = useMemo(
-    () => buildSummaryLines(selection.selected, selection.courts, venue.timezone),
+    () =>
+      buildSummaryLines(selection.selected, selection.courts, venue.timezone),
     [selection.selected, selection.courts, venue.timezone]
   )
   const rentals = useMemo<RentalLine[]>(
@@ -52,7 +59,9 @@ function LiveSummary({
             id: item.id,
             name: item.name,
             quantity,
-            price: sumPrices(Array.from({ length: quantity }, () => item.price)),
+            price: sumPrices(
+              Array.from({ length: quantity }, () => item.price)
+            ),
           }
         }),
     [equipment.catalog, equipment.cart]
@@ -67,17 +76,27 @@ function LiveSummary({
   return (
     <section
       aria-labelledby="live-summary-title"
-      className={cn("grid gap-4 rounded-[28px] border border-border bg-card p-5 sm:p-6", className)}
+      className={cn(
+        "grid gap-4 rounded-[28px] border border-border bg-card p-5 sm:p-6",
+        className
+      )}
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-heading text-lg font-semibold" id="live-summary-title">
+          <h2
+            className="font-heading text-lg font-semibold"
+            id="live-summary-title"
+          >
             Your booking
           </h2>
-          <p className="text-sm text-muted-foreground">{selection.day.longLabel}</p>
+          <p className="text-sm text-muted-foreground">
+            {selection.day.longLabel}
+          </p>
         </div>
         {ctx.count > 0 ? (
-          <span className="shrink-0 text-sm text-muted-foreground">{hoursLabel(ctx.count)}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">
+            {hoursLabel(ctx.count)}
+          </span>
         ) : null}
       </div>
 
@@ -133,7 +152,9 @@ function LiveSummary({
               <span className="min-w-0 truncate">
                 {rental.name} × {rental.quantity}
               </span>
-              <span className="font-medium tabular-nums">{formatPrice(rental.price)}</span>
+              <span className="font-medium tabular-nums">
+                {formatPrice(rental.price)}
+              </span>
             </motion.div>
           ))}
           {showOpenPlay ? (
@@ -150,26 +171,31 @@ function LiveSummary({
         </AnimatePresence>
       </div>
 
-      <motion.div
-        className="flex items-baseline justify-between border-t border-dashed border-border pt-4"
-        layout="position"
-      >
-        <span className="text-sm text-muted-foreground">Total</span>
-        <span className="relative overflow-hidden font-heading text-[28px] leading-9 font-semibold tabular-nums">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
-              animate={{ y: 0, opacity: 1 }}
-              className="block"
-              exit={{ y: -16, opacity: 0 }}
-              initial={{ y: 16, opacity: 0 }}
-              key={!empty && ctx.total ? ctx.total : "none"}
-              transition={{ duration: 0.3, ease: EASE }}
-            >
-              {!empty && ctx.total ? ctx.total : "—"}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      </motion.div>
+      {empty ? null : (
+        <>
+          <motion.div
+            className="flex items-baseline justify-between border-t border-dashed border-border pt-4"
+            layout="position"
+          >
+            <span className="text-sm text-muted-foreground">Total</span>
+            <span className="relative overflow-hidden font-heading text-[28px] leading-9 font-semibold tabular-nums">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  animate={{ y: 0, opacity: 1 }}
+                  className="block"
+                  exit={{ y: -16, opacity: 0 }}
+                  initial={{ y: 16, opacity: 0 }}
+                  key={ctx.total ?? "none"}
+                  transition={{ duration: 0.3, ease: EASE }}
+                >
+                  {ctx.total ?? "…"}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </motion.div>
+          {actions}
+        </>
+      )}
     </section>
   )
 }

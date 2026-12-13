@@ -138,7 +138,15 @@ export class PublicService {
       coverImage: await this.coverUrl(venue.coverImage),
       shareImage: this.shareImage(venue.coverImage),
       logo: await this.coverUrl(venue.logo),
-      courts: venue.courts,
+      courts: venue.courts.map(
+        ({ id, name, status, placement, isPremium }) => ({
+          id,
+          name,
+          status,
+          placement,
+          isPremium,
+        }),
+      ),
     };
   }
 
