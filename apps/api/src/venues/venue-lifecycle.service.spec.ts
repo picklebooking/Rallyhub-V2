@@ -12,25 +12,27 @@ describe('Venue lifecycle', () => {
       bookingsPausedAt: null,
     };
     const repository = {
-      findVenue: jest.fn().mockImplementation(async () => venue),
-      change: jest.fn().mockImplementation(async () => undefined),
-      check: jest
-        .fn()
-        .mockImplementation(async () => ({
+      findVenue: jest.fn().mockImplementation(() => Promise.resolve(venue)),
+      change: jest.fn().mockImplementation(() => Promise.resolve(undefined)),
+      check: jest.fn().mockImplementation(() =>
+        Promise.resolve({
           paused: false,
           upcoming: 0,
           holds: 0,
           awaitingReview: 0,
           canClose: false,
-        })),
+        }),
+      ),
     };
     const authorization = {
-      assertCanEditTenant: jest.fn().mockImplementation(async () => undefined),
+      assertCanEditTenant: jest
+        .fn()
+        .mockImplementation(() => Promise.resolve(undefined)),
     };
     const activity = {
       resolveActor: jest
         .fn()
-        .mockImplementation(async () => ({ userId: 'owner' })),
+        .mockImplementation(() => Promise.resolve({ userId: 'owner' })),
     };
     return {
       repository,

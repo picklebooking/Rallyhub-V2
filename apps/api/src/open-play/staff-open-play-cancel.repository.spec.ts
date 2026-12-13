@@ -65,16 +65,16 @@ describe('Staff cancellation', () => {
     expect(tx.courtBooking.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          openPlayCancelledAt: expect.any(Date),
+          openPlayCancelledAt: expect.any(Date) as unknown,
           openPlayJoinToken: null,
           isOpenPlayPublic: false,
-        }),
+        }) as unknown,
       }),
     );
     expect(tx.courtSchedule.updateMany).not.toHaveBeenCalled();
     expect(tx.reservation.updateMany).not.toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ status: 'CANCELLED' }),
+        data: expect.objectContaining({ status: 'CANCELLED' }) as unknown,
       }),
     );
     expect(tx.openPlaySeat.deleteMany).toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe('Staff cancellation', () => {
     await repository.cancel('venue', 'tenant', 'booking', actor);
     expect(tx.reservation.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ status: 'CANCELLED' }),
+        data: expect.objectContaining({ status: 'CANCELLED' }) as unknown,
       }),
     );
     expect(tx.courtSchedule.updateMany).toHaveBeenCalled();

@@ -1,3 +1,5 @@
+import type { Server } from 'node:http';
+import type { VenueTeamMember } from '@workspace/shared';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createHttpTestApp } from '../test-support/http-app';
@@ -31,7 +33,7 @@ describeIfDb('Venue team roles HTTP', () => {
   });
   afterAll(() => teardownHttpSuite(app, f));
   const patch = (id: string, role: 'OWNER' | 'STAFF', actor = owner) =>
-    request(app.getHttpServer())
+    request(app.getHttpServer() as Server)
       .patch(`/v1/venues/${venueId}/team/${id}`)
       .set('Cookie', actor.cookie)
       .send({ role });
@@ -47,20 +49,25 @@ describeIfDb('Venue team roles HTTP', () => {
         },
       }),
     ).toBe(0);
-    const second = await patch(first.body.id, 'STAFF').expect(200);
-    expect(second.body.id).toBe(memberId);
+    const second = await patch(
+      (first.body as VenueTeamMember).id,
+      'STAFF',
+    ).expect(200);
+    expect((second.body as VenueTeamMember).id).toBe(memberId);
     expect(
       await f.db.tenantMember.count({
         where: { tenantId, userId: person.userId, isActive: true },
       }),
     ).toBe(1);
     const third = await patch(memberId, 'OWNER').expect(200);
-    expect(third.body.id).toBe(first.body.id);
+    expect((third.body as VenueTeamMember).id).toBe(
+      (first.body as VenueTeamMember).id,
+    );
   });
   it('demotion reuses an already active venue row without a unique collision', async () => {
     const currentOwner = await f.addMember(person.userId, tenantId, 'OWNER');
     const result = await patch(currentOwner.id, 'STAFF').expect(200);
-    expect(result.body.id).toBe(memberId);
+    expect((result.body as VenueTeamMember).id).toBe(memberId);
     expect(
       await f.db.tenantMember.count({
         where: { tenantId, userId: person.userId, isActive: true },
@@ -73,7 +80,7 @@ describeIfDb('Venue team roles HTTP', () => {
   it('two owners demoting one another leave an owner', async () => {
     const promoted = await patch(memberId, 'OWNER').expect(200);
     const results = await Promise.all([
-      patch(promoted.body.id, 'STAFF'),
+      patch((promoted.body as VenueTeamMember).id, 'STAFF'),
       patch(ownerMemberId, 'STAFF', person),
     ]);
     expect(results.filter((r) => r.status === 200)).toHaveLength(1);
@@ -95,7 +102,7 @@ describeIfDb('Venue team roles HTTP', () => {
     await patch(row.id, 'OWNER').expect(409);
   });
   it('owners cannot bypass reconciliation through generic PATCH', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .patch(`/v1/tenant-member/patch/${memberId}`)
       .set('Cookie', owner.cookie)
       .set('X-Tenant-Id', tenantId)

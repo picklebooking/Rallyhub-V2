@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
@@ -68,7 +69,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
         );
       }
       const slug = `venue-${randomUUID()}`;
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .post('/venues')
         .set('Cookie', actors[role].cookie)
         .set('X-Tenant-Id', tenantId)
@@ -83,7 +84,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
 
   it('denies owner creation with a foreign tenant header without creating a row', async () => {
     const slug = `venue-${randomUUID()}`;
-    const response = await request(app.getHttpServer())
+    const response = await request(app.getHttpServer() as Server)
       .post('/venues')
       .set('Cookie', actors.owner.cookie)
       .set('X-Tenant-Id', otherTenantId)
@@ -96,7 +97,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
     'status change by %s',
     async (role) => {
       const target = await fixtures.createVenue(tenantId);
-      const response = await request(app.getHttpServer())
+      const response = await request(app.getHttpServer() as Server)
         .patch(`/venues/${target.id}`)
         .set('Cookie', actors[role].cookie)
         .send({ status: 'INACTIVE' });
@@ -127,7 +128,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
         const before = await fixtures.db.venue.findUniqueOrThrow({
           where: { id: target.id },
         });
-        const agent = request(app.getHttpServer());
+        const agent = request(app.getHttpServer() as Server);
         const response =
           operation === 'update'
             ? await agent
@@ -161,7 +162,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
       const before = await fixtures.db.venue.findUniqueOrThrow({
         where: { id: target.id },
       });
-      const agent = request(app.getHttpServer());
+      const agent = request(app.getHttpServer() as Server);
       const response =
         operation === 'update'
           ? await agent
@@ -178,7 +179,7 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
     });
 
     it('returns 404 before permission checks for a customer and missing venue', async () => {
-      const agent = request(app.getHttpServer());
+      const agent = request(app.getHttpServer() as Server);
       const response =
         operation === 'update'
           ? await agent
@@ -222,7 +223,9 @@ describeIfDb('Venues HTTP authorization (requires TEST_DATABASE_URL)', () => {
     });
 
     const get = (path: string, actor: HttpTestSession) =>
-      request(app.getHttpServer()).get(path).set('Cookie', actor.cookie);
+      request(app.getHttpServer() as Server)
+        .get(path)
+        .set('Cookie', actor.cookie);
 
     it('lets a manager read their own venue by id and slug', async () => {
       await get(`/venues/${ownVenueId}`, actors.owner).expect(200);

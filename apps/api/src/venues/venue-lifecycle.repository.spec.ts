@@ -7,10 +7,14 @@ describe('Lifecycle court-set retry', () => {
     const tx = {
       court: {
         findMany,
-        updateMany: jest.fn().mockImplementation(async () => ({ count: 1 })),
+        updateMany: jest
+          .fn()
+          .mockImplementation(() => Promise.resolve({ count: 1 })),
       },
       tenant: {
-        updateMany: jest.fn().mockImplementation(async () => ({ count: 1 })),
+        updateMany: jest
+          .fn()
+          .mockImplementation(() => Promise.resolve({ count: 1 })),
       },
     };
     const transaction = jest

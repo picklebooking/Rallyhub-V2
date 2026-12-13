@@ -1,3 +1,5 @@
+import type { Server } from 'node:http';
+import type { ReservationResponse, VenueCloseCheck } from '@workspace/shared';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createHttpTestApp } from '../test-support/http-app';
@@ -36,19 +38,19 @@ describeIfDb('Venue lifecycle HTTP', () => {
   });
   afterAll(() => teardownHttpSuite(app, f));
   const post = (action: string, user = owner) =>
-    request(app.getHttpServer())
+    request(app.getHttpServer() as Server)
       .post(`/v1/venues/${venueId}/${action}`)
       .set('Cookie', user.cookie);
   it('pause stops new online bookings but not manual ones', async () => {
     await post('pause').expect(204);
     const start = localSlot('Asia/Manila', 2, 960).toISOString();
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/v1/reservations')
       .set('Cookie', owner.cookie)
       .set('X-Venue-Id', venueId)
       .send({ items: [{ courtId, start, durationHours: 1 }] })
       .expect(409);
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post(`/v1/venues/${venueId}/reservations/manual`)
       .set('Cookie', owner.cookie)
       .send({
@@ -62,15 +64,17 @@ describeIfDb('Venue lifecycle HTTP', () => {
   });
   it('a hold made before pause can still submit payment', async () => {
     const start = localSlot('Asia/Manila', 2, 960).toISOString();
-    const r = await request(app.getHttpServer())
+    const r = await request(app.getHttpServer() as Server)
       .post('/v1/reservations')
       .set('Cookie', owner.cookie)
       .set('X-Venue-Id', venueId)
       .send({ items: [{ courtId, start, durationHours: 1 }] })
       .expect(201);
     await post('pause').expect(204);
-    await request(app.getHttpServer())
-      .post(`/v1/reservations/${r.body.reference}/mark-paid`)
+    await request(app.getHttpServer() as Server)
+      .post(
+        `/v1/reservations/${(r.body as ReservationResponse).reference}/mark-paid`,
+      )
       .set('Cookie', owner.cookie)
       .expect(201);
   });
@@ -93,7 +97,7 @@ describeIfDb('Venue lifecycle HTTP', () => {
       (await f.db.teamInvite.findUniqueOrThrow({ where: { id: invite.id } }))
         .revokedAt,
     ).not.toBeNull();
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .get(`/v1/public/venues/${v.slug}`)
       .expect(404);
   });
@@ -101,7 +105,7 @@ describeIfDb('Venue lifecycle HTTP', () => {
     const start = localSlot('Asia/Manila', 2, 960).toISOString();
     const [pause, booking] = await Promise.all([
       post('pause'),
-      request(app.getHttpServer())
+      request(app.getHttpServer() as Server)
         .post('/v1/reservations')
         .set('Cookie', owner.cookie)
         .set('X-Venue-Id', venueId)
@@ -141,11 +145,11 @@ describeIfDb('Venue lifecycle HTTP', () => {
         holdExpiresAt: new Date(Date.now() + 600000),
       });
       await post('pause').expect(204);
-      const check = await request(app.getHttpServer())
+      const check = await request(app.getHttpServer() as Server)
         .get(`/v1/venues/${venueId}/close-check`)
         .set('Cookie', owner.cookie)
         .expect(200);
-      expect(check.body.canClose).toBe(false);
+      expect((check.body as VenueCloseCheck).canClose).toBe(false);
       const v = await f.db.venue.findUniqueOrThrow({ where: { id: venueId } });
       await post('close').send({ confirmName: v.name }).expect(409);
     },
@@ -160,11 +164,11 @@ describeIfDb('Venue lifecycle HTTP', () => {
       end: new Date(Date.now() + 3600000),
     });
     await post('pause').expect(204);
-    const c = await request(app.getHttpServer())
+    const c = await request(app.getHttpServer() as Server)
       .get(`/v1/venues/${venueId}/close-check`)
       .set('Cookie', owner.cookie)
       .expect(200);
-    expect(c.body.upcoming).toBe(1);
+    expect((c.body as VenueCloseCheck).upcoming).toBe(1);
   });
   it('expired hold does not block close; closed venue refuses court creation', async () => {
     await f.seedReservation({
@@ -182,7 +186,7 @@ describeIfDb('Venue lifecycle HTTP', () => {
     expect(
       (await f.db.venue.findUniqueOrThrow({ where: { id: venueId } })).status,
     ).toBe('INACTIVE');
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/courts')
       .set('Cookie', owner.cookie)
       .set('X-Venue-Id', venueId)

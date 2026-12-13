@@ -28,7 +28,7 @@ describe('activity action catalog', () => {
     }
   });
 
-  it('includes review additions and excludes booker-only cancellation', () => {
+  it('includes venue operation actions including staff cancellation', () => {
     expect(ACTIVITY_ACTIONS).toMatchObject({
       TENANT_CREATED: 'TENANT_CREATED',
       OWNER_INVITE_REDEEMED: 'OWNER_INVITE_REDEEMED',
@@ -37,6 +37,7 @@ describe('activity action catalog', () => {
       VENUE_ACTIVATED: 'VENUE_ACTIVATED',
       ACTIVITY_LOG_ARCHIVED: 'ACTIVITY_LOG_ARCHIVED',
     });
-    expect(ACTIVITY_ACTIONS).not.toHaveProperty('OPEN_PLAY_CANCELLED');
+    expect(ACTIVITY_ACTIONS).toHaveProperty('OPEN_PLAY_CANCELLED');
+    expect(ACTION_CATEGORY.OPEN_PLAY_CANCELLED).toBe('OPEN_PLAY');
   });
 });

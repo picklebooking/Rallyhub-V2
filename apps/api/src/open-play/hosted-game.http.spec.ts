@@ -1,3 +1,10 @@
+import { WEEKDAY_KEYS, type WeekdayEnum } from '../court-book/booking-rules';
+import type { Server } from 'node:http';
+import type {
+  CreateHostedGameResponse,
+  ListVenueReservationsResponse,
+  OpenPlayByTokenResponse,
+} from '@workspace/shared';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createHttpTestApp } from '../test-support/http-app';
@@ -33,7 +40,7 @@ describeIfDb('Hosted game HTTP', () => {
   });
   afterAll(() => teardownHttpSuite(app, f));
   const create = (overrides = {}, user = owner) =>
-    request(app.getHttpServer())
+    request(app.getHttpServer() as Server)
       .post(`/v1/venues/${venueId}/open-play`)
       .set('Cookie', user.cookie)
       .send({
@@ -47,7 +54,7 @@ describeIfDb('Hosted game HTTP', () => {
   it('creates a zero-total confirmed hosted game with no rate or booker, and blocks overlap', async () => {
     const r = await create().expect(201);
     const b = await f.db.courtBooking.findUniqueOrThrow({
-      where: { id: r.body.bookingId },
+      where: { id: (r.body as CreateHostedGameResponse).bookingId },
       include: { reservation: true, openPlaySeats: true },
     });
     expect(b.isVenueHosted).toBe(true);
@@ -61,10 +68,23 @@ describeIfDb('Hosted game HTTP', () => {
   });
   it('bookings list and CSV identify hosted allocation as no charge', async () => {
     await create().expect(201);
-    const list = await request(app.getHttpServer()).get(`/v1/venues/${venueId}/reservations`).set('Cookie', owner.cookie).expect(200);
-    expect(list.body.reservations[0]).toMatchObject({ isVenueHosted: true, isPaid: true, player: { name: 'Venue-hosted Open Play' } });
-    const csv = await request(app.getHttpServer()).get(`/v1/venues/${venueId}/reservations/export`).set('Cookie', owner.cookie).expect(200);
-    expect(csv.text).toContain('Venue-hosted Open Play'); expect(csv.text).toContain('No charge');
+    const list = await request(app.getHttpServer() as Server)
+      .get(`/v1/venues/${venueId}/reservations`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    expect(
+      (list.body as ListVenueReservationsResponse).reservations[0],
+    ).toMatchObject({
+      isVenueHosted: true,
+      isPaid: true,
+      player: { name: 'Venue-hosted Open Play' },
+    });
+    const csv = await request(app.getHttpServer() as Server)
+      .get(`/v1/venues/${venueId}/reservations/export`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    expect(csv.text).toContain('Venue-hosted Open Play');
+    expect(csv.text).toContain('No charge');
   });
   it('two concurrent creates result in one game', async () => {
     const results = await Promise.all([create(), create()]);
@@ -80,6 +100,36 @@ describeIfDb('Hosted game HTTP', () => {
     const otherVenue = (await f.createVenue(tenantId, { status: 'ACTIVE' })).id;
     const otherCourt = (await f.createCourt(otherVenue)).id;
     await create({ courtId: otherCourt }).expect(409);
+    const closure = await f.db.venueClosure.create({
+      data: {
+        venueId,
+        scope: 'VENUE',
+        reason: 'MAINTENANCE',
+        localDate: start.slice(0, 10),
+        allDay: false,
+        startsAt: new Date(start),
+        endsAt: new Date(+new Date(start) + 3600000),
+        createdById: owner.userId,
+        updatedById: owner.userId,
+      },
+    });
+    await create().expect(409);
+    await f.db.venueClosure.update({
+      where: { id: closure.id, venueId },
+      data: { removedAt: new Date() },
+    });
+    await f.setBookingSettings(venueId, {
+      minDurationHours: 1,
+      maxDurationHours: 24,
+      horizonDays: 90,
+      startAlignment: 'HOUR',
+      hours: WEEKDAY_KEYS.map((day) => ({
+        weekday: day.toUpperCase() as WeekdayEnum,
+        opensAtMinute: 600,
+        closesAtMinute: 660,
+      })),
+    });
+    await create().expect(400);
   });
   it('other tenant owner and same-tenant other-venue staff cannot create', async () => {
     await create({}, foreign).expect(403);
@@ -95,12 +145,38 @@ describeIfDb('Hosted game HTTP', () => {
   it('public host is the venue and all capacity is joinable', async () => {
     const r = await create().expect(201);
     const b = await f.db.courtBooking.findUniqueOrThrow({
-      where: { id: r.body.bookingId },
+      where: { id: (r.body as CreateHostedGameResponse).bookingId },
     });
-    const game = await request(app.getHttpServer())
+    const game = await request(app.getHttpServer() as Server)
       .get(`/v1/open-play/join/${b.openPlayJoinToken}`)
       .expect(200);
-    expect(game.body.listing.host.isVenue).toBe(true);
-    expect(game.body.listing.confirmedSeats).toBe(0);
+    expect((game.body as OpenPlayByTokenResponse).listing.host.isVenue).toBe(
+      true,
+    );
+    expect((game.body as OpenPlayByTokenResponse).listing.confirmedSeats).toBe(
+      0,
+    );
+    await request(app.getHttpServer() as Server)
+      .post(`/v1/open-play/join/${b.openPlayJoinToken}`)
+      .set('Cookie', foreign.cookie)
+      .expect(201);
+    expect(await f.db.openPlaySeat.count({ where: { bookingId: b.id } })).toBe(
+      1,
+    );
+    await request(app.getHttpServer() as Server)
+      .post(`/v1/venues/${venueId}/open-play/${b.id}/cancel`)
+      .set('Cookie', owner.cookie)
+      .expect(204);
+    await request(app.getHttpServer() as Server)
+      .get(`/v1/open-play/join/${b.openPlayJoinToken}`)
+      .expect(404);
+    expect(
+      (
+        await f.db.reservation.findUniqueOrThrow({
+          where: { id: b.reservationId! },
+        })
+      ).status,
+    ).toBe('CANCELLED');
+    await create().expect(201);
   });
 });

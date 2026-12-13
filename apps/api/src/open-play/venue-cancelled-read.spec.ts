@@ -3,8 +3,8 @@ import { OpenPlayRepository } from './open-play.repository';
 it('loads schedules only for the cancelled games returned in this venue/date window', async () => {
   const date = new Date('2026-12-15T00:00:00Z');
   const findMany = jest
-    .fn()
-    .mockImplementation(async (..._args: unknown[]) => [
+    .fn<(...args: unknown[]) => Promise<unknown[]>>()
+    .mockResolvedValue([
       {
         id: 'game',
         courtId: 'court',
@@ -17,8 +17,8 @@ it('loads schedules only for the cancelled games returned in this venue/date win
       },
     ]);
   const schedules = jest
-    .fn()
-    .mockImplementation(async (..._args: unknown[]) => [
+    .fn<(...args: unknown[]) => Promise<unknown[]>>()
+    .mockResolvedValue([
       {
         courtId: 'court',
         referenceId: 'ref',

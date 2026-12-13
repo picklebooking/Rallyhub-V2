@@ -8,6 +8,7 @@ import { venueImageKey } from '../storage/storage.rules';
 
 const record: PublicVenueRecord = {
   id: 'venue-1',
+  bookingsPausedAt: null,
   slug: 'club',
   name: 'Club',
   address: null,

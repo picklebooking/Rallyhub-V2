@@ -21,6 +21,7 @@ function createMockVenueResponse(
     name: 'Cebu Pickleball Club',
     slug: 'cebu-club',
     status: 'ACTIVE',
+    bookingsPausedAt: null,
     address: '123 Osmena Blvd',
     city: 'Cebu City',
     state: 'Cebu',
