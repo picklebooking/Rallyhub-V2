@@ -157,3 +157,13 @@ test("preview robots disallows everything even with a production NODE_ENV", () =
     disallow: "/",
   })
 })
+
+test("metadata without a path claims no address for pages to inherit", () => {
+  const metadata = pageMetadata({
+    title: "RallyHub",
+    description: "Find a court",
+  })
+  assert.equal(metadata.alternates, undefined)
+  assert.equal(Object.hasOwn(metadata.openGraph ?? {}, "url"), false)
+  assert.deepEqual(metadata.openGraph?.images, ["/brand/share-default.png"])
+})

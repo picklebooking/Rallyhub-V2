@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: "RallyHub",
     description: DEFAULT_DESCRIPTION,
-    path: "/",
   }),
   metadataBase: new URL(siteUrl(process.env)),
   title: { default: "RallyHub", template: "%s | RallyHub" },

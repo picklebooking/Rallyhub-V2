@@ -16,23 +16,27 @@ export function siteUrl(env: Record<string, string | undefined>): string {
 export function pageMetadata(input: {
   title: string
   description: string
-  path: string
+  /** Omit for defaults that pages inherit, so none claims another's address. */
+  path?: string
   image?: string | null
 }): Metadata {
   const { title, description } = input
-  const canonical = input.path.split(/[?#]/, 1)[0] || "/"
+  const canonical =
+    input.path === undefined
+      ? undefined
+      : input.path.split(/[?#]/, 1)[0] || "/"
   const images = [input.image || DEFAULT_IMAGE]
   const socialTitle = title === "RallyHub" ? title : `${title} | RallyHub`
   return {
     title,
     description,
-    alternates: { canonical },
+    ...(canonical && { alternates: { canonical } }),
     openGraph: {
       type: "website",
       siteName: "RallyHub",
       title: socialTitle,
       description,
-      url: canonical,
+      ...(canonical && { url: canonical }),
       images,
     },
     twitter: {
