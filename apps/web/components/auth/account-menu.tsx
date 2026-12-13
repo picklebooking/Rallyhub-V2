@@ -5,6 +5,7 @@ import {
   CalendarDaysIcon,
   LogOutIcon,
   SettingsIcon,
+  ShieldCheckIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -27,6 +28,7 @@ import {
 
 import { cn } from "@workspace/ui/lib/utils"
 
+import { usePlatformAccess } from "@/hooks/platform/use-platform-access"
 import { authClient } from "@/lib/auth/auth-client"
 import { useManagedVenues } from "@/hooks/venue-admin/use-venue-admin"
 
@@ -48,6 +50,7 @@ function AccountMenu({
   const router = useRouter()
   const queryClient = useQueryClient()
   const managed = useManagedVenues()
+  const platform = usePlatformAccess()
   const initials = name
     .split(" ")
     .map((part) => part[0])
@@ -94,6 +97,14 @@ function AccountMenu({
             <Link href="/venue-admin">
               <Building2Icon />
               Venue workspace
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {platform.data?.isPlatformAdmin ? (
+          <DropdownMenuItem asChild>
+            <Link href="/platform">
+              <ShieldCheckIcon />
+              Platform admin
             </Link>
           </DropdownMenuItem>
         ) : null}

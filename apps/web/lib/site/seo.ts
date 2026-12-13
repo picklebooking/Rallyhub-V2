@@ -88,7 +88,7 @@ export function robotsRules(
       : {
           userAgent: "*",
           allow: "/",
-          disallow: ["/venue-admin", "/dashboard", "/settings"],
+          disallow: ["/venue-admin", "/dashboard", "/settings", "/platform"],
         },
     sitemap: `${siteUrl(env)}/sitemap.xml`,
   }
