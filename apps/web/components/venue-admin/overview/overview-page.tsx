@@ -162,7 +162,7 @@ function OverviewPage(): React.JSX.Element {
 
       {venue && data ? (
         <ManualBookingDialog
-          key={venue.id}
+          key={`add-booking-${venue.id}`}
           courts={activeCourts}
           defaults={{ date: data.date }}
           onOpenChange={setAdding}
