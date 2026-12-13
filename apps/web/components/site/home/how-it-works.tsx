@@ -44,7 +44,7 @@ function HowItWorks() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Reveal
             as="h2"
-            className="mb-10 max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance lg:mb-6"
+            className="mb-10 max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance lg:mb-6"
           >
             From search to serve
           </Reveal>
@@ -75,7 +75,7 @@ function HowItWorks() {
                     <Icon aria-hidden className="size-5" />
                   </span>
                   <div className="md:max-lg:mt-5 md:max-lg:flex md:max-lg:flex-1 md:max-lg:flex-col">
-                    <h3 className="flex min-h-12 items-center font-heading text-2xl font-bold md:max-lg:min-h-0">
+                    <h3 className="flex min-h-12 items-center font-heading text-2xl font-semibold md:max-lg:min-h-0">
                       {step.title}
                     </h3>
                     <p className="mt-1 max-w-[40ch] text-base text-muted-foreground">

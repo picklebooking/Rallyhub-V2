@@ -48,7 +48,7 @@ function ResendVerificationButton({
   return (
     <div className="flex flex-col gap-2">
       <Button
-        className="h-14 w-full rounded-full text-base font-semibold min-[860px]:h-[54px]"
+        className="h-14 w-full rounded-full text-base font-medium min-[860px]:h-[54px]"
         disabled={cooldown > 0}
         isLoading={pending}
         onClick={resend}

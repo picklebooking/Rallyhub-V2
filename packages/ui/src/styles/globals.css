@@ -268,16 +268,15 @@
   --card-shadow-hover: 0 14px 30px -14px rgb(18 24 51 / .30);
   --ticket-line: #D3DBFF;
   --font-heading: var(--font-sans);
-  /* The boards never set line-height on running text, so it renders at the
-     font's own `normal` (about 1.2 to 1.26). Match that instead of Tailwind's
-     per-size defaults; explicit leading-* utilities still win. */
-  --text-xs--line-height: normal;
-  --text-sm--line-height: normal;
-  --text-base--line-height: normal;
-  --text-lg--line-height: normal;
+  /* One leading for running text, whatever the size utility; explicit leading-*
+     utilities still win. Inter's own `normal` (about 1.2) is too tight for prose. */
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.5;
+  --text-lg--line-height: 1.5;
   --text-xl--line-height: normal;
   --text-2xl--line-height: normal;
-  line-height: normal;
+  line-height: 1.5;
   background: var(--background);
   color: var(--foreground);
 }
@@ -377,6 +376,10 @@ body:has(.site-theme) {
   /* Lucide icons default to 24px; size them to the surrounding text unless a
      size utility (size-4, h-5 w-5, ...) says otherwise. Utilities sit in a
      later layer, so they still win. */
+  /* Browsers bold these to 700, a weight the storefront keeps for page titles. */
+  .site-theme :is(b, strong) {
+    font-weight: 600;
+  }
   svg.lucide {
     width: 1em;
     height: 1em;
@@ -417,17 +420,17 @@ body:has(.site-theme) {
 ::view-transition-old(root) { z-index: 1 }
 ::view-transition-new(root) { z-index: 2 }
 
-/* The venue workspace is data-dense product UI: Inter, not the storefront's Poppins.
-   Headings keep Poppins (per the venue-admin design). Portals (dialogs, menus) add this
-   class too, since they render outside the shell. */
+/* Inter for running text and Poppins for headings, on every screen. Venue workspace
+   portals (dialogs, menus) carry .font-workspace because they render outside the shell. */
+html,
 .font-workspace {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+.font-workspace {
   font-family: var(--font-sans);
 }
 /* `font-heading` compiles to var(--font-sans) (inline theme), so point it at Poppins here. */
-.font-workspace .font-heading,
-.font-workspace.font-heading {
+.font-heading {
   font-family: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 

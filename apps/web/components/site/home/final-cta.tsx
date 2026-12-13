@@ -15,7 +15,7 @@ function FinalCta() {
         <div className="relative isolate grid items-center gap-8 overflow-clip rounded-[28px] bg-hero p-8 text-hero-foreground md:rounded-[40px] md:p-[clamp(32px,6vw,80px)] lg:grid-cols-[1.4fr_1fr]">
           <SectionDecor zone="finalCta" />
           <Reveal className="relative">
-            <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+            <h2 className="font-heading text-[clamp(32px,4.6vw,56px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance">
               Your next game starts here.
             </h2>
             <p className="mt-4 max-w-[44ch] text-base text-hero-muted">
@@ -35,7 +35,7 @@ function FinalCta() {
               />
             </Link>
             <Link
-              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-semibold transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-medium transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
               href="/open-play"
             >
               Browse Open Play

@@ -64,7 +64,7 @@ function VenueGridCard({
         <div className="min-w-0">
           <span
             className={cn(
-              "block font-heading text-lg leading-tight font-bold tracking-[-0.01em] md:text-xl",
+              "block font-heading text-lg leading-tight font-semibold tracking-[-0.01em] md:text-xl",
               ready ? "group-hover:text-primary" : "text-muted-foreground"
             )}
           >

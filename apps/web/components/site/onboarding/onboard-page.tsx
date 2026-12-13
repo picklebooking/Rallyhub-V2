@@ -14,9 +14,9 @@ import { authClient } from "@/lib/auth/auth-client"
 import { inviteProblem } from "@/lib/onboarding/invite-errors"
 
 const PRIMARY =
-  "h-14 w-full rounded-full border-transparent bg-primary text-base font-bold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
+  "h-14 w-full rounded-full border-transparent bg-primary text-base font-semibold text-primary-foreground shadow-none hover:border-transparent hover:bg-primary/90 min-[860px]:h-[54px]"
 const SECONDARY =
-  "h-14 w-full rounded-full text-base font-semibold min-[860px]:h-[54px]"
+  "h-14 w-full rounded-full text-base font-medium min-[860px]:h-[54px]"
 
 /** `token` is null when the link has no usable `invite` parameter. */
 function OnboardPage({ token }: { token: string | null }) {

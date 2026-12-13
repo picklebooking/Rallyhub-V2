@@ -66,7 +66,7 @@ function CourtCounter() {
       </Button>
       <output
         aria-live="polite"
-        className="relative grid min-w-[2ch] place-items-center overflow-hidden font-heading text-[52px] leading-none font-extrabold tabular-nums"
+        className="relative grid min-w-[2ch] place-items-center overflow-hidden font-heading text-[52px] leading-none font-bold tabular-nums"
         id="onboard-court-count"
       >
         <AnimatePresence initial={false} mode="popLayout">

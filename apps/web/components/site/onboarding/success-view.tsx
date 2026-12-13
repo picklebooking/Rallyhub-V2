@@ -50,7 +50,7 @@ function SuccessView({
         </svg>
       </motion.div>
       <h1
-        className="font-heading text-[28px] leading-[1.1] font-extrabold tracking-[-0.5px] text-balance outline-none sm:text-[34px]"
+        className="font-heading text-[28px] leading-[1.1] font-bold tracking-[-0.5px] text-balance outline-none sm:text-[34px]"
         id={headingId("done")}
         tabIndex={-1}
       >

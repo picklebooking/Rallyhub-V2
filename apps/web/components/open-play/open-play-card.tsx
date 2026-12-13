@@ -111,7 +111,7 @@ function OpenPlayTicket({
       stub={<TicketWhen day={day} time={time} />}
     >
       <div className="min-w-0">
-        <Heading className="text-[19px] leading-tight font-bold tracking-[-0.01em] text-pretty">
+        <Heading className="font-heading text-[19px] leading-tight font-semibold tracking-[-0.01em] text-pretty">
           {venue}
         </Heading>
         <p className="mt-0.5 text-[15px] text-muted-foreground">{meta}</p>

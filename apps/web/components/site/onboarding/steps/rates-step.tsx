@@ -49,7 +49,7 @@ function MoneyInput({
   const form = useFormContext<OnboardValues>()
   return (
     <InputGroup className={MONEY_GROUP}>
-      <InputGroupAddon className="pl-4 text-base font-bold">₱</InputGroupAddon>
+      <InputGroupAddon className="pl-4 text-base font-semibold">₱</InputGroupAddon>
       <InputGroupInput
         aria-describedby={describedBy}
         aria-invalid={invalid}

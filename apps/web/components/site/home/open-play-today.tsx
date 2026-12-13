@@ -180,7 +180,7 @@ function OpenPlayToday() {
         <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <h2
-              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+              className="max-w-[16ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
               id="open-play-heading"
             >
               Games with a seat for you

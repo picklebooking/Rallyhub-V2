@@ -97,7 +97,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
           <Link aria-label="RallyHub home" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">
             <RallyHubLogo />
           </Link>
-          <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-semibold md:flex">
+          <nav aria-label="Main" className="hidden gap-1.5 text-[15px] font-medium md:flex">
             {COMPACT_LINKS.map((link) => (
               <Link
                 aria-current={link.id === active ? "page" : undefined}
@@ -119,7 +119,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
               </div>
             ) : (
               <Link
-                className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="hover:bg-muted rounded-full px-4 py-3 text-[15px] font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
                 href="/sign-in"
               >
                 Sign in
@@ -184,7 +184,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
 
         <nav
           aria-label="Main"
-          className="relative hidden gap-1.5 text-[15px] font-semibold md:flex"
+          className="relative hidden gap-1.5 text-[15px] font-medium md:flex"
           onMouseLeave={() => setPill(null)}
           ref={navRef}
         >
@@ -219,7 +219,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
             </>
           ) : (
             <Link
-              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-semibold"
+              className="hover:bg-muted rounded-full px-2.5 py-3 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 md:px-4 md:text-[15px] md:font-medium"
               href="/sign-in"
             >
               Sign in
@@ -272,7 +272,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
                         >
                           <link.icon aria-hidden="true" className="size-5" />
                         </span>
-                        <span className="min-w-0 flex-1 text-[17px] leading-tight font-semibold">
+                        <span className="min-w-0 flex-1 text-[17px] leading-tight font-medium">
                           {link.label}
                           <span className="text-muted-foreground block text-sm font-normal">{link.description}</span>
                         </span>
@@ -282,7 +282,7 @@ function SiteHeader({ variant = "default", announcement, active }: SiteHeaderPro
                   })}
                 </nav>
                 <div className="mt-4 grid gap-2">
-                  <span className="text-muted-foreground text-sm font-semibold" id="site-menu-theme">
+                  <span className="text-muted-foreground text-sm font-medium" id="site-menu-theme">
                     Theme
                   </span>
                   <ThemeSwitch labelledBy="site-menu-theme" />

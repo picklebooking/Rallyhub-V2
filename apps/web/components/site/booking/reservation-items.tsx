@@ -30,7 +30,7 @@ function ReservationItems({
           <span className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             Booking reference
           </span>
-          <span className="font-heading text-xl font-bold tracking-wide break-all">
+          <span className="font-heading text-xl font-semibold tracking-wide break-all">
             {reservation.reference}
           </span>
         </div>
@@ -53,7 +53,7 @@ function ReservationItems({
               key={item.bookingId}
             >
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-semibold">{item.courtName}</span>
+                <span className="font-medium">{item.courtName}</span>
                 <span className="text-sm text-muted-foreground">
                   {range.date} · {range.time}
                 </span>
@@ -62,7 +62,7 @@ function ReservationItems({
                   {item.durationHours === 1 ? "hour" : "hours"}
                 </span>
               </div>
-              <span className="font-heading font-semibold tabular-nums">
+              <span className="font-heading font-medium tabular-nums">
                 {formatPrice(item.price)}
               </span>
             </li>
@@ -74,12 +74,12 @@ function ReservationItems({
             key={line.equipmentId}
           >
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="font-semibold break-words">{line.name}</span>
+              <span className="font-medium break-words">{line.name}</span>
               <span className="text-muted-foreground">
                 Rental · {line.quantity} × {formatPrice(line.unitPrice)}
               </span>
             </div>
-            <span className="font-semibold tabular-nums">
+            <span className="font-medium tabular-nums">
               {formatPrice(line.subtotal)}
             </span>
           </li>
@@ -93,7 +93,7 @@ function ReservationItems({
       </ul>
       <div className="flex items-baseline justify-between gap-4 border-t border-dashed border-border pt-4">
         <span className="text-sm text-muted-foreground">Total</span>
-        <span className="font-heading text-2xl font-bold tabular-nums">
+        <span className="font-heading text-2xl font-semibold tabular-nums">
           {formatPrice(reservation.total)}
         </span>
       </div>

@@ -167,7 +167,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
       noValidate
     >
       <Button
-        className="h-[54px] w-full gap-2.5 rounded-2xl border-input bg-background text-[15px] font-semibold text-foreground hover:bg-muted min-[860px]:h-[52px] min-[860px]:rounded-[14px]"
+        className="h-[54px] w-full gap-2.5 rounded-2xl border-input bg-background text-[15px] font-medium text-foreground hover:bg-muted min-[860px]:h-[52px] min-[860px]:rounded-[14px]"
         disabled={form.formState.isSubmitting}
         isLoading={googleIsPending}
         onClick={handleGoogleSignIn}
@@ -200,7 +200,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
 
           return (
             <div className="flex flex-col gap-2" key={field.id}>
-              <Label className="text-sm font-semibold" htmlFor={field.id}>
+              <Label className="text-sm font-medium" htmlFor={field.id}>
                 {field.label}
               </Label>
               <div className="relative">
@@ -257,7 +257,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
       </div>
       {!isSignUp ? (
         <Link
-          className="self-end rounded-sm text-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="self-end rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           href="/forgot-password"
         >
           Forgot password?
@@ -285,7 +285,7 @@ function AuthForm({ mode, submitLabel, returnTo, onSignedUp }: AuthFormProps) {
         />
       ) : null}
       <Button
-        className={`h-14 w-full rounded-full border-transparent text-base font-bold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
+        className={`h-14 w-full rounded-full border-transparent text-base font-semibold shadow-none hover:border-transparent min-[860px]:h-[54px] ${
           isSignUp
             ? "bg-ball text-ball-foreground hover:bg-ball/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90"

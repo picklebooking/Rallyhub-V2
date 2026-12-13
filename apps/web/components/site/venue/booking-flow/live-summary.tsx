@@ -101,11 +101,11 @@ function LiveSummary({
               layout
             >
               <div className="min-w-0 flex-1 py-0.5">
-                <p className="text-[15px] font-semibold">{line.courtName}</p>
+                <p className="text-[15px] font-medium">{line.courtName}</p>
                 <p className="mt-0.5 text-[13px] text-muted-foreground">
                   {line.ranges} · {hoursLabel(line.hours)}
                 </p>
-                <p className="mt-1.5 text-sm font-semibold tabular-nums">
+                <p className="mt-1.5 text-sm font-medium tabular-nums">
                   {line.price === null ? "—" : formatPrice(line.price)}
                 </p>
               </div>
@@ -133,7 +133,7 @@ function LiveSummary({
               <span className="min-w-0 truncate">
                 {rental.name} × {rental.quantity}
               </span>
-              <span className="font-semibold tabular-nums">{formatPrice(rental.price)}</span>
+              <span className="font-medium tabular-nums">{formatPrice(rental.price)}</span>
             </motion.div>
           ))}
           {showOpenPlay ? (
@@ -155,7 +155,7 @@ function LiveSummary({
         layout="position"
       >
         <span className="text-sm text-muted-foreground">Total</span>
-        <span className="relative overflow-hidden font-heading text-[28px] leading-9 font-bold tabular-nums">
+        <span className="relative overflow-hidden font-heading text-[28px] leading-9 font-semibold tabular-nums">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ y: 0, opacity: 1 }}

@@ -44,7 +44,7 @@ function CourtTiles({ count }: { count: number }) {
             transition={{ duration: reduce ? 0.1 : 0.55, ease: EASE_OUT }}
           >
             <CourtGlyph />
-            <span className="text-center text-xs font-bold">
+            <span className="text-center text-xs font-semibold">
               Court {index + 1}
             </span>
           </motion.li>

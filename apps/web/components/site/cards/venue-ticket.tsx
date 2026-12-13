@@ -19,7 +19,7 @@ function VenueChip({
   return (
     <span
       className={cn(
-        "absolute top-5 left-5 inline-flex max-w-[calc(100%-40px)] items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold",
+        "absolute top-5 left-5 inline-flex max-w-[calc(100%-40px)] items-center rounded-full border px-3 py-1.5 text-[13px] font-medium",
         lime
           ? "border-transparent bg-ball text-ball-foreground"
           : "border-border bg-card text-foreground shadow-sm"
@@ -36,7 +36,7 @@ function VenueTimes({ times }: { times: readonly string[] }) {
     <div className="flex flex-wrap gap-1.5">
       {times.map((time) => (
         <span
-          className="shrink-0 rounded-full bg-blue-soft px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-blue-soft-foreground tabular-nums"
+          className="shrink-0 rounded-full bg-blue-soft px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-blue-soft-foreground tabular-nums"
           key={time}
         >
           {time}
@@ -69,7 +69,7 @@ function VenueTicketFoot({
       <div aria-hidden="true" className="rh-ticket-tear mt-auto" />
       <div className="flex items-center justify-between gap-3 py-3.5 pr-3.5 pl-[18px]">
         {price ? (
-          <span className="min-w-0 text-[15px] font-bold whitespace-nowrap tabular-nums">
+          <span className="min-w-0 text-[15px] font-semibold whitespace-nowrap tabular-nums">
             <span className="block text-xs font-medium text-muted-foreground">
               From
             </span>

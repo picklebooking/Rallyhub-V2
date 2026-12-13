@@ -54,7 +54,7 @@ function ForFacilities() {
         <SectionDecor zone="facilities" />
         <div className="relative">
           <Reveal>
-            <h2 className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance">
+            <h2 className="max-w-[18ch] font-heading text-[clamp(30px,4.2vw,48px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance">
               Less admin. More games on your courts.
             </h2>
             <p className="mt-4 max-w-[48ch] text-base text-hero-muted">
@@ -69,7 +69,7 @@ function ForFacilities() {
                   <Icon aria-hidden className="size-5" />
                 </span>
                 <div>
-                  <h3 className="text-base font-semibold">{title}</h3>
+                  <h3 className="font-heading text-base font-semibold">{title}</h3>
                   <p className="mt-0.5 text-base text-hero-muted">{body}</p>
                 </div>
               </Reveal>
@@ -78,7 +78,7 @@ function ForFacilities() {
           <Reveal className="mt-9 flex flex-wrap gap-3">
             {REQUEST_ACCESS_HREF ? (
               <a
-                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-semibold text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-ball px-6 text-base font-medium text-ball-foreground transition-colors outline-none hover:bg-ball/90 focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
                 href={REQUEST_ACCESS_HREF}
               >
                 Request access
@@ -89,7 +89,7 @@ function ForFacilities() {
               </a>
             ) : null}
             <Link
-              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-semibold transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center rounded-full border border-hero-foreground/60 px-6 text-base font-medium transition-colors outline-none hover:border-hero-foreground focus-visible:ring-3 focus-visible:ring-hero-foreground/60 motion-reduce:transition-none"
               href="/sign-in"
             >
               Venue dashboard
@@ -103,7 +103,7 @@ function ForFacilities() {
           variant="right"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-            <p className="font-heading text-lg font-bold">Venue settings</p>
+            <p className="font-heading text-lg font-semibold">Venue settings</p>
             <p className="text-sm text-hero-muted">
               A sneak peek, coming soon
             </p>

@@ -44,7 +44,7 @@ const LAST = STEP_KEYS.length - 1
 const SECTIONS: readonly OnboardSectionKey[] = STEP_KEYS
 
 const PRIMARY =
-  "h-[52px] rounded-full px-7 text-[15.5px] font-bold shadow-none active:not-aria-[haspopup]:scale-[0.97]"
+  "h-[52px] rounded-full px-7 text-[15.5px] font-semibold shadow-none active:not-aria-[haspopup]:scale-[0.97]"
 
 type Finished = { venueName: string; uploading: string | null }
 
@@ -319,7 +319,7 @@ function OnboardWizard({ token }: { token: string }) {
                         transition={{ duration: 0.2 }}
                       >
                         <Button
-                          className="h-[52px] rounded-full px-4 text-[15.5px] font-bold text-muted-foreground"
+                          className="h-[52px] rounded-full px-4 text-[15.5px] font-medium text-muted-foreground"
                           disabled={busy}
                           onClick={() => void goTo(step - 1)}
                           type="button"

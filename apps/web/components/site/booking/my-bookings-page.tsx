@@ -91,7 +91,7 @@ function HoldTimer({ holdExpiresAt }: { holdExpiresAt: string | null }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums",
+        "inline-flex items-center gap-1.5 text-xs font-medium tabular-nums",
         clock.ended
           ? "text-muted-foreground"
           : clock.warning
@@ -114,7 +114,7 @@ function StatusBadge({ status }: { status: Status }) {
   return (
     <span
       className={cn(
-        "inline-flex min-h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold whitespace-nowrap",
+        "inline-flex min-h-7 items-center gap-2 rounded-full px-3 text-xs font-medium whitespace-nowrap",
         badge.className
       )}
     >
@@ -156,7 +156,7 @@ function ReservationRow({
       <TableCell className="align-top md:min-w-[132px] max-md:col-start-1 max-md:row-start-1 max-md:p-0">
         {first ? (
           <div className="grid gap-0.5">
-            <span className="font-heading font-semibold">
+            <span className="font-heading font-medium">
               {zoned(first.start, venue.timezone, {
                 weekday: "short",
                 month: "short",
@@ -166,7 +166,7 @@ function ReservationRow({
             {when && !ended ? (
               <span
                 className={cn(
-                  "text-xs font-semibold",
+                  "text-xs font-medium",
                   when === "Today" || when === "Tomorrow"
                     ? "text-primary"
                     : "text-muted-foreground"
@@ -195,7 +195,7 @@ function ReservationRow({
         <ul className="grid gap-1.5">
           {items.map((item) => (
             <li className="grid gap-0.5" key={item.bookingId}>
-              <span className="font-semibold">{item.courtName}</span>
+              <span className="font-medium">{item.courtName}</span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {timeRange(item.start, item.end, venue.timezone)}
               </span>
@@ -222,7 +222,7 @@ function ReservationRow({
           ) : null}
         </div>
       </TableCell>
-      <TableCell className="text-right align-top font-heading font-semibold tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:p-0 max-md:text-lg">
+      <TableCell className="text-right align-top font-heading font-medium tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:p-0 max-md:text-lg">
         {formatPrice(reservation.total)}
       </TableCell>
       <TableCell className="text-right align-top max-md:col-span-2 max-md:row-start-4 max-md:p-0">

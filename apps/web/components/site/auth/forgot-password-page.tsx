@@ -107,7 +107,7 @@ export function ForgotPasswordPage() {
         </form>
       ) : null}
       <Link
-        className={`self-center rounded-sm text-sm font-semibold text-primary ${AUTH_STATUS_FOCUS}`}
+        className={`self-center rounded-sm text-sm font-medium text-primary ${AUTH_STATUS_FOCUS}`}
         href="/sign-in"
       >
         Back to sign in

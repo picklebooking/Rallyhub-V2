@@ -76,7 +76,7 @@ function GameTicket() {
       </div>
       <div className="grid gap-3 px-1.5 pt-4 pb-1">
         <div className="flex flex-wrap items-baseline gap-x-2.5">
-          <b className="text-[clamp(32px,7vw,40px)] leading-none font-extrabold tracking-[-0.03em]">
+          <b className="font-heading text-[clamp(32px,7vw,40px)] leading-none font-semibold tracking-[-0.03em]">
             7:00 PM
           </b>
           <span className="text-base text-muted-foreground">

@@ -48,7 +48,7 @@ function PaymentHero({ reservation }: { reservation: ReservationResponse }) {
             <span aria-hidden="true" className="size-1.5 rounded-full bg-ball" />
             Send exactly
           </span>
-          <p className="font-heading text-[clamp(38px,9vw,56px)] leading-none font-bold tabular-nums">
+          <p className="font-heading text-[clamp(38px,9vw,56px)] leading-none font-semibold tabular-nums">
             {formatPrice(reservation.total)}
           </p>
           <p className="max-w-[40ch] text-sm leading-relaxed text-hero-muted">
@@ -225,7 +225,7 @@ function PaymentSteps({
             <span className="text-sm text-muted-foreground">
               Pay {reservation.venue.name}
             </span>
-            <span className="font-heading text-2xl font-bold tabular-nums">
+            <span className="font-heading text-2xl font-semibold tabular-nums">
               {formatPrice(reservation.total)}
             </span>
           </div>

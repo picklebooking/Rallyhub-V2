@@ -170,7 +170,7 @@ function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy
         <button
           aria-pressed={mode === value}
           className={cn(
-            "flex min-h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+            "flex min-h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
             mode === value ? "bg-card text-foreground shadow-sm" : "hover:text-foreground"
           )}
           key={value}

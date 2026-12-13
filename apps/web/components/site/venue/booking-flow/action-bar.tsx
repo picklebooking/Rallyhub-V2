@@ -57,7 +57,7 @@ function ActionBar({
         </Button>
       ) : null}
       <div className="min-w-0 flex-1">
-        <div className="relative h-7 overflow-hidden font-heading text-[22px] leading-7 font-bold tabular-nums">
+        <div className="relative h-7 overflow-hidden font-heading text-[22px] leading-7 font-semibold tabular-nums">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               animate={{ y: 0, opacity: 1 }}
@@ -74,7 +74,7 @@ function ActionBar({
         <p className="hidden truncate text-xs text-muted-foreground sm:block">{hint}</p>
       </div>
       <Button
-        className="min-h-12 shrink-0 gap-3 rounded-full py-1.5 pr-1.5 pl-5 font-bold"
+        className="min-h-12 shrink-0 gap-3 rounded-full py-1.5 pr-1.5 pl-5 font-semibold"
         disabled={ctaDisabled}
         isLoading={isLoading}
         loadingText={loadingText}

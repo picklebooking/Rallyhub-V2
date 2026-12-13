@@ -101,7 +101,7 @@ function BigCityTile({ city, count, href, sample, cover }: CityTileProps) {
           </span>
         </>
       )}
-      <span className="relative font-heading text-[32px] leading-[1.1] font-bold tracking-[-0.03em] text-balance md:text-[clamp(30px,3.4vw,44px)]">
+      <span className="relative font-heading text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-[clamp(30px,3.4vw,44px)]">
         {city}
       </span>
       <span className="sr-only">, </span>
@@ -128,7 +128,7 @@ function SmallCityTile({ city, count, href, sample }: CityTileProps) {
       href={href}
     >
       <Rings className="-top-[26px] -right-[26px] w-[76px] text-bg-line md:-top-[34px] md:-right-[34px] md:w-[120px]" />
-      <span className="relative font-heading text-lg leading-[1.15] font-bold tracking-[-0.01em] break-words md:text-[21px]">
+      <span className="relative font-heading text-lg leading-[1.15] font-semibold tracking-[-0.01em] break-words md:text-[21px]">
         {city}
       </span>
       <span className="sr-only">, </span>
@@ -205,7 +205,7 @@ function Directory() {
       <div className={SECTION_CLASS}>
         <Reveal className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h2
-            className="font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance"
+            className="font-heading text-[clamp(26px,3.6vw,42px)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
             id="directory-heading"
           >
             Browse by city

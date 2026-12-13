@@ -163,7 +163,7 @@ function DetailsStep() {
       <StepGrid rail={<ListingStrengthRail />}>
         <Rise className="grid gap-5 rounded-2xl border border-border p-4 sm:p-5">
           <div>
-            <h2 className="font-heading text-lg font-bold">Branding</h2>
+            <h2 className="font-heading text-lg font-semibold">Branding</h2>
             <p className="text-sm text-muted-foreground">
               Your logo and the photo players see first.
             </p>
@@ -206,7 +206,7 @@ function DetailsStep() {
 
         <Rise className="grid gap-5 rounded-2xl border border-border p-4 sm:p-5">
           <div>
-            <h2 className="font-heading text-lg font-bold">
+            <h2 className="font-heading text-lg font-semibold">
               Location and contact
             </h2>
             <p className="text-sm text-muted-foreground">

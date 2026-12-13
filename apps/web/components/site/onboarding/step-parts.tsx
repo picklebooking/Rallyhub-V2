@@ -37,13 +37,13 @@ function StepIntro({ step }: { step: OnboardStepKey }) {
   return (
     <div className="mb-7 flex flex-col">
       <Rise>
-        <p className="mb-2 text-[12.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+        <p className="mb-2 text-[12.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           Step {STEP_KEYS.indexOf(step) + 1} of {STEP_KEYS.length}
         </p>
       </Rise>
       <Rise>
         <h1
-          className="font-heading text-[28px] leading-[1.1] font-extrabold tracking-[-0.5px] text-balance outline-none sm:text-[34px]"
+          className="font-heading text-[28px] leading-[1.1] font-bold tracking-[-0.5px] text-balance outline-none sm:text-[34px]"
           id={headingId(step)}
           tabIndex={-1}
         >
