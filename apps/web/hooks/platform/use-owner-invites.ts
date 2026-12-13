@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { inviteErrorStatus, listOwnerInvites } from "@/lib/api/owner-invites"
 import { inviteFailure } from "@/lib/platform/owner-invites"
-import { refetchFresh } from "@/lib/platform/refetch-fresh"
+import { refetchFresh, refetchOnReturn } from "@/lib/platform/refetch-fresh"
 
 /**
  * The list holds emails and private notes, so it overrides the app defaults:
@@ -20,22 +20,20 @@ function useOwnerInvites(userId: string, enabled: boolean) {
     enabled,
     staleTime: 0,
     gcTime: 0,
-    refetchOnWindowFocus: "always",
+    // Handled by refetchOnReturn below.
+    refetchOnWindowFocus: false,
     retry: (count, error) =>
       count < 1 && inviteFailure(inviteErrorStatus(error)) === "uncertain",
   })
-  const { refetch } = query
-
-  // TanStack only watches visibilitychange, which does not fire when you move
-  // between two windows that are both on screen.
   useEffect(() => {
     if (!enabled) return
-    const onFocus = (): void => {
-      void refetch({ cancelRefetch: false })
-    }
-    window.addEventListener("focus", onFocus)
-    return () => window.removeEventListener("focus", onFocus)
-  }, [enabled, refetch])
+    return refetchOnReturn(
+      client,
+      ["platform", "owner-invites", userId],
+      window,
+      document
+    )
+  }, [client, enabled, userId])
 
   return {
     ...query,
