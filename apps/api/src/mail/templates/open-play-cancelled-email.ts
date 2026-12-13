@@ -1,11 +1,12 @@
-import { emailLayout, escapeHtml } from './layout';
+import { emailLayout, escapeHtml, formatVenueDateTime } from './layout';
 import type { EmailTemplate } from './types';
 export function openPlayCancelledEmail(input: {
   venueName: string;
   courtName: string;
   startsAt: string;
+  timezone: string;
 }): EmailTemplate {
-  const detail = `${input.venueName} · ${input.courtName} · ${input.startsAt}`;
+  const detail = `${input.venueName} · ${input.courtName} · ${formatVenueDateTime(input.startsAt, input.timezone)}`;
   return {
     subject: `Open Play cancelled · ${input.venueName}`,
     html: emailLayout(

@@ -63,7 +63,7 @@ export class VenueLifecycleRepository {
     throw new ConflictException('Venue courts changed. Please try again.');
   }
   private async blockers(
-    tx: Prisma.TransactionClient,
+    tx: Pick<Prisma.TransactionClient, 'courtSchedule' | 'reservation'>,
     venueId: string,
     paused: boolean,
   ): Promise<VenueCloseCheck> {
@@ -114,21 +114,20 @@ export class VenueLifecycleRepository {
     };
   }
   async check(venueId: string, tenantId: string): Promise<VenueCloseCheck> {
-    return this.withVenueLocked(venueId, tenantId, async (tx) => {
-      const venue = await tx.venue.findFirstOrThrow({
-        where: { id: venueId, tenantId },
-      });
-      const result = await this.blockers(
-        tx,
-        venueId,
-        venue.bookingsPausedAt !== null,
-      );
-      return {
-        ...result,
-        canClose: venue.status === 'ACTIVE' && result.canClose,
-      };
+    const venue = await this.prisma.db.venue.findFirstOrThrow({
+      where: { id: venueId, tenantId },
     });
+    const result = await this.blockers(
+      this.prisma.db,
+      venueId,
+      venue.bookingsPausedAt !== null,
+    );
+    return {
+      ...result,
+      canClose: venue.status === 'ACTIVE' && result.canClose,
+    };
   }
+
   async change(
     venueId: string,
     tenantId: string,

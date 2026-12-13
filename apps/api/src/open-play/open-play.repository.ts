@@ -298,22 +298,34 @@ export class OpenPlayRepository {
             id: true,
             name: true,
             venue: { select: { name: true } },
-            schedules: {
-              select: {
-                referenceId: true,
-                bookedDate: true,
-                dateTimeVacant: true,
-              },
-            },
           },
         },
       },
       orderBy: [{ bookDate: 'asc' }, { id: 'asc' }],
     });
+    if (!rows.length) return [];
+    const schedules = await this.prisma.db.courtSchedule.findMany({
+      where: {
+        venueId: args.venueId,
+        OR: rows.map((row) => ({
+          courtId: row.courtId,
+          referenceId: row.referenceId,
+          bookedDate: row.bookDate,
+        })),
+      },
+      select: {
+        courtId: true,
+        referenceId: true,
+        bookedDate: true,
+        dateTimeVacant: true,
+      },
+    });
     return rows.flatMap((row) => {
-      const schedule = row.court.schedules.find(
+      const schedule = schedules.find(
         (s) =>
-          s.referenceId === row.referenceId && +s.bookedDate === +row.bookDate,
+          s.courtId === row.courtId &&
+          s.referenceId === row.referenceId &&
+          +s.bookedDate === +row.bookDate,
       );
       if (!schedule || !row.openPlayCancelledAt) return [];
       return [

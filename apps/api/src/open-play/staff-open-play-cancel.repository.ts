@@ -16,6 +16,7 @@ export type CancelledGameMail = {
   venueName: string;
   courtName: string;
   startsAt: string;
+  timezone: string;
 };
 @Injectable()
 export class StaffOpenPlayCancelRepository {
@@ -73,7 +74,7 @@ export class StaffOpenPlayCancelRepository {
           booking.openPlayCancelledAt ||
           !booking.isActive ||
           !booking.isOpenPlay ||
-          booking.bookDate <= now
+          booking.bookDate <= new Date()
         )
           throw new ConflictException(
             'Game has started or was already cancelled.',
@@ -131,6 +132,7 @@ export class StaffOpenPlayCancelRepository {
           venueName: venue.name,
           courtName: booking.court.name,
           startsAt: booking.bookDate.toISOString(),
+          timezone: venue.timezone,
         };
       }, INTERACTIVE_TX_OPTIONS);
     } catch (error) {

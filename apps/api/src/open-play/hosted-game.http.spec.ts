@@ -59,6 +59,13 @@ describeIfDb('Hosted game HTTP', () => {
     expect(b.openPlaySeats).toHaveLength(0);
     await create().expect(409);
   });
+  it('bookings list and CSV identify hosted allocation as no charge', async () => {
+    await create().expect(201);
+    const list = await request(app.getHttpServer()).get(`/v1/venues/${venueId}/reservations`).set('Cookie', owner.cookie).expect(200);
+    expect(list.body.reservations[0]).toMatchObject({ isVenueHosted: true, isPaid: true, player: { name: 'Venue-hosted Open Play' } });
+    const csv = await request(app.getHttpServer()).get(`/v1/venues/${venueId}/reservations/export`).set('Cookie', owner.cookie).expect(200);
+    expect(csv.text).toContain('Venue-hosted Open Play'); expect(csv.text).toContain('No charge');
+  });
   it('two concurrent creates result in one game', async () => {
     const results = await Promise.all([create(), create()]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);

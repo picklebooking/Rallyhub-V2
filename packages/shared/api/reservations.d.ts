@@ -140,6 +140,8 @@ export type ListVenueReservationsResponse = {
     player: { id: string; email: string; name: string | null }
     source: "ONLINE" | "MANUAL"
     guestPhone: string | null
+    /** Free venue allocation; payment is not owed. */
+    isVenueHosted?: boolean
     isPaid: boolean
     needsProof: boolean
   })[]
