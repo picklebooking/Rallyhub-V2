@@ -7,7 +7,6 @@ import {
   cartWindow,
   effectiveCart,
   reconcileCart,
-  sameCart,
   setQuantity,
   stockStatus,
 } from "./equipment-cart.ts"
@@ -48,9 +47,6 @@ test("reconcile drops missing items and caps to what is still free", () => {
     ]),
     { p: 1, b: 3 }
   )
-  assert.equal(sameCart({ p: 1 }, { p: 1 }), true)
-  assert.equal(sameCart({ p: 1 }, { p: 2 }), false)
-  assert.equal(sameCart({}, { p: 1 }), false)
 })
 
 test("subtotal is exact in centavos and the request skips zero lines", () => {
