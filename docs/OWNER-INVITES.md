@@ -25,8 +25,15 @@ npm run dev:make-admin -w api -- admin@example.com --revoke
 
 ## Mint, list, and revoke
 
-There is no admin UI. While signed in as a platform admin on the site, open the
-browser console and mint an invite:
+Sign in on the site as a platform admin and choose **Platform admin** in the
+account menu (`/platform`). **Create invite** shows the full link once, so copy
+it before closing the dialog. The same page lists every invite and revokes
+unused ones.
+
+### Using the API instead
+
+While signed in as a platform admin on the site, open the browser console and
+mint an invite:
 
 ```js
 fetch('/api/backend/v1/admin/owner-invites', {
@@ -76,6 +83,8 @@ In Postman, import `docs/api/postman/RallyHub API.postman_collection.json` and
 the matching environment, run **Auth > Sign in (owner)** as a platform admin,
 then use the **Owner invites** folder. **Mint invite** saves `inviteId`,
 `inviteToken`, and `inviteLink` (the full onboarding URL) to the environment.
+Postman password sign-in works only where the CAPTCHA is off (local setups
+without `TURNSTILE_SECRET_KEY`); it does not work against production.
 
 All three admin endpoints require the platform-admin role. A non-admin receives
 403. The list reports `UNUSED`, `EXPIRED`, `REVOKED`, or `REDEEMED`; it does not
