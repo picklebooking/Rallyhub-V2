@@ -13,7 +13,12 @@ import {
   TH_CLASS,
   TR_CLASS,
 } from "@/components/venue-admin/ui"
-import { businessLabel, INVITE_STATUS } from "@/lib/platform/owner-invites"
+import {
+  businessLabel,
+  INVITE_STATUS,
+  inviteDateTime,
+  inviteRef,
+} from "@/lib/platform/owner-invites"
 
 const dateLabel = (value: string): string =>
   new Date(value).toLocaleDateString("en-PH", {
@@ -46,7 +51,7 @@ function InviteRow({
       <td className={`${TD_CLASS} max-w-72 break-words`}>
         <div className="font-medium">{name}</div>
         <div className="text-[12.5px] text-muted-foreground">
-          {invite.note ?? "No note"}
+          {invite.note ?? "No note"} · {inviteRef(invite.id)}
         </div>
       </td>
       <td className={TD_CLASS}>
@@ -54,7 +59,7 @@ function InviteRow({
       </td>
       <td className={TD_CLASS}>
         <div className="font-medium whitespace-nowrap">
-          {dateLabel(invite.createdAt)}
+          {inviteDateTime(invite.createdAt)}
         </div>
         <div className="text-[12.5px] text-muted-foreground">
           by {invite.createdBy.name}

@@ -50,7 +50,7 @@ function AccountMenu({
   const router = useRouter()
   const queryClient = useQueryClient()
   const managed = useManagedVenues()
-  const platform = usePlatformAccess()
+  const platform = usePlatformAccess(email)
   const initials = name
     .split(" ")
     .map((part) => part[0])
@@ -100,7 +100,7 @@ function AccountMenu({
             </Link>
           </DropdownMenuItem>
         ) : null}
-        {platform.data?.isPlatformAdmin ? (
+        {platform.isSuccess && platform.data.isPlatformAdmin ? (
           <DropdownMenuItem asChild>
             <Link href="/platform">
               <ShieldCheckIcon />

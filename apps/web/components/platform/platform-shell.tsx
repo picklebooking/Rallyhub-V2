@@ -1,12 +1,20 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import type { CurrentUserResponse } from "@workspace/shared"
 
 import { cn } from "@workspace/ui/lib/utils"
 
 import { PlatformSidebar } from "@/components/platform/platform-sidebar"
 import { PlatformTopbar } from "@/components/platform/platform-topbar"
+
+const PHONE_QUERY = "(max-width: 767px)"
+
+function subscribeToPhone(onChange: () => void): () => void {
+  const media = window.matchMedia(PHONE_QUERY)
+  media.addEventListener("change", onChange)
+  return () => media.removeEventListener("change", onChange)
+}
 
 /** Same frame as the venue workspace: 248px sidebar, drawer on phones, top bar. */
 function PlatformShell({
@@ -18,7 +26,20 @@ function PlatformShell({
 }): React.JSX.Element {
   const [desktopOpen, setDesktopOpen] = useState(true)
   const [phoneOpen, setPhoneOpen] = useState(false)
-  const isPhone = (): boolean => window.matchMedia("(max-width: 767px)").matches
+  const phone = useSyncExternalStore(
+    subscribeToPhone,
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false
+  )
+
+  // Leaving phone width closes the drawer, which also releases the scroll lock.
+  useEffect(
+    () =>
+      subscribeToPhone(() => {
+        if (!window.matchMedia(PHONE_QUERY).matches) setPhoneOpen(false)
+      }),
+    []
+  )
 
   useEffect(() => {
     if (!phoneOpen) return
@@ -35,7 +56,7 @@ function PlatformShell({
   }, [phoneOpen])
 
   const toggle = (): void => {
-    if (isPhone()) setPhoneOpen((v) => !v)
+    if (phone) setPhoneOpen((v) => !v)
     else setDesktopOpen((v) => !v)
   }
 
@@ -70,7 +91,7 @@ function PlatformShell({
       </aside>
       <div className="flex min-w-0 flex-[999_1_560px] flex-col">
         <PlatformTopbar
-          menuOpen={desktopOpen || phoneOpen}
+          menuOpen={phone ? phoneOpen : desktopOpen}
           onToggleMenu={toggle}
           user={user}
         />

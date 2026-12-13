@@ -64,9 +64,7 @@ function OwnerInvitesPage({ userId }: { userId: string }): React.JSX.Element {
 
   const rows = invites.data?.invites
   const counts = rows ? inviteCounts(rows) : null
-  const refresh = (): void => {
-    void invites.refetch()
-  }
+  const { refresh } = invites
 
   return (
     <>

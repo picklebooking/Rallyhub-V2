@@ -23,7 +23,11 @@ import {
   DIALOG_FOOTER,
 } from "@/components/venue-admin/ui/dialog-styles"
 import { inviteErrorStatus, revokeOwnerInvite } from "@/lib/api/owner-invites"
-import { inviteFailure } from "@/lib/platform/owner-invites"
+import {
+  inviteDateTime,
+  inviteFailure,
+  inviteRef,
+} from "@/lib/platform/owner-invites"
 
 type RevokeInviteDialogProps = {
   invite: OwnerInviteSummary | null
@@ -84,6 +88,12 @@ function RevokeInviteDialog({
           <DialogDescription className="break-words">
             The link for {invite?.email ?? "anyone with it"} will stop working.
             This can’t be undone.
+            {invite ? (
+              <span className="mt-1 block">
+                Invite {inviteRef(invite.id)}, created{" "}
+                {inviteDateTime(invite.createdAt)}.
+              </span>
+            ) : null}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className={DIALOG_FOOTER}>

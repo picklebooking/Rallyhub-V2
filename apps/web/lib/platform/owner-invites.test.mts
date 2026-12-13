@@ -5,6 +5,7 @@ import {
   inviteCounts,
   inviteFailure,
   inviteLink,
+  inviteRef,
   INVITE_STATUS,
 } from "./owner-invites.ts"
 
@@ -61,4 +62,8 @@ test("labels redeemed businesses and handles deleted businesses", () => {
   for (const status of ["UNUSED", "EXPIRED", "REVOKED"] as const) {
     assert.equal(businessLabel({ status, tenant: null }), "—")
   }
+})
+
+test("shows a short id that tells look-alike invites apart", () => {
+  assert.equal(inviteRef("cm0abcdef123456"), "#123456")
 })

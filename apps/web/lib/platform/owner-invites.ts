@@ -47,3 +47,18 @@ export function inviteCounts(
   for (const invite of invites) counts[invite.status] += 1
   return counts
 }
+
+/** Tells apart invites that look alike. An id, never the token. */
+export function inviteRef(id: string): string {
+  return `#${id.slice(-6)}`
+}
+
+export function inviteDateTime(value: string): string {
+  return new Date(value).toLocaleString("en-PH", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })
+}
