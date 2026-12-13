@@ -77,7 +77,6 @@ describe('VenuesService', () => {
   beforeEach(() => {
     repository = {
       findAll: jest.fn(),
-      findAllByTenant: jest.fn(),
       findAllManagedBy: jest.fn(),
       findById: jest.fn(),
       findBySlug: jest.fn(),

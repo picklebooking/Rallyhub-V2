@@ -60,21 +60,6 @@ describe('VenuesRepository', () => {
     });
   });
 
-  describe('findAllByTenant', () => {
-    it('returns venues for a tenant ordered by createdAt desc', async () => {
-      const mockVenues = [{ id: 'venue-1', tenantId: 'tenant-1' }];
-      (prismaService.db.venue.findMany as MockFn).mockResolvedValue(mockVenues);
-
-      const result = await repository.findAllByTenant('tenant-1');
-
-      expect(result).toEqual(mockVenues);
-      expect(prismaService.db.venue.findMany).toHaveBeenCalledWith({
-        where: { tenantId: 'tenant-1' },
-        orderBy: { createdAt: 'desc' },
-      });
-    });
-  });
-
   describe('findById', () => {
     it('returns a venue by id', async () => {
       const mockVenue = { id: 'venue-1', slug: 'cebu-club' };
