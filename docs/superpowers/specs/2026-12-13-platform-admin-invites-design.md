@@ -56,7 +56,8 @@ website: create an invite, copy the link, see what happened to it, revoke it.
   other error reaches the error page. `noindex`, and `/platform` is added to the
   robots disallow list.
 - The account menu (site header and venue topbar share it) shows **Platform
-  admin** under **Venue workspace** when the access query returns true. It shows
+  admin** when the access query returns true. It sits after **Venue workspace**
+  but does not depend on it: an admin with no memberships sees it. It shows
   nothing while loading or on error.
 
 ### Web: the page
@@ -70,7 +71,7 @@ dark, usable on a phone, built from `@workspace/ui` and theme tokens.
 
 | Field | Rule |
 |---|---|
-| Email | optional, valid email. Blank means anyone with the link can use it |
+| Email | optional, valid email. Blank means anyone with the link can use it; otherwise only an account with that email (which need not be verified) |
 | Note | optional, at most 500 characters, private to admins |
 | Expires in | 7, 14, 30 or 60 days, default 14 |
 
@@ -79,9 +80,21 @@ Blank fields are left out of the request (the API rejects `""` as an email).
 After creating, the dialog shows the full link
 (`window.location.origin` + the returned `path`), a **Copy link** button, the
 expiry date, and: "Copy it now. This link can't be shown again." Only the
-token's hash is stored, so this is literal. The link is never logged, put in a
-URL or persisted in browser storage, and is dropped when the dialog closes.
-If copying fails, the link stays selectable and a message says to copy it by hand.
+token's hash is stored, so this is literal. If copying fails, the link stays
+selectable and a message says to copy it by hand.
+
+**The link's lifetime.** The create call is not a TanStack mutation, so the
+response never enters the query or mutation cache. The token lives only in the
+dialog's own state and is dropped when the dialog closes or unmounts. It is never
+logged, put in a URL or stored in the browser. While the request is in flight the
+dialog cannot be dismissed, so a late result cannot land in a new dialog.
+
+**Uncertain results.** Nothing retries a create automatically. If it fails with
+no response or a 5xx, the invite may exist with a link nobody received: the
+dialog says so, the list refetches, and the admin is told to revoke any waiting
+invite they have no link for before trying again. A 4xx keeps the form filled and
+shows the reason. The list also refetches after every successful create and
+revoke.
 
 **Invite list**, newest first:
 
@@ -90,27 +103,35 @@ If copying fails, the link stays selectable and a message says to copy it by han
 | For | the email, or "Anyone with the link"; the note underneath |
 | Status | Waiting (`UNUSED`), Used (`REDEEMED`), Expired, Revoked |
 | Dates | created (and by whom); expires, or redeemed |
-| Business | the business name once used |
+| Business | the business name once used, or "Business removed" if it was since deleted |
 | Action | **Revoke**, only while Waiting, behind a confirm dialog |
 
 On a phone the table scrolls horizontally, like the venue tables.
 
 **States**: skeleton while loading; error with a retry button; empty state with
 the create button. A revoke that loses a race (`409 INVITE_USED`,
-`INVITE_REVOKED`, `INVITE_EXPIRED`) shows the API's message and refetches. A 403
-means access was removed mid-session: show that message, not a retry loop. A
-failed create keeps the form filled and shows the reason. Submit and revoke are
-disabled while in flight, so one click makes one invite.
+`INVITE_REVOKED`, `INVITE_EXPIRED`) shows the API's message and refetches. Submit
+and revoke are disabled while in flight, so one click makes one invite.
+
+**Losing access with the tab open.** The list holds emails and private notes, so
+it does not use the query defaults: its key includes the user id, it refetches
+on every window focus, it is dropped from the cache when the page is left, and it
+never retries a 401 or 403. A 401 from list, create or revoke clears the list and
+dialog and goes to `/sign-in`. A 403 clears them and shows that the account no
+longer has platform admin access.
 
 ### Tests
 
-- API: the new endpoint returns false for a normal user, true for an admin,
-  401 signed out. `/users/me` keeps excluding the flag.
+- API: the new endpoint returns false for a normal user, true for an admin with
+  no memberships, 401 signed out. `/users/me` keeps excluding the flag. A
+  500-character note is accepted and 501 rejected.
 - Web (node tests over `lib/`): form schema, request body omits blanks, link
-  building, status labels, robots list.
+  building, status labels, business fallback, which failures count as uncertain
+  and which mean access was lost, robots list.
 - By hand in a browser: menu item for admin and non-admin, create, copy, open
-  the link, revoke, direct visit to `/platform` as a non-admin, phone width,
-  dark mode.
+  the link, revoke, direct visit to `/platform` as a non-admin, close and reopen
+  the dialog (no old link), sign out in a second tab then focus the first, phone
+  width, dark mode.
 
 ## Constraints
 
