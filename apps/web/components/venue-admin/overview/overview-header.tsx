@@ -25,14 +25,17 @@ const PERIODS = [
 
 /**
  * Title block and page actions. The dashboard is a single-day view, so the
- * period switch, Export and Add booking have no backend yet and stay disabled.
+ * period switch and Export have no backend yet and stay disabled.
  */
 function OverviewHeader({
   eyebrow,
   venueName,
+  onAddBooking,
 }: {
   eyebrow: string
   venueName: string | undefined
+  /** Absent until the venue has a time zone and an active court. */
+  onAddBooking: (() => void) | undefined
 }): React.JSX.Element {
   const [period] = useState<Period>("today")
   return (
@@ -60,12 +63,15 @@ function OverviewHeader({
               Export
             </Button>
           </ComingSoon>
-          <ComingSoon>
-            <Button aria-disabled="true" className={BTN} disabled type="button">
-              <PlusIcon aria-hidden="true" />
-              Add booking
-            </Button>
-          </ComingSoon>
+          <Button
+            className={BTN}
+            disabled={!onAddBooking}
+            onClick={onAddBooking}
+            type="button"
+          >
+            <PlusIcon aria-hidden="true" />
+            Add booking
+          </Button>
         </>
       }
       description={`How ${venueName ?? "your venue"} is doing today.`}

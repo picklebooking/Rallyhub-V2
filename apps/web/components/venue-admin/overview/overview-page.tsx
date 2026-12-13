@@ -1,5 +1,8 @@
 "use client"
 
+import { useState } from "react"
+
+import { ManualBookingDialog } from "@/components/venue-admin/bookings/manual-booking-dialog"
 import { SectionBody, SectionCard } from "@/components/venue-admin/ui"
 import { BookingFunnelCard } from "@/components/venue-admin/overview/booking-funnel-card"
 import { CourtsToday } from "@/components/venue-admin/overview/courts-today"
@@ -18,6 +21,7 @@ import { VenueVisitorsCard } from "@/components/venue-admin/overview/venue-visit
 import { VenueLiveNotice } from "@/components/venue-admin/overview/venue-live-notice"
 import { SPLIT, THREE } from "@/components/venue-admin/overview/layout"
 import { useSelectedVenue } from "@/components/venue-admin/shell/use-selected-venue"
+import { useCourts } from "@/hooks/venue-admin/use-courts"
 import { useNow } from "@/hooks/venue-admin/use-now"
 import { useVenueDashboard } from "@/hooks/venue-admin/use-venue-dashboard"
 import { useVenueSchedule } from "@/hooks/venue-admin/use-venue-schedule"
@@ -38,6 +42,11 @@ function OverviewPage(): React.JSX.Element {
   const dashboard = useVenueDashboard(venue?.id)
   const now = useNow()
   const data = dashboard.data
+  const courts = useCourts(venue?.id)
+  const activeCourts = (courts.data ?? [])
+    .filter((court) => court.status === "ACTIVE")
+    .map((court) => ({ courtId: court.id, name: court.name }))
+  const [adding, setAdding] = useState(false)
   const isSetup = venue?.status === "PENDING"
   const schedule = useVenueSchedule(
     data && !isSetup ? venue?.id : undefined,
@@ -55,6 +64,11 @@ function OverviewPage(): React.JSX.Element {
           data
             ? `${formatLongDate(data.date)} ${data.date.slice(0, 4)}`
             : "Today"
+        }
+        onAddBooking={
+          venue && data && activeCourts.length > 0
+            ? () => setAdding(true)
+            : undefined
         }
         venueName={venue?.name}
       />
@@ -145,6 +159,17 @@ function OverviewPage(): React.JSX.Element {
           )}
         </div>
       )}
+
+      {venue && data ? (
+        <ManualBookingDialog
+          courts={activeCourts}
+          defaults={{ date: data.date }}
+          onOpenChange={setAdding}
+          open={adding}
+          timezone={data.timezone}
+          venueId={venue.id}
+        />
+      ) : null}
     </>
   )
 }
