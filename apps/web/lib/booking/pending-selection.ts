@@ -1,7 +1,8 @@
 import { z } from "zod"
 import type { SlotState } from "@workspace/shared"
 import { cellKey, selectionToItems, type SelectedCell } from "./selection.ts"
-const KEY = "rallyhub.pending-selection"
+/** One entry per venue, so booking at one never drops picks waiting at another. */
+const storageKey = (slug: string) => `rallyhub.pending-selection:${slug}`
 /** Long enough to sign up and open the verification email. */
 const TTL_MS = 2 * 60 * 60 * 1000
 const pendingSchema = z.object({
@@ -40,7 +41,7 @@ export function savePendingSelection(
 ): void {
   try {
     localStorage.setItem(
-      KEY,
+      storageKey(selection.slug),
       JSON.stringify(storedSchema.parse({ savedAt: nowMs, selection }))
     )
   } catch {
@@ -48,10 +49,11 @@ export function savePendingSelection(
   }
 }
 export function readPendingSelection(
+  slug: string,
   nowMs: number = Date.now()
 ): PendingSelection | null {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(storageKey(slug))
     if (!raw) return null
     const result = storedSchema.safeParse(JSON.parse(raw))
     if (!result.success || nowMs - result.data.savedAt > TTL_MS) return null
@@ -60,9 +62,16 @@ export function readPendingSelection(
     return null
   }
 }
-export function clearPendingSelection(): void {
+/** Drops the picks for the venue and day that were just booked. */
+export function clearPendingSelection(
+  slug: string,
+  date: string,
+  nowMs: number = Date.now()
+): void {
   try {
-    localStorage.removeItem(KEY)
+    const pending = readPendingSelection(slug, nowMs)
+    if (pending && pending.date !== date) return
+    localStorage.removeItem(storageKey(slug))
   } catch {
     /* Optional client storage. */
   }

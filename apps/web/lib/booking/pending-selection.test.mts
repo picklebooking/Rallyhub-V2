@@ -47,21 +47,53 @@ function memoryStorage(memory = new Map<string, string>()): PropertyDescriptor {
 test("courts, rentals and Open Play are readable from another tab", () => {
   withStorage(memoryStorage(), () => {
     savePendingSelection(pending, savedAt)
-    assert.deepEqual(readPendingSelection(savedAt + HOUR), pending)
+    assert.deepEqual(
+      readPendingSelection(pending.slug, savedAt + HOUR),
+      pending
+    )
   })
 })
 test("a pending selection expires after two hours", () => {
   withStorage(memoryStorage(), () => {
     savePendingSelection(pending, savedAt)
-    assert.deepEqual(readPendingSelection(savedAt + 2 * HOUR), pending)
-    assert.equal(readPendingSelection(savedAt + 2 * HOUR + 1), null)
+    assert.deepEqual(
+      readPendingSelection(pending.slug, savedAt + 2 * HOUR),
+      pending
+    )
+    assert.equal(
+      readPendingSelection(pending.slug, savedAt + 2 * HOUR + 1),
+      null
+    )
   })
 })
 test("a cleared selection is not restored", () => {
   withStorage(memoryStorage(), () => {
     savePendingSelection(pending, savedAt)
-    clearPendingSelection()
-    assert.equal(readPendingSelection(savedAt), null)
+    clearPendingSelection(pending.slug, pending.date, savedAt)
+    assert.equal(readPendingSelection(pending.slug, savedAt), null)
+  })
+})
+test("saving picks at a second venue keeps the first venue's picks", () => {
+  withStorage(memoryStorage(), () => {
+    const other = { ...pending, slug: "other-club" }
+    savePendingSelection(pending, savedAt)
+    savePendingSelection(other, savedAt)
+    assert.deepEqual(readPendingSelection(pending.slug, savedAt), pending)
+    assert.deepEqual(readPendingSelection(other.slug, savedAt), other)
+  })
+})
+test("booking one venue leaves picks saved for another", () => {
+  withStorage(memoryStorage(), () => {
+    savePendingSelection(pending, savedAt)
+    clearPendingSelection("other-club", pending.date, savedAt)
+    assert.deepEqual(readPendingSelection(pending.slug, savedAt), pending)
+  })
+})
+test("booking another day leaves the picks saved for this one", () => {
+  withStorage(memoryStorage(), () => {
+    savePendingSelection(pending, savedAt)
+    clearPendingSelection(pending.slug, "2026-12-02", savedAt)
+    assert.deepEqual(readPendingSelection(pending.slug, savedAt), pending)
   })
 })
 test("tampered rental quantities are ignored", () => {
@@ -70,7 +102,7 @@ test("tampered rental quantities are ignored", () => {
     savePendingSelection(pending, savedAt)
     for (const [key, raw] of memory)
       memory.set(key, raw.replace('"paddle":2', '"paddle":-2'))
-    assert.equal(readPendingSelection(savedAt), null)
+    assert.equal(readPendingSelection(pending.slug, savedAt), null)
   })
 })
 test("denied storage never throws", () => {
@@ -81,7 +113,7 @@ test("denied storage never throws", () => {
   }
   withStorage(denied, () => {
     assert.doesNotThrow(() => savePendingSelection(pending, savedAt))
-    assert.equal(readPendingSelection(savedAt), null)
+    assert.equal(readPendingSelection(pending.slug, savedAt), null)
   })
 })
 test("resume drops taken cells and names them", () => {

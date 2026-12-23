@@ -84,7 +84,7 @@ export function useReserveFlow(
         ...(openPlay && allowOpenPlay ? { openPlay: { isPublic: true } } : {}),
         ...(equipment.request.length ? { equipment: equipment.request } : {}),
       })
-      clearPendingSelection()
+      clearPendingSelection(venue.slug, selection.day.iso)
       router.push(
         `/bookings/confirmed?ref=${encodeURIComponent(reservation.reference)}`
       )
