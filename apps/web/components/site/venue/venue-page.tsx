@@ -86,7 +86,11 @@ function VenueContent({
   resume?: boolean
 }) {
   const selection = useVenueSelection(venue, nowMs, initialDate, resume)
-  const equipment = useEquipmentCart(venue.slug, selection.converted.items)
+  const equipment = useEquipmentCart(
+    venue.slug,
+    selection.converted.items,
+    selection.restoredPicks
+  )
   const flow = useReserveFlow(venue, selection, equipment)
   const count = selection.selected.length
   // Court prices plus rentals; display only, the server prices the booking.

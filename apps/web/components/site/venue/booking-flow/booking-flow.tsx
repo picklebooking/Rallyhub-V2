@@ -87,7 +87,7 @@ function BookingFlow({ ctx }: { ctx: BookingContext }): React.JSX.Element {
       goTo("addons", -1)
     }
   } else if (!resumeHandled && selection.resumeNotice && hasSelection) {
-    // Back from sign-in with the slots restored: rentals and Open Play were not saved, so offer them again.
+    // Back from sign-in with the picks restored: show Add-ons, since rental stock may have changed.
     setResumeHandled(true)
     goTo(ctx.hasAddons ? "addons" : "review", 1)
   }

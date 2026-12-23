@@ -33,6 +33,13 @@ export function useReserveFlow(
   const [equipmentProblemId, setEquipmentProblemId] = useState<string | null>(
     null
   )
+  const { restoredPicks } = selection
+  const [appliedPicks, setAppliedPicks] = useState(restoredPicks)
+  // Adjust state while rendering (not in an effect) when saved picks come back.
+  if (restoredPicks !== appliedPicks) {
+    setAppliedPicks(restoredPicks)
+    if (restoredPicks) setOpenPlay(restoredPicks.openPlay)
+  }
   const allowOpenPlay = canOfferOpenPlay(selection.selected, venue)
   const enabled =
     venue.bookingReady &&
@@ -47,6 +54,15 @@ export function useReserveFlow(
     !(equipment.hasItems && equipment.query.isFetching) &&
     !session.isPending &&
     !isSubmitting
+  function savePicks(): void {
+    savePendingSelection({
+      slug: venue.slug,
+      date: selection.day.iso,
+      cells: selection.selected,
+      equipment: equipment.cart,
+      openPlay: openPlay && allowOpenPlay,
+    })
+  }
   async function reserve(): Promise<void> {
     // Synchronous guard closes the gap before React renders the disabled button.
     // A duplicate click sends no request and never creates a conflict banner.
@@ -56,7 +72,7 @@ export function useReserveFlow(
     setError(null)
     setEquipmentProblemId(null)
     if (!session.data) {
-      savePendingSelection(venue.slug, selection.day.iso, selection.selected)
+      savePicks()
       const returnTo = `/venues/${venue.slug}?date=${selection.day.iso}&resume=1`
       router.push(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`)
       return
@@ -75,8 +91,8 @@ export function useReserveFlow(
       // Keep disabled until navigation unmounts the screen after a successful response.
     } catch (failure: unknown) {
       if (isEmailNotVerifiedError(failure)) {
-        // Keep the slots; the verify page links back to this resume URL.
-        savePendingSelection(venue.slug, selection.day.iso, selection.selected)
+        // Keep the picks; the verify page links back to this resume URL.
+        savePicks()
         router.push(
           verifyEmailHref(
             `/venues/${venue.slug}?date=${selection.day.iso}&resume=1`

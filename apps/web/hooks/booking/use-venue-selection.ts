@@ -8,9 +8,9 @@ import {
   railDayForIso,
 } from "@/lib/booking/dates"
 import {
-  clearPendingSelection,
   readPendingSelection,
   reconcileSelection,
+  type PendingSelection,
 } from "@/lib/booking/pending-selection"
 import {
   selectionToItems,
@@ -40,6 +40,10 @@ export function useVenueSelection(
   const outOfWindow = dateIso < today || dateIso > lastBookable
   const [selection, setSelection] = useState<SelectedCell[]>([])
   const [resumeNotice, setResumeNotice] = useState<string | null>(null)
+  /** Picks brought back after sign-in; the rental and Open Play hooks apply their part. */
+  const [restoredPicks, setRestoredPicks] = useState<PendingSelection | null>(
+    null
+  )
   const restored = useRef(false)
   const day = days[dayIndex] ?? railDayForIso(dateIso, today)
   const availability = useVenueAvailability(
@@ -65,12 +69,14 @@ export function useVenueSelection(
       const reconciled = reconcileSelection(pending.cells, result.data)
       restored.current = true
       setSelection(reconciled.cells)
+      setRestoredPicks(pending)
       setResumeNotice(
         reconciled.dropped.length
           ? `No longer available: ${reconciled.dropped.join("; ")}. Your other selections were kept.`
           : "Your selection is ready. Review it, then reserve."
       )
-      clearPendingSelection()
+      // Kept in storage until the booking succeeds or it expires: the player may
+      // still have to verify their email and come back in another tab.
     })
     return () => {
       cancelled = true
@@ -144,5 +150,6 @@ export function useVenueSelection(
     onToggle,
     openCounts,
     resumeNotice,
+    restoredPicks,
   }
 }
