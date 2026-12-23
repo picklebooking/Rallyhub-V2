@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import type { ReservationResponse } from "@workspace/shared"
 import {
+  receiptField,
   reservationView,
   holdCountdown,
   formatHoldDeadline,
@@ -127,4 +128,37 @@ test("a booked court range splits into a venue-zone date and time span", () => {
     ),
     { date: "Mon, Nov 30", time: "7:00 PM – 9:00 PM" }
   )
+})
+
+test("submitted payment hides the proof form once a receipt is saved", () => {
+  const view = reservationView({
+    ...reservation,
+    status: "PAYMENT_SUBMITTED",
+    proof: { referenceNumber: null, hasReceipt: true },
+  })
+  assert.equal(view.showProof, false)
+})
+test("submitted payment hides the proof form once a reference number is saved", () => {
+  const view = reservationView({
+    ...reservation,
+    status: "PAYMENT_SUBMITTED",
+    proof: { referenceNumber: "GC-1234", hasReceipt: false },
+  })
+  assert.equal(view.showProof, false)
+})
+test("saved proof can still be replaced while payment is awaited", () => {
+  const view = reservationView({
+    ...reservation,
+    proof: { referenceNumber: "GC-1234", hasReceipt: true },
+  })
+  assert.equal(view.showProof, true)
+})
+test("a saved receipt stays shown when no new file is picked", () => {
+  assert.equal(receiptField({ hasFile: false, hasReceipt: true }), "attached")
+})
+test("a newly picked file is shown over the saved receipt", () => {
+  assert.equal(receiptField({ hasFile: true, hasReceipt: true }), "picked")
+})
+test("the upload box shows only when there is no file and no receipt", () => {
+  assert.equal(receiptField({ hasFile: false, hasReceipt: false }), "empty")
 })

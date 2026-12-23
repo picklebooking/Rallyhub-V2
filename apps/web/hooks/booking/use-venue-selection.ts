@@ -8,10 +8,11 @@ import {
   railDayForIso,
 } from "@/lib/booking/dates"
 import {
-  clearPendingSelection,
   readPendingSelection,
   reconcileSelection,
+  type PendingSelection,
 } from "@/lib/booking/pending-selection"
+import type { ResumeNotice } from "@/lib/booking/resume-notice"
 import {
   selectionToItems,
   toggleCell,
@@ -39,7 +40,11 @@ export function useVenueSelection(
   const dayIndex = days.findIndex((d) => d.iso === dateIso)
   const outOfWindow = dateIso < today || dateIso > lastBookable
   const [selection, setSelection] = useState<SelectedCell[]>([])
-  const [resumeNotice, setResumeNotice] = useState<string | null>(null)
+  const [resumeNotice, setResumeNotice] = useState<ResumeNotice | null>(null)
+  /** Picks brought back after sign-in; the rental and Open Play hooks apply their part. */
+  const [restoredPicks, setRestoredPicks] = useState<PendingSelection | null>(
+    null
+  )
   const restored = useRef(false)
   const day = days[dayIndex] ?? railDayForIso(dateIso, today)
   const availability = useVenueAvailability(
@@ -49,28 +54,23 @@ export function useVenueSelection(
   const refetch = availability.refetch
   useEffect(() => {
     if (!resume || restored.current) return
-    const pending = readPendingSelection()
-    if (!pending || pending.slug !== venue.slug || pending.date !== day.iso)
-      return
+    const pending = readPendingSelection(venue.slug)
+    if (!pending || pending.date !== day.iso) return
     let cancelled = false
     // Always validate against a fresh response after authentication, even if cached.
     void refetch({ cancelRefetch: false }).then((result) => {
       if (cancelled) return
       if (result.isError || !result.data) {
-        setResumeNotice(
-          "Couldn't restore your selection. Check availability and select your times again."
-        )
+        setResumeNotice({ kind: "failed" })
         return
       }
       const reconciled = reconcileSelection(pending.cells, result.data)
       restored.current = true
       setSelection(reconciled.cells)
-      setResumeNotice(
-        reconciled.dropped.length
-          ? `No longer available: ${reconciled.dropped.join("; ")}. Your other selections were kept.`
-          : "Your selection is ready. Review it, then reserve."
-      )
-      clearPendingSelection()
+      setRestoredPicks(pending)
+      setResumeNotice({ kind: "restored", dropped: reconciled.dropped })
+      // Kept in storage until the booking succeeds or it expires: the player may
+      // still have to verify their email and come back in another tab.
     })
     return () => {
       cancelled = true
@@ -144,5 +144,6 @@ export function useVenueSelection(
     onToggle,
     openCounts,
     resumeNotice,
+    restoredPicks,
   }
 }

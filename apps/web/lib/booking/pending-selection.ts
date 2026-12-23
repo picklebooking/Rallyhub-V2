@@ -1,7 +1,10 @@
 import { z } from "zod"
 import type { SlotState } from "@workspace/shared"
 import { cellKey, selectionToItems, type SelectedCell } from "./selection.ts"
-const KEY = "rallyhub.pending-selection"
+/** One entry per venue, so booking at one never drops picks waiting at another. */
+const storageKey = (slug: string) => `rallyhub.pending-selection:${slug}`
+/** Long enough to sign up and open the verification email. */
+const TTL_MS = 2 * 60 * 60 * 1000
 const pendingSchema = z.object({
   slug: z
     .string()
@@ -16,38 +19,59 @@ const pendingSchema = z.object({
       })
     )
     .max(480),
+  /** Rental units per equipment id. */
+  equipment: z.record(
+    z.string().min(1).max(128),
+    z.number().int().positive().max(10_000)
+  ),
+  openPlay: z.boolean(),
 })
+const storedSchema = z.object({
+  savedAt: z.number(),
+  selection: pendingSchema,
+})
+export type PendingSelection = z.infer<typeof pendingSchema>
+/**
+ * Keeps the player's picks while they sign in or verify their email. Uses
+ * localStorage because the verification link usually opens in a new tab.
+ */
 export function savePendingSelection(
-  slug: string,
-  date: string,
-  cells: SelectedCell[]
+  selection: PendingSelection,
+  nowMs: number = Date.now()
 ): void {
   try {
-    sessionStorage.setItem(
-      KEY,
-      JSON.stringify(pendingSchema.parse({ slug, date, cells }))
+    localStorage.setItem(
+      storageKey(selection.slug),
+      JSON.stringify(storedSchema.parse({ savedAt: nowMs, selection }))
     )
   } catch {
     /* Storage can be denied or full. */
   }
 }
-export function readPendingSelection(): {
-  slug: string
-  date: string
-  cells: SelectedCell[]
-} | null {
+export function readPendingSelection(
+  slug: string,
+  nowMs: number = Date.now()
+): PendingSelection | null {
   try {
-    const raw = sessionStorage.getItem(KEY)
+    const raw = localStorage.getItem(storageKey(slug))
     if (!raw) return null
-    const result = pendingSchema.safeParse(JSON.parse(raw))
-    return result.success ? result.data : null
+    const result = storedSchema.safeParse(JSON.parse(raw))
+    if (!result.success || nowMs - result.data.savedAt > TTL_MS) return null
+    return result.data.selection
   } catch {
     return null
   }
 }
-export function clearPendingSelection(): void {
+/** Drops the picks for the venue and day that were just booked. */
+export function clearPendingSelection(
+  slug: string,
+  date: string,
+  nowMs: number = Date.now()
+): void {
   try {
-    sessionStorage.removeItem(KEY)
+    const pending = readPendingSelection(slug, nowMs)
+    if (pending && pending.date !== date) return
+    localStorage.removeItem(storageKey(slug))
   } catch {
     /* Optional client storage. */
   }

@@ -13,6 +13,8 @@ import {
   type BookingStepId,
 } from "@/components/site/booking/booking-stepper"
 
+import { resumeNoticeText, shortRentals } from "@/lib/booking/resume-notice"
+
 import { ActionBar, SummaryActions, type StepActions } from "./action-bar"
 import { LiveSummary } from "./live-summary"
 import { StepAddons } from "./step-addons"
@@ -87,7 +89,7 @@ function BookingFlow({ ctx }: { ctx: BookingContext }): React.JSX.Element {
       goTo("addons", -1)
     }
   } else if (!resumeHandled && selection.resumeNotice && hasSelection) {
-    // Back from sign-in with the slots restored: rentals and Open Play were not saved, so offer them again.
+    // Back from sign-in with the picks restored: show Add-ons, since rental stock may have changed.
     setResumeHandled(true)
     goTo(ctx.hasAddons ? "addons" : "review", 1)
   }
@@ -258,7 +260,7 @@ function BookingFlow({ ctx }: { ctx: BookingContext }): React.JSX.Element {
 
 /** Errors and notices from the hooks, shown inside the flow above the step body. */
 function FlowNotices({ ctx }: { ctx: BookingContext }) {
-  const { flow, selection } = ctx
+  const { equipment, flow, selection } = ctx
   const errors = selection.converted.errors
   if (!flow.error && !selection.resumeNotice && errors.length === 0) return null
   return (
@@ -278,7 +280,16 @@ function FlowNotices({ ctx }: { ctx: BookingContext }) {
       {selection.resumeNotice ? (
         <Alert role="status">
           <InfoIcon aria-hidden="true" />
-          <AlertDescription>{selection.resumeNotice}</AlertDescription>
+          <AlertDescription>
+            {resumeNoticeText(
+              selection.resumeNotice,
+              shortRentals(
+                selection.restoredPicks?.equipment ?? {},
+                equipment.catalog,
+                equipment.status
+              )
+            )}
+          </AlertDescription>
         </Alert>
       ) : null}
     </div>

@@ -16,7 +16,7 @@ const SECONDARY =
 
 /**
  * Shown when a reservation is refused with EMAIL_NOT_VERIFIED. The selected
- * slots stay in session storage, so `backHref` (already validated by the
+ * picks stay in local storage for a while, so `backHref` (already validated by the
  * route) resumes the booking.
  */
 function VerifyEmailGate({ backHref }: { backHref: string | null }) {

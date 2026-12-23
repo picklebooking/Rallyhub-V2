@@ -1,6 +1,7 @@
 "use client"
 
 import { venueKeys } from "@/lib/queries/venue-keys"
+import { applyReservation } from "@/lib/queries/apply-reservation"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type {
   AttachProofRequest,
@@ -34,8 +35,8 @@ function useReservationMutation<T>(
   return useMutation({
     mutationFn,
     retry: false,
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: reservationQueryKey(reference) }),
+    onSuccess: (reservation) =>
+      applyReservation(client, reservationQueryKey(reference), reservation),
   })
 }
 export function useMarkReservationPaid(reference: string) {

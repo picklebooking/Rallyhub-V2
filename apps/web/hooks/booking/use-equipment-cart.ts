@@ -28,11 +28,18 @@ const NO_ITEMS: readonly PublicEquipmentItem[] = []
  */
 export function useEquipmentCart(
   slug: string,
-  items: readonly ReservationItemRequest[]
+  items: readonly ReservationItemRequest[],
+  restored: { equipment: EquipmentCart } | null = null
 ) {
   const window = cartWindow(items)
   const query = usePublicEquipment(slug, window)
   const [picked, setPicked] = useState<EquipmentCart>({})
+  const [applied, setApplied] = useState(restored)
+  // Adjust state while rendering (not in an effect) when saved picks come back.
+  if (restored !== applied) {
+    setApplied(restored)
+    if (restored) setPicked(restored.equipment)
+  }
   const catalog = query.data?.enabled ? query.data.items : NO_ITEMS
   const offered = !!query.data?.enabled && catalog.length > 0
   const status: EquipmentStockStatus = stockStatus(query)
