@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ImageIcon, UploadIcon } from "lucide-react"
+import { toast } from "sonner"
 import type { ReservationResponse } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -89,7 +90,10 @@ function ProofForm({
       })
       form.reset({ referenceNumber: values.referenceNumber ?? "" })
       if (fileInput.current) fileInput.current.value = ""
-      setSuccess(true)
+      // Once payment is submitted, saving proof removes this form, so confirm in a toast.
+      if (reservation.status === "PAYMENT_SUBMITTED")
+        toast.success("Payment proof saved.")
+      else setSuccess(true)
     } catch (error: unknown) {
       setMessage(
         getApiErrorMessage(

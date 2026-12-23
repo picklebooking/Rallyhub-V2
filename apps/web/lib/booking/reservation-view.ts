@@ -100,6 +100,8 @@ export function reservationView(
   const { status } = reservation
   const taken = error?.code === "SLOT_TAKEN_AFTER_EXPIRY"
   const contact = taken ? (error.venue ?? reservation.venue) : null
+  const hasProof =
+    !!reservation.proof.referenceNumber || reservation.proof.hasReceipt
   const title = taken
     ? `This slot was taken. Please contact ${contact!.name}`
     : status === "CONFIRMED"
@@ -129,9 +131,11 @@ export function reservationView(
     steps: status === "AWAITING_PAYMENT" && !taken ? PAYMENT_STEPS : [],
     showPaidAction:
       !taken && (status === "AWAITING_PAYMENT" || status === "EXPIRED"),
-    // The API accepts proof while payment is awaited or already submitted.
+    // After submission the form stays only for players who sent no proof yet.
     showProof:
-      !taken && (status === "AWAITING_PAYMENT" || status === "PAYMENT_SUBMITTED"),
+      !taken &&
+      (status === "AWAITING_PAYMENT" ||
+        (status === "PAYMENT_SUBMITTED" && !hasProof)),
     contact: contact
       ? { name: contact.name, phone: contact.phone, email: contact.email }
       : null,

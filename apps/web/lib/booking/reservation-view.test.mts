@@ -128,3 +128,27 @@ test("a booked court range splits into a venue-zone date and time span", () => {
     { date: "Mon, Nov 30", time: "7:00 PM – 9:00 PM" }
   )
 })
+
+test("submitted payment hides the proof form once a receipt is saved", () => {
+  const view = reservationView({
+    ...reservation,
+    status: "PAYMENT_SUBMITTED",
+    proof: { referenceNumber: null, hasReceipt: true },
+  })
+  assert.equal(view.showProof, false)
+})
+test("submitted payment hides the proof form once a reference number is saved", () => {
+  const view = reservationView({
+    ...reservation,
+    status: "PAYMENT_SUBMITTED",
+    proof: { referenceNumber: "GC-1234", hasReceipt: false },
+  })
+  assert.equal(view.showProof, false)
+})
+test("saved proof can still be replaced while payment is awaited", () => {
+  const view = reservationView({
+    ...reservation,
+    proof: { referenceNumber: "GC-1234", hasReceipt: true },
+  })
+  assert.equal(view.showProof, true)
+})
