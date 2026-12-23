@@ -192,6 +192,7 @@ function ProofForm({
           />
           {receipt === "picked" && file ? (
             <div
+              key="picked"
               className="rh-rise flex items-center gap-3 rounded-2xl bg-blue-soft p-3 text-blue-soft-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
               onDragOver={(event) => event.preventDefault()}
               onDrop={onDrop}
@@ -221,7 +222,9 @@ function ProofForm({
               </Button>
             </div>
           ) : receipt === "attached" ? (
+            // Keyed so Replace is not reused as Remove, which would keep focus on it.
             <div
+              key="attached"
               className="flex items-center gap-3 rounded-2xl bg-blue-soft p-3 text-blue-soft-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
               onDragOver={(event) => event.preventDefault()}
               onDrop={onDrop}
@@ -241,7 +244,11 @@ function ProofForm({
               <Button
                 className="min-h-11 rounded-full px-4"
                 disabled={pending}
-                onClick={() => fileInput.current?.click()}
+                onClick={() => {
+                  // Focus returns here after the file dialog, as this button may be gone.
+                  fileInput.current?.focus()
+                  fileInput.current?.click()
+                }}
                 type="button"
                 variant="outline"
               >
