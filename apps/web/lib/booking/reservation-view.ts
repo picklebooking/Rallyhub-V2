@@ -141,3 +141,15 @@ export function reservationView(
       : null,
   }
 }
+
+/** What the receipt field shows: a new file first, then the saved receipt, then the upload box. */
+export function receiptField({
+  hasFile,
+  hasReceipt,
+}: {
+  hasFile: boolean
+  hasReceipt: boolean
+}): "picked" | "attached" | "empty" {
+  if (hasFile) return "picked"
+  return hasReceipt ? "attached" : "empty"
+}

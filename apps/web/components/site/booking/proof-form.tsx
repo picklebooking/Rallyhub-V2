@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type DragEvent } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ImageIcon, UploadIcon } from "lucide-react"
+import { CheckIcon, ImageIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 import type { ReservationResponse } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
@@ -16,6 +16,7 @@ import {
   useUploadFile,
 } from "@/hooks/reservations/use-reservation-mutations"
 import { getApiErrorMessage } from "@/lib/api/api-error"
+import { receiptField } from "@/lib/booking/reservation-view"
 import {
   RECEIPT_IMAGE_TYPES,
   reservationProofSchema,
@@ -127,6 +128,10 @@ function ProofForm({
   }
   const saved =
     reservation.proof.referenceNumber || reservation.proof.hasReceipt
+  const receipt = receiptField({
+    hasFile: !!file,
+    hasReceipt: reservation.proof.hasReceipt,
+  })
   return (
     <section className="flex flex-col gap-4 rounded-[24px] border border-border bg-card p-5 md:p-6">
       <div className="flex flex-col gap-1">
@@ -185,7 +190,7 @@ function ProofForm({
             ref={fileInput}
             onChange={(event) => chooseFile(event.target.files?.[0])}
           />
-          {file ? (
+          {receipt === "picked" && file ? (
             <div
               className="rh-rise flex items-center gap-3 rounded-2xl bg-blue-soft p-3 text-blue-soft-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
               onDragOver={(event) => event.preventDefault()}
@@ -213,6 +218,34 @@ function ProofForm({
                 variant="outline"
               >
                 Remove
+              </Button>
+            </div>
+          ) : receipt === "attached" ? (
+            <div
+              className="flex items-center gap-3 rounded-2xl bg-blue-soft p-3 text-blue-soft-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={onDrop}
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ball text-ball-foreground">
+                <CheckIcon aria-hidden="true" className="size-5" />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm font-semibold">
+                  Receipt attached
+                </span>
+                <span className="text-xs">Saved with your booking</span>
+              </div>
+              <Label className="sr-only" htmlFor="proof-file">
+                Replace receipt image
+              </Label>
+              <Button
+                className="min-h-11 rounded-full px-4"
+                disabled={pending}
+                onClick={() => fileInput.current?.click()}
+                type="button"
+                variant="outline"
+              >
+                Replace
               </Button>
             </div>
           ) : (
@@ -257,7 +290,7 @@ function ProofForm({
         ) : null}
         <Button
           className="min-h-11 self-start rounded-full px-5"
-          disabled={pending}
+          disabled={pending || (!!saved && !unsaved)}
           isLoading={pending}
           loadingText="Saving proof…"
           type="submit"

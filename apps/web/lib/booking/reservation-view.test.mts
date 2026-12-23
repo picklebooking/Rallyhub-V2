@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import type { ReservationResponse } from "@workspace/shared"
 import {
+  receiptField,
   reservationView,
   holdCountdown,
   formatHoldDeadline,
@@ -151,4 +152,13 @@ test("saved proof can still be replaced while payment is awaited", () => {
     proof: { referenceNumber: "GC-1234", hasReceipt: true },
   })
   assert.equal(view.showProof, true)
+})
+test("a saved receipt stays shown when no new file is picked", () => {
+  assert.equal(receiptField({ hasFile: false, hasReceipt: true }), "attached")
+})
+test("a newly picked file is shown over the saved receipt", () => {
+  assert.equal(receiptField({ hasFile: true, hasReceipt: true }), "picked")
+})
+test("the upload box shows only when there is no file and no receipt", () => {
+  assert.equal(receiptField({ hasFile: false, hasReceipt: false }), "empty")
 })
