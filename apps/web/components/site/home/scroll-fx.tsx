@@ -12,7 +12,6 @@ import {
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type MotionValue,
 } from "framer-motion"
@@ -28,8 +27,8 @@ import { cn } from "@workspace/ui/lib/utils"
 
 const subscribeNever = () => () => {}
 
-/** True at or above the breakpoint after hydration; false on the server so the first paint is the plain layout. */
-function useMinWidth(query: string): boolean {
+/** Matches a CSS media query after hydration; false on the server so hydration matches. */
+function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (notify) => {
       if (typeof window === "undefined") return subscribeNever()
@@ -40,6 +39,16 @@ function useMinWidth(query: string): boolean {
     () => window.matchMedia(query).matches,
     () => false
   )
+}
+
+/** True at or above the breakpoint after hydration; false on the server so the first paint is the plain layout. */
+function useMinWidth(query: string): boolean {
+  return useMediaQuery(query)
+}
+
+/** True when reduced motion is enabled after hydration; false on the server so hydration matches. */
+function usePrefersReducedMotion(): boolean {
+  return useMediaQuery("(prefers-reduced-motion: reduce)")
 }
 
 /**
@@ -97,7 +106,7 @@ function Parallax({
   distance?: number
   direction?: "up" | "down"
 }) {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 1, 0)
   const range =
@@ -145,7 +154,7 @@ function ScrollScale({
   className?: string
   from?: number
 }) {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   // Done once the bottom edge reaches the screen bottom, which is always reachable near the page end.
   const progress = useElementProgress(ref, 1, 1)
@@ -173,7 +182,7 @@ function ScrollMarquee({
   rows: readonly [string, string]
   className?: string
 }) {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 1, 0)
   const left = useTransform(progress, [0, 1], ["8%", "-28%"])
@@ -186,13 +195,13 @@ function ScrollMarquee({
       ref={ref}
     >
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-foreground"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-foreground"
         style={reduce ? undefined : { x: left }}
       >
         {repeat(rows[0])}
       </motion.p>
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-primary"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-primary"
         style={reduce ? undefined : { x: right }}
       >
         {repeat(rows[1])}
@@ -227,7 +236,7 @@ function ScrollStory({
 /** Thin bar that fills as the story scrolls by. Needs a `ScrollStory` ancestor. */
 function StoryBar({ className }: { className?: string }) {
   const progress = useContext(StoryContext)
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   if (!progress || reduce) return null
   return (
     <div
@@ -256,7 +265,7 @@ function ScrollFocus({
   children: ReactNode
   className?: string
 }) {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   const wide = useMinWidth("(min-width: 1024px)")
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 0.9, 0.1)

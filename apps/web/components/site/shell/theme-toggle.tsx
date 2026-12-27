@@ -10,9 +10,27 @@ const EVENT = "rallyhub-site-theme-change"
 
 type ThemeMode = "light" | "dark" | "auto"
 
-function subscribe(onChange: () => void) {
+/**
+ * Subscribes to theme change events on the current window and across browser tabs.
+ *
+ * History: 
+ * - Applied enhancement where if a user has two tabs open and switches themes in Tab A, Tab B won't update.
+ *
+ * @param   {() => void} onChange A callback function.
+ * @returns {() => void} Cleanup function to remove event listeners.
+ */
+function subscribe(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== STORAGE_KEY) return
+    document.documentElement.classList.toggle("dark", resolveDark(readMode()))
+    onChange()
+  }
   window.addEventListener(EVENT, onChange)
-  return () => window.removeEventListener(EVENT, onChange)
+  window.addEventListener("storage", onStorage)
+  return () => {
+    window.removeEventListener(EVENT, onChange)
+    window.removeEventListener("storage", onStorage)
+  }
 }
 
 function isDark() {
@@ -22,14 +40,18 @@ function isDark() {
 function readMode(): ThemeMode {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === "dark" || stored === "auto" ? stored : "light"
+    return stored === "light" || stored === "dark" || stored === "auto"
+      ? stored
+      : "auto"
   } catch {
-    return "light"
+    return "auto"
   }
 }
 
 function resolveDark(mode: ThemeMode) {
-  return mode === "auto" ? window.matchMedia("(prefers-color-scheme: dark)").matches : mode === "dark"
+  return mode === "auto"
+    ? window.matchMedia("(prefers-color-scheme: dark)").matches
+    : mode === "dark"
 }
 
 /** Applies a theme choice, remembers it, and reveals it as a circle growing from `origin` when supported. */
@@ -91,7 +113,7 @@ function originOf(event: MouseEvent<HTMLElement>) {
 }
 
 /**
- * Light/dark switch for the public site. Light by default; an explicit choice is remembered.
+ * Light/dark switch for the public site. Auto by default; an explicit choice is remembered.
  * The change is revealed as a circle growing from the click point (View Transitions API),
  * and falls back to an instant swap where that is unsupported or motion is reduced.
  */
@@ -138,19 +160,34 @@ const MODES = [
 ] as const
 
 /**
+ * Subscribes to the active theme mode (`"light"`, `"dark"`, or `"auto"`) from
+ * `localStorage` via `useSyncExternalStore`, staying in sync across theme
+ * change events. Falls back to `"auto"` during SSR and initial hydration.
+ *
+ * @returns The currently active {@link ThemeMode}.
+ */
+function useThemeMode(): ThemeMode {
+  return useSyncExternalStore(subscribe, readMode, () => "auto")
+}
+
+/**
  * While the stored mode is Auto, follows the device colour scheme. Mount once in an always-present
  * component (the header), not in the menu sheet, so it keeps working when the sheet is closed.
  */
 function useAutoThemeSync() {
-  const mode = useSyncExternalStore(subscribe, readMode, () => "light" as ThemeMode)
+  const mode = useThemeMode()
 
   useEffect(() => {
-    if (mode !== "auto") return
+    if (mode !== "auto" || readMode() !== "auto") return
     const query = window.matchMedia("(prefers-color-scheme: dark)")
     const sync = () => {
-      document.documentElement.classList.toggle("dark", query.matches)
+      if (readMode() !== "auto") return
+      const next = query.matches
+      if (isDark() === next) return
+      document.documentElement.classList.toggle("dark", next)
       window.dispatchEvent(new Event(EVENT))
     }
+    sync()
     query.addEventListener("change", sync)
     return () => query.removeEventListener("change", sync)
   }, [mode])
@@ -158,7 +195,7 @@ function useAutoThemeSync() {
 
 /** Light / Dark / Auto segmented control. Auto follows the device and updates while the page is open. */
 function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy?: string }) {
-  const mode = useSyncExternalStore(subscribe, readMode, () => "light" as ThemeMode)
+  const mode = useThemeMode()
 
   return (
     <div
@@ -170,7 +207,7 @@ function ThemeSwitch({ className, labelledBy }: { className?: string; labelledBy
         <button
           aria-pressed={mode === value}
           className={cn(
-            "flex min-h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+            "flex min-h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
             mode === value ? "bg-card text-foreground shadow-sm" : "hover:text-foreground"
           )}
           key={value}
