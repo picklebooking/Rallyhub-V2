@@ -1,6 +1,12 @@
 "use client"
 
 import {
+  motion,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from "framer-motion"
+import {
   createContext,
   useContext,
   useEffect,
@@ -9,14 +15,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-} from "framer-motion"
 
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "@workspace/ui/lib/utils"
 
 /*
@@ -28,8 +28,8 @@ import { cn } from "@workspace/ui/lib/utils"
 
 const subscribeNever = () => () => {}
 
-/** True at or above the breakpoint after hydration; false on the server so the first paint is the plain layout. */
-function useMinWidth(query: string): boolean {
+/** Matches a CSS media query after hydration; false on the server so hydration matches. */
+function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (notify) => {
       if (typeof window === "undefined") return subscribeNever()
@@ -40,6 +40,11 @@ function useMinWidth(query: string): boolean {
     () => window.matchMedia(query).matches,
     () => false
   )
+}
+
+/** True at or above the breakpoint after hydration; false on the server so the first paint is the plain layout. */
+function useMinWidth(query: string): boolean {
+  return useMediaQuery(query)
 }
 
 /**
@@ -97,7 +102,7 @@ function Parallax({
   distance?: number
   direction?: "up" | "down"
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 1, 0)
   const range =
@@ -186,13 +191,13 @@ function ScrollMarquee({
       ref={ref}
     >
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-foreground"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-foreground"
         style={reduce ? undefined : { x: left }}
       >
         {repeat(rows[0])}
       </motion.p>
       <motion.p
-        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-semibold tracking-[-0.03em] whitespace-nowrap text-primary"
+        className="font-heading text-[clamp(44px,9vw,120px)] leading-[1.05] font-bold tracking-[-0.03em] whitespace-nowrap text-primary"
         style={reduce ? undefined : { x: right }}
       >
         {repeat(rows[1])}
@@ -280,5 +285,5 @@ export {
   ScrollMarquee,
   ScrollScale,
   ScrollStory,
-  StoryBar,
+  StoryBar
 }
