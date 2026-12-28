@@ -1,6 +1,12 @@
 "use client"
 
 import {
+  motion,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from "framer-motion"
+import {
   createContext,
   useContext,
   useEffect,
@@ -9,13 +15,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-  type MotionValue,
-} from "framer-motion"
 
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "@workspace/ui/lib/utils"
 
 /*
@@ -44,11 +45,6 @@ function useMediaQuery(query: string): boolean {
 /** True at or above the breakpoint after hydration; false on the server so the first paint is the plain layout. */
 function useMinWidth(query: string): boolean {
   return useMediaQuery(query)
-}
-
-/** True when reduced motion is enabled after hydration; false on the server so hydration matches. */
-function usePrefersReducedMotion(): boolean {
-  return useMediaQuery("(prefers-reduced-motion: reduce)")
 }
 
 /**
@@ -106,7 +102,7 @@ function Parallax({
   distance?: number
   direction?: "up" | "down"
 }) {
-  const reduce = usePrefersReducedMotion()
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 1, 0)
   const range =
@@ -154,7 +150,7 @@ function ScrollScale({
   className?: string
   from?: number
 }) {
-  const reduce = usePrefersReducedMotion()
+  const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   // Done once the bottom edge reaches the screen bottom, which is always reachable near the page end.
   const progress = useElementProgress(ref, 1, 1)
@@ -182,7 +178,7 @@ function ScrollMarquee({
   rows: readonly [string, string]
   className?: string
 }) {
-  const reduce = usePrefersReducedMotion()
+  const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 1, 0)
   const left = useTransform(progress, [0, 1], ["8%", "-28%"])
@@ -236,7 +232,7 @@ function ScrollStory({
 /** Thin bar that fills as the story scrolls by. Needs a `ScrollStory` ancestor. */
 function StoryBar({ className }: { className?: string }) {
   const progress = useContext(StoryContext)
-  const reduce = usePrefersReducedMotion()
+  const reduce = useReducedMotion()
   if (!progress || reduce) return null
   return (
     <div
@@ -265,7 +261,7 @@ function ScrollFocus({
   children: ReactNode
   className?: string
 }) {
-  const reduce = usePrefersReducedMotion()
+  const reduce = useReducedMotion()
   const wide = useMinWidth("(min-width: 1024px)")
   const ref = useRef<HTMLDivElement>(null)
   const progress = useElementProgress(ref, 0.9, 0.1)
@@ -289,5 +285,5 @@ export {
   ScrollMarquee,
   ScrollScale,
   ScrollStory,
-  StoryBar,
+  StoryBar
 }
